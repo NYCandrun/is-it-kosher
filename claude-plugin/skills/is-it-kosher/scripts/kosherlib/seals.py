@@ -2,37 +2,7 @@
 import re
 import unicodedata
 
-from .catalog import HEBREW, MARKS, SHAPES, fold, norm
-
-# Product-status wording is not part of a seal.
-STATUS_WORDS = [re.compile(p, re.I) for p in (
-    r"\b(?:non|not|no)[\s-]+(?:dairy|meat|pareve|parve|parev|kitniyot)\b", r"\b(?:dairy|meat|kitniyot)[\s-]*free\b",
-    r"\b(?:except|excluding)\s+(?:for\s+|on\s+)?(?:passover|pesach)\b", r"\bלא\s+(?:חלבי|בשרי|פרווה|מכיל\s+קטניות)",
-    r"(?:חוץ\s+מ|למעט\s+)פסח", r"ללא\s+(?:חשש\s+)?קטניות",
-    r"not\s+(?:kosher\s+)?for\s+(?:passover|pesach)", r"kosher\s+for\s+(?:passover|pesach)", r"kosher\s+l'?pesach",
-    r"\bfor\s+(?:passover|pesach)\b", r"\b(?:passover|pesach)\b", r"\bnot\s+mevushal\b", r"\bmevushal\b",
-    r"\b(?:cholov|chalav|chalev)\s+(?:yisroel|yisrael)\b", r"\b(?:pas|pat)[\s-]+(?:yisroel|yisrael)\b",
-    r"\bbishul\s+(?:yisroel|yisrael)\b", r"\b(?:pareve|parve|parev)\b", r"\bdairy(?:\s+equipment)?\b",
-    r"\bglatt(?:\s+kosher)?\b", r"\bmeat\b", r"\bchometz\b", r"\bkitniyot\b", r"\byoshon\b",
-    r"לא\s+כולל\s+פסח", r"אינו\s+(?:כשר\s+)?לפסח", r"לא\s+כשר\s+לפסח", r"לא\s+לפסח", r"כשר\s+לפסח", "לפסח",
-    r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
-    r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
-    r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
-
-
-def split_status(text):
-    """(the seal's own wording, product-status wording found in it)"""
-    text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
-    for rx in STATUS_WORDS:
-        text = rx.sub(lambda m: found.append(m[0].strip()) or " ", text)
-    words = text.split()
-    if len(words) > 1:
-        keep = [w for w in words if not re.fullmatch("P|D|DE|DP|D-P|M", w, re.I)]
-        if keep:
-            found += [w.upper() for w in words if w not in keep]
-            words = keep
-    return " ".join(words).strip(" -–—,;:|/"), found
-
+from .catalog import HEBREW, MARKS, SHAPES, fold, norm, split_status
 
 def clean(raw):
     """One reading of one seal in a fixed shape. Anything unexpected becomes "not sure", never a guess."""

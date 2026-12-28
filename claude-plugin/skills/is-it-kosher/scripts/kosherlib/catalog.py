@@ -18,6 +18,36 @@ SAME_AS_SHAPE = {"heart": "heart", "scroll": "scroll", "globe": "globe", "star":
                  "wax-edge": "rosette"}
 
 
+# Product-status wording is not part of a seal.
+STATUS_WORDS = [re.compile(p, re.I) for p in (
+    r"\b(?:non|not|no)[\s-]+(?:dairy|meat|pareve|parve|parev|kitniyot)\b", r"\b(?:dairy|meat|kitniyot)[\s-]*free\b",
+    r"\b(?:except|excluding)\s+(?:for\s+|on\s+)?(?:passover|pesach)\b", r"\bלא\s+(?:חלבי|בשרי|פרווה|מכיל\s+קטניות)",
+    r"(?:חוץ\s+מ|למעט\s+)פסח", r"ללא\s+(?:חשש\s+)?קטניות",
+    r"not\s+(?:kosher\s+)?for\s+(?:passover|pesach)", r"kosher\s+for\s+(?:passover|pesach)", r"kosher\s+l'?pesach",
+    r"\bfor\s+(?:passover|pesach)\b", r"\b(?:passover|pesach)\b", r"\bnot\s+mevushal\b", r"\bmevushal\b",
+    r"\b(?:cholov|chalav|chalev)\s+(?:yisroel|yisrael)\b", r"\b(?:pas|pat)[\s-]+(?:yisroel|yisrael)\b",
+    r"\bbishul\s+(?:yisroel|yisrael)\b", r"\b(?:pareve|parve|parev)\b", r"\bdairy(?:\s+equipment)?\b",
+    r"\bglatt(?:\s+kosher)?\b", r"\bmeat\b", r"\bchometz\b", r"\bkitniyot\b", r"\byoshon\b",
+    r"לא\s+כולל\s+פסח", r"אינו\s+(?:כשר\s+)?לפסח", r"לא\s+כשר\s+לפסח", r"לא\s+לפסח", r"כשר\s+לפסח", "לפסח",
+    r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
+    r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
+    r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
+
+
+def split_status(text):
+    """(the seal's own wording, product-status wording found in it)"""
+    text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
+    for rx in STATUS_WORDS:
+        text = rx.sub(lambda m: found.append(m[0].strip()) or " ", text)
+    words = text.split()
+    if len(words) > 1:
+        keep = [w for i, w in enumerate(words) if not re.fullmatch("P|D|DP|D-P|M" + "|DE" * (i == len(words) - 1), w, re.I)]    # not "Beth Din de Lyon"
+        if keep:
+            found += [w.upper() for w in words if w not in keep]
+            words = keep
+    return " ".join(words).strip(" -–—,;:|/"), found
+
+
 def norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "").lower()) if not "\u0300" <= c <= "\u036f")
     s = re.sub("[\u0591-\u05c7]", "", s.replace("\u05be", " "))
@@ -74,7 +104,7 @@ class Catalog:
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
-        self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
+        self.phrases, self.words_of, self.common, self.codes, self.spelled = {}, {}, [], {}, []
         for a in info["agencies"]:
             key = a["id"]
             mine = self.words_of.setdefault(key, set())
@@ -82,15 +112,18 @@ class Catalog:
             for name in a["names"] + list(loose):
                 n = norm(name)
                 telling = self.telling(n)
+                self.spelled.append((key, n.split()))
                 mine.update(telling)
                 if telling == [n] and 3 <= len(n) <= 5 and not HEBREW.search(n):
                     self.codes.setdefault(n, []).append(key)
-                folded = " ".join(fold(t) for t in n.split())
-                entry = (folded, key, frozenset(telling), tuple(loose[name]) if name in loose else None)
-                if telling and (" " in n or len(telling[0]) >= 6):
-                    self.phrases.setdefault(telling[0], []).append(entry)
-                elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
-                    self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
+                short = norm(split_status(name)[0])     # a seal is read without its product wording
+                for n in dict.fromkeys([n, short] if self.telling(short) == telling else [n]):
+                    folded = " ".join(fold(t) for t in n.split())
+                    entry = (folded, key, frozenset(telling), tuple(loose[name]) if name in loose else None)
+                    if telling and (" " in n or len(telling[0]) >= 6):
+                        self.phrases.setdefault(telling[0], []).append(entry)
+                    elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
+                        self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
         self.seals, self.lettering, self._twins, self._lines = [], {}, {}, {}
         for s in self.load("real-seals"):
@@ -223,13 +256,19 @@ class Catalog:
                 hits.add(h)
         # A name inside another agency's longer printed name does not count.
         hits = [h for h in hits if not any(o[1] != h[1] and o[0] != h[0] and " %s " % h[0] in " %s " % o[0] for o in hits)]
+        # Always in the same order. Of two spellings alike, the one with a doubt, then the one with the fewest telling words.
+        hits.sort(key=lambda h: (-len(h[0]), h[3] is None, len(h[2]), h[1], sorted(h[2]), h[3] or ()))
         found = {}
         for key in dict.fromkeys(h[1] for h in hits):
-            _, _, telling, confused = max((h for h in hits if h[1] == key), key=lambda h: (len(h[0]), h[3] is not None))
-            others = list(confused or [])
-            if len(telling_words) != len(telling):  # more is printed than this name: it may be another agency's
+            name, _, telling, confused = next(h for h in hits if h[1] == key)
+            others, more = list(confused or []), sorted(words - telling)
+            if more:                                # more is printed than this name: it may be another agency's
                 others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
-                others += [k for w in words - telling for k in self.codes.get(w, []) if k != key]
+                others += [k for w in more for k in self.codes.get(w, []) if k != key]
+                letters = [w.upper() for w in more if w not in self.words_of[key] and w.upper() in self.lookalikes]
+                others += [k for w in letters if key not in self.family(w) for k in self.family(w)]
+            if not telling or name in ("mk koser",):
+                others += self.longer(key, name, n)
             found[key] = (list(dict.fromkeys(others)), confused is not None)
         # "The Chief Rabbinate of Israel" beside a named badatz is its approval line, not the certifier.
         if len(found) > 1:
