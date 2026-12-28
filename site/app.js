@@ -7627,9 +7627,18 @@ function joinDoubles(d) {
     if (!first) continue;
     gone.add(x);
     first.aliases = [...new Set([...(first.aliases || []), ...names(x)])].filter(n => n !== (first.name || first.symbol));
+    first.alsoEntered = [...(first.alsoEntered || []), x.name || x.symbol];
     if ((x.sealKeys || []).length) first.sealKeys = [...new Set([...(first.sealKeys || []), ...x.sealKeys])];
     if ((x.printedSeals || []).length) first.printedSeals = [...(first.printedSeals || []), ...x.printedSeals];
+    /* One entry approved and the other not recommended: the rulings disagree, and the seal says so. */
+    const approved = n => (n.name && !n.symbol) || generallyRecommended(n) || sourceApprovedGeneral(n) || kosharotTier(n);
+    const against = n => n.groupVerdict === 'not-recommended', ruled = n => n.groupVerdict && n.groupVerdict !== 'unknown';
+    const disagree = (against(x) && approved(first)) || (against(first) && approved(x));
     lists.forEach(k => { if (first[k[0]] === undefined && x[k[0]] !== undefined) k.forEach(f => { if (x[f] !== undefined) first[f] = x[f]; }); });
+    const lent = sourceApprovalsOf(x).filter(a => !sourceApprovalsOf(first).some(b => b.source === a.source));
+    if (lent.length) first.sourceApprovals = [...(first.sourceApprovals || []), ...lent];
+    if (disagree) first.groupVerdict = 'conflicting';
+    else if (ruled(x) && first.symbol && !ruled(first)) ['groupVerdict', 'groupNote', 'goodLabel'].forEach(f => { first[f] = x[f]; });
     const seals = [...new Set([first.symbolImage, ...(first.symbolImages || []), x.symbolImage, ...(x.symbolImages || [])].filter(Boolean))];
     if (seals.length) first.symbolImage = seals[0];
     if (seals.length > 1) first.symbolImages = seals;

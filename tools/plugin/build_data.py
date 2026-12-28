@@ -78,35 +78,14 @@ def names(row):
     return [n for n in dict.fromkeys(out) if n and not remark.search(n) and not NO_NAME.fullmatch(n)]
 
 
-def one_answer_per_seal(agencies):
-    """A seal listed under two names gets one answer. Where the two rulings disagree, the answer says so, in the app's words."""
+def say_that_rulings_disagree(agencies):
+    """The app shows "Conflicting rulings" on its card but answers "Not recommended". Its words for a picked seal say what is so."""
     conflict = next(a["answer"]["picked"] for a in agencies.values() if a["status"] == "conflicting")
     told = next(a["name"] for a in agencies.values() if a["status"] == "conflicting")
     say = lambda name: {k: t.replace(told, name).replace("You picked this symbol. ", "") for k, t in conflict.items()}
     for a in agencies.values():
-        if a["status"] == "conflicting":        # the app shows "Conflicting rulings" on its card but answers "Not recommended"
+        if a["status"] == "conflicting":
             a["answer"]["found"] = say(a["name"])
-    again = {}
-    for first, second in json.loads((HERE / "same-seals.json").read_text("utf-8"))["pairs"]:
-        a, b = agencies[first], agencies[second]
-        again[second] = b["same_seal"] = first
-        if {a["status"], b["status"]} == {"recommended", "not-recommended"}:
-            a["disputed"], b["disputed"] = second, first
-            for x in (a, b):
-                x["answer"]["disputed"] = say(x["name"])
-        elif (a["status"], b["status"]) != ("recommended", "no-ruling"):
-            raise SystemExit("same-seals.json: %s is %s and %s is %s" % (first, a["status"], second, b["status"]))
-    return again
-
-
-def renamed(x, again):
-    """The same data with the first name of a seal wherever its second one stood."""
-    if isinstance(x, dict):
-        return {k: renamed(v, again) for k, v in x.items()}
-    if isinstance(x, list):
-        out = [renamed(v, again) for v in x]
-        return list(dict.fromkeys(out)) if all(isinstance(v, str) for v in out) else out
-    return again.get(x, x) if isinstance(x, str) else x
 
 
 # The skill stands alone, so its texts do not speak of an app.
@@ -194,6 +173,8 @@ def main():
             jobs.append((code, src))
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
              "basis": basis(ref, row), "names": [n for n in names(row) if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
+        if row.get("alsoEntered"):              # the names it has on other lists
+            a["also"] = row["alsoEntered"]
         if key in loose:                        # names the app itself does not take as certain
             a["loose"] = dict(loose[key])
         hints = [n for n in a["names"] if n.lower() in HINTS]
@@ -219,11 +200,11 @@ def main():
         if link:
             a["link"] = link
         agencies.append(a)
-    again = one_answer_per_seal({a["id"]: a for a in agencies})
+    say_that_rulings_disagree({a["id"]: a for a in agencies})
     data = {
         "agencies": {"crcChecked": meta["retrieved"], "crcUrl": meta["sourceUrl"], "agencies": agencies},
-        "lookalikes": renamed(lookalikes, again),
-        "real-seals": renamed(json.loads((HERE / "real-seals.json").read_text("utf-8")), again),
+        "lookalikes": lookalikes,
+        "real-seals": json.loads((HERE / "real-seals.json").read_text("utf-8")),
         "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
                   "generic": app["generic"], "genericHebrew": app["genericHebrew"],
                   "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},

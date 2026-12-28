@@ -256,6 +256,15 @@ def options(cat, ids, same=()):
     return out[:8]
 
 
+def probably(cat, found, same, different):
+    """The two to four agencies whose real seal is printed as this one was read: it is probably one of them."""
+    ids = [k for k in found["ids"] if k in found["fits"]]
+    ids = ids if len(ids) > 1 else found["ids"]
+    if same:                                    # some pictures looked the same: the others are out
+        ids = [k for k in ids if not any(c in different for c in cat.agencies[k]["pictures"]) or any(cat.by_picture[c] == k for c in same)]
+    return ids if 1 < len(ids) < 5 else []
+
+
 def look_beside(cat, key, first, real=()):
     """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for (real ones first)."""
     own = cat.agencies[key]["pictures"][:3]
@@ -300,7 +309,7 @@ def judge(cat, seal, photo, product_text):
     key = found["ids"][0]
 
     def is_it(k):
-        status = cat.status(k)
+        status = cat.agencies[k]["status"]
         if status in ("recommended", "limited"):
             status = "recommended" if covers(cat.agencies[k], product_text, seen) else "limited"
         return {"state": "found", "id": k, "status": status}
@@ -309,12 +318,12 @@ def judge(cat, seal, photo, product_text):
         key, look = by_the_pictures(cat, found, same, different)
         if look:
             return {"state": "narrow", "pictures": look}
-        return is_it(key) if key else {"state": "choose", "ids": found["ids"], "same": same}
+        return is_it(key) if key else {"state": "choose", "ids": found["ids"], "same": same, "probably": probably(cat, found, same, different)}
     out, agency = is_it(key), cat.agencies[key]
     status = out["status"]
     also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
     rivals = found["bare"] + [b for b in found["beside"] if len(first["letters"]) > 1 and b in found["fits"]
-                              and cat.status(b) == "recommended"]
+                              and cat.agencies[b]["status"] == "recommended"]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
         and agency["pictures"] and all(c in different for c in agency["pictures"][:3]) and not set(same) & set(different) else None

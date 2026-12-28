@@ -73,13 +73,10 @@ class Catalog:
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
-        # Some seals are listed under two names. The first name answers for the seal.
-        self.same_seal = {a["id"]: a["same_seal"] for a in info["agencies"] if "same_seal" in a}
-        self.by_picture = {code: self.same_seal.get(a["id"], a["id"]) for a in info["agencies"] for code in a["pictures"]}
+        self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
         self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
         for a in info["agencies"]:
-            key = self.same_seal.get(a["id"], a["id"])
-            mine = self.words_of.setdefault(key, set())
+            key, mine = a["id"], self.words_of.setdefault(a["id"], set())
             loose = a.get("loose", {})
             for name in a["names"] + list(loose):
                 n = norm(name)
@@ -88,7 +85,7 @@ class Catalog:
                 if telling == [n] and 3 <= len(n) <= 5 and not HEBREW.search(n):
                     self.codes.setdefault(n, []).append(key)
                 folded = " ".join(fold(t) for t in n.split())
-                entry = (folded, key, frozenset(telling), tuple(self.same_seal.get(k, k) for k in loose[name]) if name in loose else None)
+                entry = (folded, key, frozenset(telling), tuple(loose[name]) if name in loose else None)
                 if telling and (" " in n or len(telling[0]) >= 6):
                     self.phrases.setdefault(telling[0], []).append(entry)
                 elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
@@ -170,25 +167,14 @@ class Catalog:
         for x in self.load("lists"):
             yield dict(x, who=x.get("who") or {k: "" for k, a in self.agencies.items() if a["status"] in x["status"]})
 
-    def other_name(self, key):
-        """(the entry that speaks for this seal, its other names). Two rulings that disagree both stay in view."""
-        if self.agencies[key].get("disputed"):
-            return key, [self.agencies[self.agencies[key]["disputed"]]["name"]]
-        first = self.same_seal.get(key, key)
-        return first, [self.agencies[k]["name"] for k, f in self.same_seal.items() if f == first]
-
-    def status(self, key):
-        """The ruling on an agency's seal. Two names for one seal can carry rulings that disagree."""
-        return "conflicting" if self.agencies[key].get("disputed") else self.agencies[key]["status"]
-
     def lists_of(self, key):
         """The lists an agency is on, and those it is not on. Lists differ in weight, so each is named."""
-        on, off, keys = [], [], [k for k in (key, self.agencies[key].get("disputed")) if k]
+        on, off = [], []
         for x in self.load("lists"):
             if "status" in x:
-                on += [x["short"]] if x["id"] != "unknown" and any(self.agencies[k]["status"] in x["status"] for k in keys) else []
+                on += [x["short"]] if x["id"] != "unknown" and self.agencies[key]["status"] in x["status"] else []
             else:
-                scope = next((x["who"][k] for k in keys if k in x["who"]), None)
+                scope = x["who"].get(key)
                 (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
         return {"on_lists": on, "not_on_lists": off}
 
@@ -263,8 +249,8 @@ class Catalog:
             base = code[:len(code) - len(end)] if code.endswith(end) else ""
             if end and len(base) < 2:
                 continue
-            real = {self.same_seal.get(r["id"], r["id"]) for r in self.load("real-seals") if r["letters"] == base}
-            said = {self.same_seal.get(k, k) for k, a in self.agencies.items() if any(
+            real = {r["id"] for r in self.load("real-seals") if r["letters"] == base}
+            said = {k for k, a in self.agencies.items() if any(
                 base in s.replace("-", "").replace(".", "") or base in s.upper().split() for s in [a["name"], *a["names"], a["card"].get("symbol", "")])}
             hits = [k for k in self.family(base) if k in real | said]
             if hits:
