@@ -11,11 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "claude-plugin/skills/is-it-kosher"
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / "tools/plugin"))
+sys.path[:0] = [str(ROOT / "tools/plugin"), str(SKILL / "scripts")]
 import appdata  # noqa: E402
+import kosher  # noqa: E402
+from kosherlib.catalog import Catalog  # noqa: E402
 
 RAW = appdata.load("agencies.json")
 MORE = json.loads((ROOT / "tools/plugin/list-additions.json").read_text("utf-8"))
+CAT = Catalog()
 AGAIN = appdata.repeats()       # a second entry of an agency: its marks stand with the first
 IDS = {ref: AGAIN.get(key, key) for ref, key, _ in appdata.rows()}
 SOURCES = ["COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher"]
@@ -107,18 +110,42 @@ class ByName(unittest.TestCase):
 
     def test_a_second_name_gets_the_same_answer(self):
         for words, name, head in (("Vaad Hakashrus of Kiryas Yoel", "KJK Kiryas Joel", "✅ Recommended"), ("KHC", "Friedlander", "✅ Recommended")):
-            first = next(a for a in self.ask("agency", words)["agencies"] if a.get("same_seal_as"))
+            first = next(a for a in self.ask("agency", words)["agencies"] if a.get("also_listed_as"))
             self.assertTrue(first["headline"].startswith(head) and name in first["headline"], first["headline"])
-            self.assertTrue(first["same_seal_as"])
         both = self.ask("agency", "Chug Chasam Sofer")["agencies"]
-        self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 2)
+        self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 1)
+
+    def test_every_repeat_is_found_under_its_agency(self):
+        """83 entries repeat another one. Each name leads to the one entry, which says that name too, with every list of both."""
+        names = {key: row.get("name") or row["symbol"] for _, key, row in appdata.rows()}
+        self.assertEqual(len(AGAIN), 83)
+        for key, first in AGAIN.items():
+            self.assertNotIn(key, CAT.agencies)
+            self.assertIn(names[key], CAT.agencies[first]["also"])
+            self.assertIn(first, kosher.asked(CAT, names[key]), names[key])
+
+    def test_unproven_repeats_stay_apart(self):
+        """Pairs the app joins though no page says so outright, and pairs that are two agencies: each keeps its own answer."""
+        names = {row.get("name") or row["symbol"]: key for _, key, row in appdata.rows()}
+        for pair in json.loads((ROOT / "tools/plugin/same-agency.json").read_text("utf-8"))["not_proven"]:
+            self.assertIn(names[pair[0]], CAT.agencies, pair)
+        for name in ("Yeshiva Kashrut (Sydney)", "Sydney Beth Din (kashrut)", "Mizrachi Kashrut", "Badatz Rabbinical Centre of Europe – EK",
+                     "Congregation Kesser Israel (Portland)", "KR (kR Kosher)", "Chabad Thessaloniki", "Rabbi Avraham Binyamin (Bombay)",
+                     "Rabbinat Hamburg", "SKA (Sephardi Kashrut Authority)"):
+            a = CAT.agencies[names[name]]
+            self.assertEqual((a["status"], a.get("also")), ("no-ruling", None), name)
+
+    def test_ches_k_is_a_name_of_two(self):
+        found = kosher.asked(CAT, "Ches-K")
+        self.assertIn("ches-kosher", found)
+        self.assertIn("ches-k", found)
 
     def test_another_agency_in_the_same_city_does_not_answer(self):
         """Two agencies of one city are two agencies: one's approval never covers the other."""
         for words in ("VKR", "Vaad of Lancaster", "Leizerowski", "Louisville Vaad Hakashrut", "Nova Scotia Kosher"):
             first = self.ask("agency", words)["agencies"][0]
             self.assertTrue(first["headline"].startswith("⚠️ Check needed"), first["headline"])
-            self.assertFalse(first.get("same_seal_as"), words)
+            self.assertFalse(first.get("also_listed_as"), words)
 
     def test_only_agencies_with_these_letters(self):
         for letters, right in (("KJK", "KJK Kiryas Joel"), ("SHK", "SHK"), ("OU", "Orthodox Union"), ("OUD", "Orthodox Union"), ("OK", "OK Kosher"), ("KC", "KC")):

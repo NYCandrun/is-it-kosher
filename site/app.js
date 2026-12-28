@@ -12205,6 +12205,9 @@ function settleSealOwner(d, r) {
   const read = ownerWords([word, d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
   /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
+  /* Russian wording is not compared below. A name found by it is asked about. */
+  if (!letters && !read.plain.trim() && /[\u0400-\u04ff]{3}/.test(String(d.sealPrintedText ?? d.printedAgencyText ?? '')))
+    return r.type === 'agency' || r.type === 'not' ? { ...r, type: 'picker' } : r;
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });

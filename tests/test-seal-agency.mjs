@@ -61,6 +61,8 @@ asks(seal('EKB', 'oval', 'KOSHER'), 'Vaad Hakashrus Belz USA');          // whos
 asks(seal('VH', 'other'), 'Ottawa Vaad Hakashrut');
 asks(seal('CK', 'oval'), 'Coordinated Kosher Supervision');
 
+const green = new Set(agencies.map(nameOf));
+
 // two entries that are one agency are one answer
 only(seal('', O, 'RABBI SOLOVEICHIK'), 'Organization of Orthodox Kashruth Supervision');
 only(seal('', O, 'CHABAD OF PUERTO RICO'), 'Caribbean Kosher');
@@ -115,6 +117,40 @@ asks(seal('1K', 'square'), 'EK', 'Maayan Chai');
 asks(seal('1K', 'other'), 'Rabbi Benjamin Weinbach - Plaza Torah Center', '1K');
 asks(seal('', O, 'MONSEY KOSHER'), 'Badatz of Kehilat Eitz Chaim of Monsey', 'Badatz Harav Sholom Rokeach');
 
+// a name or letters that found an entry still find it once the entry is joined to another
+{
+  const all = [...file.agencies, ...file.notOnCrcList];
+  for (const r of all.filter(r => r.sameSealAs)) {
+    const main = nameOf(all.find(m => !m.sameSealAs && [nameOf(m), m.agency].includes(r.sameSealAs)));
+    const [code] = /^[A-Z][A-Z0-9]{1,4}(?=[\s(]|$)/.exec(nameOf(r)) || [];
+    if (code && code !== 'CHES') { const got = ask(seal(code, 'oval')); ok(got.names.includes(main), `${code}, of ${nameOf(r)}, leads to ${main}, not ${got.names}`); }
+    const he = /[\u0590-\u05ff]/.test(nameOf(r)), got = ask(seal('', O, he ? '' : nameOf(r), he ? nameOf(r) : ''));
+    ok(got.type === 'unknown' ? !/[\u0400-\u04ff]/.test(nameOf(r)) : got.names.includes(main), `${nameOf(r)} leads to ${main}, not ${got.names}`);
+  }
+}
+
+// not one agency, or not proven to be: each has its own entry, and no ruling is passed on
+for (const [name, other] of [['Yeshiva Kashrut (Sydney)', 'Kosher Authority of Australia and NZ'], ['Sydney Beth Din (kashrut)', 'Kosher Authority of Australia and NZ'],
+  ['Mizrachi Kashrut', 'Kosher Australia Pty Inc - Melbourne Kosher'], ['Badatz Rabbinical Centre of Europe – EK', 'EK'], ['Congregation Kesser Israel (Portland)', 'Oregon Kosher'],
+  ['KR (kR Kosher)', 'KR'], ['KJ', 'KJ'], ['Chabad Thessaloniki', 'BK Kosher (Balkan Kosher)'], ['Rabbi Avraham Binyamin (Bombay)', 'Kosher Inspection Service'],
+  ['Rabbinat Hamburg', 'SHK'], ['SKA (Sephardi Kashrut Authority)', 'SKA'], ['Rabbi Mordechai Kaplinsky', 'Rabbi Benjamin Kaplinsky'], ["Vaad Ha'ir of Winnepeg", 'WK'],
+  ['Vaad Hoeir of Columbus', 'Buckeye Kosher'], ['Rabbi Asher Hachuel', 'SBD (Sephardic Bet Din)'], ['Vaad Harabonim Lemeshmeret Hakashruth', 'CupK (Cup-K)'],
+  ['Chabad Marbella', 'Rabbi Mendy Attal (Chabad Marbella)'], ['Департамент Кашрута г. Одесса', 'Chabad of Odesa']]) {
+  const own = notOnCrcList.filter(r => nameOf(r) === name);
+  ok(own.some(r => r.groupVerdict === 'unknown') && own.length === (name === other ? 2 : 1), `${name} has its own entry, with no ruling`);
+  ok([...agencies, ...notOnCrcList].some(r => nameOf(r) === other && !own.every(o => o === r)), `${other} has its own entry`);
+  if (name !== other) { const got = ask(seal('', O, name.replace(/\s*\(.*\)$/, ''))); ok(!green.has(got.names[0]) || got.type === 'picker', `${name} is not ${got.names}`); }
+}
+asks(seal('KJ', 'oval', 'RABBI BINYOMIN Y. EDERY KOSHER JAPAN', 'כשר'), 'KJ');
+asks(seal('KR', O), 'KR', 'KR (kR Kosher)', 'Chief Rabbinate of Russia');
+asks(seal('SKA', 'oval'), 'SKA', 'SKA (Sephardi Kashrut Authority)');
+is(seal('HK', 'circle-double-wall', 'UNDER THE SUPERVISION OF THE RABBINATE HAMBURG', 'בהשגחת הרב דב לוי ברזילי - ראב"ד דק"ק המבורג כשר', 'star'), 'Rabbinat Hamburg');
+
+// "Ches-K" is a name of two agencies; the seal with the rabbi's name is of one
+for (const w of ['CHES-K', 'CHES K']) asks(seal('', O, w), 'Ches Kosher', 'Chelkas Hakashrus of Zichron Yaakov');
+is(seal('', O, 'CHES KOSHER'), 'Ches Kosher');
+is(seal('', O, 'CHELKAS HAKASHRUS OF ZICHRON YAAKOV'), 'Chelkas Hakashrus of Zichron Yaakov');
+
 // one agency that fits, but is not certain, is shown as a question, never as "No match"
 function screen(s) {
   [page.seal] = processScanOut({ symbols: [s], sealCount: 1, labelText: '' }, { mode: 'read' }).symbols;
@@ -126,7 +162,6 @@ for (const [s, name] of [[seal('MSP', 'other'), 'MSP Kosher'], [seal('KVH', 'oth
 ok(/Is this your symbol\?/.test(screen(seal('MSP', 'other')).html), 'a single agency is a yes-or-no question');
 
 // a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
-const green = new Set(agencies.map(nameOf));
 for (const [k, w] of [['K', 'LA JOLLA KOSHER'], ['', 'GEORGIA KOSHER'], ['', 'RABBINICAL COUNCIL OF WISCONSIN'], ['K', 'VAAD HARABONIM OF PHILADELPHIA']]) {
   const got = ask(seal(k, O, w)); ok(got.type === 'unknown' || got.type === 'picker', `${w} is not ${got.names}`);
 }
