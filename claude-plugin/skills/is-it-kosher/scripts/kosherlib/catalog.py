@@ -41,7 +41,9 @@ def split_status(text):
         text = rx.sub(lambda m: found.append(m[0].strip()) or " ", text)
     words = text.split()
     if len(words) > 1:
-        keep = [w for i, w in enumerate(words) if not re.fullmatch("P|D|DP|D-P|M" + "|DE" * (i == len(words) - 1), w, re.I)]    # not "Beth Din de Lyon"
+        # "DE" is dairy equipment, but not in "Beth Din de Lyon".
+        last = lambda i: i == len(words) - 1 or norm(words[i + 1]) in PLAIN
+        keep = [w for i, w in enumerate(words) if not re.fullmatch("P|D|DP|D-P|M" + "|DE" * last(i), w, re.I)]
         if keep:
             found += [w.upper() for w in words if w not in keep]
             words = keep

@@ -4,6 +4,7 @@ import unicodedata
 
 from .catalog import HEBREW, MARKS, SHAPES, fold, norm, split_status
 
+
 def clean(raw):
     """One reading of one seal in a fixed shape. Anything unexpected becomes "not sure", never a guess."""
     raw = raw if isinstance(raw, dict) else {}
