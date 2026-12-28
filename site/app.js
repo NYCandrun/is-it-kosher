@@ -12124,10 +12124,10 @@ function settleSealOwner(d, r) {
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o);
   }
   /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
-  if (bare.size) {
+  if (bare.size || drawings.size) {
     const ches = /\bche[st]\b|ח|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/.test(marksText);
     if (ches || /\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision'))
-      bare.forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) bare.delete(o); });
+      [bare, drawings].forEach(l => [...l.keys()].forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) l.delete(o); }));
   }
 
   const named = [...new Set([...worded, ...best.keys()])];
