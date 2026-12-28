@@ -64,15 +64,20 @@ def identify(cat, r):
     if r["registered"]:
         return dict(out, sure=False, beside=[])
     named = [k for i, k in enumerate(real["named"]) if not cat.twins(k) & set(real["named"][:i])]
-    if len(named) == 1:                         # the wording of one real seal
+    telling = {t for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()}
+    rivals = [k for k in (cat.family(r["letters"]) if r["letters"] else cat.agencies)
+              if named and k != named[0] and k not in cat.twins(named[0]) and telling <= cat.words_of[k]]
+    exact = lambda k: len(telling & (cat.words_of[k] | {w for s in cat.seals if s["id"] == k for w in s["telling"]}))
+    rivals += [k for k in out["ids"] if named and k != named[0] and exact(k) >= exact(named[0]) and k not in cat.twins(named[0])]
+    if len(named) == 1 and not rivals and not (out["sure"] and out["ids"] != named):    # the wording of one real seal
         beside = [k for k in union(out["ids"], real["bare"], real["partly"]) if k != named[0] and k not in cat.twins(named[0])]
         return {"sure": True, "ids": named, "beside": beside, "spelled": out.get("spelled") and out["ids"] == named}
     if not out["sure"] and not named and len(real["bare"]) == 1 and real.get("sure") == real["bare"]:
         return {"sure": True, "ids": real["bare"], "beside": [k for k in union(out["ids"], real["partly"]) if k != real["bare"][0]]}
-    if out["sure"]:
+    if out["sure"] and named in ([], out["ids"]):
         return dict(out, beside=[k for k in union(real["bare"], real["partly"]) if k not in out["ids"]], bare=[
             k for k in real["bare"] if k not in out["ids"]])
-    return dict(out, ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 else []), beside=[])
+    return dict(out, sure=False, beside=[], ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 else []))
 
 
 def by_name(cat, r):

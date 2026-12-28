@@ -50,6 +50,7 @@ def near(a, b):
 
 # Outlines that look alike in print; the ones in DISTINCT are part of what the seal is.
 CLASS = {"double-circle": "circle", "square": "box"}
+PLAIN = {"kosher", "koser", "כשר"}      # printed around any seal
 DISTINCT = {"triangle", "star5", "star6", "heart", "map", "diamond", "scroll"}
 
 
@@ -105,17 +106,18 @@ class Catalog:
         shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
         out = {"named": [], "bare": [], "partly": []}
         for s in self.seals:
-            if r["letters"] != s["letters"] and (r["letters"] or not telling):
-                continue
             theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
-            if any(t not in theirs and t not in about and not any(near(t, w) for w in theirs) for t in telling):
+            if r["letters"] and r["letters"] != s["letters"] or not r["letters"] and not telling & (s["telling"] | about):
+                continue
+            strange = {t for t in said if t not in theirs and t not in PLAIN and not any(near(t, w) for w in theirs)}
+            if strange & telling - about:
                 continue                        # it names something this seal does not
             line, extra = outline(s), marks - set(s["marks"])
             same = shape == line or {shape, line} == {"none", "other"} and len(r["letters"]) != 1
             loose = same or "other" in (shape, line) or not {shape, line} & DISTINCT
             here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
-            full = any(s["words"][x] and len(here(x)) >= .6 * len(s["words"][x]) and set(here(x)) & s["telling"] for x in ("he", "en"))
-            if telling and full and loose and not extra:
+            full = any(s["words"][x] and len(here(x)) >= .75 * len(s["words"][x]) and set(here(x)) & s["telling"] for x in ("he", "en"))
+            if telling and full and loose and not extra and not strange and r["letters"] == s["letters"]:
                 kind = "named"
             elif not telling and not s["telling"] and same and marks == set(s["marks"]):
                 kind = "bare"
@@ -125,7 +127,7 @@ class Catalog:
                 continue
             if s["id"] not in out[kind]:
                 out[kind].append(s["id"])
-            if kind == "bare" and s.get("sure"):
+            if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
         return out
 

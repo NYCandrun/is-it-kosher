@@ -1,5 +1,8 @@
 """Seal readings through the app and the plugin. The plugin may be more careful than the app, never less.
 
+Agreeing with the app is not enough: a reading made from an agency's own name carries that agency as "truth", and every
+certain answer, the plugin's and the app's, is checked against it too.
+
     python3 tests/plugin/compare_seals.py [readings, default 9000] [seed]
 """
 import collections
@@ -49,14 +52,14 @@ def readings(n, seed=5):
     rows = [dict(a, names=[*a["names"], *a.get("loose", {})] or [a["name"]]) for a in CAT.agencies.values()]
     codes = list(CAT.lookalikes)
     text = lambda s: {"hebrew": s} if HEBREW.search(s) else {"name": s}
-    out = [read(shape=rnd.choice(["circle", "other"]), **text(s)) for a in rows for s in a["names"][:5]]
+    out = [dict(read(shape=rnd.choice(["circle", "other"]), **text(s)), truth=a["id"]) for a in rows for s in a["names"][:5]]
     letters_of = {}
     for code in codes:
         for b in CAT.family(code):
             letters_of.setdefault(b, []).append(code)
     for a in rows:                              # the right name around its own letters
         for code in letters_of.get(a["id"], [])[:2]:
-            out.append(read(code, rnd.choice(SHAPES[:7]), 0, (), **text(a["names"][0])))
+            out.append(dict(read(code, rnd.choice(SHAPES[:7]), 0, (), **text(a["names"][0])), truth=a["id"]))
     for r in out:
         if r["shape"] == "star":
             r["star_points"] = 5
@@ -70,6 +73,8 @@ def readings(n, seed=5):
             r.update(text(rnd.choice(FILLER)))
         elif how == 2:
             r.update(text(" ".join(said)))
+            if a["id"] in CAT.family(r["letters"]):
+                r["truth"] = a["id"]
         elif how == 3:                          # the name with one word missing
             said.pop(rnd.randrange(len(said)))
             r.update(text(" ".join(said)), letters="")
@@ -80,7 +85,7 @@ def readings(n, seed=5):
             said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
             r.update(text(" ".join(said)), letters="")
         elif how == 5:                          # the name with other wording around it
-            r.update(text(" ".join([rnd.choice(FILLER)] + said + [rnd.choice(FILLER)])), letters="")
+            r.update(text(" ".join([rnd.choice(FILLER)] + said + [rnd.choice(FILLER)])), letters="", truth=a["id"])
         elif how == 6:                          # two names on one seal
             b = rnd.choice(rows)
             r.update(text(" ".join(said + b["names"][0].split())), letters="")
@@ -93,7 +98,7 @@ def main():
     asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
     ids = {ref: key for ref, key, _ in appdata.rows()}
     app = harvest.ask([app_form(r) for r in asked])
-    tally, bad, other, lost = collections.Counter(), [], [], []
+    tally, bad, other, lost, wrong = collections.Counter(), [], [], [], {"plugin": [], "app": []}
     for r, theirs in zip(asked, app):
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
         cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
@@ -106,6 +111,11 @@ def main():
             other.append(line)
         if app_sure and cands[0][1] and mine["ids"] != [cands[0][0]]:
             lost.append(line)
+        if "truth" in r:
+            for who, said in (("plugin", mine["sure"] and mine["ids"][0]), ("app", app_sure and cands[0][0])):
+                tally["%s sure and %s" % (who, "right" if said == r["truth"] else "WRONG")] += bool(said)
+                if said and said != r["truth"]:
+                    wrong[who].append(line)
         what = "sure" if mine["sure"] else "choose" if mine["ids"] else "unknown"
         tally["plugin %s, app %s" % (what, theirs["type"] if theirs["type"] in ("picker", "unknown") else "sure")] += 1
     print(len(asked), "readings"), [print("  %5d  %s" % (n, k)) for k, n in tally.most_common()]
@@ -114,7 +124,8 @@ def main():
     print(len(lost), "where the app is sure of a recommended agency and the plugin asks or does not know it")
     out = Path(sys.argv[3]) if len(sys.argv) > 3 else None
     if out:
-        out.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in bad + ["---"] + other + ["---"] + lost), "utf-8")
+        out.write_text("\n".join(json.dumps(x, ensure_ascii=False)
+                                 for x in bad + ["---"] + other + ["--- plugin WRONG"] + wrong["plugin"] + ["--- app WRONG"] + wrong["app"] + ["---"] + lost), "utf-8")
     return 1 if bad else 0
 
 
