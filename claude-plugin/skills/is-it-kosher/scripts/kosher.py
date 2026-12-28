@@ -159,7 +159,7 @@ def drink(cat, a, files=LIQUOR):
 
 def plain(cat, a):
     data = cat.load("plain-foods")
-    hits = foods.plain(data["items"], a.words)
+    hits = [h for h in foods.plain(data["items"], a.words) if foods.is_about(h, a.words)]
     return {"items": [{k: h[k] for k in ("name", "category", "conditions", "sources") if h.get(k)} for h in hits[:6]],
             "sources": data["sources"], **({} if hits else {"note": "Not on the list of foods that usually need no symbol, so look "
                                            "for a reliable symbol on the package."})}

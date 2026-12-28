@@ -64,6 +64,13 @@ def plain(items, q):
     return [x[3] for x in scored]
 
 
+def is_about(item, q):
+    """Is this item the food that was asked about, and not one that only mentions it in its conditions?"""
+    own = norm(item["name"]) + " " + norm(item.get("keywords")) + " " + norm(item["category"])
+    return any(_hit(w, own) for w in norm(q).split(" ") if len(w) > 1 and w not in _PLAIN_SKIP | _QUALIFIERS) or bool(
+        set(norm(q).split(" ")) & _QUALIFIERS)
+
+
 # ---------- produce ----------
 
 def _singular(w):
