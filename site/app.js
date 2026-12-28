@@ -11992,7 +11992,7 @@ const OWNER_TELLING_LINES = new Set(['triangle', 'star5', 'star6', 'heart', 'map
 const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscroll\b/, ribbon: /\bribbons?\b/, globe: /\bglobe\b|\bcontinents?\b/,
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
   building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
-  'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b/ };
+  'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/ };
 /* A remark about a seal, or a place alone, is not an agency's name. */
 const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
 /* Words that are in many agencies' names tell none of them apart. */
@@ -12094,9 +12094,12 @@ function settleSealOwner(d, r) {
     })) worded.add(o.first);
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o.first);
   }
-  /* KOF-K's Hebrew letter is a kof; Ches Kosher's look-alike is a ches. */
-  if (!/\bche[st]\b|ח/.test(marksText) && (/\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision')))
-    bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });
+  /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
+  if (bare.size) {
+    const ches = /\bche[st]\b|ח|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/.test(marksText);
+    if (ches || /\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision'))
+      bare.forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) bare.delete(o); });
+  }
 
   const named = [...new Set([...worded, ...best.keys()])];
   if (!named.length) {
@@ -14112,7 +14115,7 @@ function classifySymbolRaw(d) {
   if (letters === 'K' && /rosette|ribbon/i.test(sealText)) name = 'Blue Ribbon Kosher';
   if (letters === 'K' && /globe|continents?|earth kosher/i.test(sealText)) name = 'Earth Kosher';
   if (letters === 'K' && !(Number(d.starPoints) >= 5 || shape.includes('star'))
-      && (/kof[- ]?k|trapezoid|offset flag|banner flag|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter shin/i.test(sealText)
+      && (/kof[- ]?k|trapezoid|offset flag|banner flag|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter (?:shin|k[ao]f)/i.test(sealText)
           || (/stylized box outline|rounded box outline|box outline/i.test(sealText)
               && /\bchometz\b|\bk\s*ometz\b/i.test(sealText)))) name = 'KOF-K';
   if (letters === 'K' && shape.includes('diamond')) {

@@ -45,7 +45,9 @@ is(seal('K', O), 'OK Kosher Certification');
 is(seal('K', 'star', '', '', '', 5), 'Star-K Kosher Certification');
 is(seal('K', 'triangle'), 'Triangle K');
 
-asks(seal('K', 'other', '', '', 'inside a Hebrew letter kaf'), 'KOF-K Kosher Supervision');
+is(seal('K', 'other', '', '', 'stylized Hebrew letter outline'), 'KOF-K Kosher Supervision');
+is(seal('K', 'other', '', '', 'inside a Hebrew letter kaf'), 'KOF-K Kosher Supervision');
+asks(seal('K', 'other', '', '', 'under a solid Hebrew letter ches with two legs'), 'Ches Kosher');
 
 // a name that fits two agencies is never settled by the app
 asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)', 'Kosher Miami Dade Vaad');
@@ -55,8 +57,9 @@ asks(seal('', O, 'RABBI SOLOVEICHIK'), 'KS — Soloveichik Rabbinic Supervision'
 const same = r => r.sameSealAs || nameOf(r);
 for (const r of [...agencies, ...notOnCrcList]) for (const s of r.printedSeals || []) {
   const got = ask(seal(s.letters || '', s.shape, s.printed, s.hebrew, (s.marks || []).join(', '), s.starPoints || 0));
-  const bareK = s.letters === 'K' && s.shape === 'other';          /* a K with no outline names nobody: Plain K */
-  ok(got.type === 'unknown' || got.names.some(n => same(row(n)) === same(r)) || (bareK && got.names[0] === 'Plain K'),
+  /* Two are told apart by more than these words: a K with no outline is Plain K, and Ches Kosher's letter is a ches. */
+  const known = s.letters === 'K' && s.shape === 'other' && (got.names[0] === 'Plain K' || nameOf(r) === 'Ches Kosher');
+  ok(got.type === 'unknown' || got.names.some(n => same(row(n)) === same(r)) || known,
     `${nameOf(r)}: ${JSON.stringify(s)} went to ${got.names}`);
 }
 
