@@ -12069,7 +12069,9 @@ function ownerLine(shape, points) {
 /* A Hebrew letter or two beside the K (ח, נ ב) are part of the drawing, not a word. */
 const ownerLone = t => { const he = String(t || '').replace(/[^\u05d0-\u05ea]/g, ''); return he && he.length < 3 ? ({ 'ח': 'ches', 'א': 'alef' }[he] || 'he-' + he) : ''; };
 /* A palm is a palm tree; and which Hebrew letter it is says more than that it is one. */
-const ownerMarks = m => { if (m.has('palm')) m.delete('tree'); if (m.has('alef')) m.delete('hebrew-letter-shape'); if (m.has('usa-map')) m.delete('map'); return m; };
+const ownerMarks = (m, letters) => { ['tower', 'house', 'roof'].forEach(b => { if (m.delete(b)) m.add('building'); });
+  if (!letters && (m.has('kaf') || m.has('he-כ'))) { m.delete('he-כ'); m.delete('hebrew-letter-shape'); m.add('kaf'); }
+  if (m.has('palm')) m.delete('tree'); if (m.has('alef')) m.delete('hebrew-letter-shape'); if (m.has('usa-map')) m.delete('map'); return m; };
 const ownerNear = (a, b) => a === b || (Math.min(a.length, b.length) >= (/[\u0590-\u05ff]/.test(a) ? 4 : 6) && edit1(a, b));
 let _sealOwners = null, _sealOwnersKey = '';
 function sealOwners() {
@@ -12077,7 +12079,7 @@ function sealOwners() {
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
     const o = { x, words: new Set(), every: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(), full: new Set(),
-      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', unproven: !!s.unproven, line: ownerLine(s.shape, s.starPoints), marks: ownerMarks(new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean))),
+      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', unproven: !!s.unproven, line: ownerLine(s.shape, s.starPoints), marks: ownerMarks(new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean)), s.letters),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
         if (own && (said.includes(' ') || /^.{2,}ko?sh?er/.test(said)) && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
@@ -12116,7 +12118,7 @@ function settleSealOwner(d, r) {
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
   const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
   if (letters === 'U' && /\b(two|double|overlapping|interlock\w+|joined) (\w+ )*u'?s?\b/.test(marksText)) letters = 'UU';
-  ownerMarks(marks);
+  ownerMarks(marks, letters);
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
   const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])));
@@ -12167,7 +12169,7 @@ function settleSealOwner(d, r) {
     const strange = [...read.all].filter(t => ![...s.all].some(w => ownerNear(w, t)));
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
     /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
-    if (letters.length > 1 && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
+    if ((letters.length > 1 || (letters && OWNER_TELLING_LINES.has(line))) && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
     if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); const n = own.filter(w => [...read.tells].some(t => ownerNear(w, t))).length; return n > 2 && n >= .75 * own.length; })) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
@@ -12190,6 +12192,8 @@ function settleSealOwner(d, r) {
     /* No letters and no wording, only a drawing, and not the one on this agency's seal. */
     if (o && !letters && !read.all.size && o.looks.length && !bare.has(o) && !drawings.has(o)) return 'no';
     if (o && letters && !worded.has(o) && bears(o) && o.looks.some(s => s.letters === letters) && o.looks.every(s => s.letters !== letters || s.unproven)) return 'ask';
+    /* Two letters or more, and every word read stands on this agency's own seal, which has more of them. */
+    if (o && letters.length > 1 && partly.has(o)) return 'yes';
     if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
     const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));

@@ -778,7 +778,7 @@
      "marks": [
       "ribbon"
      ],
-     "printed": "KOSHER DAIRY NON-CHOLOV YISROEL"
+     "printed": "NON"
     }
    ]
   },
@@ -17910,12 +17910,7 @@
    "agency": "Chabad of Manila, Manila, Philippines — local supervision listed by Kosher Compass",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher-compass.com/en/agencies/",
-   "sameSealAs": "Kosher East",
-   "sameSealProof": {
-    "reason": "Same rabbi and same address; Chabad of Manila sends people to Kosher East for certification.",
-    "url": "https://chabad.ph/manila/en/tourist-info/"
-   }
+   "sourceUrl": "https://kosher-compass.com/en/agencies/"
   },
   {
    "symbol": "Chabad of Nashville",
@@ -22831,12 +22826,7 @@
      "printed": "UOS SA KASHRUT",
      "hebrew": "בית דין צדק דק״ק קייפטאון והמדינה"
     }
-   ],
-   "sameSealAs": "Johannesburg Beis Din Union of Orthodox Syn SA",
-   "sameSealProof": {
-    "reason": "One hechsher, Kosher SA, with an office in each city and one diamond.",
-    "url": "https://www.koshersa.co.za/faq/"
-   }
+   ]
   },
   {
    "symbol": "Mehadrin Commission",
@@ -24130,7 +24120,7 @@
     {
      "letters": "KM",
      "shape": "hexagon",
-     "hebrew": "כשר למהדרין לכל ימות השנה כולל פסח בהשגחת הרב אוריאל נחמיה לפידות שליט״א רב דק״ק מנדוסה ארגנטינה"
+     "hebrew": "כשר למהדרין בהשגחת הרב אוריאל נחמיה לפידות שליט״א רב דק״ק מנדוסה ארגנטינה"
     }
    ]
   },
@@ -27579,8 +27569,7 @@
     {
      "letters": "",
      "shape": "box",
-     "printed": "KOSHER FOR PASSOVER RABBI D.I. SHEINKOPF",
-     "hebrew": "כשר לפסח"
+     "printed": "RABBI D.I. SHEINKOPF"
     }
    ]
   },
