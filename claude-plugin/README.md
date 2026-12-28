@@ -9,7 +9,7 @@ It also answers questions about kosher alcohol, Slurpee flavors, foods that usua
 **Claude Code**
 
 ```
-/plugin marketplace add NYCandrun/is-it-kosher@claude-plugin
+/plugin marketplace add NYCandrun/is-it-kosher
 /plugin install is-it-kosher@is-it-kosher
 ```
 
