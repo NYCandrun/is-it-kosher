@@ -36,7 +36,6 @@ function asks(s, ...names) { const r = ask(s); ok(r.type === 'picker' && names.e
 
 // the seal's words decide, not its letter
 is(seal('K', O, 'CARIBBEAN KOSHER'), 'Caribbean Kosher');
-is(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)');
 is(seal('', O, '', 'הרבנות ירושלים מהדרין'), 'Rabanut Yerushalayim Mehadrin');
 is(seal('', O, '', 'הרבנות ירושלים'), 'Rabbanut Jerusalem');
 
@@ -48,7 +47,8 @@ is(seal('K', 'triangle'), 'Triangle K');
 
 asks(seal('K', 'other', '', '', 'inside a Hebrew letter kaf'), 'KOF-K Kosher Supervision');
 
-// a name two agencies share is never settled by the app
+// a name that fits two agencies is never settled by the app
+asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)', 'Kosher Miami Dade Vaad');
 asks(seal('', O, 'RABBI SOLOVEICHIK'), 'KS — Soloveichik Rabbinic Supervision', 'Organization of Orthodox Kashruth Supervision');
 
 // no agency's real seal is given to another one

@@ -12060,6 +12060,7 @@ function settleSealOwner(d, r) {
   const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])))
     .map(o => o && o.first);
   const tile = o => o.x.name ? candAgency(o.x) : candNot(o.x);
+  const bears = o => o.codes.has(letters) || o.looks.some(s => s.letters === letters);
   const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 8), basis: 'seal-owner' });
 
   /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
@@ -12108,7 +12109,7 @@ function settleSealOwner(d, r) {
   }
   if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]))) {
     /* The very same name, or a longer one, can be another agency's: then the name alone cannot tell. */
-    const mine = best.get(said[0]), rivals = letters || worded.size === 1 || !mine ? []
+    const mine = best.get(said[0]), rivals = (letters && bears(said[0])) || worded.size === 1 || !mine ? []
       : [...best.values()].filter(h => h.o !== said[0] && h.own && (h.exact || !mine.exact) && h.n.length >= mine.n.length && [...mine.tells].every(t => h.tells.has(t)))
         .map(h => h.o);
     return rivals.length ? pick(cands, rivals.map(tile)) : r;
@@ -12120,7 +12121,7 @@ function settleSealOwner(d, r) {
   const it = named.length === 1 ? named[0] : null;
   if (!it || !cands.length) return sure && named.includes(said[0]) ? pick(cands, named.map(tile)) : pick(named.map(tile), cands);
 
-  const fits = !letters || /^K[PDM]?$/.test(letters) || it.codes.has(letters) || it.looks.some(s => s.letters === letters);
+  const fits = !letters || /^K[PDM]?$/.test(letters) || bears(it);
   const drawn = !OWNER_TELLING_LINES.has(line) || it.looks.some(s => s.line === line);
   /* The body named so far stays in view when the seal's words speak for it too, unless its real seal is known and is not this one. */
   const doubt = said.some((o, i) => o ? [...read.tells].some(t => o.words.has(t)) && !(worded.has(it) && o.looks.length)
