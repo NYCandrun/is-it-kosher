@@ -107,9 +107,12 @@ def main():
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
         cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
-        green = mine["sure"] and CAT.agencies[mine["ids"][0]]["status"] in ("recommended", "limited")
+        agency = CAT.agencies[mine["ids"][0]] if mine["sure"] else {}       # without a picture, only its full name will do
+        green = agency.get("status") in ("recommended", "limited") and bool(agency["pictures"] or mine.get("spelled"))
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
-        if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")):
+        # "כשר לפסח" is about the product: the app then also offers its separate "OU Kitniyot" entry, but it is OU's seal.
+        same = {c[0] for c in cands} - {"ou-kitniyot"} == {"orthodox-union"} == {*mine["ids"]}
+        if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")) and not same:
             bad.append(line)
         if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
             other.append(line)

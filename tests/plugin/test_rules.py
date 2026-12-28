@@ -51,6 +51,8 @@ def headline(out):
 OU = dict(letters="U", shape="circle")
 SEALS = {
     "circled U": (OU, "✅ Recommended — Orthodox Union"),
+    "circled U, kosher for Passover": (dict(letters="U", shape="circle", hebrew="כשר לפסח"), "✅ Recommended — Orthodox Union"),
+    "OU, kosher for Passover": (dict(letters="OU", shape="none", hebrew="כשר לפסח"), "✅ Recommended — Orthodox Union"),
     "circled K": (dict(letters="K", shape="circle"), "✅ Recommended — OK Kosher Certification"),
     "K in a five-point star": (dict(letters="K", shape="star", star_points=5), "✅ Recommended — Star-K Kosher Certification"),
     "K with flag blocks": (dict(letters="K", shape="none", marks=["flag-blocks"]), "✅ Recommended — KOF-K Kosher Supervision"),
@@ -61,7 +63,8 @@ SEALS = {
     "K in a star, points not counted": (dict(letters="K", shape="star", star_points=-1), "ask"),
     "MK": (dict(letters="MK", shape="circle"), "ask"),
     "KMD": (dict(letters="KMD", shape="none"), "ask"),
-    "KMD, Mexico Kosher": (dict(letters="KMD", shape="oval", name="MEXICO KOSHER"), "ask"),
+    "KMD, Mexico Kosher": (dict(letters="KMD", shape="oval", name="MEXICO KOSHER"),       # Miami's says KM or KDM
+                           "✅ Recommended — approved/recognized for import by the Chief Rabbinate of Israel (Aug 2026 list) (KMD)"),
     "bare Badatz": (dict(hebrew="בד״ץ"), "⚠️ Check needed"),
     "bare Chatam Sofer": (dict(hebrew="חתם סופר"), "ask"),
     "registered sign": (dict(letters="U", shape="circle", registered=True), "ask"),
