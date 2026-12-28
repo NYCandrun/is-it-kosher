@@ -273,6 +273,48 @@ class Known(unittest.TestCase):
             with self.subTest(product=product, **more):
                 self.assertNotIn("Usually", headline(ask(product=product, **{**need, **more})))
 
+    def test_what_the_food_is_decides_and_not_the_reading(self):
+        """A food marked "usually needs none" or "not food" by mistake gets no pass."""
+        said = lambda product, need, **more: headline(ask(product=product, needs_symbol=need, searched=True, **more))
+        for food in ("Raw pork chops", "Frozen shrimp", "Cheddar cheese", "Honey ham", "Sugar cookies", "Gelatin", "Potato chips",
+                     "Chocolate", "Macaroni and cheese", "Wine", "Coconut water"):
+            for need in ("usually-not", "not-food"):
+                self.assertEqual(said(food, need), "❌ No hechsher found on this photo", (food, need))
+        for food in ("Morton iodized salt", "Domino pure cane sugar", "Barilla spaghetti", "Long grain white rice"):
+            self.assertEqual(said(food, "usually-not"), "ℹ️ Usually no hechsher needed", food)
+        self.assertEqual(said("Barilla spaghetti", "usually-not", label="Enriched macaroni product"), "❌ No hechsher found on this photo")
+        self.assertTrue(said("Dish soap", "not-food").startswith("ℹ️ Not a food"))
+        self.assertTrue(said("Vitamin C gummies", "not-food").startswith("⚠️ Check needed — mouth/medicine"))
+        for food, more in (("Raw pork chops", False), ("Table salt", True)):
+            out = settle(seal(**OU), product=food, needs_symbol="usually-not")["answer"]
+            self.assertEqual("generally needs no hechsher" in out["say"], more, food)
+
+    def test_a_drink_is_what_its_label_says(self):
+        for product, label, none_needed in (
+                ("Vodka", "", True), ("Vodka", "Distilled from grapes", False), ("Vodka", "Made from grapes", False),
+                ("Vodka", "Contains: milk", False), ("Vodka", "100% neutral spirits distilled from grain", True),
+                ("Vodka", "Not made from grapes", True), ("Vodka", "With natural flavors", False), ("Vodka", "Gluten free. Contains no milk", True),
+                ("Scotch whisky", "Finished in sherry casks", False), ("Scotch whisky", "Aged in new oak barrels", True),
+                ("Bourbon", "Notes of vanilla and honey", True)):
+            for need in ("yes", "usually-not"):
+                got = headline(ask(product=product, label=label, needs_symbol=need, searched=True))
+                self.assertEqual(got == "ℹ️ Usually no hechsher needed", none_needed, (product, label, got))
+
+    def test_passover_and_milk_in_the_answer(self):
+        line = lambda s=OU, **more: settle(seal(**s), passover=True, **more)["answer"]
+        no = line(label="This is not a Kosher for Passover product")
+        self.assertEqual((no["headline"], no["passover"]), ("⚠️ Check needed — Orthodox Union", "label says NOT Kosher for Passover."))
+        for reading, yes in ((dict(OU, beside="P"), True), (dict(OU, status_words="Kosher for Pesach"), True), (OU, False),
+                             (dict(letters="K", shape="circle", beside="P"), True), (dict(OU, beside="Pareve"), False),
+                             (dict(letters="CRC", shape="triangle", beside="P"), False)):
+            self.assertEqual(line(reading)["passover"].startswith("Kosher for Passover wording read"), yes, reading)
+        one = seal(dict(OU), **dict(OU, beside="P"))        # only one of the two readings saw the P
+        self.assertTrue(settle(one, passover=True)["answer"]["passover"].startswith("not confirmed"))
+        milk = settle(seal(**OU, beside="Pareve"), label="Contains: Milk")["answer"]
+        self.assertEqual((milk["headline"], milk["say"]), ("⚠️ Check needed — Orthodox Union", "We identified the symbol. " + seals.MILK))
+        for label in ("Non-dairy", "May contain milk", "Contains: Coconut milk"):
+            self.assertEqual(headline(settle(seal(**OU, beside="Pareve"), label=label)), "✅ Recommended — Orthodox Union", label)
+
     def test_every_agency_answers_by_its_ruling(self):
         starts = {"recommended": "✅ Recommended", "not-recommended": "❌ Not recommended", "conflicting": "⚠️ Conflicting rulings",
                   "one-product": "⚠️ Check needed", "limited": "⚠️ Check needed", "no-ruling": "⚠️ Check needed"}

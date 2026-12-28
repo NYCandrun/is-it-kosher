@@ -6,7 +6,7 @@
 2. `say`, word for word.
    When it says "the one shown here", show the agency's picture under it: the first of `pictures` in `more`.
 3. `recommended_by`, if there is one, word for word: who recommends the symbol. When it says that an import list is the only approval, never leave that out, nor the sentence after it.
-4. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat, `P` Passover. Then `note`, if there is one.
+4. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat. `P` is Passover beside the OU, OK, STAR-K, KOF-K and COR seals; beside any other seal, do not say what it means. Then `note`, if there is one.
 5. `passover`, if there is one, after "Passover:".
 6. `source`, small. Or "Also on:" and `also_on`: a list the symbol is on that does not change the answer. It is never the reason for a "Not recommended".
 7. `close`.

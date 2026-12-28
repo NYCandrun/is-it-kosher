@@ -26,11 +26,11 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 **About the photo**
 
 - `quality`: `good`; `fair` when small parts of the seal are hard to read; `poor` when it is blurred, dark or under glare.
-- `product`, `product_type`: a few words of your own choice.
+- `product`: what the package calls it. `product_type`: the food itself in a few plain words, without the brand: `iodized salt`, `cheddar cheese`, `vodka`.
 - `view`: `package`, or `close-up` when the photo shows little more than one symbol.
 - `searched`: `true` once you have looked at every enlarged piece.
-- `label`: other wording that matters, as printed, in English and Hebrew: supervision lines, dairy, meat, pareve, Passover, mevushal, cholov Yisroel, pas Yisroel, where it was made. Leave out the marketing.
-- `needs_symbol`: `not-food` for things nobody eats. `usually-not` only for a plain, unflavored food of one ingredient, or raw pasta of flour and water, and only if the command `plain FOOD` lists it. Otherwise `yes`; `unknown` when unsure. Wine and grape products are always `yes`.
+- `label`: other wording that matters, as printed, in English and Hebrew: supervision lines, dairy, meat, pareve, Passover, mevushal, cholov Yisroel, pas Yisroel, where it was made. Always the whole "Contains" line, and any milk ingredient in the ingredient list (write `Ingredients: … whey …`). For a drink, also what it is made from, flavors, and the casks it was aged in. Copy a "not" together with what it belongs to. Leave out the marketing.
+- `needs_symbol`: `not-food` for things nobody eats. `usually-not` only for a plain, unflavored food of one ingredient, or raw pasta of flour and water, and only if the command `plain FOOD` lists it. Otherwise `yes`; `unknown` when unsure. Wine and grape products are always `yes`. The program checks this against its own list and the name of the food.
 - `passover`: `true` when the person asks about Passover.
 
 **About each seal**

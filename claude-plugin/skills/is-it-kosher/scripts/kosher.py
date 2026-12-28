@@ -18,6 +18,7 @@
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -58,14 +59,44 @@ def pictures_in(cat, out):
     return out
 
 
+# Words of a question that are no part of a name. The small ones count as such only at either end.
+ASKING = set("""is are does do can i trust eat reliable reliably good accepted acceptable recommended valid certified certification
+    certifier symbol symbols logo seal hechsher heksher hechser hashgacha mark sign stamp agency label what whats who which about tell me
+    pareve parve parev dairy meat האם סמל הסמל חותמת החותמת אמין מוכר מומלץ מה מי זה פרווה חלבי בשרי""".split())
+SMALL = set("a an the this that of in on by with for from and or it to של על את עם".split())
+KOSHER = set("kosher kasher koscher casher cacher כשר כשרה כשרות הכשר ההכשר הכשרות".split())
+
+
+def asked(cat, words):
+    """The agencies a question may mean, best first: an exact name, then what is left without the question words, then all the words."""
+    def look(q):
+        letters = q.replace(" ", "").upper()
+        exact = [k for k, x in cat.agencies.items() if q and any(norm(n) == q for n in x["names"])]
+        part = [k for k, x in cat.agencies.items() if len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in x["names"])]
+        return exact, [*exact, *cat.named(q), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
+
+    def without(q, drop):
+        left = [w for w in q.split() if w not in drop]
+        while left and left[0] in SMALL:
+            left.pop(0)
+        while left and left[-1] in SMALL:
+            left.pop()
+        return " ".join(left)
+
+    q = norm(words)
+    exact, full = look(q)
+    if exact:
+        return list(dict.fromkeys(full))
+    shape = re.sub(r"\b(?:circled? ([ku])|([ku]) (?:in )?(?:an? |the )?circled?)\b", lambda m: "circled " + (m[1] or m[2]), q)
+    shape = re.sub(r"\bk (?:in )?(?:an? |the )?triangle\b", "triangle k", shape)
+    name = without(shape, ASKING)
+    exact, found = look(name)                       # "is Earth Kosher reliable" asks for Earth Kosher, not for Earth
+    bare = [] if exact else look(without(name, KOSHER))[1]
+    return list(dict.fromkeys(bare + found + full))
+
+
 def agency(cat, a):
-    q = norm(a.words)
-    letters = q.replace(" ", "").upper()
-    exact = [x for x in cat.agencies.values() if q and any(norm(n) == q for n in x["names"])]
-    rest = [cat.agencies[k] for k in (cat.carriers(letters) if len(letters) <= 6 else [])]
-    named = [cat.agencies[k] for k in cat.named(a.words)]
-    part = [x for x in cat.agencies.values() if q and len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in x["names"])]
-    ids = list(dict.fromkeys(x["id"] for x in exact + named + rest + part))
+    ids = asked(cat, a.words)
     if not ids:
         ids = cat.resembling(a.words)
     ids = list(dict.fromkeys(e for k in ids for e in (cat.other_name(k)[0], cat.agencies[k].get("disputed")) if e))
@@ -109,11 +140,9 @@ def lists(cat, a):
     by_name = lambda keys: sorted(keys, key=lambda k: cat.agencies[k]["name"].lower())
     found, others = by_name(x["who"]), []
     if a.find:
-        wanted = [k for k, b in cat.agencies.items() if k in cat.named(a.find) or k in cat.carriers(norm(a.find).replace(" ", "").upper())
-                  or any((" " + norm(a.find)) in (" " + norm(n)) for n in [b["name"], *b["names"]])]
-        wanted = list(dict.fromkeys(cat.other_name(k)[0] for k in wanted))
+        wanted = list(dict.fromkeys(cat.other_name(k)[0] for k in asked(cat, a.find)))
         here = [k for k in wanted if k in x["who"] or cat.agencies[k].get("disputed") in x["who"]]
-        found, others = by_name(here), by_name(k for k in wanted if k not in here)
+        found, others = here, [k for k in wanted if k not in here]
     out = dict(about_it(x), **({"find": a.find} if a.find else {}))
     if len(found) > 250:
         return dict(out, note="Too many to show at once. Add --find with a name or letters.")
