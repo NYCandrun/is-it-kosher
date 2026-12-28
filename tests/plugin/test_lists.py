@@ -105,13 +105,19 @@ class ByName(unittest.TestCase):
         return json.loads(run.stdout)
 
     def test_a_second_name_gets_the_same_answer(self):
-        for words, name, head in (("Leizerowski", "Keystone-K Philadelphia", "✅ Recommended"), ("VKR", "Rochester", "✅ Recommended"),
-                                  ("Vaad of Lancaster", "Lancaster County Kosher", "✅ Recommended")):
-            first = self.ask("agency", words)["agencies"][0]
+        for words, name, head in (("Vaad Hakashrus of Kiryas Yoel", "KJK Kiryas Joel", "✅ Recommended"), ("KHC", "Friedlander", "✅ Recommended")):
+            first = next(a for a in self.ask("agency", words)["agencies"] if a.get("same_seal_as"))
             self.assertTrue(first["headline"].startswith(head) and name in first["headline"], first["headline"])
             self.assertTrue(first["same_seal_as"])
         both = self.ask("agency", "Chug Chasam Sofer")["agencies"]
         self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 2)
+
+    def test_another_agency_in_the_same_city_does_not_answer(self):
+        """Two agencies of one city are two agencies: one's approval never covers the other."""
+        for words in ("VKR", "Vaad of Lancaster", "Leizerowski", "Louisville Vaad Hakashrut", "Nova Scotia Kosher"):
+            first = self.ask("agency", words)["agencies"][0]
+            self.assertTrue(first["headline"].startswith("⚠️ Check needed"), first["headline"])
+            self.assertFalse(first.get("same_seal_as"), words)
 
     def test_only_agencies_with_these_letters(self):
         for letters, right in (("KJK", "KJK Kiryas Joel"), ("SHK", "SHK"), ("OU", "Orthodox Union"), ("OUD", "Orthodox Union"), ("OK", "OK Kosher"), ("KC", "KC")):
