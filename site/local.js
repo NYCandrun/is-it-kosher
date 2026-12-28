@@ -343,7 +343,7 @@
     if(state.agData||state.agTried){cb();return;}
     state.agTried=true;
     fetch('data/agencies.json').then(function(r){return r.json();})
-      .then(function(d){state.agData=d;cb();}).catch(function(){cb();});
+      .then(function(d){state.agData=window.joinDoubles?window.joinDoubles(d):d;cb();}).catch(function(){cb();});
   }
   function distLabel(r){
     if(r.distMi==null)return'';

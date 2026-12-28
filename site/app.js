@@ -7611,6 +7611,31 @@ function validNonHechsherPayload(d) {
   return Array.isArray(d) && d.length > 0 && d.every(n => isPlainObj(n) &&
     typeof n.symbol === 'string' && n.symbol.trim());
 }
+/* One agency entered twice (two lists, two spellings, an older seal) is one
+   agency. The second entry says so in sameSealAs, with the reason and the page
+   it was checked on in sameSealProof. Here its names, seals and list marks go
+   to the first entry and only that one is kept, so search, the galleries and a
+   scan all show the agency once, with every list it is on. */
+function joinDoubles(d) {
+  const all = [...d.agencies, ...d.notOnCrcList], gone = new Set();
+  const names = x => [x.name || x.symbol, ...(x.aliases || [])];
+  const lists = [['chiefRabbinateImport2026'], ['akoMember'], ['chiefRabbinateImport', 'chiefRabbinateImportNote', 'chiefRabbinateImportSource'],
+    ['torahIndexNote', 'torahIndexId', 'torahIndexImage', 'torahIndexCleanedImage', 'torahIndexCleanedNote'],
+    ['kosharotRecommended', 'kosharotList', 'kosharotScope', 'kosharotSourceUrl', 'kosharotNote', 'kosharotLimits']];
+  for (const x of all) {
+    const first = x.sameSealAs && all.find(y => !y.sameSealAs && [y.name || y.symbol, y.agency].includes(x.sameSealAs));
+    if (!first) continue;
+    gone.add(x);
+    first.aliases = [...new Set([...(first.aliases || []), ...names(x)])].filter(n => n !== (first.name || first.symbol));
+    if ((x.sealKeys || []).length) first.sealKeys = [...new Set([...(first.sealKeys || []), ...x.sealKeys])];
+    if ((x.printedSeals || []).length) first.printedSeals = [...(first.printedSeals || []), ...x.printedSeals];
+    lists.forEach(k => { if (first[k[0]] === undefined && x[k[0]] !== undefined) k.forEach(f => { if (x[f] !== undefined) first[f] = x[f]; }); });
+    const seals = [...new Set([first.symbolImage, ...(first.symbolImages || []), x.symbolImage, ...(x.symbolImages || [])].filter(Boolean))];
+    if (seals.length) first.symbolImage = seals[0];
+    if (seals.length > 1) first.symbolImages = seals;
+  }
+  return { ...d, agencies: d.agencies.filter(x => !gone.has(x)), notOnCrcList: d.notOnCrcList.filter(x => !gone.has(x)) };
+}
 let lastDataAttempt = 0;
 function loadData() {
   if (agenciesLoaded && answersLoaded && kofkPasLoaded) return Promise.resolve(true);
@@ -7628,6 +7653,7 @@ function loadData() {
       fetchWithTimeout('data/agencies.json', {}, 45000).then(r => { if (!r.ok) throw new Error('agencies ' + r.status); return r.json(); })
         .then(ag => {
           if (!validAgenciesPayload(ag)) throw new Error('agencies shape');
+          ag = joinDoubles(ag);
           AGENCIES = ag.agencies; AGENCY_META = isPlainObj(ag.meta) ? ag.meta : {};
           NOT_ON_LIST = ag.notOnCrcList; agenciesLoaded = true;
           loadDynamicCatalog().then(dynamic => {
@@ -12039,7 +12065,6 @@ function sealOwners() {
     add([x.agency && String(x.agency).split(/\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(/)[0]], false);   /* the body behind the seal */
     return o;
   });
-  owners.forEach(o => { o.first = o.x.sameSealAs ? owners.find(p => (p.x.name || p.x.symbol) === o.x.sameSealAs) || o : o; });
   owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
@@ -12057,15 +12082,14 @@ function settleSealOwner(d, r) {
   if (marks.has('usa-map')) marks.delete('map');
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
-  const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])))
-    .map(o => o && o.first);
+  const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])));
   const tile = o => o.x.name ? candAgency(o.x) : candNot(o.x);
   const bears = o => o.codes.has(letters) || o.looks.some(s => s.letters === letters);
   const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 8), basis: 'seal-owner' });
 
   /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
   let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.said.includes(n))
-    .map(([n, how]) => ({ o: o.first, n, own: how.own, tells: how.tells, exact: how.plain.some(p => read.plain.includes(p) || full.plain.includes(p)) })));
+    .map(([n, how]) => ({ o, n, own: how.own, tells: how.tells, exact: how.plain.some(p => read.plain.includes(p) || full.plain.includes(p)) })));
   hits = hits.filter(h => !hits.some(k => k.o !== h.o && k.n.length > h.n.length && k.n.includes(h.n)));
   const best = new Map();
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
@@ -12073,15 +12097,20 @@ function settleSealOwner(d, r) {
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
   /* Agencies whose real seal has this wording (one letter may be misread), or these letters and no wording. */
-  const worded = new Set(), partly = new Set(), bare = new Set(), hebrew = /[\u0590-\u05ff]/;
+  const worded = new Set(), partly = new Set(), bare = new Set(), drawings = new Map(), hebrew = /[\u0590-\u05ff]/;
   const most = theirs => { const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
     return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
   for (const o of owners) for (const s of o.looks) {
     if (s.letters !== letters) continue;
+    /* The same letters with the same thing drawn (a keystone, a lighthouse): the seal with the most in common. */
+    if (letters && !read.tells.size && (line === s.line || line === 'other' || s.line === 'other')) {
+      const both = [...marks].filter(m => s.marks.has(m)).length, fit = 4 * both - marks.size - s.marks.size + (line === s.line ? .5 : 0);
+      if (both && fit > .5) drawings.set(o, Math.max(fit, drawings.get(o) || 0));
+    }
     const same = line === s.line && marks.size === s.marks.size && [...marks].every(m => s.marks.has(m));
     if (!read.all.size) {
       /* A single letter with no outline and nothing around it is just that letter. */
-      if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o.first);
+      if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
       continue;
     }
     if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
@@ -12091,8 +12120,8 @@ function settleSealOwner(d, r) {
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
-    })) worded.add(o.first);
-    else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o.first);
+    })) worded.add(o);
+    else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o);
   }
   /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
   if (bare.size) {
@@ -12103,12 +12132,15 @@ function settleSealOwner(d, r) {
 
   const named = [...new Set([...worded, ...best.keys()])];
   if (!named.length) {
-    const others = [...bare].filter(o => !said.includes(o));
-    if (others.length) return sure && bare.has(said[0]) ? pick(cands, others.map(tile)) : pick(others.map(tile), cands);
+    const top = Math.max(...drawings.values()), alike = drawings.size ? [...drawings.keys()].filter(o => drawings.get(o) === top) : [...bare];
+    /* Two to four agencies print this very seal, as far as it was read: it is probably one of these. */
+    const few = alike.length > 1 && alike.length < 5 ? { oneOf: alike.map(tile) } : {};
+    if (alike.some(o => !said.includes(o))) return { ...(sure && alike.includes(said[0]) ? pick(cands, alike.map(tile)) : pick(alike.map(tile), cands)), ...few };
+    if (r.type === 'picker' && few.oneOf) return { ...r, cands: dedupeCands([...few.oneOf, ...cands]), ...few };
     /* All of it stands on another agency's longer seal: part of the wording may be missing here. */
     if (partly.size && partly.size <= 4 && !said.some(o => partly.has(o))) return pick([...partly].map(tile), cands);
     /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. "Not recommended" by the letter's outline alone yields to it. */
-    const hinted = sure && r.type === 'agency' ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))).map(o => o.first))].filter(o => !said.includes(o));
+    const hinted = sure && r.type === 'agency' ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))))].filter(o => !said.includes(o));
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
     return hinted.length && hinted.length <= 4 && !spoken ? pick(hinted.map(tile), cands) : r;
   }
@@ -12134,7 +12166,7 @@ function settleSealOwner(d, r) {
     : !/no ruling on record/.test((cands[i].entry || {}).agency || ''));
   const stray = [...read.tells].filter(t => !it.words.has(t));
   const others = worded.has(it) || stray.length < 2 ? []
-    : owners.filter(o => o.first === o && o !== it && stray.filter(t => o.words.has(t)).length >= 2).slice(0, 3);
+    : owners.filter(o => o !== it && stray.filter(t => o.words.has(t)).length >= 2).slice(0, 3);
   if (doubt || others.length || !fits || !drawn) return pick(tile(it), others.map(tile), cands);
   return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
 }
@@ -15740,7 +15772,7 @@ function buildScanResult(matches, symbolHits) {
   if (unsure) {
     const consistency = consistencyCard(), redFlags = redFlagCard();
     return { unsure, cands: decision.cands, badSymbolNote: false,
-             html: oneScanResponse(pickerHtml(decision.cands, { oneOf: decision.classified && decision.classified.length === 1 && decision.classified[0].type === 'picker' ? decision.classified[0].cands : [] }) + uploadedSymbolHtml({ wholeOnly: true })
+             html: oneScanResponse(pickerHtml(decision.cands, { oneOf: decision.classified && decision.classified.length === 1 && decision.classified[0].type === 'picker' ? decision.classified[0].oneOf || decision.classified[0].cands : [] }) + uploadedSymbolHtml({ wholeOnly: true })
                    + deepButtonHtml(decision) + step2PanelHtml(decision, false)
                    /* pickerHtml already carries tap/crop CTA — it was
                       duplicated here (two identical button sets). */
@@ -16238,7 +16270,7 @@ function probablyOneOf(cands) {
     if (!r) return [];
     if (!few.has(r)) few.set(r, c);
   }
-  return few.size === 2 || few.size === 3 ? [...few].map(([r, c]) => ({ r, c })) : [];
+  return few.size > 1 && few.size < 5 ? [...few].map(([r, c]) => ({ r, c })) : [];
 }
 function oneOfHtml({ r, c }, tile) {
   const o = pickerOutcome(c, r);
@@ -16349,7 +16381,7 @@ function pickerHtml(cands, opts) {
     ? ' If a symbol is close but not exact, tap “more versions” under it to see other versions of that same symbol.'
     : '';
   const _head = _few.length
-    ? '<h3>It’s probably one of these</h3><p class="plain-verdict">Here is the information for ' + (_few.length === 2 ? 'both' : 'all three') + '. Compare the pictures with your symbol.' + (cands.length ? ' If you can see which one matches yours exactly, tap its picture, then tap Submit.' : '') + _variantHint + '</p>'
+    ? '<h3>It’s probably one of these</h3><p class="plain-verdict">Here is the information for ' + ['both', 'all three', 'all four'][_few.length - 2] + '. Compare the pictures with your symbol.' + (cands.length ? ' If you can see which one matches yours exactly, tap its picture, then tap Submit.' : '') + _variantHint + '</p>'
     : _bodyCount === 1
     /* P5: a 1-body picker is a confirm prompt, not a choice among
        one (v234: its other versions may be collapsed below it).

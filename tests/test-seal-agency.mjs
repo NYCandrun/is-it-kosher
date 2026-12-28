@@ -6,7 +6,7 @@ import { processScanOut } from '../site/netlify/functions/verdict.mjs';
 let p = 0, f = 0;
 const ok = (c, m) => c ? p++ : (f++, console.log('FAIL', m));
 const site = new URL('../site/', import.meta.url);
-const { agencies, notOnCrcList } = JSON.parse(fs.readFileSync(new URL('data/agencies.json', site), 'utf8'));
+const file = JSON.parse(fs.readFileSync(new URL('data/agencies.json', site), 'utf8'));
 
 /* The app's own code, with a page that does nothing. */
 const nothing = () => new Proxy(function () {}, { set: () => true, apply: nothing, construct: nothing,
@@ -18,8 +18,8 @@ const page = { console, URL, URLSearchParams, setTimeout: () => 0, clearTimeout(
 page.window = page.self = page;
 vm.createContext(page);
 vm.runInContext(fs.readFileSync(new URL('app.js', site), 'utf8'), page);
-page.rows = { agencies, notOnCrcList };
-vm.runInContext('AGENCIES = rows.agencies; NOT_ON_LIST = rows.notOnCrcList;', page);
+page.rows = file;
+const { agencies, notOnCrcList } = vm.runInContext('rows = joinDoubles(rows); AGENCIES = rows.agencies; NOT_ON_LIST = rows.notOnCrcList; rows', page);
 
 const nameOf = r => r.name || r.symbol;
 const row = (name, alias) => [...agencies, ...notOnCrcList].find(r => nameOf(r) === name && (!alias || r.aliases.includes(alias))) || ok(false, 'no such agency: ' + name) || {};
@@ -54,12 +54,11 @@ asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroe
 asks(seal('', O, 'RABBI SOLOVEICHIK'), 'KS — Soloveichik Rabbinic Supervision', 'Organization of Orthodox Kashruth Supervision');
 
 // no agency's real seal is given to another one
-const same = r => r.sameSealAs || nameOf(r);
 for (const r of [...agencies, ...notOnCrcList]) for (const s of r.printedSeals || []) {
   const got = ask(seal(s.letters || '', s.shape, s.printed, s.hebrew, (s.marks || []).join(', '), s.starPoints || 0));
   /* Two are told apart by more than these words: a K with no outline is Plain K, and Ches Kosher's letter is a ches. */
   const known = s.letters === 'K' && s.shape === 'other' && (got.names[0] === 'Plain K' || nameOf(r) === 'Ches Kosher');
-  ok(got.type === 'unknown' || got.names.some(n => same(row(n)) === same(r)) || known,
+  ok(got.type === 'unknown' || got.names.includes(nameOf(r)) || known,
     `${nameOf(r)}: ${JSON.stringify(s)} went to ${got.names}`);
 }
 
