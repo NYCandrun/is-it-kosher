@@ -71,6 +71,12 @@ def is_about(item, q):
         set(norm(q).split(" ")) & _QUALIFIERS)
 
 
+def same_food(item, q):
+    """Is this item's name, without what it says in brackets, exactly what was asked?"""
+    bare = lambda s: [_stem(w) for w in norm(re.sub(r"\([^)]*\)", " ", s)).split(" ") if w not in _PLAIN_SKIP | _QUALIFIERS]
+    return bare(item["name"]) == bare(q)
+
+
 # ---------- produce ----------
 
 def _singular(w):
