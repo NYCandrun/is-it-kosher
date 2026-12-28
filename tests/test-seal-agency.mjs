@@ -54,6 +54,7 @@ asks(seal('K', 'other', '', '', 'under a solid Hebrew letter ches with two legs'
 asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)', 'Kosher Miami Dade Vaad');
 asks(seal('', O, 'OU KITNIYOT'), 'OU Kitniyot', 'Orthodox Union');
 asks(seal('K', 'other', '', '', 'hebrew letter shape'), 'KOF-K Kosher Supervision', 'Ches Kosher');
+asks(seal('K', 'other', '', '', 'stylized Hebrew letter shin'), 'KOF-K Kosher Supervision', 'Shin K');
 is(seal('', O, 'K-ALEPH'), 'K-Aleph');
 is(seal('', O, 'ALEPH KOSHER'), 'Aleph Kosher');
 asks(seal('EKB', 'oval', 'KOSHER'), 'Vaad Hakashrus Belz USA');          // whose letters these are is not proven
@@ -105,7 +106,7 @@ for (const c of places) for (const w of ['VAAD HAIR OF *', 'VAAD HARABONIM OF *'
     ok(got.type === 'unknown' || got.type === 'picker' || own, `${k || 'no letter'}, ${wording} is not ${got.names}`);
   }
 for (const [k, w] of [['', 'CHABAD OF MONSEY'], ['', 'BETH DIN OF FAR ROCKAWAY'], ['', 'VAAD HARABONIM OF MONSEY'], ['K', 'BROOKLYN'], ['K', 'JERUSALEM'], ['', 'RABBINATE OF ANTWERP'],
-  ['', 'MIAMI BEACH KOSHER'], ['K', 'MIAMI BEACH KOSHER'], ['', 'LONG BEACH KOSHER'], ['K', 'LONG BEACH KOSHER'], ['', 'CHARLESTON KOSHER'], ['K', 'CHARLESTON KOSHER']]) {
+  ['', 'MIAMI BEACH KOSHER'], ['K', 'MIAMI BEACH KOSHER'], ['', 'LONG BEACH KOSHER'], ['K', 'LONG BEACH KOSHER'], ['', 'CHARLESTON KOSHER'], ['K', 'CHARLESTON KOSHER'], ['', 'CENTRAL FLORIDA'], ['K', 'CENTRAL FLORIDA KOSHER'], ['', 'CHABAD OF BRITISH COLUMBIA'], ['', 'KIRYAS JOEL KEHILLAH KOSHER']]) {
   const got = ask(seal(k, O, w)); ok(!(got.names.length === 1 && green.has(got.names[0]) && got.type === 'agency'), `${w} is not ${got.names}`);
 }
 

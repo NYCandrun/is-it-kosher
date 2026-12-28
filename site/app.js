@@ -12164,7 +12164,7 @@ function settleSealOwner(d, r) {
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
     /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
     if (letters.length > 1 && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
-    if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); return own.length > 1 && most(own); })) worded.add(o); continue; }
+    if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); const n = own.filter(w => [...read.tells].some(t => ownerNear(w, t))).length; return n > 2 && n >= .75 * own.length; })) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
@@ -12173,7 +12173,7 @@ function settleSealOwner(d, r) {
   }
   /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
   if (bare.size || drawings.size || (letters === 'K' && marksText)) {
-    if (letters === 'K' && !read.all.size && /hebrew[ -]letter/.test(marksText) && !/outline|open|hollow|k[ao]f|che[st]|כ|ח/.test(marksText)) owners.filter(o => /^(KOF-K Kosher Supervision|Ches Kosher)$/.test(o.x.name)).forEach(o => { drawings.clear(); bare.add(o); });
+    if (letters === 'K' && !read.all.size && marks.size < 2 && /hebrew[ -]letter/.test(marksText) && !/outline|open|hollow|k[ao]f|che[st]|כ|ח/.test(marksText)) owners.filter(o => /^(KOF-K Kosher Supervision|Ches Kosher)$/.test(o.x.name)).forEach(o => { drawings.clear(); bare.add(o); });
     const ches = /\bche[st]\b|ח|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/.test(marksText);
     if (ches || /\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision'))
       [bare, drawings].forEach(l => [...l.keys()].forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) l.delete(o); }));
