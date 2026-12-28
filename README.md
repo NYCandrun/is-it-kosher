@@ -1,56 +1,99 @@
-# Is It Kosher? — v249 (review export, Dec 27, 2026)
+# Is It Kosher?
 
-Live: https://is-it-kosher.netlify.app — footer "Is It Kosher? app v249".
-This export is the exact live v249 `site/` tree (742 files), packaged for a
-reviewer to read and help improve. It has **not** been published to GitHub yet;
-see `SHARING-NOTES.md` for the private-vs-public decision.
+Tells you whose kosher symbol (hechsher) is on a package and what the published lists say about it. This repo holds two versions that share the same data:
 
-## What it does
-- Photo scan of a food package / hechsher: identifies the certification seal,
-  separates modifiers (pareve/dairy/meat, P/D/M, Passover, Hebrew wording),
-  and returns Recommended / Check needed / Not recommended with the cropped
-  uploaded symbol beside the database symbol. Uncertain reads go to a
-  symbols-only picker (no agency names before the tap).
-- Agency/symbol directory (~1,325 agency rows: 132 cRc-listed + ~1,193 others),
-  alcohol & Slurpee lists, no-hechsher-needed guidance, produce checking,
-  E-numbers, establishments/local-kosher search, barcode lookup (flagged off).
-- Goal: a reliable free public service, low running cost. Sole-user monitored
-  beta at present — accuracy is not yet proven for general release.
+- **The web app** (v249), live at https://is-it-kosher.netlify.app. It is an installable site that scans a photo of a package.
+- **The Claude plugin** (v0.2.3), which does the same inside Claude. The lists come with it, so it needs no API key and no website.
 
-## Architecture (no build step)
-Static PWA in `site/` + Netlify Functions in `site/netlify/functions/`:
-- `site/index.html`, `app.js` (~1 MB), `styles.css`, `sw.js`, `manifest.webmanifest`
-- Feature modules: `match.js` (seal resolution), `bulk.js`, `history.js`,
-  `share.js`, `alcohol.js`, `no-hechsher.js`, `produce.js`, `local.js`,
-  `establishments.js` (~3 MB data), `e-numbers.js`, barcode modules
-- `site/data/*.json` — agencies, answers, recommended lists, alcohol/Slurpee,
-  seal hashes, non-hechsher symbols, Kof-K Pas Yisroel companies
-- `site/symbols/` seal images (incl. `cleaned/`, `variants/`), `produce-img/`
-- Functions: `scan.mjs` (Gemini vision read, transcription-only),
-  `verdict.mjs` (server decision ceiling), `training.mjs` (consent-gated
-  training store), `seal-catalog.mjs` (auto-catalog), `barcode.mjs`
+In both, the AI reads the symbol, and code and the lists decide the answer. A symbol that cannot be settled comes back as "Check needed", never as a yes. Accuracy is still being proven, so for a final ruling, ask your rabbi.
 
-Safety rules a reviewer should know: the model only transcribes; code decides.
-Circled K = OK Kosher (only plain K is generic). Unknown seal = Check, never
-green. Agreement/crop gates guard greens. Fixes must be general, never fitted
-to one photo. Held-out test photos stay frozen.
+## What's in the repo
 
-## Run locally
-Static preview (scan function will not work without Netlify + keys):
-`cd site && python3 -m http.server 8000`
-Full local: `netlify dev` from `site/` with env vars from `.env.example`
-set in your own Netlify/AI Studio accounts. Never commit real keys.
+| Path | What it is |
+|---|---|
+| `site/` | The web app: static files, data, seal images and Netlify functions |
+| `claude-plugin/` | The Claude plugin: the skill, its lists and seal pictures, and a second-reader agent |
+| `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin from this repo |
+| `tools/plugin/` | Builds the plugin's data from the web app's, and packages it |
+| `tests/` | `test-v249.mjs` for the web app, `plugin/` for the plugin |
+| `docs/` | Design notes for the web app, from December 2026; some counts in them are out of date |
+| `is-it-kosher-skill-pack.zip` | An earlier pack of prompts and data for ChatGPT, Gemini and other assistants. `tools/plugin/` does not build it |
+| `SHARING-NOTES.md` | Where the data came from and what limits sharing it |
+
+## Claude plugin
+
+In Claude Code:
+
+```
+/plugin marketplace add NYCandrun/is-it-kosher
+/plugin install is-it-kosher@is-it-kosher
+```
+
+Then attach a photo and ask "Is this kosher symbol good?" It also answers questions about:
+
+- agencies, and which lists each one is on
+- kosher alcohol and Slurpee flavors
+- foods that usually need no symbol
+- checking produce for insects
+- E-numbers
+- the KOF-K Pas Yisroel list
+
+See [`claude-plugin/README.md`](claude-plugin/README.md) for claude.ai and the Claude apps, and for tips on photos.
+
+## Web app
+
+- **Photo scan:** finds the seals on a package, separates wording such as pareve, dairy, meat and Passover, and answers Recommended, Check needed or Not recommended. It shows your symbol beside the one on file. When it is unsure, it asks you to pick from pictures, without naming the agencies.
+- **Agency directory:** 132 agencies on the cRc list and 1,325 others.
+- **Other lists:** alcohol, Slurpee, foods that need no hechsher, produce checking, E-numbers, and about 4,900 kosher establishments.
+- **Barcode lookup:** built, but switched off.
+
+It is a static PWA with no build step:
+
+- `index.html`, `app.js`, `styles.css` and `sw.js` are the app itself. `match.js` works out whose seal it is, and the other `.js` files each hold one feature.
+- `data/*.json` holds the agencies, lists and earlier answers. `symbols/` and `produce-img/` hold the pictures.
+- `netlify/functions/` holds `scan.mjs` (reads the photo with Gemini), `verdict.mjs` (limits how sure an answer may be), `seal-catalog.mjs`, `training.mjs` (stores photos only with consent) and `barcode.mjs`.
+
+### Run it locally
+
+For a preview without photo scanning:
+
+```
+cd site && python3 -m http.server 8000
+```
+
+To include scanning, run `netlify dev` from `site/`, with the variables in `.env.example` set to your own keys. Never commit real keys.
+
+## Changing the data
+
+The web app's data is the source. The plugin's `data/` and `seals/` folders are generated from it, so do not edit them by hand. After a change in `site/`, rebuild the plugin as described in [`tools/plugin/README.md`](tools/plugin/README.md). That needs Python 3 with Pillow, Node, and Playwright.
+
+Rules for any change to how seals are read:
+
+- The model copies what is printed. Code decides.
+- An unknown seal is "Check needed", never Recommended.
+- A circled K is OK Kosher. Only a plain K is generic.
+- Fixes must be general, never fitted to one photo.
 
 ## Tests
-`node tests/test-v249.mjs` from the repo root (21 checks, v249-specific).
-Full unit suite (7,783 checks) and the 953-photo regression harness are not
-in this export — they depend on private photo batches; ask the owner.
 
-## Data & licensing — read before redistributing
-Code is the owner's to share. Bundled **data and images are third-party
-sourced** (cRc, Kosharot, TorahIndex, KosherWherever and other directories,
-agency seal images, Wikimedia produce photos with attribution in
-`site/produce-img/attribution.json`). Some sources declined or have not
-granted redistribution permission. Treat this repo as **private** unless the
-owner clears data licensing — see `SHARING-NOTES.md`. No license file is
-included on purpose; rights are reserved until the owner chooses one.
+Run these from the repo root:
+
+```
+node tests/test-v249.mjs                                      # web app
+for t in tests/plugin/test_*.py; do python3 "$t"; done        # plugin
+```
+
+These put the same questions to the plugin and the web app. They need Node, and the two seal checks also need Playwright:
+
+```
+python3 tests/plugin/compare_seals.py
+python3 tests/plugin/compare_drinks.py
+python3 tests/plugin/compare_foods.py
+python3 tests/plugin/real_seals.py --app
+```
+
+The web app's full unit suite and its photo regression tests are not here, because they depend on private photos.
+
+## Data and licensing
+
+There is no license file, so all rights are reserved. The data and images come from third parties, including cRc, Kosharot, TorahIndex, KosherWherever, the agencies themselves, and Wikimedia for the produce photos (credited in `site/produce-img/attribution.json`). Some of them declined or have not given permission to redistribute their material. Being able to see this repo does not give you the right to reuse it. Read [`SHARING-NOTES.md`](SHARING-NOTES.md) first.
