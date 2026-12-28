@@ -116,7 +116,8 @@ class Catalog:
             same = shape == line or {shape, line} == {"none", "other"} and len(r["letters"]) != 1
             loose = same or "other" in (shape, line) or not {shape, line} & DISTINCT
             here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
-            full = any(s["words"][x] and len(here(x)) >= .75 * len(s["words"][x]) and set(here(x)) & s["telling"] for x in ("he", "en"))
+            most = lambda some, all_: bool(all_) and len(some) >= .75 * len(all_)
+            full = any(most(here(x), s["words"][x]) and most(set(here(x)) & s["telling"], s["words"][x] & s["telling"]) for x in ("he", "en"))
             if telling and full and loose and not extra and not strange and r["letters"] == s["letters"]:
                 kind = "named"
             elif not telling and not s["telling"] and same and marks == set(s["marks"]):

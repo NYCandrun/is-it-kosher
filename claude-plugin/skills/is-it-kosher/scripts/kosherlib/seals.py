@@ -113,7 +113,7 @@ def by_name(cat, r):
         telling = [t for t in cat.telling(norm(wording)) if not t.isdigit() and t not in ("laitier", "lacteo")]
         stray = [t for t in telling if len(t) >= 3 and t != fold(r["letters"].lower())
                  and not all(t in cat.words_of[b] for b in lettered)]
-        odd = r["shape"] in ("triangle", "star") and telling and len(r["letters"]) > 1
+        odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
         out.update(sure=sure and not stray and not odd, ids=lettered)
     else:
         out.update(ids=cat.resembling(wording))

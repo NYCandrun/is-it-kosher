@@ -76,9 +76,10 @@ def main():
             procs.append(subprocess.Popen(["node", str(HERE / "drinks_app.mjs"), "%s/q%d" % (tmp, i), "%s/a%d" % (tmp, i)]))
         if any([p.wait() for p in procs]):
             raise SystemExit("the app's matcher failed")
-        app = [None] * len(qs)
+        app = [None] * len(qs)      # its "have not expired in the app" is our "have not expired"
         for i in range(3):
-            app[i::3] = [json.loads(x) for x in Path(tmp, "a%d" % i).read_text("utf-8").splitlines()]
+            app[i::3] = [json.loads(x.replace("have not expired in the app", "have not expired"))
+                            for x in Path(tmp, "a%d" % i).read_text("utf-8").splitlines()]
     with ProcessPoolExecutor(4) as pool:
         mine = list(pool.map(ours, qs, chunksize=200))
     bad = [(q, a, m) for q, a, m in zip(qs, app, mine) if a != m]
