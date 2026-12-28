@@ -7626,7 +7626,9 @@ function joinDoubles(d) {
     const first = x.sameSealAs && all.find(y => !y.sameSealAs && [y.name || y.symbol, y.agency].includes(x.sameSealAs));
     if (!first) continue;
     gone.add(x);
-    first.aliases = [...new Set([...(first.aliases || []), ...names(x)])].filter(n => n !== (first.name || first.symbol));
+    /* A cRc agency's card is titled with its first alias: with none, that stays its own name. */
+    const own = first.name && !(first.aliases || []).length ? [first.name] : first.aliases || [];
+    first.aliases = [...new Set([...own, ...names(x).filter(n => n !== (first.name || first.symbol))])];
     if ((x.sealKeys || []).length) first.sealKeys = [...new Set([...(first.sealKeys || []), ...x.sealKeys])];
     if ((x.printedSeals || []).length) first.printedSeals = [...(first.printedSeals || []), ...x.printedSeals];
     /* One entry approved and the other not recommended: the rulings disagree, and the seal says so. */
@@ -12027,6 +12029,9 @@ const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscrol
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
   building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
   'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/ };
+/* Anything else drawn on a seal (a lighthouse, a keystone, a peach) is known by the plain word for it in printedSeals. */
+/* Words for a certifying body. OU, OK and Triangle K print none of them. */
+const OWNER_BODY = /^(va ?ad|badat?z|kashru[st]h?|kashrut|committee|council|commission|congregation|kehill?ah?|kahal|rabb\w+|beth|din|supervis\w+|ה?ועד|ל?ועד|בד צ|בדצ|ה?כשרות|ה?רבנות|קהל|קהילת|בית|דין)$/;
 /* A remark about a seal, or a place alone, is not an agency's name. */
 const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
 /* Words that are in many agencies' names tell none of them apart. */
@@ -12073,6 +12078,8 @@ function sealOwners() {
     add([x.agency && String(x.agency).split(/\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(/)[0]], false);   /* the body behind the seal */
     return o;
   });
+  owners.drawn = [...new Set(owners.flatMap(o => o.looks.flatMap(s => [...s.marks])))].filter(m => !OWNER_MARKS[m])
+    .map(m => [m, new RegExp('\\b' + m.replace(/[^a-z0-9]+/g, '[ -]') + '(e?s)?\\b')]);
   owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
@@ -12087,6 +12094,7 @@ function settleSealOwner(d, r) {
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (letters.length > 6) letters = '';                             /* a word, not a monogram */
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
+  owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText)) marks.add(m); });
   if (marks.has('usa-map')) marks.delete('map');
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
@@ -12148,9 +12156,14 @@ function settleSealOwner(d, r) {
     /* All of it stands on another agency's longer seal: part of the wording may be missing here. */
     if (partly.size && partly.size <= 4 && !said.some(o => partly.has(o))) return pick([...partly].map(tile), cands);
     /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. "Not recommended" by the letter's outline alone yields to it. */
-    const hinted = sure && r.type === 'agency' ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))))].filter(o => !said.includes(o));
+    /* A seal that prints no words, like OU, OK or Triangle K, does not carry another body's name or say KASHRUTH COMMITTEE. */
+    const wordless = sure && letters.length < 2 && said[0] && said[0].looks.length > 0 && said[0].looks.every(s => !s.all.size);
+    const code = String(d.sealPrintedText ?? d.printedAgencyText ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+    const hinted = sure && r.type === 'agency' && !wordless ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))
+      || (wordless && code.length > 2 && code.length < 7 && o.codes.has(code))))].filter(o => !said.includes(o));
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
-    return hinted.length && hinted.length <= 4 && !spoken ? pick(hinted.map(tile), cands) : r;
+    if (hinted.length && hinted.length <= 4 && !spoken) return pick(hinted.map(tile), cands);
+    return wordless && read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && !said[0].words.has(ownerFold(t))) ? pick(cands) : r;
   }
   const whole = o => best.has(o) && [read.said, full.said].includes(best.get(o).n);   /* its name is all that is printed */
   if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]) || whole(said[0]))) {
