@@ -84,12 +84,13 @@ node tests/test-seal-agency.mjs                               # web app: each se
 for t in tests/plugin/test_*.py; do python3 "$t"; done        # plugin
 ```
 
-These put the same questions to the plugin and the web app. They need Node, and the two seal checks also need Playwright:
+These put the same questions to the plugin and the web app. They need Node, and the seal and label checks also need Playwright:
 
 ```
 python3 tests/plugin/compare_seals.py
 python3 tests/plugin/compare_drinks.py
 python3 tests/plugin/compare_foods.py
+python3 tests/plugin/compare_labels.py
 python3 tests/plugin/real_seals.py --app
 ```
 

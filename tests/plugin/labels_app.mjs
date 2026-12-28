@@ -27,7 +27,8 @@ try {
     await ensureData();
     const text = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content.textContent; };
     return rows.map(r => {
-      const seal = { name: 'Orthodox Union', letters: 'U', shape: 'circle', adjacentText: r.beside };
+      const seal = { name: 'Orthodox Union', letters: 'U', shape: 'circle', adjacentText: r.beside,
+        _agreement: 'second' in r ? 'single' : 'agree' };
       Object.assign(window, { _labelText: r.label, _ingredients: '', _detectedSymbols: [seal],
         _productInfo: { product: 'Cookies', productType: 'cookies' }, _passoverMode: true });
       const line = text(passoverLineHtml());

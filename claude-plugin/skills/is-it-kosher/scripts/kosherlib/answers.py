@@ -17,9 +17,11 @@ _SEAL_WORDING = re.compile(
     r"\bkosher\b|כשר", re.I)
 _ADDED = re.compile(r"\b(enriched|fortified|flavou?red|seasoned|with added)\b", re.I)
 _NOT_SAID = re.compile(r"\b(?:no|not|non|never|without|free of|may contain|(?:notes?|hints?|aromas?) of)\b[^.;·\n]*", re.I)
-_NO_KITNIYOT = re.compile(r"\b(?:no|non|without|free of|not contain)[ -](?:added )?kitniyot|kitniyot[- ]free|(?:ללא|בלי|אין|לא מכיל)\s+(?:חשש\s+|בו\s+|בה\s+)?קטניות", re.I)
-MOUTH = ("This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
-         "Ask a rabbi (especially for Pesach) before relying on it without certification.")
+NOT_EXEMPT = {
+    "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
+             "Ask a rabbi (especially for Pesach) before relying on it without certification.",
+    "unconfirmed": "This could not be confirmed as a non-food product from the photo, so it is not treated as exempt from needing a "
+                   "hechsher. Check the symbol, or ask a rabbi."}
 
 
 def words_for(cat, key, status, picked=False):
@@ -40,17 +42,17 @@ def words_for(cat, key, status, picked=False):
 
 
 def needed(cat, given, product, kind, label):
-    """(yes, usually-not, not-food or mouth, the kind of drink). What the reading claims must be true of the food named."""
+    """(yes, usually-not, not-food, mouth or unconfirmed, the kind of drink). What the reading claims must be true of the food named."""
     said, text = str(given.get("needs_symbol") or ""), product + " " + kind
     items = cat.load("plain-foods")["items"]
     if said == "not-food":
-        return {"non-food": "not-food", "mouth": "mouth"}.get(foods.not_food(items, text), "yes"), None
+        return {"non-food": "not-food", "mouth": "mouth"}.get(foods.not_food(items, text), "unconfirmed"), None
     drink = drinks.requirement({"text": text}) if text.strip() else None
     if drink and drink["requirement"] == "generally-not-required":      # the label can say grapes, milk, flavors or a sherry cask
         drink = drinks.requirement({"text": text + " " + _NOT_SAID.sub(" ", label)}) or dict(drink, requirement="required")
     if drink:
         return "usually-not" if drink["requirement"] == "generally-not-required" else "yes", drink
-    plain = said == "usually-not" and foods.is_plain(items, product, kind) and not _ADDED.search(label)
+    plain = said == "usually-not" and foods.is_plain(items, product, kind, cat.load("produce")["items"]) and not _ADDED.search(label)
     return "usually-not" if plain else "yes", None
 
 
@@ -60,7 +62,7 @@ def passover_line(text, seal_known, letter=False):
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", _NO_KITNIYOT.sub(" ", text), re.I)
+            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", seals.NO_KITNIYOT.sub(" ", " ".join(text.split())), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
@@ -135,8 +137,9 @@ def package(cat, given):
         elif source:
             out["source"] = source
         if passover:
-            out["passover"] = passover_line(wording, bool(named), any(
-                r["state"] in ("found", "picked") and seals.passover_letter(r["id"], s) for r, s in zip(results, found)))
+            out["passover"] = passover_line(wording, bool(named or maybe), any(
+                r["state"] in ("found", "picked") and (seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union"
+                                                       and re.search(r"\bO\.?U\.?-P\b", label, re.I)) for r, s in zip(results, found)))
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -230,8 +233,8 @@ def package(cat, given):
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"]), read=read)
     if results:
         return answer("⚠️ Check needed", say["check-unreadable"])
-    if need == "mouth":
-        return answer("⚠️ Check needed — mouth/medicine product", MOUTH)
+    if need in NOT_EXEMPT:
+        return answer("⚠️ Check needed", NOT_EXEMPT[need])
     if given.get("view") == "close-up":
         return answer("⚠️ Check needed — symbol could not be read", say["check-closeup-zero"])
     return answer("❌ No hechsher found on this photo", say["no-symbol-found"])

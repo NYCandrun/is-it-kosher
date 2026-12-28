@@ -278,13 +278,14 @@ class Known(unittest.TestCase):
         said = lambda product, need, **more: headline(ask(product=product, needs_symbol=need, searched=True, **more))
         for food in ("Raw pork chops", "Frozen shrimp", "Cheddar cheese", "Honey ham", "Sugar cookies", "Gelatin", "Potato chips",
                      "Chocolate", "Macaroni and cheese", "Wine", "Coconut water"):
-            for need in ("usually-not", "not-food"):
-                self.assertEqual(said(food, need), "❌ No hechsher found on this photo", (food, need))
+            self.assertEqual(said(food, "usually-not"), "❌ No hechsher found on this photo", food)
+            self.assertEqual(said(food, "not-food"), "⚠️ Check needed", food)
         for food in ("Morton iodized salt", "Domino pure cane sugar", "Barilla spaghetti", "Long grain white rice"):
             self.assertEqual(said(food, "usually-not"), "ℹ️ Usually no hechsher needed", food)
         self.assertEqual(said("Barilla spaghetti", "usually-not", label="Enriched macaroni product"), "❌ No hechsher found on this photo")
         self.assertTrue(said("Dish soap", "not-food").startswith("ℹ️ Not a food"))
-        self.assertTrue(said("Vitamin C gummies", "not-food").startswith("⚠️ Check needed — mouth/medicine"))
+        out = ask(product="Vitamin C gummies", needs_symbol="not-food", searched=True)["answer"]
+        self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.NOT_EXEMPT["mouth"]))
         for food, more in (("Raw pork chops", False), ("Table salt", True)):
             out = settle(seal(**OU), product=food, needs_symbol="usually-not")["answer"]
             self.assertEqual("generally needs no hechsher" in out["say"], more, food)

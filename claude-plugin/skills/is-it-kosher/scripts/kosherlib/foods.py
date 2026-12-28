@@ -239,7 +239,9 @@ def is_plain(items, product, kind="", produce_items=()):
         return not _FRESH_ONLY.search(rest) and not (_NUTS.search(rest) and "pumpkin" in names)
     if "pasta" in names and _PASTA.search(" | ".join(texts)):
         return False
-    if re.search(r"\b(honey|sugar|salt|molasses)\b|\bin\s*$", rests[0]):  # honey oats, olives in water
+    second = _match_plain(items, rests[0])[0]
+    if re.search(r"\bin\s*$", rests[0]) or found[0] and second and second is not found[0] and re.search(
+            r"honey|sugar|salt|molasses", (found[0]["name"] + second["name"]).lower()):  # olives in water, honey oats
         return False
     return not _ADDED.search(rest) and ("nuts" in names or not _NUTS.search(rest))
 

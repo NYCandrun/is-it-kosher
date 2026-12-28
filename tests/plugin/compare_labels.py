@@ -15,7 +15,8 @@ FIELDS = ("passover", "pareve_conflict")
 
 
 def answer(row, passover):
-    circled_u = seal(letters="U", shape="circle", beside=row["beside"])
+    read = dict(letters="U", shape="circle", beside=row["beside"])
+    circled_u = seal(dict(read, beside=row.get("second", row["beside"])), **read)
     return settle(circled_u, product="Cookies", product_type="cookies", label=row["label"], passover=passover)
 
 

@@ -151,5 +151,10 @@
   {"label": "פרווה. ללא חלב", "beside": "", "passover": "unknown", "pareve_conflict": false},
   {"label": "פרווה. עלול להכיל עקבות חלב", "beside": "", "passover": "unknown", "pareve_conflict": false},
   {"label": "פרווה. מכיל חלב קוקוס", "beside": "", "passover": "unknown", "pareve_conflict": false},
-  {"label": "פרווה. מכיל: חיטה, סויה", "beside": "", "passover": "unknown", "pareve_conflict": false}
+  {"label": "פרווה. מכיל: חיטה, סויה", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "", "beside": "P", "second": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Pareve. Contains dairy allergens", "beside": "", "passover": "unknown", "pareve_conflict": true},
+  {"label": "Ingredients: flour, natural flavor (contains milk), salt", "beside": "Pareve", "passover": "unknown", "pareve_conflict": true},
+  {"label": "Good for all year round but not for Passover", "beside": "", "passover": "no", "pareve_conflict": false},
+  {"label": "Pareve. Made on dairy equipment", "beside": "", "passover": "unknown", "pareve_conflict": false}
 ]

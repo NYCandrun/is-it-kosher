@@ -1978,12 +1978,11 @@ const P_IS_PASSOVER = ['Orthodox Union', 'OK Kosher Certification', 'Star-K Kosh
 function pMeansPassover(d, lt) {
   const toks = designationTokens(d);
   const beside = toks.has('P') || toks.has('D-P');
-  if (d._designationConflict || d.needsPicker || d._agreement === 'disagree'
-      || (d._serverDecision && d._serverDecision.recommendationStatus !== 'eligible-recommended')) return false;
+  if (d._designationConflict) return false;
   try {
     const r = classifySymbol(d), c = r.cands || [];
     return r.type === 'agency' && c.length === 1 && !c[0].verdictOverride
-      && P_IS_PASSOVER.includes(c[0].name)
+      && P_IS_PASSOVER.includes(c[0].name) && greenGate126(d).allowed
       && (beside || (c[0].name === 'Orthodox Union' && /\bou-p\b/.test(lt)));
   } catch (e) { return false; }
 }
