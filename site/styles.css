@@ -1463,3 +1463,12 @@ details.modeb-next summary{font-weight:750;cursor:pointer;padding:4px 0}
 .share-sheet h3{margin:0 0 10px}
 .share-sheet-opt{display:block;width:100%;text-align:left;padding:14px 12px;margin:6px 0;border:2px solid var(--green,#1a5c3a);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .share-sheet-cancel{border-color:#999;font-weight:400}
+/* A seal that is probably one of two agencies: each with its picture, answer and information. */
+.one-of{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.one-of-head{display:flex;gap:14px;align-items:flex-start}
+.one-of-head .picker-cell,.one-of-head>.hint{flex:0 0 104px;width:104px}
+.one-of-head>div:last-child{min-width:0;flex:1}
+.one-of-head p{margin:0 0 6px}
+.one-of-verdict{font-weight:750;font-size:1.05rem}
+.one-of .agency-info .result-head>:first-child:not(:last-child){display:none}
+.one-of .agency-info{border:0;box-shadow:none;padding:0;margin:10px 0 0}

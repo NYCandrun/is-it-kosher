@@ -7147,7 +7147,7 @@ async function handlePhotoInner(file, opts) {
     $('#ocrResults').innerHTML = built.html;
     setTimeout(()=>{const v=document.querySelector('#ocrResults .scan-response')||document.querySelector(built.unsure?'.picker-card':'.verdict'); if(v) v.scrollIntoView({behavior:'auto',block:'start'});},0);
     await recordHistory({ kind: 'package', file: workFile, responseHtml: built.html,
-      summary: built.unsure ? 'Which symbol matches yours?' : undefined, guardSeq: seq,
+      summary: built.unsure ? (/It’s probably one of these/.test(built.html) ? 'It’s probably one of these' : 'Which symbol matches yours?') : undefined, guardSeq: seq,
       historyId: opts && opts.historyId, recheck: !!(opts && opts.recheck) });
     storeIdCache(); storeExactCache();
   } catch (e) {
@@ -15740,7 +15740,7 @@ function buildScanResult(matches, symbolHits) {
   if (unsure) {
     const consistency = consistencyCard(), redFlags = redFlagCard();
     return { unsure, cands: decision.cands, badSymbolNote: false,
-             html: oneScanResponse(pickerHtml(decision.cands) + uploadedSymbolHtml({ wholeOnly: true })
+             html: oneScanResponse(pickerHtml(decision.cands, { oneSeal: decision.classified && decision.classified.length === 1 }) + uploadedSymbolHtml({ wholeOnly: true })
                    + deepButtonHtml(decision) + step2PanelHtml(decision, false)
                    /* pickerHtml already carries tap/crop CTA — it was
                       duplicated here (two identical button sets). */
@@ -16228,7 +16228,24 @@ window.togglePickerVariants = function (btn) {
     window._pickerTelemetry.variantExpansions =
       (window._pickerTelemetry.variantExpansions || 0) + 1;
 };
-function pickerHtml(cands) {
+/* One seal that could be either of two agencies (or three): both are named,
+   each with its own answer and information, instead of pictures alone. */
+function probablyOneOf(cands) {
+  const few = new Map();
+  for (const c of cands.flatMap(c => [c, ...(c._merged || [])])) {
+    const r = resolvePickerCandidate(c);
+    if (!r) return [];
+    if (!few.has(r)) few.set(r, c);
+  }
+  return few.size === 2 || few.size === 3 ? [...few].map(([r, c]) => ({ r, c })) : [];
+}
+function oneOfHtml({ r, c }, tile) {
+  const o = pickerOutcome(c, r);
+  return `<div class="one-of"><div class="one-of-head">${tile || '<p class="hint">No picture on file</p>'}
+      <div><p class="one-of-verdict">${esc(o.head)}</p><p>If it matches yours exactly: ${esc(o.why)}</p>${o.stamp ? `<p class="meta">Source: ${esc(o.stamp)}</p>` : ''}</div></div>
+    ${c.kind === 'not' ? notOnCrcCard(r, { ask: false }) : agencyCardHtml(r, { ask: false })}</div>`;
+}
+function pickerHtml(cands, opts) {
   /* Correction re-show ("Not the right symbol?") passes the already
      expanded tile list back in; expanding variant tiles again
      multiplied them (5 tiles became 9 for Montreal+Manchester).
@@ -16247,6 +16264,7 @@ function pickerHtml(cands) {
     _seenVariantBody.add(k); return true;
   });
   const _allCands = expandPickerCands(_deduped);
+  const _few = opts && opts.oneSeal ? probablyOneOf(_allCands) : [];
   /* Seals-only picker (Dec 20 cRc oval screenshot): a candidate with
      no seal image rendered as a blind "No image on file" tile the
      user cannot match against their package — three of five tiles
@@ -16326,7 +16344,9 @@ function pickerHtml(cands) {
   const _variantHint = _hasVariants
     ? ' If a symbol is close but not exact, tap “more versions” under it to see other versions of that same symbol.'
     : '';
-  const _head = _bodyCount === 1
+  const _head = _few.length
+    ? '<h3>It’s probably one of these</h3><p class="plain-verdict">Here is the information for ' + (_few.length === 2 ? 'both' : 'all three') + '. Compare the pictures with your symbol.' + (cands.length ? ' If you can see which one matches yours exactly, tap its picture, then tap Submit.' : '') + _variantHint + '</p>'
+    : _bodyCount === 1
     /* P5: a 1-body picker is a confirm prompt, not a choice among
        one (v234: its other versions may be collapsed below it).
        None / Can't tell stay equal exits; never auto-assert. */
@@ -16338,7 +16358,7 @@ function pickerHtml(cands) {
        single seal could manufacture a Recommended verdict. Say so. */
     ? '<h3>Which symbol matches yours?</h3><p class="plain-verdict">Tap the symbol on your package — one for each seal you can see — then tap Submit. Do not tap lookalikes you are choosing between; if you cannot tell which one it is, tap “Can’t tell — unclear” below.' + _variantHint + '</p>'
     : '<h3>We could not show the possible symbols</h3><p class="plain-verdict">The possible symbols for this photo have no seal image on file, so there is nothing safe to compare against. That does not mean it is not kosher — try a closer photo, or ask a rabbi with this photo.</p>';
-  const _hiddenNote = !_hiddenNoImage ? ''
+  const _hiddenNote = !_hiddenNoImage || _few.length ? ''
     : _bodyCount === 1
       ? '<p class="hint"><strong>Only one possible symbol can be shown</strong> — ' + _hiddenNoImage + ' other possible symbol' + (_hiddenNoImage > 1 ? 's have' : ' has') + ' no seal image on file, so ' + (_hiddenNoImage > 1 ? 'they are' : 'it is') + ' not shown. Tap the symbol below only if it matches yours exactly, in every detail; otherwise tap “None of these match” below.</p>'
       : '<p class="hint">' + _hiddenNoImage + ' possible symbol' + (_hiddenNoImage > 1 ? 's have' : ' has') + ' no seal image on file, so ' + (_hiddenNoImage > 1 ? 'they are' : 'it is') + ' not shown — tap a symbol only if it matches yours exactly; if none of these match, tap “None of these match” below.</p>';
@@ -16366,7 +16386,14 @@ function pickerHtml(cands) {
     `<div class="picker-grid">${bodies.map(b => _bodyHtml(b, _optionOf.get(b))).join('')}</div>`;
   const _closestBodies = _bodies.filter(b => b.closest);
   const _otherBodies = _bodies.filter(b => !b.closest);
-  const _grid = (_splitAt > 0 && _closestBodies.length && _otherBodies.length)
+  const _tileOf = x => _bodies.find(b => b.tiles.some(t => [t, ...(t._merged || [])].some(c => pickerBodyKey(c) === pickerBodyKey(x.c))));
+  const _shown = new Set();
+  const _grid = _few.length ? _few.map(x => {
+    const b = _tileOf(x), again = _shown.has(b);
+    _shown.add(b);
+    return oneOfHtml(x, b && (again ? '<p class="hint">Same picture as above</p>' : _bodyHtml(b, _optionOf.get(b))));
+  }).join('')
+    : (_splitAt > 0 && _closestBodies.length && _otherBodies.length)
     ? '<p class="picker-group-label">Closest matches to your symbol</p>'
       + _gridFor(_closestBodies)
       + '<p class="picker-group-label">Other similar symbols — check these too if none above matches exactly</p>'
@@ -16621,21 +16648,25 @@ function pickerOutcome(c, resolved) {
   const n = resolved;
   const rec = generallyRecommended(n);
   const kosharot = !rec && kosharotApplies(n);
-  const kosharotMehadrinOnly = !rec && !kosharot && kosharotTier(n);
+  /* An approval by another named list counts here as it does for a scanned seal. */
+  const listed = !rec && !kosharot && sourceApprovedGeneral(n);
+  const kosharotMehadrinOnly = !rec && !kosharot && !listed && kosharotTier(n);
   const specific = !rec && n.groupVerdict === 'recommended';
   const notRec = n.groupVerdict === 'not-recommended';
   const conflicting = n.groupVerdict === 'conflicting';
-  return { tier: (rec || kosharot) ? 'recommended' : notRec ? 'not' : conflicting ? 'conflicting' : 'check',
+  return { tier: (rec || kosharot || listed) ? 'recommended' : notRec ? 'not' : conflicting ? 'conflicting' : 'check',
     head: (rec || kosharot) ? '✅ Recommended — ' + n.symbol
+      : listed ? '✅ Recommended — ' + sourceApprovalPhrases(n).join(' · ') + ' (' + n.symbol + ')'
       : notRec ? '❌ Not recommended — ' + n.symbol
       : conflicting ? '⚠️ Conflicting rulings — ' + n.symbol
       : '⚠️ Check needed — ' + n.symbol,
-    plain: (rec || kosharot) ? plainVerdictText('picker-selected-recommended')
+    plain: (rec || kosharot || listed) ? plainVerdictText('picker-selected-recommended')
       : notRec ? plainVerdictText('picker-selected-not')
       : conflicting ? plainVerdictText('picker-selected-conflicting')
       : plainVerdictText('picker-selected-check'),
     why: rec ? (meatWineNote(n) || 'recommended generally on record, though NOT on the cRc acceptable list.')
       : kosharot ? kosharotAppliedNote(n)
+      : listed ? 'Recommended because it is ' + sourceApprovalNote(n) + '. Not a cRc listing — the named source is the approval relied on. Absence from other lists does not mean unacceptable.'
       : kosharotMehadrinOnly ? 'Kosharot recommends this at a limited level/scope only (' + kosharotScopeLabel(n) + '). ' + kosharotPublicNote(n) + ' That scope was not confirmed on this package — check the level/product and ask a rabbi before relying on it.'
       : specific ? 'this symbol was approved only for a specific product/context — that is not a general approval for this product. Ask a rabbi before relying on it.'
       : notRec ? 'this symbol is not recommended on record and is not on the cRc acceptable list. Ask a rabbi about the specific product before relying on it.'
