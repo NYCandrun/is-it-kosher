@@ -226,8 +226,16 @@ for (const w of ['VAAD HARABONIM OF NEW ORLEANS', 'NEW ORLEANS KOSHER', 'VAAD HA
   ok(ask(seal('', O, w)).type === 'picker', `${w} alone is no agency's name`);
 for (const w of ['בד"ץ קרית גת', 'קהילת נס ציונה']) ok(ask(seal('', O, '', w)).type === 'picker', `${w} alone is no agency's name`);
 
-for (const w of ["FERRARA RABBINATE","RIGA RABBINATE","RABBINATE OF FERRARA","CHIEF RABBINATE OF RUSSIA"]) { const r=screen(seal("",O,w)); console.log("DBG",w, JSON.stringify(ask(seal("",O,w))).slice(0,300), r.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,600)); }
 /* The agency directory: a name in Russian letters, in any order, and words that are printed on a seal. */
+
+{ const run = s => vm.runInContext(s, page);
+  const names = JSON.parse(run(`JSON.stringify(sealOwners().filter(o => generallyRecommended(o.x) || kosharotApplies(o.x) || sourceApprovedGeneral(o.x)).map(o => [o.x.name || o.x.symbol, [...new Set([o.x.name, o.x.symbol, ...(o.x.aliases || []), ...(o.x.sealKeys || []), ...[...o.names].filter(([n, h]) => h.own).map(([n]) => n)].filter(Boolean))]]))`));
+  const wordings = names.flatMap(([a, ns]) => ns.flatMap(n => [[a, n], [a, 'CERTIFIED BY ' + n]]));
+  const go = () => wordings.map(([a, n]) => { const he = /[\u0590-\u05ff]/.test(n); const r = ask(seal('', O, he ? '' : n, he ? n : '')); return r.type + '|' + r.names; });
+  const A = go(); const src = run('withoutPicture.toString()'); 
+  const cut = src.replace('return named && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)', 'return named'); if (cut === src) throw 1;
+  run('withoutPicture = ' + cut); const B = go(); let k = 0;
+  wordings.forEach(([a, n], j) => { if (A[j] !== B[j] && k++ < 12) console.log('DBG', a, '|', n, '|', A[j], '=>', B[j]); }); console.log('DBG', wordings.length, 'wordings,', k, 'differ'); run('withoutPicture = ' + src); }
 const search = q => { const box = {}; page.document = { querySelector: s => s === '#agencySearch' ? { value: q } : s === '#agencyResults' ? box : nothing(), querySelectorAll: () => [] };
   vm.runInContext('renderAgencies()', page); return [...box.innerHTML.matchAll(/data-name="([^"]*)"/g)].map(m => m[1]); };
 for (const q of ['одесса', 'Одесса кашрут', 'Кашрута Департамент']) ok(search(q)[0] === 'Департамент Кашрута г. Одесса', `${q} finds Odessa, not ${search(q)}`);
