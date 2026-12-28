@@ -6,7 +6,7 @@ import { processScanOut } from '../site/netlify/functions/verdict.mjs';
 let p = 0, f = 0;
 const ok = (c, m) => c ? p++ : (f++, console.log('FAIL', m));
 const site = new URL('../site/', import.meta.url);
-const file = JSON.parse(fs.readFileSync(new URL('data/agencies.json', site), 'utf8'));
+const text = fs.readFileSync(new URL('data/agencies.json', site), 'utf8'), file = JSON.parse(text);
 
 /* The app's own code, with a page that does nothing. */
 const nothing = () => new Proxy(function () {}, { set: () => true, apply: nothing, construct: nothing,
@@ -32,6 +32,7 @@ function ask(seal) {
 const seal = (letters, shape, printedText = '', hebrewText = '', marks = '', starPoints = 0) => ({ letters, shape, printedText, hebrewText, marks, starPoints });
 const O = 'circle-single-ring';
 function is(s, name) { const r = ask(s); ok(r.type !== 'picker' && r.names[0] === name, `${JSON.stringify(s)} is ${name}, not ${r.type} ${r.names}`); }
+function only(s, name) { const r = ask(s); ok(r.names.length === 1 && r.names[0] === name, `${JSON.stringify(s)} is only ${name}, not ${r.names}`); }
 function asks(s, ...names) { const r = ask(s); ok(r.type === 'picker' && names.every(n => r.names.includes(n)), `${JSON.stringify(s)} asks between ${names}, not ${r.type} ${r.names}`); }
 
 // the seal's words decide, not its letter
@@ -51,7 +52,31 @@ asks(seal('K', 'other', '', '', 'under a solid Hebrew letter ches with two legs'
 
 // a name that fits two agencies is never settled by the app
 asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)', 'Kosher Miami Dade Vaad');
-asks(seal('', O, 'RABBI SOLOVEICHIK'), 'KS — Soloveichik Rabbinic Supervision', 'Organization of Orthodox Kashruth Supervision');
+asks(seal('', O, 'OU KITNIYOT'), 'OU Kitniyot', 'Orthodox Union');
+asks(seal('K', 'other', '', '', 'hebrew letter shape'), 'KOF-K Kosher Supervision', 'Ches Kosher');
+is(seal('', O, 'K-ALEPH'), 'K-Aleph');
+is(seal('', O, 'ALEPH KOSHER'), 'Aleph Kosher');
+asks(seal('EKB', 'oval', 'KOSHER'), 'Vaad Hakashrus Belz USA');          // whose letters these are is not proven
+asks(seal('VH', 'other'), 'Ottawa Vaad Hakashrut');
+asks(seal('CK', 'oval'), 'Coordinated Kosher Supervision');
+
+// two entries that are one agency are one answer
+only(seal('', O, 'RABBI SOLOVEICHIK'), 'Organization of Orthodox Kashruth Supervision');
+only(seal('', O, 'CHABAD OF PUERTO RICO'), 'Caribbean Kosher');
+is(seal('', O, 'CHABAD LUBAVITCH OF PUERTO RICO'), 'Caribbean Kosher');
+is(seal('', O, 'KOSHER ECUADOR'), 'Aleph Kosher');
+only(seal('K', 'triangle', '', 'משולש'), 'Triangle K');
+only(seal('KLK', 'other'), 'Rabbi Eliezer Gurary (Krakow)');
+{
+  const asFiled = JSON.parse(text), all = [...asFiled.agencies, ...asFiled.notOnCrcList], shown = [...agencies, ...notOnCrcList];
+  for (const r of all.filter(r => r.sameSealAs)) {
+    const main = all.filter(m => !m.sameSealAs && (nameOf(m) === r.sameSealAs || m.agency === r.sameSealAs));
+    ok(main.length === 1, `${nameOf(r)} belongs to one other entry, ${r.sameSealAs}`);
+    ok(r.sameSealProof && r.sameSealProof.reason && /^https?:/.test(r.sameSealProof.url), `${nameOf(r)}: what shows it`);
+    ok(!shown.some(x => nameOf(x) === nameOf(r) && x.agency === r.agency) && shown.some(x => nameOf(x) === nameOf(main[0] || {})), `${nameOf(r)} is shown once`);
+    ok(!main[0] || !main[0].name || r.groupVerdict !== 'not-recommended', `${nameOf(r)}: a warning is not lost under ${r.sameSealAs}`);
+  }
+}
 
 // two bodies in one city are two agencies, whatever their names share
 is(seal('VKR', 'oval'), 'VKR');
@@ -86,7 +111,7 @@ for (const r of [...agencies, ...notOnCrcList]) for (const s of r.printedSeals |
   const got = ask(seal(s.letters || '', s.shape, s.printed, s.hebrew, (s.marks || []).join(', '), s.starPoints || 0));
   /* Two are told apart by more than these words: a K with no outline is Plain K, and Ches Kosher's letter is a ches. */
   const known = s.letters === 'K' && s.shape === 'other' && (got.names[0] === 'Plain K' || nameOf(r) === 'Ches Kosher');
-  ok(got.type === 'unknown' || got.names.includes(nameOf(r)) || known,
+  ok(got.type === 'unknown' || got.names.includes(nameOf(r)) || known || s.unproven && got.type === 'picker',
     `${nameOf(r)}: ${JSON.stringify(s)} went to ${got.names}`);
 }
 

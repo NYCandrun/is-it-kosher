@@ -244,11 +244,6 @@
      "letters": "KSA",
      "shape": "box",
      "printed": "KOSHER"
-    },
-    {
-     "letters": "KSA",
-     "shape": "box",
-     "hebrew": "כשר למהדרין"
     }
    ]
   },
@@ -14772,13 +14767,15 @@
     {
      "letters": "EKB",
      "shape": "oval",
-     "hebrew": "בהשגחת הרב אשר עקשטיין שליט\"א דומ\"ץ קהל מחזיקי הדת דחסידי בעלזא ארה\"ב"
+     "hebrew": "בהשגחת הרב אשר עקשטיין שליט\"א דומ\"ץ קהל מחזיקי הדת דחסידי בעלזא ארה\"ב",
+     "unproven": true
     },
     {
      "letters": "EKB",
      "shape": "oval",
      "printed": "KOSHER",
-     "hebrew": "קהל מחזיקי הדת"
+     "hebrew": "קהל מחזיקי הדת",
+     "unproven": true
     }
    ]
   },
@@ -15129,7 +15126,12 @@
    "agency": "Chabad of Fresno, Fresno, CA",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosherquest.org/kosher-symbols/"
+   "sourceUrl": "https://kosherquest.org/kosher-symbols/",
+   "sameSealAs": "Central California Kosher",
+   "sameSealProof": {
+    "reason": "Same rabbi, same street address, same CCK seal; the agency says its rabbi directs Chabad of Fresno.",
+    "url": "https://centralcaliforniakosher.org/"
+   }
   },
   {
    "symbol": "Chabad of Greater South Bay",
@@ -15196,7 +15198,12 @@
    "agency": "TKC Kosher — KosherQuest gallery, California section; agency expansion/location not stated in gallery (distinct from TK/Truly Kosher already in database)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosherquest.org/kosher-symbols/"
+   "sourceUrl": "https://kosherquest.org/kosher-symbols/",
+   "sameSealAs": "Truly Kosher Certification - TK Kosher",
+   "sameSealProof": {
+    "reason": "Same name written out, same rabbi, address, phone and TK KOSHER seal.",
+    "url": "https://kosherquest.org/kosher-symbols/"
+   }
   },
   {
    "symbol": "Valley Kosher",
@@ -17600,6 +17607,11 @@
    "symbolImage": "symbols/seal-hunt-ksa-kosher-supervision-associates.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 248: KosherQuest California-section tile labelled KSA, image https://kosherquest.org/uploads/2015/08/Screen-Shot-2015-08-11-at-10.10.19-PM.png; Kosher Compass agencies page: KSA (Kosher Supervision of America), symbol on label, ksakosher.org; search snippet ties KSA/Los Angeles to Rabbi Binyomin Lisbon, matching queue row. Stylized Hebrew-style letters KSA, visually verified; same mark on product-logo tile. Name-variant caveat: queue says \"Kosher Supervision Associates of America\", current body styles itself Kosher Supervision of America (KSA); same initials/city/rabbi. Package symbol. Verdict unknown unchanged; no approval inferred.",
+   "sameSealAs": "Kosher Supervision of America",
+   "sameSealProof": {
+    "reason": "Same KSA lettering, same rabbi, Binyomin Lisbon, who founded it, same city.",
+    "url": "https://www.ksakosher.org/about-ksa/"
+   },
    "printedSeals": [
     {
      "letters": "KSA",
@@ -17665,6 +17677,11 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/kosher-food-council-of-northern-california.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sameSealAs": "Vaad of Northern California/Sunrise Kosher",
+   "sameSealProof": {
+    "reason": "The older name of the same Vaad, with its first logo.",
+    "url": "https://jweekly.com/2012/10/12/new-name-same-kashrut/"
+   },
    "printedSeals": [
     {
      "letters": "VHK",
@@ -22865,7 +22882,12 @@
    "sourceUrl": "https://kosher.org.au/pages/201601052313-The-Rav-Hamachshir",
    "aliases": [
     "Sydney Beth Din"
-   ]
+   ],
+   "sameSealAs": "Kosher Authority of Australia and NZ",
+   "sameSealProof": {
+    "reason": "The Kashrut Authority began as the kosher department of the Sydney Beth Din, by its own history.",
+    "url": "https://www.ka.org.au/index.php/kosher-certification/history-ka"
+   }
   },
   {
    "symbol": "Melbourne Kashrut",
@@ -22873,7 +22895,12 @@
    "agency": "HISTORICAL: Melbourne Kashrut, Melbourne, Australia — predecessor amalgamated into Kosher Australia already listed",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher.org.au/pages/201601052313-The-Rav-Hamachshir"
+   "sourceUrl": "https://kosher.org.au/pages/201601052313-The-Rav-Hamachshir",
+   "sameSealAs": "Kosher Australia Pty Inc - Melbourne Kosher",
+   "sameSealProof": {
+    "reason": "Melbourne Kashrut became Kosher Australia, by its own history.",
+    "url": "https://kosher.org.au/pages/201601052313-Our-History"
+   }
   },
   {
    "symbol": "CK (Community Kashrut NSW)",
@@ -23713,7 +23740,12 @@
    "agency": "HISTORICAL/MERGED: Mizrachi Kashrut, Melbourne, Australia — founded 1968 under Rabbi Baruch Abaranok of Mizrachi; amalgamated with Rabbi Mordechai Gutnick's kashrut activities in 1994 as Melbourne Kashrut, later Kosher Australia (2004)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher.org.au/pages/201601052313-Our-History"
+   "sourceUrl": "https://kosher.org.au/pages/201601052313-Our-History",
+   "sameSealAs": "Kosher Australia Pty Inc - Melbourne Kosher",
+   "sameSealProof": {
+    "reason": "Mizrachi Kashrut became Melbourne Kashrut and then Kosher Australia, by its own history.",
+    "url": "https://kosher.org.au/pages/201601052313-Our-History"
+   }
   },
   {
    "symbol": "Kashruth Committee / Vaad Hakashruth of the Canadian Jewish Congress",
@@ -23721,7 +23753,12 @@
    "agency": "HISTORICAL predecessor of COR, Toronto, Canada — Kashruth Committee formally established Nov 1952, renamed Vaad Hakashruth of the Canadian Jewish Congress of the Central Region 1954 (Rabbinical Council: Rabbis G. Felder, B. Rosensweig, D. Schochet, W. Wurzburger), Council of Orthodox Rabbis (COR) name adopted June 1956",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://cor.ca/about-us/our-history/"
+   "sourceUrl": "https://cor.ca/about-us/our-history/",
+   "sameSealAs": "Kashruth Council of Canada COR",
+   "sameSealProof": {
+    "reason": "Earlier names of the same body, by its own history.",
+    "url": "https://cor.ca/about-us/our-history/"
+   }
   },
   {
    "symbol": "Va'ad Ha'Kashrut (Montreal, Rabbi Yudel Rosenberg)",
@@ -24712,12 +24749,7 @@
     "Beth Din Adass Jeshurun",
     "בית דין עדת ישורון"
    ],
-   "chiefRabbinateImport2026": true,
-   "sameSealAs": "Israelit. Religiongesellschaft IRGZ Adas Jeshurun",
-   "sameSealProof": {
-    "reason": "The seal reads בית דין עדת ישורון ציריך, the community's own Hebrew name.",
-    "url": "https://matchilim.kosharot.co.il/kosher-symbols.html"
-   }
+   "chiefRabbinateImport2026": true
   },
   {
    "symbol": "CKS",
@@ -24772,6 +24804,11 @@
    "symbolImage": "symbols/seal-hunt-klk-kosher-lemehadrin-krakow.jpg",
    "symbolImageSource": "https://atikawines.com/kosher/",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 972: Atika Dry back-label image on producer's kosher page; page identifies KLK = Kosher Lemehadrin Krakow, Rabbi Eliezer Gurary, Chabad-Lubavitch of Krakow, and says every bottle carries Belz and KLK marks. Downloaded and visually read. Octagonal seal reads KOSHER LEMEHADRIN KRAKOW / KLK / RABBI ELIEZER GURARY with Hebrew כשר למהדרין קרקוב, הרב אליעזר גורארי, אב\"ד קרקוב. Adjacent Belz diamond and Chief Rabbinate approval wording excluded from crop. Rejected lookalike: KLK OLEO (Malaysian oleochemicals). Status/verdict unchanged; no approval inferred.",
+   "sameSealAs": "Rabbi Eliezer Gurary (Krakow)",
+   "sameSealProof": {
+    "reason": "The seal carries this rabbi's name and city.",
+    "url": "https://atikawines.com/kosher/"
+   },
    "printedSeals": [
     {
      "letters": "KLK",
@@ -29550,6 +29587,12 @@
      "shape": "circle-single-ring",
      "printed": "Sephardic Rabbinate Ontario",
      "hebrew": "הרבנות הספרדית באונטריו"
+    },
+    {
+     "letters": "KOS",
+     "shape": "other",
+     "printed": "Sephardic Rabbinate Ontario",
+     "hebrew": "הרבנות הספרדית באונטריו"
     }
    ]
   },
@@ -29962,6 +30005,11 @@
     {
      "letters": "AY",
      "shape": "box",
+     "hebrew": "עדת ישראל"
+    },
+    {
+     "letters": "A",
+     "shape": "square",
      "hebrew": "עדת ישראל"
     }
    ]
@@ -30499,7 +30547,12 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.CHABAD.org/news/article_cdo/aid/6902756/jewish/Rise-of-New-Kosher-Restaurant-on-Aruba-Reflects-Growth-of-Jewish-Life.htm",
-   "catalogNote": "v237 wsD-32: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.CHABAD.org/news/article_cdo/aid/6902756/jewish/Rise-of-New-Kosher-Restaurant-on-Aruba-Reflects-Growth-of-Jewish-Life.htm"
+   "catalogNote": "v237 wsD-32: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.CHABAD.org/news/article_cdo/aid/6902756/jewish/Rise-of-New-Kosher-Restaurant-on-Aruba-Reflects-Growth-of-Jewish-Life.htm",
+   "sameSealAs": "Chabad of Aruba",
+   "sameSealProof": {
+    "reason": "Same name and same rabbi, Ahron Blasberg.",
+    "url": "https://consumer.crckosher.org/acceptable-kashrus-agencies/"
+   }
   },
   {
    "symbol": "Chabad of Rutgers",

@@ -12075,7 +12075,7 @@ function sealOwners() {
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
     const o = { x, words: new Set(), every: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(), full: new Set(),
-      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean)),
+      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', unproven: !!s.unproven, line: ownerLine(s.shape, s.starPoints), marks: new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean)),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
         if (own && (said.includes(' ') || /^.{2,}ko?sh?er/.test(said)) && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
@@ -12127,12 +12127,16 @@ function settleSealOwner(d, r) {
   hits = hits.filter(h => !hits.some(k => k.o !== h.o && k.n.length > h.n.length && k.n.includes(h.n)));
   const best = new Map();
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
+  /* All that is printed is one agency's own short name (K-ALEPH). */
+  const exactly = owners.filter(o => o.full.has(read.said.trim()));
+  if (exactly.length === 1 && !best.has(exactly[0])) best.set(exactly[0], { o: exactly[0], n: read.said, own: true, exact: true, tells: read.tells, all: read.all });
   /* The chief rabbinate beside a named body is its approval line, not the certifier. */
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
   /* Agencies whose real seal has this wording (one letter may be misread), or these letters and no wording. */
   const worded = new Set(), partly = new Set(), bare = new Set(), drawings = new Map(), hebrew = /[\u0590-\u05ff]/;
-  const most = theirs => { const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
+  const most = list => { const long = list.filter(w => w.length > 2), theirs = long.length ? long : list;   /* NJ says little beside METROWEST */
+    const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
     return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
   for (const o of owners) for (const s of o.looks) {
     const other = s.letters !== letters;                            /* letters read otherwise: then only the seal's own words can tell */
@@ -12154,6 +12158,8 @@ function settleSealOwner(d, r) {
     /* A word that names someone else rules this seal out; one that is in nobody's name is a misreading. */
     const strange = [...read.all].filter(t => ![...s.all].some(w => ownerNear(w, t)));
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
+    /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
+    if (letters.length > 1 && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
     if (other) { if (!strange.length && [...s.tells].filter(w => [...read.tells].some(t => ownerNear(w, t))).length >= Math.max(2, .75 * s.tells.size)) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
@@ -12162,7 +12168,8 @@ function settleSealOwner(d, r) {
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o);
   }
   /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
-  if (bare.size || drawings.size) {
+  if (bare.size || drawings.size || (letters === 'K' && marksText)) {
+    if (letters === 'K' && !read.all.size && /hebrew[ -]letter/.test(marksText) && !/outline|open|hollow|k[ao]f|che[st]|כ|ח/.test(marksText)) owners.filter(o => /^(KOF-K Kosher Supervision|Ches Kosher)$/.test(o.x.name)).forEach(o => { drawings.clear(); bare.add(o); });
     const ches = /\bche[st]\b|ח|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/.test(marksText);
     if (ches || /\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision'))
       [bare, drawings].forEach(l => [...l.keys()].forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) l.delete(o); }));
@@ -12171,11 +12178,13 @@ function settleSealOwner(d, r) {
   /* Is there more to go by than a city and the kind of body? "ask": only partly; "no": nothing on this seal is the agency's own. */
   const grounds = o => {
     const mine = o ? [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))) : [], foreign = read.tells.size - mine.length;
+    /* Nobody has shown whose these letters are (EKB, seen once beside this agency's seal). */
+    if (o && letters && !worded.has(o) && bears(o) && o.looks.some(s => s.letters === letters) && o.looks.every(s => s.letters !== letters || s.unproven)) return 'ask';
     if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
     const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));
     /* Its whole recorded name and nothing else, and nobody else's. */
-    if (owners.filter(x => x.full.has(read.said.trim())).length === 1 && o.full.has(read.said.trim())) return 'yes';
+    if (exactly.length === 1 && exactly[0] === o) return 'yes';
     const hit = best.get(o);
     if (hit) return (foreign && foreign >= hit.tells.size) || (body && hit.tells.size < 2 && !code) ? 'ask' : 'yes';
     /* The same words in another order (KOSHER DALLAS). */
