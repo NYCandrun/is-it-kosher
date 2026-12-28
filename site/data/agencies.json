@@ -42,6 +42,16 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "CCK",
+     "shape": "other"
+    },
+    {
+     "letters": "CK",
+     "shape": "other"
+    }
    ]
   },
   {
@@ -107,7 +117,22 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "RCC",
+     "shape": "other"
+    },
+    {
+     "letters": "KRCC",
+     "shape": "other"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "VAAD HAKASHRUT RABBINICAL COUNCIL OF CALIFORNIA",
+     "hebrew": "ועד הכשרות ועד הרבנים דקליפארניא"
+    }
+   ]
   },
   {
    "name": "Truly Kosher Certification - TK Kosher",
@@ -136,7 +161,14 @@
    "symbolImages": [
     "symbols/variants/tk-kosher-photo-v179.jpg"
    ],
-   "symbolImageNote": "v179 wsB: photo variant cropped from existing labeled photo source/media/IMG-20260914-WA0077 (sourdough round, boxed TK); identification/picker only, verdict unchanged."
+   "symbolImageNote": "v179 wsB: photo variant cropped from existing labeled photo source/media/IMG-20260914-WA0077 (sourdough round, boxed TK); identification/picker only, verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "TK",
+     "shape": "square",
+     "printed": "KOSHER"
+    }
+   ]
   },
   {
    "name": "Kosher Supervision of America",
@@ -194,7 +226,18 @@
    "symbolImages": [
     "symbols/variants/ksa-photo-v179.jpg"
    ],
-   "symbolImageNote": "v179 wsB: photo variant cropped from existing labeled photo source/media/IMG-20251031-WA0055 (La Brea pretzel buns, boxed KSA); identification/picker only, verdict unchanged."
+   "symbolImageNote": "v179 wsB: photo variant cropped from existing labeled photo source/media/IMG-20251031-WA0055 (La Brea pretzel buns, boxed KSA); identification/picker only, verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "KSA",
+     "shape": "box"
+    },
+    {
+     "letters": "KSA",
+     "shape": "box",
+     "printed": "KOSHER"
+    }
+   ]
   },
   {
    "name": "Kehilla Kosher Heart K Igud Hakashrus of Los Angeles",
@@ -283,7 +326,17 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "heart"
+    },
+    {
+     "letters": "K",
+     "shape": "other"
+    }
+   ]
   },
   {
    "name": "Vaad of Northern California/Sunrise Kosher",
@@ -332,6 +385,13 @@
      "scope": "Dallas Kosher (Vaad Hakashrus of Dallas) acceptable-agencies list — partial list of reliable certifications available locally, not exhaustive, subject to change; absence does not mean unacceptable",
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "VAAD OF NORTHERN CALIFORNIA"
     }
    ]
   },
@@ -392,7 +452,21 @@
     "https://askcrc.org/Item_Images/0384~Earth.jpg",
     "symbols/variants/earth-kosher-website-ring-v237.jpg"
    ],
-   "symbolImageNote": "v237 variant: own-photo crop of globe-K ringed by www.earthkosher.com from is-it-kosher/source/media/IMG-20251229-WA0076.jpg."
+   "symbolImageNote": "v237 variant: own-photo crop of globe-K ringed by www.earthkosher.com from is-it-kosher/source/media/IMG-20251229-WA0076.jpg.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "globe"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "globe"
+     ],
+     "printed": "www.earthkosher.com"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Denver",
@@ -463,7 +537,13 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "scroll"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Greater Waterbury",
@@ -487,7 +567,15 @@
     "Waad Hakashruth Of Greater Waterbury",
     "Vaad Hakashrush Of Greater Waterbury"
    ],
-   "sealDescriptor": "Vaad Hakashrus of Greater Waterbury, Waterbury"
+   "sealDescriptor": "Vaad Hakashrus of Greater Waterbury, Waterbury",
+   "printedSeals": [
+    {
+     "letters": "VK",
+     "shape": "circle-single-ring",
+     "printed": "VAAD HAKASHRUS OF GREATER WATERBURY",
+     "hebrew": "ועד הכשרות דוואטערבערי"
+    }
+   ]
   },
   {
    "name": "Diamond-K Industrial Division of the ORB",
@@ -508,18 +596,17 @@
    "sealDescriptor": "seal letters/wording: Diamond-K; Diamond-K Industrial Division of the ORB, Hollywood",
    "sourceApprovals": [
     {
-     "source": "COR",
-     "label": "Approved by COR",
-     "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
-     "date": "checked 2026-12-20",
-     "url": "https://cor.ca/consumers/kosher-symbol-card/"
-    },
-    {
      "source": "Kansas City Vaad",
      "label": "Recommended by Kansas City Vaad (2018 list)",
      "scope": "Vaad Hakashruth of Kansas City Recommended Kosher Symbols 2018 — products bearing these symbols may be used without further inquiry; dated list, absence does not mean unacceptable",
      "date": "2018 list, checked 2026-12-20",
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "diamond"
     }
    ]
   },
@@ -552,7 +639,20 @@
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "ORB",
+     "shape": "diamond"
+    },
+    {
+     "letters": "ORB",
+     "shape": "diamond",
+     "marks": [
+      "ribbon"
+     ]
+    }
+   ]
   },
   {
    "name": "Sunshine State Kosher",
@@ -571,7 +671,13 @@
     "sunshine state kosher"
    ],
    "sealDescriptor": "Sunshine State Kosher, Hollywood",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "SUNSHINE STATE KOSHER"
+    }
+   ]
   },
   {
    "name": "Diamond-K Non Cholov Yisroel Division ORB",
@@ -593,7 +699,16 @@
     "Diamond K Non-Cholov Yisrael",
     "Diamond K Non-Holov Yisroel"
    ],
-   "sealDescriptor": "Diamond-K Non Cholov Yisroel Division ORB, Hollywood"
+   "sealDescriptor": "Diamond-K Non Cholov Yisroel Division ORB, Hollywood",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "diamond",
+     "marks": [
+      "ribbon"
+     ]
+    }
+   ]
   },
   {
    "name": "Gesher K",
@@ -615,7 +730,15 @@
     "symbols/variants/gesher-k-variant-1.jpg",
     "symbols/variants/gesher-k-variant-2.jpg"
    ],
-   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "star",
+     "starPoints": 6,
+     "printed": "Gesher"
+    }
+   ]
   },
   {
    "name": "Florida-K Kashrus Service",
@@ -674,7 +797,43 @@
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "Florida"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ]
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "UNDER THE SUPERVISION OF Rabbi Sholom B. Dubov ORLANDO ORTHODOX RABBINATE Kosher",
+     "hebrew": "הרב שלום דובער דובאוו כשר"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "UNDER STRICT ORTHODOX SUPERVISION OF RABBI SHOLOM B. DUBOV"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "UNDER STRICT ORTHODOX SUPERVISION OF THE FLORIDA K KOSHER"
+    }
+   ]
   },
   {
    "name": "RCF - Rabbinate of Central & North Florida",
@@ -703,7 +862,23 @@
     "symbols/variants/rcf-rabbinate-of-central-north-florida-variant-1.jpg",
     "symbols/variants/rcf-rabbinate-of-central-north-florida-variant-2.jpg"
    ],
-   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "RCF",
+     "shape": "box",
+     "marks": [
+      "building"
+     ],
+     "printed": "Rabbinate of Central & North Florida",
+     "hebrew": "ועד הרבנים דמרכז פלורידה"
+    },
+    {
+     "letters": "RCF",
+     "shape": "rosette",
+     "printed": "VAAD KOSHER"
+    }
+   ]
   },
   {
    "name": "Kosher Miami Dade Vaad",
@@ -751,6 +926,16 @@
      "date": "2018 list, checked 2026-12-20",
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KM",
+     "shape": "other"
+    },
+    {
+     "letters": "KM",
+     "shape": "circle-double-wall"
+    }
    ]
   },
   {
@@ -772,7 +957,14 @@
     "Miami Kosher (Non-Holov Yisroel Division)",
     "Miami Kosher (Non-Cholov Yisrael Division)"
    ],
-   "sealDescriptor": "Miami Kosher (non-cholov Yisroel division), Miami"
+   "sealDescriptor": "Miami Kosher (non-cholov Yisroel division), Miami",
+   "printedSeals": [
+    {
+     "letters": "KDM",
+     "shape": "oval",
+     "printed": "NON"
+    }
+   ]
   },
   {
    "name": "Orthodox Vaad of Orlando",
@@ -794,7 +986,15 @@
     "Orthodox Waad Of Orlando",
     "Waad Orlando"
    ],
-   "sealDescriptor": "seal letters/wording: OVO; Orthodox Vaad of Orlando, Orlando"
+   "sealDescriptor": "seal letters/wording: OVO; Orthodox Vaad of Orlando, Orlando",
+   "printedSeals": [
+    {
+     "letters": "OVO",
+     "shape": "circle-single-ring",
+     "printed": "Orthodox Vaad of Orlando",
+     "hebrew": "ועד הרבנים ד׳אורלנדו"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Atlanta",
@@ -838,13 +1038,6 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "sourceApprovals": [
     {
-     "source": "COR",
-     "label": "Approved by COR",
-     "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
-     "date": "checked 2026-12-20",
-     "url": "https://cor.ca/consumers/kosher-symbol-card/"
-    },
-    {
      "source": "Seattle Vaad",
      "label": "Approved by Seattle Vaad",
      "scope": "Va'ad HaRabanim of Greater Seattle approved symbols — commonly encountered, broadly considered reliable; partial list, absence does not mean unacceptable",
@@ -864,6 +1057,19 @@
      "scope": "Dallas Kosher (Vaad Hakashrus of Dallas) acceptable-agencies list — partial list of reliable certifications available locally, not exhaustive, subject to change; absence does not mean unacceptable",
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "AKC",
+     "shape": "circle-single-ring",
+     "marks": [
+      "leaf"
+     ]
+    },
+    {
+     "letters": "AKC",
+     "shape": "other"
     }
    ]
   },
@@ -890,7 +1096,17 @@
     "symbols/variants/kosher-savannah-variant-1.jpg",
     "symbols/variants/kosher-savannah-variant-2.jpg"
    ],
-   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "KSAV",
+     "shape": "square"
+    },
+    {
+     "letters": "SAVK",
+     "shape": "box"
+    }
+   ]
   },
   {
    "name": "Texas K",
@@ -926,7 +1142,13 @@
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline"
+    }
+   ]
   },
   {
    "name": "Blue Ribbon Kosher",
@@ -969,7 +1191,20 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "rosette",
+     "marks": [
+      "ribbon"
+     ]
+    },
+    {
+     "letters": "CK",
+     "shape": "oval"
+    }
+   ]
   },
   {
    "name": "Midwest Kosher",
@@ -993,6 +1228,13 @@
      "scope": "Dallas Kosher (Vaad Hakashrus of Dallas) acceptable-agencies list — partial list of reliable certifications available locally, not exhaustive, subject to change; absence does not mean unacceptable",
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "square",
+     "printed": "MIDWEST KOSHER"
     }
    ]
   },
@@ -1062,7 +1304,18 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "CRC",
+     "shape": "triangle",
+     "printed": "KOSHER"
+    },
+    {
+     "letters": "CRC",
+     "shape": "triangle"
+    }
+   ]
   },
   {
    "name": "Indianapolis Beth Din, Lubavitch of Indiana",
@@ -1105,6 +1358,24 @@
      "scope": "Vaad Hakashruth of Kansas City Recommended Kosher Symbols 2018 — products bearing these symbols may be used without further inquiry; dated list, absence does not mean unacceptable",
      "date": "2018 list, checked 2026-12-20",
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline"
+    },
+    {
+     "letters": "K",
+     "shape": "map-outline",
+     "printed": "Indianapolis Beth Din"
+    },
+    {
+     "shape": "map-outline",
+     "marks": [
+      "scroll"
+     ],
+     "printed": "INDIANAPOLIS BETH DIN"
     }
    ]
   },
@@ -1156,6 +1427,13 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KCK",
+     "shape": "square",
+     "printed": "Vaad HaKashruth KANSAS CITY"
+    }
    ]
   },
   {
@@ -1198,6 +1476,12 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "LKC",
+     "shape": "map-outline"
+    }
    ]
   },
   {
@@ -1224,7 +1508,13 @@
     "Vaad Hakashrush Of Eastern Canada And Maine",
     "Waad Hakashruth Of Eastern Canada And Maine"
    ],
-   "sealDescriptor": "seal letters/wording: EK; Vaad HaKashrus of Eastern Canada and Maine, Mars Hill"
+   "sealDescriptor": "seal letters/wording: EK; Vaad HaKashrus of Eastern Canada and Maine, Mars Hill",
+   "printedSeals": [
+    {
+     "letters": "EK",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Star D Kosher Supervision",
@@ -1281,6 +1571,15 @@
      "scope": "Dallas Kosher (Vaad Hakashrus of Dallas) acceptable-agencies list — partial list of reliable certifications available locally, not exhaustive, subject to change; absence does not mean unacceptable",
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "D",
+     "shape": "other",
+     "marks": [
+      "star"
+     ]
     }
    ]
   },
@@ -1351,7 +1650,20 @@
     "https://askcrc.org/Item_Images/0050~Star%20K.jpg",
     "symbols/variants/star-k-hebrew-ring-v237.jpg"
    ],
-   "symbolImageNote": "v237 variant: own-photo crop of Star-K star with Hebrew ring (ועד הכשרות דבאלטימאר, Vaad Hakashrus of Baltimore) from is-it-kosher/work/regression-dec21/training/2026-12-20-0bf083e4-68c9-4110-8429-08df8babee10.jpg."
+   "symbolImageNote": "v237 variant: own-photo crop of Star-K star with Hebrew ring (ועד הכשרות דבאלטימאר, Vaad Hakashrus of Baltimore) from is-it-kosher/work/regression-dec21/training/2026-12-20-0bf083e4-68c9-4110-8429-08df8babee10.jpg.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "star",
+     "starPoints": 5
+    },
+    {
+     "letters": "K",
+     "shape": "star",
+     "starPoints": 5,
+     "hebrew": "ועד הכשרות בלטימאר"
+    }
+   ]
   },
   {
    "name": "Star-S",
@@ -1368,7 +1680,14 @@
    "keywords": [
     "star-s"
    ],
-   "sealDescriptor": "seal letters/wording: Star-S; Star-S, Baltimore"
+   "sealDescriptor": "seal letters/wording: Star-S; Star-S, Baltimore",
+   "printedSeals": [
+    {
+     "letters": "S",
+     "shape": "star",
+     "starPoints": 5
+    }
+   ]
   },
   {
    "name": "Rabbinical Council of Greater Washington",
@@ -1413,7 +1732,14 @@
      "url": "https://www.ka.org.au/node/140"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "CAPITOL KASHRUTH Rabbinical Council of Greater Washington"
+    }
+   ]
   },
   {
    "name": "Vaad Harabonim of New England",
@@ -1474,7 +1800,18 @@
    "symbolImages": [
     "symbols/variants/vaad-harabonim-of-new-england-kvh-variant-1.jpg"
    ],
-   "symbolImageNote": "Own-photo crop Dec 24, 2026 (Taste of Asia ramen): boxed monogram, small K above large VH, PAREVE below (modifier). Label: pareve, no chashash chadash, special production bishul Yisrael, constant supervision by KVH, Chief Rabbinate of Israel approval."
+   "symbolImageNote": "Own-photo crop Dec 24, 2026 (Taste of Asia ramen): boxed monogram, small K above large VH, PAREVE below (modifier). Label: pareve, no chashash chadash, special production bishul Yisrael, constant supervision by KVH, Chief Rabbinate of Israel approval.",
+   "printedSeals": [
+    {
+     "letters": "KVH",
+     "shape": "other"
+    },
+    {
+     "letters": "KVH",
+     "shape": "box",
+     "printed": "KVH KOSHER"
+    }
+   ]
   },
   {
    "name": "Massachusetts Kosher Commission",
@@ -1494,7 +1831,17 @@
     "Masachusets Kosher Comision"
    ],
    "sealDescriptor": "Massachusetts Kosher Commission, Longmeadow",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "MASSACHUSETTS KOSHER COMMISSION"
+    }
+   ]
   },
   {
    "name": "Council of Orthodox Rabbis of Greater Detroit",
@@ -1554,7 +1901,14 @@
     }
    ],
    "akoMember": true,
-   "notes": "Duplicate unknown row 'K-COR' merged v221 (same body: this cRc row's seal letters/wording are 'K-COR, Mercaz', Southfield, Michigan; the removed row was the KosherQuest kosher-symbol gallery's Michigan-section 'Division-K-COR' image with agency expansion not stated, source kosherquest.org/kosher-symbols/). The duplicate split the same seal between this recommended row and an unknown/Check picker tile. Metropolitan Kashruth Council of Michigan (Shield K) is a distinct Michigan body, untouched."
+   "notes": "Duplicate unknown row 'K-COR' merged v221 (same body: this cRc row's seal letters/wording are 'K-COR, Mercaz', Southfield, Michigan; the removed row was the KosherQuest kosher-symbol gallery's Michigan-section 'Division-K-COR' image with agency expansion not stated, source kosherquest.org/kosher-symbols/). The duplicate split the same seal between this recommended row and an unknown/Check picker tile. Metropolitan Kashruth Council of Michigan (Shield K) is a distinct Michigan body, untouched.",
+   "printedSeals": [
+    {
+     "letters": "KR",
+     "shape": "other",
+     "printed": "COUNCIL OF ORTHODOX RABBIS OF GREATER DETROIT"
+    }
+   ]
   },
   {
    "name": "Minnesota Kosher (MNK)",
@@ -1580,7 +1934,14 @@
     "Minesota Kosher"
    ],
    "sealDescriptor": "seal letters/wording: MNK; Hebrew seal wording: מינסוטה כשר; Minnesota Kosher (MNK), Minneapolis",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline",
+     "printed": "MINNESOTA KOSHER"
+    }
+   ]
   },
   {
    "name": "United Mehadrin Kosher",
@@ -1632,7 +1993,21 @@
     }
    ],
    "akoMember": true,
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "other"
+    },
+    {
+     "letters": "K",
+     "shape": "other"
+    },
+    {
+     "letters": "K",
+     "shape": "oval"
+    }
+   ]
   },
   {
    "name": "Vaad Hoeir of St. Louis",
@@ -1706,7 +2081,18 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "OVK",
+     "shape": "oval"
+    },
+    {
+     "letters": "V",
+     "shape": "circle-single-ring",
+     "hebrew": "כשר"
+    }
+   ]
   },
   {
    "name": "Vaad HaKashrus of Montana",
@@ -1730,7 +2116,14 @@
     "Waad Hakashruth Of Montana",
     "Vaad Hakashrush Of Montana"
    ],
-   "sealDescriptor": "Vaad HaKashrus of Montana, Bozeman"
+   "sealDescriptor": "Vaad HaKashrus of Montana, Bozeman",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "diamond",
+     "printed": "Vaad HaKashrus of Montana"
+    }
+   ]
   },
   {
    "name": "Kashrus Council of Lakewood,NJ",
@@ -1777,6 +2170,22 @@
      "date": "checked 2026-12-20",
      "url": "https://seattlevaad.org/kosher-symbols/"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KCL",
+     "shape": "oval",
+     "printed": "KEHILLOS CHAREIDIM LAKEWOOD & CENTRAL JERSEY"
+    },
+    {
+     "letters": "LK",
+     "shape": "circle-single-ring",
+     "printed": "LAKEWOOD KASHRUS ORGANIZATION"
+    },
+    {
+     "shape": "oval",
+     "hebrew": "ועד הכשרות קהילות חרדים ליקוואוד וסענטרל דזשערזי"
+    }
    ]
   },
   {
@@ -1812,7 +2221,22 @@
    "sealDescriptor": "seal letters/wording: JSOR; Hebrew seal wording: הרבנות האורתודוקסי של הג'רסי שור; Jersey Shore Orthodox Rabbinate (JSOR), Deal",
    "torahIndexCleanedImage": "symbols/cleaned/jersey-shore-orthodox-rabbinate-jsor.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "JSOR",
+     "shape": "box",
+     "printed": "JERSEY SHORE ORTHODOX RABBINATE KOSHER"
+    },
+    {
+     "letters": "JSOR",
+     "shape": "star",
+     "starPoints": 6,
+     "marks": [
+      "map"
+     ]
+    }
+   ]
   },
   {
    "name": "Vaad Hakashruth of Raritan Valley",
@@ -1839,7 +2263,15 @@
     "Waad Hakashrus Of Raritan Valley",
     "Vaad Hakashrut Of Raritan Valley"
    ],
-   "sealDescriptor": "Vaad Hakashruth of Raritan Valley, Highland Park"
+   "sealDescriptor": "Vaad Hakashruth of Raritan Valley, Highland Park",
+   "printedSeals": [
+    {
+     "letters": "RV",
+     "shape": "circle-single-ring",
+     "printed": "VAAD HARABBONIM OF RARITAN VALLEY",
+     "hebrew": "ועד הרבנים דראריטן וולי"
+    }
+   ]
   },
   {
    "name": "Rabbi Aaron Mendelson",
@@ -1858,7 +2290,14 @@
    "sealKeys": [
     "Rabi Aaron Mendelson"
    ],
-   "sealDescriptor": "Rabbi Aaron Mendelson, Lakewood"
+   "sealDescriptor": "Rabbi Aaron Mendelson, Lakewood",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "RABBI AARON MENDELSON",
+     "hebrew": "תחת השגחת הרב אהרן מנדלסון"
+    }
+   ]
   },
   {
    "name": "Chelkas Hakashrus of Zichron Yaakov",
@@ -1889,7 +2328,14 @@
     "symbols/variants/chelkas-hakashrus-of-zichron-yaakov-variant-2.jpg"
    ],
    "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "oval",
+     "printed": "Lakewood NJ",
+     "hebrew": "חלקת הכשרות זכרון יעקב ליקוואוד נגז"
+    }
+   ]
   },
   {
    "name": "Vaad Harabonim of Metro West",
@@ -1915,7 +2361,17 @@
     "Waad Harabbonim Of Metro West",
     "Vaad Harabbanim Of Metro West"
    ],
-   "sealDescriptor": "Vaad Harabonim of Metro West, Livingston"
+   "sealDescriptor": "Vaad Harabonim of Metro West, Livingston",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "VAAD HARABONIM METROWEST, NJ",
+     "hebrew": "ועד הרבנים"
+    }
+   ]
   },
   {
    "name": "Passaic-Clifton Kashrus Inc",
@@ -1943,7 +2399,13 @@
     "Passaic-Clifton Kashrush Inc",
     "Pasaic-Clifton Kashruth Inc"
    ],
-   "sealDescriptor": "Passaic-Clifton Kashrus Inc, Passaic"
+   "sealDescriptor": "Passaic-Clifton Kashrus Inc, Passaic",
+   "printedSeals": [
+    {
+     "letters": "PCK",
+     "shape": "other"
+    }
+   ]
   },
   {
    "name": "KOF-K Kosher Supervision",
@@ -2016,7 +2478,16 @@
     }
    ],
    "akoMember": true,
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "hebrew-letter-shape"
+     ]
+    }
+   ]
   },
   {
    "name": "Vaad Harabanim - Rab Council of Bergen Cnty - RCBC",
@@ -2048,7 +2519,14 @@
    ],
    "sealDescriptor": "seal letters/wording: RCBC; Hebrew seal wording: ועד הרבנים של ברגן קאונטי; Vaad Harabanim - Rab Council of Bergen Cnty - RCBC, Teaneck",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-harabanim-rab-council-of-bergen-cnty-rcbc.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "RCBC",
+     "shape": "oval",
+     "hebrew": "כשר ועד הרבנים"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of the Capital District",
@@ -2078,7 +2556,14 @@
     "Waad Hakashruth Of The Capital"
    ],
    "sealDescriptor": "Hebrew seal wording: ועד הכשרות של מחוז הבירה; Vaad Hakashrus of the Capital District, Albany",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "VCD",
+     "shape": "star",
+     "starPoints": 6
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus Mishmeres L'Mishmeres",
@@ -2115,7 +2600,13 @@
    ],
    "sealDescriptor": "Hebrew seal wording: ועד הכשרות משמרת למשמרת; Vaad Hakashrus Mishmeres L'Mishmeres, Brooklyn",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-hakashrus-mishmeres-l-mishmeres.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת וועד הכשרות וביד״ץ משמרת למשמרת"
+    }
+   ]
   },
   {
    "name": "Rabbi Nussen Naftali Horowitz",
@@ -2159,7 +2650,13 @@
    ],
    "sealDescriptor": "Hebrew seal wording: הרב נתן נפתלי הורוביץ; Rabbi Nussen Naftali Horowitz, Brooklyn",
    "torahIndexCleanedImage": "symbols/cleaned/rabbi-nussen-naftali-horowitz.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "נעשה בהשגחת הרב נתן נפתלי הורוויץ רב דביהמ״ד אור יחזקאל בארא פארק"
+    }
+   ]
   },
   {
    "name": "Rabbi Avrohom Y.H. Friedlander, Rav Kahal D'Hivnov",
@@ -2186,7 +2683,14 @@
    "sealKeys": [
     "Rabi Avrohom Y.H. Friedlander, Rav Kahal D'Hivnov"
    ],
-   "sealDescriptor": "Hebrew seal wording: הרב אברהם י.ה. פריעדלאנדער אבד\"ק היבנוב / הרב אברהם י; Rabbi Avrohom Y.H. Friedlander, Rav Kahal D'Hivnov, Brooklyn"
+   "sealDescriptor": "Hebrew seal wording: הרב אברהם י.ה. פריעדלאנדער אבד\"ק היבנוב / הרב אברהם י; Rabbi Avrohom Y.H. Friedlander, Rav Kahal D'Hivnov, Brooklyn",
+   "printedSeals": [
+    {
+     "letters": "KHC",
+     "shape": "circle-single-ring",
+     "hebrew": "הרה״ג אברהם יהושע העשיל פריעדלאנדער בהשגחת אבד״ק היבנוב"
+    }
+   ]
   },
   {
    "name": "Kehilah Kashrus- Flatbush Community Kashrus",
@@ -2220,7 +2724,13 @@
    ],
    "sealDescriptor": "Hebrew seal wording: קהלה כשרות - קהלות המאוחדות למען הכשרות; Kehilah Kashrus- Flatbush Community Kashrus, Brooklyn",
    "torahIndexCleanedImage": "symbols/cleaned/kehilah-kashrus-flatbush-community-kashrus.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "קהלות המאוחדות למען הכשרות קהלה כשרות"
+    }
+   ]
   },
   {
    "name": "Tarnopol Kashrus",
@@ -2251,7 +2761,26 @@
     "symbols/variants/tarnopol-kashrus-variant-4.jpg"
    ],
    "symbolImageNote": "Source image showed 4 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "KOSHER TARNOPOL"
+    },
+    {
+     "letters": "TK",
+     "shape": "other",
+     "printed": "TARNOPOL KASHRUS"
+    },
+    {
+     "shape": "other",
+     "hebrew": "וועד הכשרות טארנאפאל"
+    },
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת הרה״ג רבי נפתלי מאיר באב״ד שליט״א אבד״ק טארנאפאל"
+    }
+   ]
   },
   {
    "name": "Beth Din Minchas Chinuch",
@@ -2298,6 +2827,21 @@
      "scope": "Dallas Kosher (Vaad Hakashrus of Dallas) acceptable-agencies list — partial list of reliable certifications available locally, not exhaustive, subject to change; absence does not mean unacceptable",
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "BDMC",
+     "shape": "circle-single-ring",
+     "printed": "BETH DIN MINCHAS CHINUCH TARTIKOV KASHRUS DIVISION KOSHER"
+    },
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת בית דין מנחת חינוך טארטיקוב מחלקת הכשרות"
+    },
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת בית דין צדק דקהל מנחת חינוך טארטיקוב"
     }
    ]
   },
@@ -2360,7 +2904,16 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "CHK",
+     "shape": "other",
+     "marks": [
+      "crown"
+     ]
+    }
+   ]
   },
   {
    "name": "Beth Din Hameyuchud L'inyonei Kashrus",
@@ -2451,7 +3004,26 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "CRC",
+     "shape": "oval",
+     "printed": "OF THE UNITED STATES AND CANADA"
+    },
+    {
+     "letters": "CRC",
+     "shape": "circle-single-ring",
+     "printed": "EST 1953 KASHRUS"
+    },
+    {
+     "shape": "rosette",
+     "marks": [
+      "ribbon"
+     ],
+     "hebrew": "בהשגחת בי״ד המיוחד לעניני כשרות"
+    }
+   ]
   },
   {
    "name": "OK Kosher Certification",
@@ -2523,6 +3095,17 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER"
+    }
    ]
   },
   {
@@ -2568,7 +3151,28 @@
      "url": "https://cor.ca/consumers/kosher-symbol-card/"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "rosette",
+     "marks": [
+      "ribbon"
+     ],
+     "printed": "TARTIKOV Rabbi Yechiel Babad",
+     "hebrew": "הרה״ג יחיאל באב״ד אב״ד בהשגחת טארטיקוב"
+    },
+    {
+     "letters": "K",
+     "shape": "rosette",
+     "marks": [
+      "ribbon"
+     ]
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "UNDER SUPERVISION OF RABBI YECHIEL BABAD TARTIKOVER RAV"
+    }
+   ]
   },
   {
    "name": "Rabbi Shlomo Zvi Stern (Debrecener Rav)",
@@ -2607,7 +3211,14 @@
    ],
    "sealDescriptor": "seal letters/wording: Debracin; Hebrew seal wording: הרב שלמה שטערן - דעברעצין; Rabbi Shlomo Zvi Stern (Debrecener Rav), Brooklyn",
    "torahIndexCleanedImage": "symbols/cleaned/rabbi-shlomo-zvi-stern-debrecener-rav.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "D",
+     "shape": "other",
+     "hebrew": "בהשגחת הרה״ג ר׳ שלמה צבי שטערן שליט״א אב״ד דעברעצין"
+    }
+   ]
   },
   {
    "name": "Nirbater Rav - Rabbi Aaron Teitelbaum",
@@ -2654,7 +3265,13 @@
      "url": "https://cor.ca/consumers/kosher-symbol-card/"
     }
    ],
-   "notes": "Duplicate unknown row 'Nirbator Kashrus' merged v220 (same body: Rabbi Aaron Teitelbaum, Brooklyn; package wording 'Nirbator Kashrus — Rabbi Aaron Teitelbaum — Rabbinical Supervision', e.g. Haddar; NY kosher registry / Chief Rabbinate import recognition noted on the removed row, source apps.agriculture.ny.gov). This cRc row is the recommended listing; the duplicate split the same seal between recommended (cached idx 552) and unknown/Check (idx 170/530)."
+   "notes": "Duplicate unknown row 'Nirbator Kashrus' merged v220 (same body: Rabbi Aaron Teitelbaum, Brooklyn; package wording 'Nirbator Kashrus — Rabbi Aaron Teitelbaum — Rabbinical Supervision', e.g. Haddar; NY kosher registry / Chief Rabbinate import recognition noted on the removed row, source apps.agriculture.ny.gov). This cRc row is the recommended listing; the duplicate split the same seal between recommended (cached idx 552) and unknown/Check (idx 170/530).",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "נעשה תחת השגחת הרה״ג אהרן טייטעלבוים אבדק״ק נירבאטור"
+    }
+   ]
   },
   {
    "name": "Rabbi Nuchem Efraim Teitelbaum Volover Rav",
@@ -2712,6 +3329,22 @@
      "date": "checked 2026-12-20",
      "url": "https://cor.ca/consumers/kosher-symbol-card/"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "VK",
+     "shape": "circle-single-ring",
+     "printed": "VOLOVE KASHRUS"
+    },
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "נעשה תחת השגחת הרה״ג נחום אפרים טייטלבוים אבדק״ק וואלאווע"
+    },
+    {
+     "letters": "VK",
+     "shape": "rosette",
+     "printed": "VOLOVE KASHRUS"
+    }
    ]
   },
   {
@@ -2744,7 +3377,14 @@
     "Waad Hakashruth Belz Usa",
     "Vaad Hakashrush Belz Usa"
    ],
-   "sealDescriptor": "seal letters/wording: Belz; Vaad Hakashrus Belz USA, Brooklyn"
+   "sealDescriptor": "seal letters/wording: Belz; Vaad Hakashrus Belz USA, Brooklyn",
+   "printedSeals": [
+    {
+     "shape": "diamond",
+     "printed": "BELZ KOSHER SUPERVISION RABBI ASHER ECKSTEIN",
+     "hebrew": "וועד הכשרות מחזיקי הדת בפיקוח הרב אשר עקשטיין שליט״א"
+    }
+   ]
   },
   {
    "name": "Vaad Harabanim of Flatbush",
@@ -2791,7 +3431,18 @@
    "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-harabanim-of-flatbush.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "catalogNote": "Own photo Dec 24, 2026: establishment sign, Vaad Harabbonim of Flatbush Kashrus Division, 1575 Coney Island Ave, Rabbi Meir Goldberg administrator; seal only partially visible at left edge, not cropped as reference."
+   "catalogNote": "Own photo Dec 24, 2026: establishment sign, Vaad Harabbonim of Flatbush Kashrus Division, 1575 Coney Island Ave, Rabbi Meir Goldberg administrator; seal only partially visible at left edge, not cropped as reference.",
+   "printedSeals": [
+    {
+     "letters": "VHF",
+     "shape": "oval",
+     "hebrew": "בהשגחת ועד הכשרות דפלטבוש"
+    },
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "ועד הרבנים דפלטבוש מחלקת כשרות"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Five Towns and Far Rockaway",
@@ -2837,7 +3488,13 @@
      "url": "https://seattlevaad.org/kosher-symbols/"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "VAAD HAKASHRUS Five Towns Far Rockaway"
+    }
+   ]
   },
   {
    "name": "Vaad Harabonim of Queens",
@@ -2869,7 +3526,18 @@
    ],
    "sealDescriptor": "seal letters/wording: VHQ; Hebrew seal wording: ועד הכשרות של קווינס; Vaad Harabonim of Queens, Flushing",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-harabonim-of-queens.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "VHQ",
+     "shape": "box"
+    },
+    {
+     "letters": "VHQ",
+     "shape": "box",
+     "printed": "VAAD HARABONIM OF QUEENS"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Buffalo",
@@ -2929,7 +3597,17 @@
     }
    ],
    "akoMember": true,
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "BVK",
+     "shape": "other"
+    },
+    {
+     "letters": "BK",
+     "shape": "box"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Mechon L'Hoyroa",
@@ -2964,7 +3642,13 @@
    ],
    "sealDescriptor": "Hebrew seal wording: ועד הכשרות שע\"י מכון להוראה; Vaad Hakashrus of Mechon L'Hoyroa, Monsey",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-hakashrus-of-mechon-l-hoyroa.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת ועד הכשרות שע״י מכון להוראה"
+    }
+   ]
   },
   {
    "name": "Rabbi Menachem Meir Weissmandel",
@@ -3048,6 +3732,12 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "מנחם מאיר ווייסמאנדל אב״ד דקהל תורת חמ״ד נייטרא מאנסי"
+    }
    ]
   },
   {
@@ -3070,7 +3760,14 @@
     "Rabbi Haim Meir Wagshal",
     "Rabi Chaim Meir Wagshal"
    ],
-   "sealDescriptor": "seal letters/wording: Wagshal; Rabbi Chaim Meir Wagshal, Monsey"
+   "sealDescriptor": "seal letters/wording: Wagshal; Rabbi Chaim Meir Wagshal, Monsey",
+   "printedSeals": [
+    {
+     "shape": "box",
+     "printed": "UNDER THE STRICT SUPERVISION OF RABBI C. M. WAGSHAL MONSEY, NY",
+     "hebrew": "בהשגחת הרב חיים מאיר וואגשאהל אבדק״ק שינאווא שליט״א"
+    }
+   ]
   },
   {
    "name": "New Square Beth Din of Kashrus",
@@ -3118,6 +3815,26 @@
      "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
      "date": "checked 2026-12-20",
      "url": "https://cor.ca/consumers/kosher-symbol-card/"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "NSK",
+     "shape": "oval",
+     "printed": "New Square Kashrus"
+    },
+    {
+     "letters": "NSKC",
+     "shape": "diamond",
+     "hebrew": "בהשגחת בד״ץ סקווירא לעניני כשרות"
+    },
+    {
+     "shape": "diamond",
+     "hebrew": "בהשגחת בד״ץ סקווירא לעניני כשרות"
+    },
+    {
+     "shape": "diamond",
+     "hebrew": "בהשגחת בית דין לעניני כשרות דשיכון סקווירא יע״א"
     }
    ]
   },
@@ -3189,7 +3906,22 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "KAJ",
+     "shape": "box"
+    },
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת בד״ץ דקהל עדת ישורון וואשינגטאן הייטס נ.י."
+    },
+    {
+     "letters": "KAJ",
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת בד״ץ דקהל עדת ישורון"
+    }
+   ]
   },
   {
    "name": "Orthodox Union",
@@ -3263,7 +3995,13 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "U",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Rochester Kehillah Kosher RKK",
@@ -3295,7 +4033,18 @@
    ],
    "sealDescriptor": "seal letters/wording: RKK; Hebrew seal wording: ועד הכשרות של רוצ'סטר; Rochester Kehillah Kosher RKK, Rochester",
    "torahIndexCleanedImage": "symbols/cleaned/rochester-kehillah-kosher-rkk.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "VKR",
+     "shape": "oval"
+    },
+    {
+     "letters": "RKK",
+     "shape": "circle-single-ring",
+     "printed": "Rochester Kehillah Kosher"
+    }
+   ]
   },
   {
    "name": "Rabbi Yitzchok Lebovitz, K'hal Yeriem",
@@ -3320,7 +4069,13 @@
     "Rabi Yitzchok Lebovitz, K'Hal Yeriem",
     "Rabbi Yitschok Lebovits, K'Hal Yeriem"
    ],
-   "sealDescriptor": "Hebrew seal wording: קהל עדת יראים - וואודריטש; Rabbi Yitzchok Lebovitz, K'hal Yeriem, Woodridge"
+   "sealDescriptor": "Hebrew seal wording: קהל עדת יראים - וואודריטש; Rabbi Yitzchok Lebovitz, K'hal Yeriem, Woodridge",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת הרב ר׳ יצחק לעבאוויטש שליט״א רב דקהל עדת יראים וואודריטש"
+    }
+   ]
   },
   {
    "name": "Cincinnati Vaad Hoier, Cincinnati & Central Kosher",
@@ -3355,6 +4110,13 @@
      "scope": "Kashrut Authority of Australia & NZ approved kosher agencies list (page undated); absence does not mean unacceptable",
      "date": "checked 2026-12-20",
      "url": "https://www.ka.org.au/node/140"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "CK",
+     "shape": "circle-single-ring",
+     "printed": "CINCINNATI KOSHER"
     }
    ]
   },
@@ -3396,7 +4158,16 @@
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "square",
+     "marks": [
+      "crown"
+     ],
+     "printed": "CLEVELAND KOSHER"
+    }
+   ]
   },
   {
    "name": "Vaad Harabbonim Hachareidis Kashrus Cleveland, OH",
@@ -3432,7 +4203,13 @@
     "Waad Harabonim Hachareidis Kashrus Cleveland, Oh",
     "Vaad Harabonim Hachareidis Kashrut Cleveland, Oh"
    ],
-   "sealDescriptor": "Vaad Harabbonim Hachareidis Kashrus Cleveland, OH, Cleveland Heights"
+   "sealDescriptor": "Vaad Harabbonim Hachareidis Kashrus Cleveland, OH, Cleveland Heights",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "הרב יצחק יהודה בלום שליט״א הרב שמואל שפיץ שליט״א וועד הרבנים החרדית המיוחד לעניני כשרות ד׳קליוולאנד"
+    }
+   ]
   },
   {
    "name": "Ches Kosher",
@@ -3452,7 +4229,16 @@
     "Hes Kosher"
    ],
    "sealDescriptor": "Ches Kosher, University Heights",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "hebrew-letter-shape"
+     ]
+    }
+   ]
   },
   {
    "name": "Oregon Kosher",
@@ -3505,7 +4291,21 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "Oregon Kosher Certified"
+    }
+   ]
   },
   {
    "name": "Lancaster County Kosher",
@@ -3534,7 +4334,19 @@
    ],
    "sealDescriptor": "Hebrew seal wording: ועד הכשרות של לנקסטר; Lancaster County Kosher, Lancaster",
    "torahIndexCleanedImage": "symbols/cleaned/lancaster-county-kosher.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)",
+   "printedSeals": [
+    {
+     "letters": "KPA",
+     "shape": "other",
+     "printed": "KosherPA.com Local Service National Reputation"
+    },
+    {
+     "letters": "K",
+     "shape": "map-outline",
+     "printed": "Lancaster County Kosher"
+    }
+   ]
   },
   {
    "name": "Keystone-K Philadelphia",
@@ -3580,7 +4392,23 @@
      "url": "https://seattlevaad.org/kosher-symbols/"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other"
+    },
+    {
+     "letters": "KORS",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ORTHODOX SUPERVISION"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ORTHODOX SUPERVISION"
+    }
+   ]
   },
   {
    "name": "Rhode Island Kosher",
@@ -3603,7 +4431,14 @@
     "Waad Hakashrut Of Rhode Island"
    ],
    "sealDescriptor": "Rhode Island Kosher, Providence",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "RI",
+     "shape": "circle-single-ring",
+     "hebrew": "כשר"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Charleston",
@@ -3634,7 +4469,15 @@
    ],
    "sealDescriptor": "seal letters/wording: KCC; Vaad Hakashrus of Charleston, Charleston",
    "referenceImageSource": "cRc directory image, localized Dec 20, 2026.",
-   "symbolImageSource": "https://askcrc.org/Item_Images/0870~Kosher%20Commission%20of%20Charleston%20KCC.jpg"
+   "symbolImageSource": "https://askcrc.org/Item_Images/0870~Kosher%20Commission%20of%20Charleston%20KCC.jpg",
+   "printedSeals": [
+    {
+     "letters": "KCC",
+     "shape": "circle-single-ring",
+     "printed": "Kosher Commission of Charleston South Carolina",
+     "hebrew": "ועד הכשרות דטשארלסטאן"
+    }
+   ]
   },
   {
    "name": "Dallas Kosher (Vaad Hakashrus of Dallas)",
@@ -3701,7 +4544,18 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "DK",
+     "shape": "other"
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "D"
+    }
+   ]
   },
   {
    "name": "Houston Kashruth Association",
@@ -3748,7 +4602,13 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "HKA",
+     "shape": "scroll"
+    }
+   ]
   },
   {
    "name": "Mehadrin Kashrus of Texas (MKT)",
@@ -3781,7 +4641,14 @@
    ],
    "sealDescriptor": "seal letters/wording: MKT; Hebrew seal wording: כשרות מהדרין של טקסס; Mehadrin Kashrus of Texas (MKT), Houston",
    "torahIndexCleanedImage": "symbols/cleaned/mehadrin-kashrus-of-texas-mkt.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "map-outline",
+     "printed": "mehadrin kashrus Texas"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Tidewater",
@@ -3813,7 +4680,18 @@
    ],
    "sealDescriptor": "Hebrew seal wording: ועד הכשרות של טיידווטר; Vaad Hakashrus of Tidewater, Norfolk",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-hakashrus-of-tidewater.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "HVT",
+     "shape": "circle-single-ring",
+     "printed": "VAAD HAKASHRUS OF TIDEWATER"
+    },
+    {
+     "letters": "HVT",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Vaad HaRabanim of Greater Seattle",
@@ -3873,7 +4751,18 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "VKS"
+    },
+    {
+     "letters": "K",
+     "shape": "other"
+    }
+   ]
   },
   {
    "name": "Kosher Supervisors of Wisconsin",
@@ -3914,7 +4803,22 @@
      "url": "https://cor.ca/consumers/kosher-symbol-card/"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "KOSHER SUPERVISORS OF WISCONSIN"
+    },
+    {
+     "letters": "KSW",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER SUPERVISORS OF WISCONSIN"
+    }
+   ]
   },
   {
    "name": "Orthodox Rabbinical Council of British Columbia",
@@ -3984,6 +4888,27 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "BCK",
+     "shape": "box"
+    },
+    {
+     "letters": "BCK",
+     "shape": "circle-single-ring",
+     "printed": "Orthodox Rabbinical Council of British Columbia",
+     "hebrew": "ועד הרבנים"
+    },
+    {
+     "letters": "KV",
+     "shape": "other",
+     "printed": "KOSHER CHECK"
+    },
+    {
+     "shape": "box",
+     "printed": "KOSHER CHECK"
+    }
    ]
   },
   {
@@ -4036,7 +4961,21 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "VH",
+     "shape": "circle-single-ring"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "UNDER THE SUPERVISION OF THE OTTAWA VAAD HAKASHRUTH KOSHER"
+    },
+    {
+     "shape": "oval",
+     "printed": "Produced under the Supervision of the Ottawa Vaad HaKashrut"
+    }
+   ]
   },
   {
    "name": "Kashruth Council of Canada COR",
@@ -4113,7 +5052,30 @@
     }
    ],
    "akoMember": true,
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "COR",
+     "shape": "oval",
+     "hebrew": "כשר"
+    },
+    {
+     "letters": "COR",
+     "shape": "oval",
+     "printed": "112",
+     "hebrew": "כשר"
+    },
+    {
+     "letters": "COR",
+     "shape": "oval",
+     "printed": "LAITIER",
+     "hebrew": "כשר"
+    },
+    {
+     "letters": "COR",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Vaad Hair of Montreal",
@@ -4190,6 +5152,28 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "chiefRabbinateImport": true,
+   "chiefRabbinateImportNote": "Listed by the Chief Rabbinate of Israel Import Department as acceptable for import (list updated Tishrei 5778/2017, via chamber.org.il) — acceptable for import, not necessarily a mehadrin recommendation.",
+   "chiefRabbinateImportSource": "https://www.chamber.org.il/media/157504/list.pdf",
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring"
+    },
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring",
+     "printed": "YOUR KASHRUTH GUARANTEE VOTRE GARANTIE KASHRUTH"
+    },
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring",
+     "marks": [
+      "ribbon"
+     ],
+     "hebrew": "מאנטריאל מהדרין"
+    }
    ]
   },
   {
@@ -4222,7 +5206,22 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealDescriptor": "seal letters/wording: AK; Hebrew seal wording: אחדות ישראל ארגנטינה / אחדות ישראל כשר; Ajdut Israel Kosher Asociacion Religiosa Educative, Moldes 2449",
    "torahIndexCleanedImage": "symbols/cleaned/ajdut-israel-kosher-asociacion-religiosa-educative.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sourceApprovals": [
+    {
+     "source": "COR",
+     "label": "Approved by COR",
+     "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
+     "date": "checked 2026-12-28",
+     "url": "https://cor.ca/consumers/kosher-symbol-card/"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "AK",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Rabbi Yosef Feigelstock",
@@ -4261,7 +5260,13 @@
    "sealDescriptor": "Hebrew seal wording: הרב יוסף יצחק פייגעלשטאק - בואנוס איירוס / התאחדות הרבנים האורתודוקסית - ארגנטינה; Rabbi Yosef Feigelstock, Buenos Aires",
    "torahIndexCleanedImage": "symbols/cleaned/rabbi-yosef-feigelstock.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת הרב יוסף יצחק פייגעלשטאק שליט״א"
+    }
+   ]
   },
   {
    "name": "Yeshiva and Kolel Jafetz Jaim",
@@ -4285,7 +5290,14 @@
     "Jafets Jaim",
     "Yeshiva Jafets Jaim"
    ],
-   "sealDescriptor": "Yeshiva and Kolel Jafetz Jaim, Boulogne Sur Mer 966"
+   "sealDescriptor": "Yeshiva and Kolel Jafetz Jaim, Boulogne Sur Mer 966",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "VAAD HAKASHRUT MEHADRIN YESHIVAT JAFETZ JAIM ARGENTINA",
+     "hebrew": "יהדות התורה"
+    }
+   ]
   },
   {
    "name": "Chabad of Aruba",
@@ -4304,7 +5316,18 @@
    "sealKeys": [
     "Habad Of Aruba"
    ],
-   "sealDescriptor": "Chabad of Aruba, Salina Cerca 31C"
+   "sealDescriptor": "Chabad of Aruba, Salina Cerca 31C",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ARUBA www.JewishAruba.com"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ARUBA Under the supervision of Rabbi Ahron Blasberg Chabad Aruba www.JewishAruba.com",
+     "hebrew": "בהשגחת הרב אהרן הכהן בלסברג"
+    }
+   ]
   },
   {
    "name": "Kosher Authority of Australia and NZ",
@@ -4369,6 +5392,13 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KA",
+     "shape": "diamond",
+     "hebrew": "כשר"
+    }
    ]
   },
   {
@@ -4423,7 +5453,49 @@
      "url": "https://www.ka.org.au/node/140"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "KOSHER"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "KOSHER AUSTRALIA PTY. LTD. WWW.KOSHER.ORG.AU"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "map"
+     ],
+     "printed": "Under the Strict Supervision of Kosher Australia"
+    },
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring",
+     "printed": "MELBOURNE KASHRUT AUSTRALIA"
+    }
+   ]
   },
   {
    "name": "Chabad of the Bahamas Kosher Bahamas",
@@ -4448,7 +5520,14 @@
     "Habad Of The Bahamas"
    ],
    "sealDescriptor": "Chabad of the Bahamas Kosher Bahamas, Nassau",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "BK",
+     "shape": "box",
+     "printed": "CHABAD BAHAMAS KOSHER"
+    }
+   ]
   },
   {
    "name": "Israelitische Orthodoxe Gemeente Machzikei Hadass",
@@ -4486,7 +5565,17 @@
    "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
    "torahIndexCleanedImage": "symbols/cleaned/israelitische-orthodoxe-gemeente-machzikei-hadass.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "AK",
+     "shape": "circle-single-ring"
+    },
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת כשר"
+    }
+   ]
   },
   {
    "name": "Gateshead Kashrus Authority",
@@ -4524,6 +5613,22 @@
      "scope": "Kashrut Authority of Australia & NZ approved kosher agencies list (page undated); absence does not mean unacceptable",
      "date": "checked 2026-12-20",
      "url": "https://www.ka.org.au/node/140"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "GKA",
+     "shape": "oval",
+     "printed": "GATESHEAD KASHRUS AUTHORITY"
+    },
+    {
+     "letters": "GKA",
+     "shape": "oval",
+     "marks": [
+      "ribbon"
+     ],
+     "printed": "Gateshead Kashrus Authority",
+     "hebrew": "ועד הכשרות גייטסהעד"
     }
    ]
   },
@@ -4573,6 +5678,16 @@
      "scope": "Kashrut Authority of Australia & NZ approved kosher agencies list (page undated); absence does not mean unacceptable",
      "date": "checked 2026-12-20",
      "url": "https://www.ka.org.au/node/140"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KF",
+     "shape": "hexagon"
+    },
+    {
+     "shape": "hexagon",
+     "hebrew": "הרב שרגא פייבל זיממערמאן רב אב״ד קהילת פעדעריישן לונדון בד״ץ קהילת מהדרין"
     }
    ]
   },
@@ -4652,6 +5767,17 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "KLBD",
+     "shape": "other"
+    },
+    {
+     "letters": "KLBD",
+     "shape": "circle-single-ring",
+     "hebrew": "בהכשר בית דין צדק דקהילה קדושה לונדון והמדינה"
+    }
    ]
   },
   {
@@ -4716,7 +5842,18 @@
     }
    ],
    "akoMember": true,
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "KEDASSIA Under the supervision of the Rabbinate of the Union of Orthodox Hebrew Congregations London",
+     "hebrew": "כשר כדתיא"
+    },
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת הבד״ץ דהתאחדות קהלות החרדים לונדון כדתיא"
+    }
+   ]
   },
   {
    "name": "Machzichei Hadass Communities (Manchester)",
@@ -4744,7 +5881,14 @@
     "Machzikei Hadas Comunities Manchester",
     "Machzichei Hadas Comunities"
    ],
-   "sealDescriptor": "Machzichei Hadass Communities (Manchester), 17 Northumberland Street"
+   "sealDescriptor": "Machzichei Hadass Communities (Manchester), 17 Northumberland Street",
+   "printedSeals": [
+    {
+     "shape": "box",
+     "printed": "MEHADRIN MACHZIKEI HADASS MANCHESTER",
+     "hebrew": "מהדרין כשר"
+    }
+   ]
   },
   {
    "name": "Manchester Beis Din",
@@ -4806,7 +5950,21 @@
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring",
+     "printed": "MANCHESTER BETH DIN",
+     "hebrew": "בית דין צדק מנשסתר"
+    },
+    {
+     "letters": "MK",
+     "shape": "oval",
+     "printed": "Under Strict Supervision of The Manchester Beis Din Mehadrin",
+     "hebrew": "בד״ץ מנשסתר מהדרין בהשגחת הרב יהודה אשר שטיינער"
+    }
+   ]
   },
   {
    "name": "BIR Badatz Iggud Rabbonim",
@@ -4905,7 +6063,21 @@
    "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency. Variant 4: shield seal cropped from user product photo Dec 21, 2026 (מיסודו של הרב אשר יעקב וועסטהיים זצ״ל / בהשגחת הרב שלום לנדאו שליט״א) — exact match to variant 1 shield; auto-catalogued per Dec 21 default. Green rests on cRc Recommended listing, not on the crop.",
    "torahIndexCleanedImage": "symbols/cleaned/bir-badatz-iggud-rabbonim.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "BIR",
+     "shape": "other"
+    },
+    {
+     "shape": "shield",
+     "hebrew": "מיסודו של הרב אשר יעקב וועסטהיים זצ״ל בהשגחת הרב שלום לנדאו שליט״א"
+    },
+    {
+     "shape": "other",
+     "hebrew": "מיסודו של הרב אשר יעקב וועסטהיים זצ״ל מנשסתר בד״צ איגוד רבנים בנשיאות הרב שלום לנדאו שליט״א"
+    }
+   ]
   },
   {
    "name": "Kosher Supervision (C.I.O.P.)",
@@ -4929,7 +6101,22 @@
     "symbols/variants/kosher-supervision-c-i-o-p-variant-2.jpg",
     "symbols/variants/kosher-supervision-c-i-o-p-variant-3.jpg"
    ],
-   "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "shape": "oval",
+     "printed": "RAV M. ROTTENBERG Produit AGREE Par la C.I.O.P. PARIS",
+     "hebrew": "באישור קהילת החרדים פאריש כשר הרה״ג מ ראטטענבערג"
+    },
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "scroll"
+     ],
+     "printed": "RAV M. ROTTENBERG C.I.O.P. PARIS",
+     "hebrew": "הרה״ג מ ראטטענבערג כשר"
+    }
+   ]
   },
   {
    "name": "Office Du Kosher Adath Yereim-Igoud H'aredi",
@@ -4961,7 +6148,21 @@
     "symbols/variants/office-du-kosher-adath-yereim-igoud-h-aredi-variant-1.jpg",
     "symbols/variants/office-du-kosher-adath-yereim-igoud-h-aredi-variant-2.jpg"
    ],
-   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "FK",
+     "shape": "other"
+    },
+    {
+     "shape": "other",
+     "marks": [
+      "scroll"
+     ],
+     "printed": "ADATH-YEREIM",
+     "hebrew": "עדת יראים"
+    }
+   ]
   },
   {
    "name": "Rabbinate Kehal Yereim Paris",
@@ -4989,7 +6190,14 @@
    ],
    "sealDescriptor": "Hebrew seal wording: עדת יראים פאריז / הרבנות קהל יראים פאריס (פריז) - קיפ; Rabbinate Kehal Yereim Paris, 13 Rue Pave",
    "torahIndexCleanedImage": "symbols/cleaned/rabbinate-kehal-yereim-paris.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "Rabbinat Orthodoxe Kehal Yereim Paris",
+     "hebrew": "קהל יראים פאריס"
+    }
+   ]
   },
   {
    "name": "Rabbi Chaim Yitzchok Eizik Landau",
@@ -5060,6 +6268,16 @@
      "date": "checked 2026-12-20",
      "url": "https://www.ka.org.au/node/140"
     }
+   ],
+   "printedSeals": [
+    {
+     "shape": "oval",
+     "hebrew": "בהשגחת משה יהודא ליב לנדא רב אב״ד דבני ברק"
+    },
+    {
+     "shape": "oval",
+     "hebrew": "בהשגחת חיים יצחק אייזיק לנדא שבח צבי רוזנבלט"
+    }
    ]
   },
   {
@@ -5122,7 +6340,17 @@
     "Beit Din Zedek She'Eris Yisroel"
    ],
    "torahIndexCleanedImage": "symbols/cleaned/badatz-she-eris-yisroel.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת בד״ץ שארית ישראל"
+    },
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת בד״ץ שארית ישראל מיסודו של הגרח״ש קרליץ זצוק״ל"
+    }
+   ]
   },
   {
    "name": "Beth Din Zedek of Eda HaCharedith of Jerusalem",
@@ -5220,6 +6448,12 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "בהשגחת הבד״ץ של העדה החרדית ירושלים"
+    }
    ]
   },
   {
@@ -5243,7 +6477,17 @@
     "Beit Midrash Gavoha Halacha Agricultural Set.",
     "Halacha Agricultural Setlement"
    ],
-   "sealDescriptor": "Beit Midrash Gavoha Halacha Agricultural Sett., 46 Arzai Habirah"
+   "sealDescriptor": "Beit Midrash Gavoha Halacha Agricultural Sett., 46 Arzai Habirah",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "כשרות בראשות הגר״י אפרתי שליט״א שע״י מרכז החקלאות ע״פ התורה"
+    },
+    {
+     "shape": "other",
+     "hebrew": "כשרות הגר״י אפרתי שליט״א"
+    }
+   ]
   },
   {
    "name": "Rabbi Moshe Seckbach",
@@ -5265,7 +6509,13 @@
     "Rabbi Moshe Seckbah",
     "Rabi Moshe Seckbach"
    ],
-   "sealDescriptor": "seal letters/wording: Seckback; Rabbi Moshe Seckbach, Meshech Chochma 18"
+   "sealDescriptor": "seal letters/wording: Seckback; Rabbi Moshe Seckbach, Meshech Chochma 18",
+   "printedSeals": [
+    {
+     "letters": "SK",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "name": "Badatz Mehadrin",
@@ -5338,7 +6588,17 @@
      "url": "https://www.ka.org.au/node/140"
     }
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת בד״ץ מהדרין הרב אברהם רובין"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "Under the supervision of B.D.Z. Mehadrin Horav Avraham Rubin"
+    }
+   ]
   },
   {
    "name": "Badatz Agudas Ashkenazim; IKC Italy Kosher Cert",
@@ -5365,7 +6625,14 @@
     "symbols/variants/badatz-agudas-ashkenazim-ikc-italy-kosher-cert-variant-1.jpg",
     "symbols/variants/badatz-agudas-ashkenazim-ikc-italy-kosher-cert-variant-2.jpg"
    ],
-   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "IKC",
+     "shape": "oval",
+     "printed": "ITALY KOSHER CERTIFICATION"
+    }
+   ]
   },
   {
    "name": "Jay Kosher - Chabad of Guadalajara",
@@ -5405,6 +6672,25 @@
      "date": "2018 list, checked 2026-12-20",
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "JAY-KOSHER CERTIFICATION",
+     "hebrew": "אש"
+    },
+    {
+     "letters": "K",
+     "shape": "box",
+     "printed": "KOSHER",
+     "hebrew": "אש"
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "JAY KOSHER"
+    }
    ]
   },
   {
@@ -5433,7 +6719,13 @@
    "sealDescriptor": "seal letters/wording: Koshermex; Hebrew seal wording: השגחה החרדית מקסיקו \"כשרמקס\"; Hashgacha Charedis of Mexico \"Koshermex\", Polanco",
    "torahIndexCleanedImage": "symbols/cleaned/hashgacha-charedis-of-mexico-koshermex.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "KOSHERMEX"
+    }
+   ]
   },
   {
    "name": "Shevet Ahim Comunidad Hebrea de Panama",
@@ -5456,7 +6748,17 @@
     "Sevet Ahim Comunidad Hebrea De Panama",
     "Sevet Ahim"
    ],
-   "sealDescriptor": "Shevet Ahim Comunidad Hebrea de Panama, Bella Vista"
+   "sealDescriptor": "Shevet Ahim Comunidad Hebrea de Panama, Bella Vista",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "hebrew": "כשר"
+    }
+   ]
   },
   {
    "name": "Kosher East",
@@ -5473,7 +6775,18 @@
     "kosher east"
    ],
    "sealDescriptor": "Kosher East, Makati City",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "KE",
+     "shape": "circle-single-ring"
+    },
+    {
+     "letters": "KE",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER EAST"
+    }
+   ]
   },
   {
    "name": "Chabad Lubavitch of Puerto Rico",
@@ -5494,7 +6807,16 @@
     "Chabad Lubavith Of Puerto Rico",
     "Habad Lubavitch Of Puerto Rico"
    ],
-   "sealDescriptor": "Chabad Lubavitch of Puerto Rico, 18 Calle Rosa"
+   "sealDescriptor": "Chabad Lubavitch of Puerto Rico, 18 Calle Rosa",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "marks": [
+      "palm"
+     ],
+     "printed": "CHABAD OF PUERTO RICO The Rohr Jewish Center Serving the Caribbean"
+    }
+   ]
   },
   {
    "name": "Caribbean Kosher",
@@ -5514,7 +6836,17 @@
     "Caribean Kosher"
    ],
    "sealDescriptor": "Caribbean Kosher, 18 Calle Rosa",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "palm"
+     ],
+     "printed": "caribbean kosher"
+    }
+   ]
   },
   {
    "name": "Singapore Kashruth Services-Asia Kosher",
@@ -5550,6 +6882,17 @@
      "scope": "Vaad Hakashruth of Kansas City Recommended Kosher Symbols 2018 — products bearing these symbols may be used without further inquiry; dated list, absence does not mean unacceptable",
      "date": "2018 list, checked 2026-12-20",
      "url": "http://www.hbha.edu/editoruploads/files/Admissions%20Files/Vaad-Acceptable-Symbols-2018.pdf"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "SK",
+     "shape": "circle-single-ring"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "M. ABERGEL RABBI OF THE JEWISH COMMUNITY OF SINGAPORE",
+     "hebrew": "הרב מרדכי אבירגל רב דק״ק סינגפור"
     }
    ]
   },
@@ -5615,6 +6958,13 @@
      "date": "checked 2026-12-21",
      "url": "https://www.dallaskosher.org/acceptable-kosher-agencies"
     }
+   ],
+   "printedSeals": [
+    {
+     "letters": "BD",
+     "shape": "diamond",
+     "printed": "UOS SA"
+    }
    ]
   },
   {
@@ -5655,7 +7005,14 @@
    ],
    "sealDescriptor": "seal letters/wording: IRGZ; Hebrew seal wording: בית דין עדת ישורון ציריך / בד\"צ עדת ישורון ציריך; Israelit. Religiongesellschaft IRGZ Adas Jeshurun, Brandschenkesteig 14",
    "torahIndexCleanedImage": "symbols/cleaned/israelit-religiongesellschaft-irgz-adas-jeshurun.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "RABBINAT ISR. R.G. ZURICH",
+     "hebrew": "בהשגחת בית דין עדת ישורון ציריך"
+    }
+   ]
   },
   {
    "name": "Vaad Hakashrus of Ukraine - UK",
@@ -5685,7 +7042,19 @@
     "symbols/variants/vaad-hakashrus-of-ukraine-uk-variant-2.jpg",
     "symbols/variants/vaad-hakashrus-of-ukraine-uk-variant-3.jpg"
    ],
-   "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency."
+   "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
+   "printedSeals": [
+    {
+     "letters": "UK",
+     "shape": "hexagon",
+     "printed": "UKRAINIAN KOSHER"
+    },
+    {
+     "letters": "UK",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER UKRAINE"
+    }
+   ]
   },
   {
    "name": "Emirates Agency for Kosher Certificate (EAKC)",
@@ -5707,7 +7076,13 @@
     "kosher dubai"
    ],
    "sealDescriptor": "seal letters/wording: EAKC; Emirates Agency for Kosher Certificate (EAKC), Al Markaziya",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "Emirates Agency For Kosher Certificate (EAKC)"
+    }
+   ]
   },
   {
    "name": "Kosher Vietnam",
@@ -5724,7 +7099,13 @@
     "kosher vietnam"
    ],
    "sealDescriptor": "Kosher Vietnam, District1",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "KV",
+     "shape": "circle-single-ring"
+    }
+   ]
   }
  ],
  "notOnCrcList": [
@@ -5739,6 +7120,13 @@
    "symbolImage": "https://cdn.furm.com/trademarks/88737696/83f32279b9f5466376cc864f0a0fdf10.jpg",
    "aliases": [
     "Aleph"
+   ],
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "ALEPH KOSHER",
+     "hebrew": "א"
+    }
    ]
   },
   {
@@ -5760,7 +7148,14 @@
     "Badats Amsterdam"
    ],
    "symbolImage": "symbols/badatz-amsterdam.jpg",
-   "symbolImageSource": "NIHS certificate seal (Beth Din Tzedek Amsterdam), cropped from official certificate PDF, gathered Dec 20 2026; rabbinate certificate seal, medium confidence as exact package mark"
+   "symbolImageSource": "NIHS certificate seal (Beth Din Tzedek Amsterdam), cropped from official certificate PDF, gathered Dec 20 2026; rabbinate certificate seal, medium confidence as exact package mark",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "Beth Din Tzedek Amsterdam",
+     "hebrew": "בית דין צדק דק״ק אמשטרדם"
+    }
+   ]
   },
   {
    "symbol": "Beth Din de Paris (KBDP)",
@@ -5794,7 +7189,14 @@
    "groupNote": "Group (Nov 2026): described as a reliable hechsher; check details of what is certified with the certifying rabbi.",
    "sourceUrl": "https://sensakana.com/kosher-certification/",
    "goodLabel": "✓ Good according to our WhatsApp group (general)",
-   "symbolImage": "https://static.wixstatic.com/media/9b236f_49523bb924054c4cafe750dc27f68ae8~mv2.jpg/v1/crop/x_8,y_6,w_189,h_101/fill/w_249,h_141,al_c,lg_1,q_80,enc_avif,quality_auto/dovertov_edited.jpg"
+   "symbolImage": "https://static.wixstatic.com/media/9b236f_49523bb924054c4cafe750dc27f68ae8~mv2.jpg/v1/crop/x_8,y_6,w_189,h_101/fill/w_249,h_141,al_c,lg_1,q_80,enc_avif,quality_auto/dovertov_edited.jpg",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "RABBI BERACH STEINFELD DOVER TOV",
+     "hebrew": "ר׳ חיים ברך שטיינפעלד רב דקהילת דובר טוב"
+    }
+   ]
   },
   {
    "symbol": "EU-K / EuroKosher",
@@ -5824,7 +7226,15 @@
     "https://www.eurokosher.it/website/resources/img/logo-light.svg",
     "symbols/variants/eu-k-badatz-mehadrin-milan-oval-v237.jpg"
    ],
-   "symbolImageNote": "v237 variant: own-photo crop of oval Badatz Mehadrin Milan seal (EUK + Hebrew, KOSHER BADATZ MEHADRIN MILAN, ITALY RABBI AVRAHAM HAZAN) from is-it-kosher/work/regression-dec21/drive-new-dec21/23-20261221_133056.jpg. Not Milan Rabbinate, not Rubin Badatz Mehadrin. Status unchanged."
+   "symbolImageNote": "v237 variant: own-photo crop of oval Badatz Mehadrin Milan seal (EUK + Hebrew, KOSHER BADATZ MEHADRIN MILAN, ITALY RABBI AVRAHAM HAZAN) from is-it-kosher/work/regression-dec21/drive-new-dec21/23-20261221_133056.jpg. Not Milan Rabbinate, not Rubin Badatz Mehadrin. Status unchanged.",
+   "printedSeals": [
+    {
+     "letters": "EUK",
+     "shape": "oval",
+     "printed": "KOSHER BADATZ MEHADRIN MILAN, ITALY RABBI AVRAHAM HAZAN",
+     "hebrew": "כשר בהשגחת הרב אברהם חזן בד״צ מהדרין מילנו, איטליה"
+    }
+   ]
   },
   {
    "symbol": "KA Kosher (Mexico)",
@@ -5897,6 +7307,13 @@
    ],
    "aliases": [
     "Kiryas Joel Kashrus Division"
+   ],
+   "printedSeals": [
+    {
+     "letters": "KJK",
+     "shape": "oval",
+     "printed": "Kiryas Joel Kashrus Division"
+    }
    ]
   },
   {
@@ -5954,7 +7371,16 @@
     "Waad Hakashrus Antwerpen Shomre-Hadas"
    ],
    "torahIndexCleanedImage": "symbols/cleaned/ksh-shomrei-hadas-antwerp.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "rosette",
+     "marks": [
+      "ribbon"
+     ],
+     "hebrew": "תחת השגחת בד״צ שומרי הדת אנטווערפען"
+    }
+   ]
   },
   {
    "symbol": "KTR",
@@ -6007,7 +7433,15 @@
     "מרבני ליובאוויטש"
    ],
    "symbolImageSource": "Gathered Dec 20 2026 (alternate source; previous Justia hotlink returned 403)",
-   "akoMember": true
+   "akoMember": true,
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "tablet",
+     "printed": "LUBAVITCH",
+     "hebrew": "בית דין מיוחד לכשרות מרבני ליובאוויטש"
+    }
+   ]
   },
   {
    "symbol": "Monterey Kosher",
@@ -6061,7 +7495,14 @@
     "Agudas Achim Orthodox Comunity"
    ],
    "torahIndexCleanedImage": "symbols/cleaned/rabbinat-agudas-achim-zurich.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "RABBINAT AGUDAS ACHIM ZURICH Unter Aufsicht",
+     "hebrew": "בהשגחת האב״ד דק״ק א״א ציריך"
+    }
+   ]
   },
   {
    "symbol": "AK (grape juice)",
@@ -6559,7 +8000,13 @@
     "symbols/variants/triangle-k-photo-v179-1.jpg",
     "symbols/variants/triangle-k-photo-v179-2.jpg"
    ],
-   "symbolImageNote": "Cleaned seal image recovered from a misfiled cleaned-image file (visually verified as the Triangle K mark); identification only. v179 wsB: photo variant cropped from existing labeled photo training/2026-12-16-1cd71d01 (Trader Joe prunes, Triangle K); identification/picker only, verdict unchanged. v179 wsB: photo variant cropped from existing labeled photo tests/cases/small-corner-08 (Sunsweet prunes, Triangle K-P); identification/picker only, verdict unchanged."
+   "symbolImageNote": "Cleaned seal image recovered from a misfiled cleaned-image file (visually verified as the Triangle K mark); identification only. v179 wsB: photo variant cropped from existing labeled photo training/2026-12-16-1cd71d01 (Trader Joe prunes, Triangle K); identification/picker only, verdict unchanged. v179 wsB: photo variant cropped from existing labeled photo tests/cases/small-corner-08 (Sunsweet prunes, Triangle K-P); identification/picker only, verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "triangle"
+    }
+   ]
   },
   {
    "symbol": "United States K",
@@ -6732,7 +8179,22 @@
    ],
    "symbolImage": "symbols/seal-hunt-diamond-k.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 749: KosherQuest Massachusetts-section Diamond K card (next card KVH); directories list Diamond K, Beth Din of Congregation Lubavitch, 100 Woodcliff Road, Chestnut Hill MA, Rabbi Rachmiel/Yerachmiel Liberman. Bold K inside a diamond outline. Rejected Florida ORB Diamond-K cards (diamondk.gif triple-diamond and ORB division marks) — different body. Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 749: KosherQuest Massachusetts-section Diamond K card (next card KVH); directories list Diamond K, Beth Din of Congregation Lubavitch, 100 Woodcliff Road, Chestnut Hill MA, Rabbi Rachmiel/Yerachmiel Liberman. Bold K inside a diamond outline. Rejected Florida ORB Diamond-K cards (diamondk.gif triple-diamond and ORB division marks) — different body. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "sourceApprovals": [
+    {
+     "source": "COR",
+     "label": "Approved by COR",
+     "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
+     "date": "checked 2026-12-28",
+     "url": "https://cor.ca/consumers/kosher-symbol-card/"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "diamond"
+    }
+   ]
   },
   {
    "symbol": "ORC",
@@ -6883,7 +8345,24 @@
    ],
    "torahIndexId": "5035",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5035: KOA Subsidiary of Orthodox Association for the Observance of Kashruth / מחלקת הכשרות האורתודקסית KOA; head: Rabbi Shoime Isaacson; Philadelphia 19116 Pennsylvania. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "letters": "KOA",
+     "shape": "map-outline",
+     "marks": [
+      "usa-map"
+     ]
+    },
+    {
+     "letters": "KOA",
+     "shape": "map-outline",
+     "marks": [
+      "usa-map"
+     ],
+     "hebrew": "על שם אבי מורי הרב שלמה בן הרב מאיר אייזיקזאהן ע״ה"
+    }
+   ]
   },
   {
    "symbol": "Cherry-K / Cherry K",
@@ -7126,7 +8605,8 @@
    "sourceUrl": "https://www.kosherdelight.com/kosherpa.htm",
    "symbolImage": "symbols/seal-hunt-vaad-of-lancaster-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 175): KosherQuest kosher-symbols page, image alt 'Vaad of Lancaster'. Queue identity: Congregation Degel Israel, Lancaster, PA, Rabbi Shaya Sackett. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Image read visually: black horse-and-buggy (Amish buggy, Lancaster) silhouette with a small mark in the buggy window. Tiny/low-res source (88x70). Distinct from 'Lancaster County Kosher' (KPA/KosherPA.com) on the same KosherQuest page — that image was rejected as a different body. Note current Lancaster kosher take-out may be under other supervision in newer guides; this is the historical/local vaad mark as catalogued. Verdict unchanged (unknown); no approval inferred."
+   "symbolImageNote": "Image read visually: black horse-and-buggy (Amish buggy, Lancaster) silhouette with a small mark in the buggy window. Tiny/low-res source (88x70). Distinct from 'Lancaster County Kosher' (KPA/KosherPA.com) on the same KosherQuest page — that image was rejected as a different body. Note current Lancaster kosher take-out may be under other supervision in newer guides; this is the historical/local vaad mark as catalogued. Verdict unchanged (unknown); no approval inferred.",
+   "sameSealAs": "Lancaster County Kosher"
   },
   {
    "symbol": "Rabbi Yitzchok M. Leizerowski",
@@ -7137,7 +8617,8 @@
    "sourceUrl": "https://www.kosherdelight.com/kosherpa.htm",
    "symbolImage": "symbols/seal-hunt-rabbi-yitzchok-m-leizerowski.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 550: KosherQuest gallery image labelled Rabbi Yitzchok M. Leizerowski (Philadelphia per queue). Boxed K inside ring reading KOSHER / ORTHODOX / SUPERVISION (partially legible at 72px). Name not on seal; identity rests on gallery label/filename. Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 550: KosherQuest gallery image labelled Rabbi Yitzchok M. Leizerowski (Philadelphia per queue). Boxed K inside ring reading KOSHER / ORTHODOX / SUPERVISION (partially legible at 72px). Name not on seal; identity rests on gallery label/filename. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "sameSealAs": "Keystone-K Philadelphia"
   },
   {
    "symbol": "Vaad Hakashruth of Wilmington",
@@ -7384,7 +8865,14 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-louisville-vaad-hakashrut.jpg",
    "symbolImageSource": "https://www.vaad.org/kentucky/louisville-vaad-hakashrut/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1163: vaad.org page 'Louisville Vaad Hakashrut', Rabbi Avrohom Litvin, PO Box 5362 Louisville KY; image alt text is the agency name and graphic matches TorahIndex tile. Jewish Louisville page confirms Vaad supervises JCC/Jewish Hospital kitchens. Oval seal reads LVH over KOSHER (L large, V/H stacked). Rejected lookalike: KosherKY / Kentucky Kosher International oval (same Rabbi Litvin, separate organisation listed separately by Jewish Louisville and kashrut.com). Status/verdict unchanged (unknown); no approval inferred."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1163: vaad.org page 'Louisville Vaad Hakashrut', Rabbi Avrohom Litvin, PO Box 5362 Louisville KY; image alt text is the agency name and graphic matches TorahIndex tile. Jewish Louisville page confirms Vaad supervises JCC/Jewish Hospital kitchens. Oval seal reads LVH over KOSHER (L large, V/H stacked). Rejected lookalike: KosherKY / Kentucky Kosher International oval (same Rabbi Litvin, separate organisation listed separately by Jewish Louisville and kashrut.com). Status/verdict unchanged (unknown); no approval inferred.",
+   "printedSeals": [
+    {
+     "letters": "LVH",
+     "shape": "oval",
+     "printed": "KOSHER"
+    }
+   ]
   },
   {
    "symbol": "VM (Vaad Hakehilloth of Memphis)",
@@ -7714,7 +9202,23 @@
    ],
    "symbolImage": "symbols/seal-hunt-rcoc-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 20): Downloaded image from KosherQuest symbols gallery and visually read it; filename explicitly names Rabbinical Council of Orange County Long Beach. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "KosherQuest caption was Orange-K; symbol-list/cRc directory evidence identifies Rabbinical Council of Orange County & Long Beach (Orange K) under Rabbi Binyomin Fejnland. Image shows black orange-fruit outline with leaves/stem incorporating a K-like form. Visually verified Orange-K mark. Status/verdict unchanged."
+   "symbolImageNote": "KosherQuest caption was Orange-K; symbol-list/cRc directory evidence identifies Rabbinical Council of Orange County & Long Beach (Orange K) under Rabbi Binyomin Fejnland. Image shows black orange-fruit outline with leaves/stem incorporating a K-like form. Visually verified Orange-K mark. Status/verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "leaf"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "leaf"
+     ]
+    }
+   ]
   },
   {
    "symbol": "Kosher Certification Service",
@@ -7754,7 +9258,13 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/9fe2616a.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/korc.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "KORC",
+     "shape": "square"
+    }
+   ]
   },
   {
    "symbol": "Sacramento Agency for Kashrut",
@@ -7980,13 +9490,12 @@
    "aliases": [
     "Calgary Kosher"
    ],
-   "sourceApprovals": [
+   "printedSeals": [
     {
-     "source": "COR",
-     "label": "Approved by COR",
-     "scope": "COR Kosher Symbol Card — most popular symbols on kosher products in Canada; not a complete list, absence does not mean unacceptable",
-     "date": "checked 2026-12-20",
-     "url": "https://cor.ca/consumers/kosher-symbol-card/"
+     "letters": "CK",
+     "shape": "other",
+     "printed": "CALGARY KOSHER",
+     "hebrew": "ועד הכשרות דקלגרי"
     }
    ]
   },
@@ -7997,9 +9506,6 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.ekollel.com/tag/travel/",
-   "chiefRabbinateImport": true,
-   "chiefRabbinateImportNote": "Listed by the Chief Rabbinate of Israel Import Department as acceptable for import (list updated Tishrei 5778/2017, via chamber.org.il) — acceptable for import, not necessarily a mehadrin recommendation.",
-   "chiefRabbinateImportSource": "https://www.chamber.org.il/media/157504/list.pdf",
    "sealKeys": [
     "Edmonton Kolel"
    ],
@@ -8091,7 +9597,15 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-kmd.jpg",
    "symbolImageSource": "https://shop.sinaidelibakery.com/supervisiones-kosher",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 754: Sinai Deli seal guide image alt Sello kosher KMD, described as oval with MEXICO centre; KosherQuest KMD card is identical; KMD = Kashrut Maguen David, Horacio 1008 Polanco CDMX. Navy oval KMD / MEXICO / KOSHER with Hebrew ועד הכשרות של ק\"ק מגן דוד around rim. Rejected KosherMex/Hashgacha Charedis and One Kosher/KA marks. Status/verdict unchanged (unknown); no approval inferred from finding an image. v246: SmartCakes oval form reads KMD / MEXICO / KOSHER PAREVE (pareve modifier) — same Maguen David agency, distinct from Kosher Miami Dade (also KMD letters, cRc) and from Monterrey MK. Chief Rabbinate list updated Aug 2026 recognizes Maguen David only in its own country; identification only, status unchanged unknown/Check, no green inference."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 754: Sinai Deli seal guide image alt Sello kosher KMD, described as oval with MEXICO centre; KosherQuest KMD card is identical; KMD = Kashrut Maguen David, Horacio 1008 Polanco CDMX. Navy oval KMD / MEXICO / KOSHER with Hebrew ועד הכשרות של ק\"ק מגן דוד around rim. Rejected KosherMex/Hashgacha Charedis and One Kosher/KA marks. Status/verdict unchanged (unknown); no approval inferred from finding an image. v246: SmartCakes oval form reads KMD / MEXICO / KOSHER PAREVE (pareve modifier) — same Maguen David agency, distinct from Kosher Miami Dade (also KMD letters, cRc) and from Monterrey MK. Chief Rabbinate list updated Aug 2026 recognizes Maguen David only in its own country; identification only, status unchanged unknown/Check, no green inference.",
+   "printedSeals": [
+    {
+     "letters": "KMD",
+     "shape": "oval",
+     "printed": "MEXICO KOSHER",
+     "hebrew": "ועד הכשרות של ק״ק מגן דוד ת״ו"
+    }
+   ]
   },
   {
    "symbol": "1K",
@@ -8114,9 +9628,6 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://chiligrin.com/wp-content/uploads/2025/10/CK-PAREVE-ingles-1.pdf",
-   "chiefRabbinateImport": true,
-   "chiefRabbinateImportNote": "Listed by the Chief Rabbinate of Israel Import Department as acceptable for import (list updated Tishrei 5778/2017, via chamber.org.il) — acceptable for import, not necessarily a mehadrin recommendation.",
-   "chiefRabbinateImportSource": "https://www.chamber.org.il/media/157504/list.pdf",
    "aliases": [
     "Merco Kosher MK",
     "מרקו כשר MK",
@@ -8142,6 +9653,19 @@
    "symbolImages": [
     "symbols/seal-hunt-mk-monterrey-kosher.jpg",
     "symbols/variants/mk-monterrey-tia-ofilia-v246.jpg"
+   ],
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "circle-single-ring",
+     "printed": "MKosher",
+     "hebrew": "כשר"
+    },
+    {
+     "letters": "MK",
+     "shape": "globe",
+     "printed": "Merco Kosher"
+    }
    ]
   },
   {
@@ -8265,7 +9789,23 @@
     "https://findmyhechsher.com/api/directory/evidence/logo-beit-yosef.png",
     "symbols/variants/badatz-beit-yosef-framed-v237.jpg"
    ],
-   "symbolImageNote": "v237 variant: own-photo crop of crown seal inside rectangular frame with חלבי below (dairy modifier separate) from is-it-kosher/work/regression-dec21/training/2026-12-20-bfe35d26-ddc2-414c-8a64-bd57b4e9e6cf.jpg. Status unchanged."
+   "symbolImageNote": "v237 variant: own-photo crop of crown seal inside rectangular frame with חלבי below (dairy modifier separate) from is-it-kosher/work/regression-dec21/training/2026-12-20-bfe35d26-ddc2-414c-8a64-bd57b4e9e6cf.jpg. Status unchanged.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "hebrew": "בהשגחת בד״צ בית יוסף הגאון רבי עובדיה יוסף שליט״א"
+    },
+    {
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "hebrew": "בהשגחת בד״צ בית יוסף בנשיאות מרן הראש״ל הגאון רבי עובדיה יוסף שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Badatz Yoreh Deah",
@@ -8316,7 +9856,13 @@
    ],
    "torahIndexCleanedImage": "symbols/cleaned/badatz-yoreh-deah.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "oval",
+     "hebrew": "בהשגחת בד״ץ יורה דעה הרה״ג שלמה מחפוד שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Badatz Kehilot",
@@ -8357,7 +9903,13 @@
     "sourceScope": "beef-pesach",
     "rule": "Sholom Dec 20 2026: seal approved for meat or wine assumed good for everything else"
    },
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "rosette",
+     "hebrew": "בהשגחת הבד״ץ קהילות שע״י קהילות החרדים בארה״ק"
+    }
+   ]
   },
   {
    "symbol": "Badatz Chatam Sofer Bnei Brak",
@@ -8396,7 +9948,14 @@
    ],
    "symbolImage": "symbols/badatz-chatam-sofer-bnei-brak-cor-card.jpg",
    "symbolImageSource": "Cropped from COR Kosher Symbol Card (cor.ca), screenshot Dec 20, 2026 — identification only. Distinct from Chug Chasam Sofer.",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת הבד״ץ חוג חתם סופר בני ברק"
+    }
+   ],
+   "sameSealAs": "Chug Chasam Sofer"
   },
   {
    "symbol": "Kashrut LeMehadrin (Efrati)",
@@ -8427,7 +9986,17 @@
    "symbolImages": [
     "symbols/cleaned/kashrut-lemehadrin-efrati-cleaned.jpg"
    ],
-   "symbolImageNote": "Cleaned seal image recovered from a misfiled cleaned-image file (visually verified: כשרות למהדרין בראשות הגר\"י אפרתי); identification only."
+   "symbolImageNote": "Cleaned seal image recovered from a misfiled cleaned-image file (visually verified: כשרות למהדרין בראשות הגר\"י אפרתי); identification only.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "כשרות בראשות הגר״י אפרתי שליט״א שע״י מרכז החקלאות ע״פ התורה"
+    },
+    {
+     "shape": "other",
+     "hebrew": "כשרות הגר״י אפרתי שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Tzohar",
@@ -9045,7 +10614,13 @@
    ],
    "symbolImage": "symbols/seal-hunt-rabbanut-ariel-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 33): Official site mdariel.org.il header logo (wp-content/uploads/2023/11/logo file); site lists kashrut supervision/certificates among council responsibilities; acting city rabbi Aharon Badihi. Source: https://mdariel.org.il/",
-   "symbolImageNote": "Script logo reads Moatza Datit Ariel under Star-of-David/mountain mark. Downloaded and visually read. Council/rabbinate logo from official source — these local rabbinates generally have no package symbol; identity mark is the council logo/certificate header. Status remains unknown; no approval inferred."
+   "symbolImageNote": "Script logo reads Moatza Datit Ariel under Star-of-David/mountain mark. Downloaded and visually read. Council/rabbinate logo from official source — these local rabbinates generally have no package symbol; identity mark is the council logo/certificate header. Status remains unknown; no approval inferred.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "מועצה דתית אריאל"
+    }
+   ]
   },
   {
    "symbol": "Rabbanut Efrat",
@@ -9135,7 +10710,13 @@
    ],
    "symbolImage": "symbols/seal-hunt-rabbanut-afula-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 36): Official site mdafula.org.il header logo (/images/global/logo.svg, embedded PNG extracted); HaMoatza HaDatit Afula, Arlozorov 32; chief rabbi Shmuel David. Source: https://mdafula.org.il/",
-   "symbolImageNote": "Diamond emblem reads Moatza Datit Afula / mechubarim lamasoret. Extracted, downloaded and visually read. Council/rabbinate logo from official source — these local rabbinates generally have no package symbol; identity mark is the council logo/certificate header. Status remains unknown; no approval inferred."
+   "symbolImageNote": "Diamond emblem reads Moatza Datit Afula / mechubarim lamasoret. Extracted, downloaded and visually read. Council/rabbinate logo from official source — these local rabbinates generally have no package symbol; identity mark is the council logo/certificate header. Status remains unknown; no approval inferred.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "מועצה דתית עפולה מחוברים למסורת"
+    }
+   ]
   },
   {
    "symbol": "Rabbanut Dimona",
@@ -9213,7 +10794,16 @@
    "akoMember": true,
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/top-k.jpg",
-   "symbolImageSource": "https://top-k.net/en/solution/kosher-certification/ (official agency seal image retrieved Dec 21, 2026; https://top-k.net/wp-content/uploads/2023/03/logo-Top-K-1.png)"
+   "symbolImageSource": "https://top-k.net/en/solution/kosher-certification/ (official agency seal image retrieved Dec 21, 2026; https://top-k.net/wp-content/uploads/2023/03/logo-Top-K-1.png)",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "stripes"
+     ]
+    }
+   ]
   },
   {
    "symbol": "Badatz Hager Kashrus",
@@ -9248,7 +10838,15 @@
     "Kosher Madrid, kosher certification service of the Jewish Community of Madrid"
    ],
    "symbolImage": "symbols/kosher-madrid-km-box-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop of KM box seal (Hebrew הרבנות הראשית למדריד + MADRID) from is-it-kosher/source/media/IMG-20251113-WA0081.jpg. KM collision (Mendoza hexagon / Miami KM / Michigan KM / Madrid box) stays picker-separated. Status unchanged (unknown)."
+   "symbolImageNote": "v237: Own-corpus photo crop of KM box seal (Hebrew הרבנות הראשית למדריד + MADRID) from is-it-kosher/source/media/IMG-20251113-WA0081.jpg. KM collision (Mendoza hexagon / Miami KM / Michigan KM / Madrid box) stays picker-separated. Status unchanged (unknown).",
+   "printedSeals": [
+    {
+     "letters": "KM",
+     "shape": "square",
+     "printed": "MADRID",
+     "hebrew": "הראשית למדריד"
+    }
+   ]
   },
   {
    "symbol": "Badatz Barcelona",
@@ -9282,7 +10880,23 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-vaad-hakashrut-portugal.jpg",
    "symbolImageSource": "https://copam.pt/wp-content/uploads/2025/03/certificado_kosher-2025_2026.pdf",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1037: Certificate header/stamp extracted from Copam kosher certificate, Rabbi Daniel Litvak, valid 1/3/2025-28/2/2026. Image read: COMITE KOSHER DE PORTUGAL / VAAD HAKASHRUT PORTUGAL, shield K. Certificate header/stamp extracted from Copam kosher certificate, Rabbi Daniel Litvak, valid 1/3/2025-28/2/2026. Image read: COMITE KOSHER DE PORTUGAL / VAAD HAKASHRUT PORTUGAL, shield K. Status/verdict unchanged; no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1037: Certificate header/stamp extracted from Copam kosher certificate, Rabbi Daniel Litvak, valid 1/3/2025-28/2/2026. Image read: COMITE KOSHER DE PORTUGAL / VAAD HAKASHRUT PORTUGAL, shield K. Certificate header/stamp extracted from Copam kosher certificate, Rabbi Daniel Litvak, valid 1/3/2025-28/2/2026. Image read: COMITE KOSHER DE PORTUGAL / VAAD HAKASHRUT PORTUGAL, shield K. Status/verdict unchanged; no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "COMITE KOSHER PORTUGAL VAAD HAKASHRUT PORTUGAL",
+     "hebrew": "ועד הכשרות פורטוגל"
+    },
+    {
+     "shape": "other",
+     "marks": [
+      "star"
+     ],
+     "printed": "Comite Cashrut Portugal",
+     "hebrew": "ועד הכשרות פורטוגל"
+    }
+   ]
   },
   {
    "symbol": "K.it",
@@ -9309,7 +10923,14 @@
    ],
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/rome-rabbinate-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/source/media/IMG-20260828-WA0056.jpg) — Reader printed: KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME / כשי״ק דק״ק רומא on wine back label. Small seals beside Beit Yosef + OU; crop needs enlargement, wording is the identifier. Picker identification only; status/verdict unchanged (unknown)."
+   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/source/media/IMG-20260828-WA0056.jpg) — Reader printed: KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME / כשי״ק דק״ק רומא on wine back label. Small seals beside Beit Yosef + OU; crop needs enlargement, wording is the identifier. Picker identification only; status/verdict unchanged (unknown).",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME",
+     "hebrew": "בהשגחת בד״צ דק״ק רומא יע״א"
+    }
+   ]
   },
   {
    "symbol": "Milan Rabbinate",
@@ -9325,7 +10946,16 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-milan-rabbinate-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 38): Ba'Ghetto Milan kashrut certificate PDF: header Rabbinato Centrale Milano / HaRabbanut HaRashit DekK Milano with pomegranate mark; signed Rav Alfonso Arbib, Rabbino Capo della Comunità ebraica di Milano; Rabbinato Centrale di Milano, Via Guastalla 19; kasher lamehadrin bessari; valid to 17 Oct 2025. Source: https://www.baghetto.com/wp-content/uploads/2025/07/teuda-milano.pdf",
-   "symbolImageNote": "Large red pomegranate containing a white K, cropped from the certificate; same pomegranate in header and round stamp. Downloaded PDF rendered and visually read. An unverified web claim of a 'stylized K integrated with M' was disregarded; certificate shows pomegranate-K. Status remains unknown."
+   "symbolImageNote": "Large red pomegranate containing a white K, cropped from the certificate; same pomegranate in header and round stamp. Downloaded PDF rendered and visually read. An unverified web claim of a 'stylized K integrated with M' was disregarded; certificate shows pomegranate-K. Status remains unknown.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "crown"
+     ]
+    }
+   ]
   },
   {
    "symbol": "Beth Din de Lyon",
@@ -9341,7 +10971,18 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-beth-din-de-lyon-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 207): Official Beth Din Lyon / Cacherout de Lyon site certificate affichette image; same K-BDL mark in site logo-cacherout-de-lyon.jpg. Source: https://www.bethdin-lyon.fr/",
-   "symbolImageNote": "Visually read on certificate: בהשגחת בית דין צדק דק\"ק ליאון, \"Beth Din de Lyon et de la Région\", תעודת כשרות, red crowned-K seal with BDL ribbon (cropped); Rav Y. Teboul named. Actual certificate seal (not merely consistoire logo). Status unchanged unknown; no approval inferred."
+   "symbolImageNote": "Visually read on certificate: בהשגחת בית דין צדק דק\"ק ליאון, \"Beth Din de Lyon et de la Région\", תעודת כשרות, red crowned-K seal with BDL ribbon (cropped); Rav Y. Teboul named. Actual certificate seal (not merely consistoire logo). Status unchanged unknown; no approval inferred.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "crown"
+     ],
+     "printed": "BDL",
+     "hebrew": "בהשגחת בד״ץ ליאון"
+    }
+   ]
   },
   {
    "symbol": "Beth Din de Marseille",
@@ -9356,7 +10997,13 @@
    ],
    "symbolImage": "symbols/seal-hunt-beth-din-de-marseille-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 208): Official Consistoire de Marseille site logo (white version, composited on dark for legibility). Source: https://www.consistoiredemarseille.com/",
-   "symbolImageNote": "Visually read: flame emblem, CONSISTOIRE ISRAELITE / COMMUNAUTÉ JUIVE DE MARSEILLE. CAVEAT: parent consistoire/community logo, not a proven Beth Din package seal; Paris Beth Din/KBDP marks rejected. Status unchanged unknown; no approval inferred."
+   "symbolImageNote": "Visually read: flame emblem, CONSISTOIRE ISRAELITE / COMMUNAUTÉ JUIVE DE MARSEILLE. CAVEAT: parent consistoire/community logo, not a proven Beth Din package seal; Paris Beth Din/KBDP marks rejected. Status unchanged unknown; no approval inferred.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "printed": "CONSISTOIRE ISRAELITE COMMUNAUTE JUIVE MARSEILLE"
+    }
+   ]
   },
   {
    "symbol": "Beth Din de Nice",
@@ -9436,7 +11083,14 @@
    ],
    "symbolImage": "symbols/seal-hunt-ikg-wien-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 40): OLIO kosher certificate PDF on IKG Wien letterhead: ISRAELITISCHE KULTUSGEMEINDE WIEN, Seitenstettengasse 4; teudat kashrut, kosher parve, signed Rabbi Shlomo Eliezer Hofmeister (Gemeinderabbiner von Wien); valid to 31/3/2027. Source: https://olio.at/wp-content/uploads/2026/07/Kosher-Zertifikat-OLIO_bis_31.03.27.pdf",
-   "symbolImageNote": "Round rabbinate stamp cropped from certificate reads Israelitische Kultusgemeinde Wien / RABBINAT / RABBINER SCHLOMO E. HOFMEISTER with Hebrew around. Downloaded PDF rendered and visually read (signature overlays stamp). Distinguished from Kashrus Komitee Wien/Hamadrich (Rabbi Avraham Yona Schwartz), Sefardisches Kaschrut-Komitee, and Machsike Hadass Wien — none of those marks used. Status remains unknown."
+   "symbolImageNote": "Round rabbinate stamp cropped from certificate reads Israelitische Kultusgemeinde Wien / RABBINAT / RABBINER SCHLOMO E. HOFMEISTER with Hebrew around. Downloaded PDF rendered and visually read (signature overlays stamp). Distinguished from Kashrus Komitee Wien/Hamadrich (Rabbi Avraham Yona Schwartz), Sefardisches Kaschrut-Komitee, and Machsike Hadass Wien — none of those marks used. Status remains unknown.",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "Israelitische Kultusgemeinde Wien RABBINAT RABBINER SCHLOMO E. HOFMEISTER",
+     "hebrew": "שלמה אליעזר הופמייסטער רבה דק״ק ווינא"
+    }
+   ]
   },
   {
    "symbol": "CIG",
@@ -9452,7 +11106,14 @@
    ],
    "symbolImage": "symbols/seal-hunt-cig-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 127): Cropped from official CIG bakery kashrut poster/certificate PDF (Genève, 15 octobre 2026) on comisra.ch; PDF downloaded, page rendered and visually read. Plain CIG institutional menorah logo not used. Source: https://comisra.ch/",
-   "symbolImageNote": "Circular stamp reads 'Kosher - כשר', 'רבנות ג'נבה' (Geneva rabbinate), 'בהשגחת', 'הרב מיכאל בן אדמון' (Rabbi Mikhael Benadmon), beside the CIG Communauté Israélite de Genève logo; PDF text names Rav Mikhaël Benadmon, Grand Rabbin, and certified bakery products. Actual circular rabbinate stamp from an official certificate/poster, not merely the institutional logo. Status/verdict unchanged, no approval inferred."
+   "symbolImageNote": "Circular stamp reads 'Kosher - כשר', 'רבנות ג'נבה' (Geneva rabbinate), 'בהשגחת', 'הרב מיכאל בן אדמון' (Rabbi Mikhael Benadmon), beside the CIG Communauté Israélite de Genève logo; PDF text names Rav Mikhaël Benadmon, Grand Rabbin, and certified bakery products. Actual circular rabbinate stamp from an official certificate/poster, not merely the institutional logo. Status/verdict unchanged, no approval inferred.",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "Kosher",
+     "hebrew": "כשר רבנות ג׳נבה בהשגחת הרב מיכאל בן אדמון"
+    }
+   ]
   },
   {
    "symbol": "Prague Rabbinate",
@@ -9474,7 +11135,24 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/prague-rabbinate.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "building"
+     ],
+     "hebrew": "אפרים סידון הרב הראשי הרבנות הראשית ק״ק פראג"
+    },
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "star"
+     ],
+     "printed": "ZIDOVSKA OBEC V PRAZE RABINAT",
+     "hebrew": "רבנות ק״ק פראג"
+    }
+   ]
   },
   {
    "symbol": "Chief Rabbi of Poland",
@@ -9554,7 +11232,15 @@
    ],
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/chief-rabbinate-of-denmark-copenhagen-k.jpg",
-   "symbolImageNote": "v234 wsB: Own-corpus package photo crop (smoked cod liver tin, source/media/IMG-20260412-WA0046): seal reads VAAD HAKASHRUS OF BETH DIN COPENHAGEN / DENMARK around a K, Hebrew הכשרות של ק\"ק קופנהגן דנמרק. Corroborated by a second corpus package photo (source/media/IMG-20260810-WA0021, dates bag, same seal). Identification/picker tile only; verdict unchanged."
+   "symbolImageNote": "v234 wsB: Own-corpus package photo crop (smoked cod liver tin, source/media/IMG-20260412-WA0046): seal reads VAAD HAKASHRUS OF BETH DIN COPENHAGEN / DENMARK around a K, Hebrew הכשרות של ק\"ק קופנהגן דנמרק. Corroborated by a second corpus package photo (source/media/IMG-20260810-WA0021, dates bag, same seal). Identification/picker tile only; verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "rosette",
+     "printed": "VAAD HAKASHRUS OF BETH DIN COPENHAGEN DENMARK",
+     "hebrew": "ועד הכשרות של ק״ק קופנהגן דנמרק"
+    }
+   ]
   },
   {
    "symbol": "Jewish Community of Athens",
@@ -9692,6 +11378,16 @@
      "date": "checked 2026-12-20",
      "url": "https://www.ka.org.au/node/140"
     }
+   ],
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "ribbon"
+     ],
+     "printed": "CONGREGATION ADASS ISRAEL MELBOURNE RABBI A.Z. BECK KOSHER",
+     "hebrew": "כשר בהשגחת הרב אברהם צבי הלוי בעק אב״ד דק״ק עדת ישראל מעלבארן יצ״ו"
+    }
    ]
   },
   {
@@ -9803,7 +11499,18 @@
     "Badatz Hareidim Brazil"
    ],
    "symbolImage": "symbols/bka.jpg",
-   "symbolImageSource": "Gathered Dec 20 2026; PARVE variant, inverted from white-on-black original"
+   "symbolImageSource": "Gathered Dec 20 2026; PARVE variant, inverted from white-on-black original",
+   "printedSeals": [
+    {
+     "letters": "BKA",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER"
+    },
+    {
+     "shape": "oval",
+     "hebrew": "כשר בהשגחת הרב מ.א. איליאוויטש שליט״א אב״ד דקהלת החרדים ס. פאולו בראזיל"
+    }
+   ]
   },
   {
    "symbol": "Beit Yaacov",
@@ -9926,7 +11633,14 @@
    "sourceUrl": "https://kosherlytrvl.com/destinations/santiago-cl",
    "symbolImage": "symbols/seal-hunt-chile-kosher-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 45): Official chilekosher.cl logo file; official certificate page names Rabbi Eliahu Tamim as rabbi in charge of Chile Kosher. Same (CL)K mark appears on official Pesaj 5785 guide cover beside \"CHILE KOSHER / VAAD HARABANIM AISH CHILE\" (http://www.chilekosher.cl/wp-content/uploads/2025/03/Guia-Pesaj-2025-Chile-Kosher-.pdf). Source: https://www.chilekosher.cl/certificado/",
-   "symbolImageNote": "Black circular seal: \"CL\" in small circle + large K; Hebrew rim text names Rabbi Eliahu Tamim and Chile — visually verified. Matches \"KChile\"/\"CK\" textual references. Rejected generic blue כשר/KOSHER badge (official-site file named \"sello\") as non-identifying — no Chile/CK/Aish identifier. Status unchanged."
+   "symbolImageNote": "Black circular seal: \"CL\" in small circle + large K; Hebrew rim text names Rabbi Eliahu Tamim and Chile — visually verified. Matches \"KChile\"/\"CK\" textual references. Rejected generic blue כשר/KOSHER badge (official-site file named \"sello\") as non-identifying — no Chile/CK/Aish identifier. Status unchanged.",
+   "printedSeals": [
+    {
+     "letters": "CLK",
+     "shape": "circle-single-ring",
+     "hebrew": "בהשגחת ועד הכשרות שע״י ק״ק אש התורה צ׳ילה הרב אליהו תמים שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Jabad Lubavitch de Chile",
@@ -10158,7 +11872,13 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/bf5bdbb1.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/kehilat-zion.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "KEHILAT ZION HONG KONG KOSHER Kashrut Supervision by Rabbi Netanel Meoded"
+    }
+   ]
   },
   {
    "symbol": "SKS",
@@ -10348,7 +12068,15 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-asian-kosher-services-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 221): KosherQuest international symbols gallery image for Asian Kosher Services; identity cross-checked against Chief Rabbinate import-list summary (Thailand/Far East & Southeast Asia) and AKO members list. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Image reads ASIAN KOSHER SERVICES around a red/gold K emblem, with Hebrew ועד הכשרות דאסיא below. Rejected lookalikes: Thai Kashrut Services/Vaad Hakashrut Thailand, Bangkok Kashrut, Singapore Kashruth/Asia Kosher. Gallery image of the agency emblem; no package photo verified. Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Image reads ASIAN KOSHER SERVICES around a red/gold K emblem, with Hebrew ועד הכשרות דאסיא below. Rejected lookalikes: Thai Kashrut Services/Vaad Hakashrut Thailand, Bangkok Kashrut, Singapore Kashruth/Asia Kosher. Gallery image of the agency emblem; no package photo verified. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "ASIAN KOSHER SERVICES",
+     "hebrew": "ועד הכשרות דאסיה"
+    }
+   ]
   },
   {
    "symbol": "Heart of America Kosher",
@@ -10371,7 +12099,8 @@
    ],
    "symbolImage": "symbols/seal-hunt-khc-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 53): Green seal from KHC certificate image (Masbia of Boro Park) via KosherQuest card \"Rav Avraham Y. H. Friedlander (KHC), New York, Rav Kahal D'Hivnov\"; official khckosher.com says founded by Rabbi Avrohom Friedlander, ab\"d Hibnov, specializing in healthcare facilities, with matching green KHC logo. Source: https://khckosher.com/mission/",
-   "symbolImageNote": "Green circular Hebrew seal with KHC at bottom, Hebrew text includes Friedlander/Hibnov — visually verified. Distinct from Kraft Heinz ticker KHC. Status unchanged; no approval inferred."
+   "symbolImageNote": "Green circular Hebrew seal with KHC at bottom, Hebrew text includes Friedlander/Hibnov — visually verified. Distinct from Kraft Heinz ticker KHC. Status unchanged; no approval inferred.",
+   "sameSealAs": "Rabbi Avrohom Y.H. Friedlander, Rav Kahal D'Hivnov"
   },
   {
    "symbol": "Industrial / Ideal Kosher",
@@ -10980,7 +12709,17 @@
     }
    ],
    "symbolImage": "symbols/machon-ungar-new-square-cor-card.jpg",
-   "symbolImageSource": "Cropped from COR Kosher Symbol Card (cor.ca), screenshot Dec 20, 2026 — identification only."
+   "symbolImageSource": "Cropped from COR Kosher Symbol Card (cor.ca), screenshot Dec 20, 2026 — identification only.",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "marks": [
+      "building"
+     ],
+     "printed": "RABBI M. UNGAR NEW SQUARE N.Y.",
+     "hebrew": "ניו סקווירא"
+    }
+   ]
   },
   {
    "symbol": "Mechon L'Bidikas Tolaim",
@@ -11052,7 +12791,14 @@
    ],
    "symbolImage": "symbols/seal-hunt-udvarer-rav-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 144): KosherQuest kosher-symbols gallery, alt='Udvarer Rav'; downloaded and visually read, tight-trimmed. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal reads בהשגחת / רבי שמואל דוד קרויז אב\"ד דק\"ק אודווארי / STRICTLY KOSHER / VAAD HAKASHRUS D'UDVARY (approx. transliteration of circular Hebrew). Package/certificate-style round seal."
+   "symbolImageNote": "Seal reads בהשגחת / רבי שמואל דוד קרויז אב\"ד דק\"ק אודווארי / STRICTLY KOSHER / VAAD HAKASHRUS D'UDVARY (approx. transliteration of circular Hebrew). Package/certificate-style round seal.",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "STRICTLY KOSHER VAAD HAKASHRUS D'UDVARY",
+     "hebrew": "בהשגחת הרה״ג רבי שמואל דוד קרויז שליט״א אב״ד דק״ק אודווארי"
+    }
+   ]
   },
   {
    "symbol": "Vaad Hakashrus of Kiryas Yoel",
@@ -11073,7 +12819,8 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-vaad-hakashrus-of-kiryas-yoel.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1040: KosherQuest card Vaad Hakashrus of Kiryas Yoel, Monroe. Image read: KJK oval, 'Kiryas Joel Kashrus Division'. Older bow-shaped Hebrew mark on duplicate card rejected as alternate/ambiguous. KosherQuest card Vaad Hakashrus of Kiryas Yoel, Monroe. Image read: KJK oval, 'Kiryas Joel Kashrus Division'. Older bow-shaped Hebrew mark on duplicate card rejected as alternate/ambiguous. Status/verdict unchanged; no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1040: KosherQuest card Vaad Hakashrus of Kiryas Yoel, Monroe. Image read: KJK oval, 'Kiryas Joel Kashrus Division'. Older bow-shaped Hebrew mark on duplicate card rejected as alternate/ambiguous. KosherQuest card Vaad Hakashrus of Kiryas Yoel, Monroe. Image read: KJK oval, 'Kiryas Joel Kashrus Division'. Older bow-shaped Hebrew mark on duplicate card rejected as alternate/ambiguous. Status/verdict unchanged; no approval inferred from finding an image.",
+   "sameSealAs": "KJK Kiryas Joel"
   },
   {
    "symbol": "VKR",
@@ -11087,7 +12834,8 @@
    ],
    "symbolImage": "symbols/seal-hunt-vkr-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 145): KosherQuest gallery, alt='VKR'; downloaded and visually read. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Oval seal containing exactly vKR (lowercase v, capital K, capital R). Expansion unresolved. A low-authority AI-content site claiming Vaad Hakashrus of Richmond (VKR) was rejected as unverified; do not expand the name from it."
+   "symbolImageNote": "Oval seal containing exactly vKR (lowercase v, capital K, capital R). Expansion unresolved. A low-authority AI-content site claiming Vaad Hakashrus of Richmond (VKR) was rejected as unverified; do not expand the name from it.",
+   "sameSealAs": "Rochester Kehillah Kosher RKK"
   },
   {
    "symbol": "Yetev Lev D'Satmar",
@@ -11343,7 +13091,14 @@
    ],
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/berlin-rabbinate-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/tests/cases/importer-stickers-02/photo.jpg) — Reader printed BERLIN RABBINER / אב בית דין ברלין הרב אהרן אהרנברג; expected.json visual check Dec 16, circular seal on TJ Maxx sticker. Importer sticker seal, not printed package mark. Picker identification only; status/verdict unchanged (unknown)."
+   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/tests/cases/importer-stickers-02/photo.jpg) — Reader printed BERLIN RABBINER / אב בית דין ברלין הרב אהרן אהרנברג; expected.json visual check Dec 16, circular seal on TJ Maxx sticker. Importer sticker seal, not printed package mark. Picker identification only; status/verdict unchanged (unknown).",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "RABBINER Y EHRENBERG BERLIN",
+     "hebrew": "הרב יצחק אב״ד דק״ק ברלין"
+    }
+   ]
   },
   {
    "symbol": "Schleswig-Holstein Rabbinate",
@@ -11361,7 +13116,15 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-schleswig-holstein-rabbinate-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 230): Kosher certificate PDF for Dresdener Mühle (valid till March 31, 2027) issued by Rabbi Dov-Levy Barsilay, Landesrabbiner der Jüdischen Gemeinschaft Schleswig-Holstein, \"KOSHER Supervision & Certification\", sh-kosher.net. Source: https://www.sd-muehle.de/wp-content/uploads/2026/04/Kosher-Zertifikat_bis_03-2027.pdf",
-   "symbolImageNote": "Blue round stamp reads shk / כשר with Schleswig-Holstein and Barsilay around the rim (Hebrew רב ואב\"ד דאיגוד הקהילות במדינת שלעסוויג-הולשטיין). Crop is the certificate stamp/seal; whether the same shk mark is printed on retail packages was not verified. Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Blue round stamp reads shk / כשר with Schleswig-Holstein and Barsilay around the rim (Hebrew רב ואב\"ד דאיגוד הקהילות במדינת שלעסוויג-הולשטיין). Crop is the certificate stamp/seal; whether the same shk mark is printed on retail packages was not verified. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "SHK",
+     "shape": "circle-single-ring",
+     "printed": "Rabbi D.T. Barsilay Schleswig-Holstein",
+     "hebrew": "רבנות שלעסוויג הולשטיין הרב דב לוי ברזילי כשר"
+    }
+   ]
   },
   {
    "symbol": "Ancona Rabbinate / Beth Din of Northern and Central Italy",
@@ -11474,7 +13237,13 @@
    ],
    "symbolImage": "symbols/seal-hunt-nk-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 57): KosherQuest gallery card for National Kashrus; corroborated by Kashrut.com alert re \"NK National Kashruth\" symbol and Jewish Action account of Rabbi Yacov Halevi Lipschutz founding National Kashrus after OU (later absorbed by OU). Queue/Kosharot list: NK, USA, Rabbi Lipshitz. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Bold black stylized joined NK letters — visually verified. Distinct from \"NK = not kosher\" notation in KLBD/Kosher Kiwi lists and from National Kosher Miami. Status unchanged; no approval inferred."
+   "symbolImageNote": "Bold black stylized joined NK letters — visually verified. Distinct from \"NK = not kosher\" notation in KLBD/Kosher Kiwi lists and from National Kosher Miami. Status unchanged; no approval inferred.",
+   "printedSeals": [
+    {
+     "letters": "NK",
+     "shape": "other"
+    }
+   ]
   },
   {
    "symbol": "Vaad HaKashrus Chai (K)",
@@ -11490,7 +13259,14 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-vaad-hakashrus-chai-k-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 235): KosherQuest gallery image in the Iowa sequence; Chief Rabbinate list entry USA Vaad HaKashrus Chai (K), K ועד הכשרות חי, with an Iowa (515) contact in the older list. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Image shows the outline of Iowa containing חי and a boxed K, with IOWA printed below. Rejected lookalike: Chai Kosher of Rabbi Yisroel Finman (Florida/New York), a different body. Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Image shows the outline of Iowa containing חי and a boxed K, with IOWA printed below. Rejected lookalike: Chai Kosher of Rabbi Yisroel Finman (Florida/New York), a different body. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "map-outline",
+     "hebrew": "חי"
+    }
+   ]
   },
   {
    "symbol": "Agudat Israel (Argentina)",
@@ -11512,7 +13288,13 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/agudat-israel-argentina.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "triangle",
+     "hebrew": "אגי ועד הכשרות"
+    }
+   ]
   },
   {
    "symbol": "Rabbi Yoel Antebi",
@@ -11988,7 +13770,19 @@
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/seal-hunt-rabbi-binyamin-gruber.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1114: KosherQuest gallery image labelled Rabbi Binyamin Gruber (file gruber-hash). Distinct from R Yidel Gruber rank 1085. Round Hebrew seal with KOSHER in centre. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1114: KosherQuest gallery image labelled Rabbi Binyamin Gruber (file gruber-hash). Distinct from R Yidel Gruber rank 1085. Round Hebrew seal with KOSHER in centre. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "printed": "KOSHER",
+     "hebrew": "בנימין הלוי גרובער בהשגחת"
+    },
+    {
+     "shape": "circle-single-ring",
+     "printed": "RABBI BINYUMIN GRUBER",
+     "hebrew": "בנימין הלוי גרובער"
+    }
+   ]
   },
   {
    "symbol": "Rabbi Chaim Eliezer Meisels",
@@ -12076,7 +13870,13 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-rabbi-yehoshua-katz.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1116: KosherQuest gallery image labelled Rabbi Yehoshua Katz. Oval serrated Hebrew seal; centre אבד\"ק מאנרוב, rim names Rabbi Yehoshua Katz. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1116: KosherQuest gallery image labelled Rabbi Yehoshua Katz. Oval serrated Hebrew seal; centre אבד\"ק מאנרוב, rim names Rabbi Yehoshua Katz. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "shape": "oval",
+     "hebrew": "נעשה תחת השגחת אבד״ק מאגרוב הרה״ג רבי יהושע כ״ץ שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Rav Shmiel Berger",
@@ -12146,7 +13946,14 @@
    ],
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/chief-rabbinate-of-the-netherlands-nik-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/source/media/IMG-20260823-WA0053.jpg) — Reader printed CHIEF RABBINATE OF HOLLAND, Hebrew בהשגחת הרבנות הראשית לענדרלאנד כשר לפסח בישול ישראל. Duplicate/overlap: notOnCrcList[678] NIK / Amsterdam Rabbinates also name-only - merge decision needed before wiring both. Picker identification only; status/verdict unchanged (unknown)."
+   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/source/media/IMG-20260823-WA0053.jpg) — Reader printed CHIEF RABBINATE OF HOLLAND, Hebrew בהשגחת הרבנות הראשית לענדרלאנד כשר לפסח בישול ישראל. Duplicate/overlap: notOnCrcList[678] NIK / Amsterdam Rabbinates also name-only - merge decision needed before wiring both. Picker identification only; status/verdict unchanged (unknown).",
+   "printedSeals": [
+    {
+     "shape": "tablet",
+     "printed": "UNDER SUPERVISION OF THE CHIEF RABBINATE OF HOLLAND",
+     "hebrew": "בהשגחת הרבנות הראשית לנעדרלאנד"
+    }
+   ]
   },
   {
    "symbol": "Chief Rabbinate of Russia",
@@ -12196,7 +14003,17 @@
    ],
    "symbolImage": "symbols/seal-hunt-chief-rabbinate-of-russia-kr.jpg",
    "symbolImageSource": "https://www.kosher.ru/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1044: Official kosher.ru (Kashrut Dept under Chief Rabbinate of Russia) logo; KR = Kosher Russia per Chief Rabbinate sources. Image read: circled KR, KOSHER RUSSIA (Cyrillic). Official kosher.ru (Kashrut Dept under Chief Rabbinate of Russia) logo; KR = Kosher Russia per Chief Rabbinate sources. Image read: circled KR, KOSHER RUSSIA (Cyrillic). Status/verdict unchanged; no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1044: Official kosher.ru (Kashrut Dept under Chief Rabbinate of Russia) logo; KR = Kosher Russia per Chief Rabbinate sources. Image read: circled KR, KOSHER RUSSIA (Cyrillic). Official kosher.ru (Kashrut Dept under Chief Rabbinate of Russia) logo; KR = Kosher Russia per Chief Rabbinate sources. Image read: circled KR, KOSHER RUSSIA (Cyrillic). Status/verdict unchanged; no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "KR",
+     "shape": "circle-single-ring"
+    },
+    {
+     "shape": "oval",
+     "hebrew": "בהשגחת הבד״ץ אגודת הרבנים רוסי׳א הרה״ר בערל לאזאר אב״ד"
+    }
+   ]
   },
   {
    "symbol": "ICZ Rabbinate",
@@ -13932,7 +15749,13 @@
     "Local Rabinate / Religious Council Of Lachish"
    ],
    "symbolImage": "symbols/rabbanut-lachish.jpg",
-   "symbolImageSource": "Gathered Dec 20 2026; certificate stamp crop, may not be the package seal"
+   "symbolImageSource": "Gathered Dec 20 2026; certificate stamp crop, may not be the package seal",
+   "printedSeals": [
+    {
+     "shape": "circle-single-ring",
+     "hebrew": "הרב נח וז׳ונסקי רבנות מ.א. לכיש"
+    }
+   ]
   },
   {
    "symbol": "Rabbanut Shafir",
@@ -14446,7 +16269,16 @@
     "basis": "meat",
     "sourceScope": "beef-pesach",
     "rule": "Sholom Dec 20 2026: seal approved for meat or wine assumed good for everything else"
-   }
+   },
+   "printedSeals": [
+    {
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "hebrew": "בהשגחת בד״צ בני ציון ירושלים הגאון הגדול רבנו בן ציון מוצפי שליט״א"
+    }
+   ]
   },
   {
    "symbol": "Badatz Yechaveh Da'at",
@@ -15498,7 +17330,8 @@
    ],
    "symbolImage": "symbols/seal-hunt-372-amsterdam-rabbinate-seal.jpg",
    "symbolImageSource": "https://kragtwijk.nl/wp-content/uploads/2026/08/Kragtwijk-Kashrut-certificate-valid-31-October-2026.pdf",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 372: Kragtwijk kashrut certificate PDF, supervision of Rabbinate of Amsterdam, Rav Eliezer Wolff, NIHS Amsterdam, valid to 31 Oct 2026 Round certificate seal reads Beth Din Tzedek / beit din tzedek d\"k\"k Amsterdam (Hebrew) / Amsterdam. This is the Amsterdam rabbinate certificate seal, NOT the NIK coat of arms (explicitly not a kashrut mark). Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 372: Kragtwijk kashrut certificate PDF, supervision of Rabbinate of Amsterdam, Rav Eliezer Wolff, NIHS Amsterdam, valid to 31 Oct 2026 Round certificate seal reads Beth Din Tzedek / beit din tzedek d\"k\"k Amsterdam (Hebrew) / Amsterdam. This is the Amsterdam rabbinate certificate seal, NOT the NIK coat of arms (explicitly not a kashrut mark). Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published.",
+   "sameSealAs": "Badatz Amsterdam"
   },
   {
    "symbol": "Consistoire du Luxembourg",
@@ -15808,7 +17641,18 @@
    ],
    "symbolImage": "symbols/seal-hunt-padua-rabbinate-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 99): Kosher certificate PDF hosted by Padovana Macinazione S.R.L., downloaded and first page visually read. Crop is the certificate header symbol: crown over a large K, Hebrew כשר below, and text Under supervision of Rabbi A. Locci / Chief Rabbi of Padua. Source: https://www.padovanamacinazione.it/wp-content/uploads/2023/11/KOSHER-scadenza-13112026.pdf",
-   "symbolImageNote": "Certificate titled KOSHER CERTIFICATE / תעודת כשרות, contact ravlocci.crownk@gmail.com, dated November 14, 2025, for Padovana Macinazione S.R.L. (Padua, Italy), valid through November 13, 2026, signed Rabbi Adolfo A. Locci, Chief Rabbi of Padua. Chief Rabbinate import list corroborates Italy / Padua Rabbinate / Rabbi Aharon Locci with the same crownk email. Certificate lists those products as NO SYMBOL REQUIRED; the crown-K is the supervision/certificate symbol even though that product set did not require symbol use."
+   "symbolImageNote": "Certificate titled KOSHER CERTIFICATE / תעודת כשרות, contact ravlocci.crownk@gmail.com, dated November 14, 2025, for Padovana Macinazione S.R.L. (Padua, Italy), valid through November 13, 2026, signed Rabbi Adolfo A. Locci, Chief Rabbi of Padua. Chief Rabbinate import list corroborates Italy / Padua Rabbinate / Rabbi Aharon Locci with the same crownk email. Certificate lists those products as NO SYMBOL REQUIRED; the crown-K is the supervision/certificate symbol even though that product set did not require symbol use.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "printed": "Under supervision of Rabbi A. Locci Chief Rabbi of Padua",
+     "hebrew": "כשר"
+    }
+   ]
   },
   {
    "symbol": "Venice Rabbinate",
@@ -16468,7 +18312,14 @@
    ],
    "symbolImage": "symbols/seal-hunt-cyprus-kosher.jpg",
    "symbolImageSource": "https://blue-island.com/wp-content/uploads/2026/01/Kosher-Certificate-Blue-Island-2026.pdf",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1104: Header logo cropped from current Kashrut Certificate (Blue Island, valid to 30/11/2026) issued by Kashrut Division of Chief Rabbinate of Cyprus, signed Chief Rabbi Arie Zeev Raskin; certificate says products only when bearing Cyprus Kosher symbol. Official cypruskosher.org header is same CK scroll logo. Torah-scroll rollers flanking black square with white C and black k; Cyprus kosher below. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 1104: Header logo cropped from current Kashrut Certificate (Blue Island, valid to 30/11/2026) issued by Kashrut Division of Chief Rabbinate of Cyprus, signed Chief Rabbi Arie Zeev Raskin; certificate says products only when bearing Cyprus Kosher symbol. Official cypruskosher.org header is same CK scroll logo. Torah-scroll rollers flanking black square with white C and black k; Cyprus kosher below. Visually read crop.  Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "printedSeals": [
+    {
+     "letters": "CK",
+     "shape": "scroll",
+     "printed": "Cyprus kosher Rabbi Arie Zeev Raskin"
+    }
+   ]
   },
   {
    "symbol": "JF Göteborg",
@@ -16573,7 +18424,15 @@
    ],
    "symbolImage": "symbols/seal-hunt-387-bd-cape-town.jpg",
    "symbolImageSource": "http://organicingredientssa.com/wp-content/uploads/2022/07/2022-Kosher-Certificate.pdf",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 387: Cape Beth Din kosher certificate 28 Dec 2021 for Organic Ingredients, Cape Town; signed For: Cape Beth Din, Rabbi M. Liebenberg Header diamond BD UOS SA over KASHRUT and Hebrew beit din tzedek d\"k\"k Cape Town vhamedina. Caveat: BD diamond is the shared South African Beth Din mark (Johannesburg and Cape Town); Cape identity comes from certificate header text. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 387: Cape Beth Din kosher certificate 28 Dec 2021 for Organic Ingredients, Cape Town; signed For: Cape Beth Din, Rabbi M. Liebenberg Header diamond BD UOS SA over KASHRUT and Hebrew beit din tzedek d\"k\"k Cape Town vhamedina. Caveat: BD diamond is the shared South African Beth Din mark (Johannesburg and Cape Town); Cape identity comes from certificate header text. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published.",
+   "printedSeals": [
+    {
+     "letters": "BD",
+     "shape": "diamond",
+     "printed": "UOS SA KASHRUT",
+     "hebrew": "בית דין צדק דק״ק קייפטאון והמדינה"
+    }
+   ]
   },
   {
    "symbol": "Mehadrin Commission",
@@ -17274,7 +19133,17 @@
     "Chug Chatam Sofer- Petah Tikvah"
    ],
    "torahIndexCleanedImage": "symbols/cleaned/badatz-chug-chatam-sofer-petach-tikva.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "המהדרין מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה בארה״ק"
+    },
+    {
+     "shape": "other",
+     "hebrew": "מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב"
+    }
+   ]
   },
   {
    "symbol": "Kehal Yisrael / Kehal Chassidim (Vienna)",
@@ -17544,7 +19413,16 @@
    ],
    "symbolImage": "symbols/seal-hunt-396-bais-din-tzedek-agudath-israel.jpg",
    "symbolImageSource": "https://ka.org.au/sites/default/files/2019-04/ka-pesach-2019-A5-VF%20Web.pdf",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 396: KA Guide to Pesach 5779/2019 p.6 Approved Kashrut Agencies (Israel), only when bearing Kosher for Pesach identification Seal printed beside caption Beis Din Tzedek of Agudath Israel; Hebrew behashgachat habadatz legible in seal. Historical/guide reproduction, low resolution. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published."
+   "symbolImageNote": "Seal hunt Dec 23 2026 rank 396: KA Guide to Pesach 5779/2019 p.6 Approved Kashrut Agencies (Israel), only when bearing Kosher for Pesach identification Seal printed beside caption Beis Din Tzedek of Agudath Israel; Hebrew behashgachat habadatz legible in seal. Historical/guide reproduction, low resolution. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published.",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "marks": [
+      "leaf"
+     ],
+     "hebrew": "בהשגחת הבד״צ של אגודת ישראל"
+    }
+   ]
   },
   {
    "symbol": "KLC — Kehillos Chareidim Lakewood & Central NJ",
@@ -20801,7 +22679,14 @@
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5224: R' Shmuel Akiva Schlesinger / קהילת החרדים - שטראסבורג; head: Rabbi Shmuel Akiva Schlesinger; Strasbourg 76000 France. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
    "chiefRabbinateImport2026": true,
    "symbolImage": "symbols/k-rabbi-schlesinger-strasbourg.jpg",
-   "symbolImageNote": "v234 wsB: Own-corpus package photo crop (mustard jar label, source/media/IMG-20260813-WA0014): circular seal reads RABBI SCHLESINGER / K / STRASBOURG. This is the Strasbourg seal; the Geneva Machsikei Hadass seal is a different graphic (see that entry). Identification/picker tile only; verdict unchanged."
+   "symbolImageNote": "v234 wsB: Own-corpus package photo crop (mustard jar label, source/media/IMG-20260813-WA0014): circular seal reads RABBI SCHLESINGER / K / STRASBOURG. This is the Strasbourg seal; the Geneva Machsikei Hadass seal is a different graphic (see that entry). Identification/picker tile only; verdict unchanged.",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "RABBI SCHLESINGER STRASBOURG"
+    }
+   ]
   },
   {
    "symbol": "Rav Y. Teboul (Lyon)",
@@ -21208,7 +23093,13 @@
     "Hidur Hakashrus Petach Tikva"
    ],
    "symbolImage": "symbols/badatz-hidur-hakashrut-petach-tikva.jpg",
-   "symbolImageSource": "Kosharot seal image, gathered Dec 20 2026"
+   "symbolImageSource": "Kosharot seal image, gathered Dec 20 2026",
+   "printedSeals": [
+    {
+     "shape": "other",
+     "hebrew": "בד״ץ בהידור הכשרות ע״י הרבנות הראשית פ״ת"
+    }
+   ]
   },
   {
    "symbol": "Badatz Agudat Israel",
@@ -21256,7 +23147,16 @@
     "sourceScope": "beef-pesach",
     "rule": "Sholom Dec 20 2026: seal approved for meat or wine assumed good for everything else"
    },
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "printedSeals": [
+    {
+     "shape": "other",
+     "marks": [
+      "leaf"
+     ],
+     "hebrew": "בהשגחת הבד״צ של אגודת ישראל"
+    }
+   ]
   },
   {
    "symbol": "Badatz Yisa Bracha",
@@ -21341,7 +23241,13 @@
     "basis": "meat",
     "sourceScope": "beef-pesach",
     "rule": "Sholom Dec 20 2026: seal approved for meat or wine assumed good for everything else"
-   }
+   },
+   "printedSeals": [
+    {
+     "shape": "box",
+     "hebrew": "חלק באישור הרבנות הראשית"
+    }
+   ]
   },
   {
    "symbol": "Agudat HaMashgichim Brooklyn",
