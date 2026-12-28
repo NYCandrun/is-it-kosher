@@ -12105,7 +12105,7 @@ function settleSealOwner(d, r) {
   const owners = sealOwners(), marksText = [d.marks, d.extraMarks].filter(Boolean).join(' ').toLowerCase();
   /* More than six letters are a word (LAKEWOOD), and so is KOSHER: wording, not a monogram. */
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
-  const word = letters.length > 6 || /^K[AO]SHER$/.test(letters) ? String(d.letters) : ''; if (word) letters = '';
+  const word = letters.length > 6 || /^(K[AO]SHER|CA?C?SHER|CACHER)$/.test(letters) ? String(d.letters) : ''; if (word) letters = '';
   const read = ownerWords([word, d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
   /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
@@ -12129,13 +12129,13 @@ function settleSealOwner(d, r) {
   const best = new Map();
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
   /* All that is printed is one agency's own short name (K-ALEPH). */
-  const exactly = owners.filter(o => o.full.has(read.said.trim()));
+  const exactly = read.tells.size ? owners.filter(o => o.full.has(read.said.trim())) : [];
   if (exactly.length === 1 && !best.has(exactly[0])) best.set(exactly[0], { o: exactly[0], n: read.said, own: true, exact: true, tells: read.tells, all: read.all });
   /* The chief rabbinate beside a named body is its approval line, not the certifier. */
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
   /* Agencies whose real seal has this wording (one letter may be misread), or these letters and no wording. */
-  const worded = new Set(), partly = new Set(), bare = new Set(), drawings = new Map(), hebrew = /[\u0590-\u05ff]/;
+  const worded = new Set(), partly = new Set(), bare = new Set(), near = new Set(), drawings = new Map(), hebrew = /[\u0590-\u05ff]/;
   const most = list => { const long = list.filter(w => w.length > 2), theirs = long.length ? long : list;   /* NJ says little beside METROWEST */
     const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
     return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
@@ -12143,13 +12143,14 @@ function settleSealOwner(d, r) {
     const other = s.letters !== letters;                            /* letters read otherwise: then only the seal's own words can tell */
     if (other && !(read.tells.size > 1 && s.tells.size > 1)) continue;
     /* The same letters with the same thing drawn (a keystone, a lighthouse): the seal with the most in common. */
-    if (letters && !read.tells.size && (line === s.line || line === 'other' || s.line === 'other')) {
+    if (letters && !read.tells.size && (line === s.line || line === 'other' || s.line === 'other' || s.line === 'map')) {
       const both = [...marks].filter(m => s.marks.has(m)).length, fit = 4 * both - marks.size - s.marks.size + (line === s.line ? .5 : 0);
       if (both && fit > .5) drawings.set(o, Math.max(fit, drawings.get(o) || 0));
     }
     const same = line === s.line && marks.size === s.marks.size && [...marks].every(m => s.marks.has(m));
     if (!read.all.size) {
       /* A single letter with no outline and nothing around it is just that letter. */
+      if (letters.length > 1 && !s.all.size && line === s.line) near.add(o);
       if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
       /* No letters, only the word kosher or a drawing, in an outline few seals have (כשר in a triangle, a crown). */
       if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size || [...marks].some(m => s.marks.has(m)) : same && marks.size)) bare.add(o);
@@ -12161,7 +12162,7 @@ function settleSealOwner(d, r) {
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
     /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
     if (letters.length > 1 && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
-    if (other) { if (!strange.length && [true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); return own.length > 1 && most(own); })) worded.add(o); continue; }
+    if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); return own.length > 1 && most(own); })) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
@@ -12206,7 +12207,7 @@ function settleSealOwner(d, r) {
     /* Letters alone, in another outline than on the seal of the agency they were given to, but in that of somebody else's (VH). */
     if (sure && letters.length > 1 && !read.all.size && said[0] && said[0].looks.some(s => s.letters === letters) && !said[0].looks.some(s => s.letters === letters && s.line === line))
       owners.filter(o => o.looks.some(s => s.letters === letters && s.line === line)).forEach(o => bare.add(o));
-    const top = Math.max(...drawings.values()), alike = drawings.size ? [...drawings.keys()].filter(o => drawings.get(o) === top) : [...bare];
+    const top = Math.max(...drawings.values()), alike = drawings.size ? [...drawings.keys()].filter(o => drawings.get(o) === top) : [...(bare.size ? bare : near)];
     /* Two to four agencies print this very seal, as far as it was read: it is probably one of these. */
     const few = alike.length > 1 && alike.length < 5 ? { oneOf: alike.map(tile) } : {};
     if (alike.some(o => !said.includes(o))) return { ...(sure && alike.includes(said[0]) ? pick(cands, alike.map(tile)) : pick(alike.map(tile), cands)), ...few };
