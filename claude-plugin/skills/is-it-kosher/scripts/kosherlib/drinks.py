@@ -573,7 +573,8 @@ def look_up(entries, q):
     if not found["matches"] and not q.get("genericSign") and not _version(q) and entries and entries[0]["list"] == "slurpee":
         # "Cherry" alone is a flavor, not a brand: which brands have it?
         said = str(q.get("brand") or "").strip()
-        for flavor in dict.fromkeys((said, re.sub(r"\b(slurpees?|flavou?r(ed)?|7[- ]?(eleven|11))\b", " ", said, flags=re.I).strip())):
+        for flavor in dict.fromkeys((said, re.sub(r"\s+slurpees?$", "", said, flags=re.I),
+                                     re.sub(r"\b(slurpees?|flavou?r(ed)?|7[- ]?(eleven|11))\b", " ", said, flags=re.I).strip())):
             by_flavor = match(entries, dict(q, brand="", version=flavor)) if flavor else found
             if by_flavor["matches"]:
                 return by_flavor, []
