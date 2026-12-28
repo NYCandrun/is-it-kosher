@@ -126,7 +126,7 @@ def main():
         same = {c[0] for c in cands} - {"ou-kitniyot"} == {"orthodox-union"} == {*mine["ids"]}
         only = {c[0] for c in cands} == {*mine["ids"]}                  # the app has no other either, but asks
         # "כשר" names nobody: the app then asks about its first choice, the plugin holds the same agency's pictures against the photo.
-        same = same or r["hebrew"] and seals.clean(r)["hebrew"] in ("", "כשר") and cands and cands[0][0] == mine["ids"][:1][0]
+        same = same or r["hebrew"] and seals.clean(r)["hebrew"] in ("", "כשר") and cands and mine["ids"][:1] == [cands[0][0]]
         if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")) and not same and not only:
             bad.append(line)
         if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
