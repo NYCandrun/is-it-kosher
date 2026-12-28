@@ -12154,9 +12154,9 @@ function settleSealOwner(d, r) {
 
   /* Is there more to go by than a city and the kind of body? "ask": only partly; "no": nothing on this seal is the agency's own. */
   const grounds = o => {
-    if (!o || worded.has(o) || !read.all.size || (letters && (letters !== 'K' || !read.tells.size) && o.looks.length && o.looks.every(s => !s.all.size))) return 'yes';
+    const mine = o ? [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))) : [], foreign = read.tells.size - mine.length;
+    if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
-    const mine = [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))), foreign = read.tells.size - mine.length;
     const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));
     /* Its whole recorded name and nothing else, and nobody else's. */
     if (owners.filter(x => x.full.has(read.said.trim())).length === 1 && o.full.has(read.said.trim())) return 'yes';

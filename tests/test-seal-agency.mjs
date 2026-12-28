@@ -60,6 +60,12 @@ is(seal('', O, 'VAAD HAKASHRUS OF ROCHESTER'), 'VKR');
 is(seal('', O, 'VAAD HAKASHRUS OF LANCASTER'), 'Vaad of Lancaster');
 is(seal('K', O, 'KOSHER ORTHODOX SUPERVISION'), 'Rabbi Yitzchok M. Leizerowski');
 is(seal('LK', O, 'LAKEWOOD KASHRUS ORGANIZATION'), 'Lakewood Kashrus Organization (LKO)');
+is(seal('K', O, 'CHARLESTON KOSHER CHABAD'), 'Chabad of Charleston (Rabbi Yossi Refson)');
+is(seal('KCC', O, 'KOSHER COMMISSION OF CHARLESTON SOUTH CAROLINA', 'ועד הכשרות דטשארלסטאן'), 'Vaad Hakashrus of Charleston');
+is(seal('MK', 'globe', 'MERCO KOSHER'), 'Merco Kosher MK');
+is(seal('MK', O, 'MONTERREY KOSHER'), 'MK');
+is(seal('AUO', 'map-outline', 'KOSHER'), 'Kosher de Uruguay al Mundo (AUO)');
+is(seal('K', O, 'URUGUAY KOSHER'), 'Uruguay Kosher');
 
 // a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
 const green = new Set(agencies.map(nameOf));
@@ -70,7 +76,8 @@ for (const c of places) for (const w of ['VAAD HAIR OF *', 'VAAD HARABONIM OF *'
     const own = got.names.length === 1 && [...agencies, ...notOnCrcList].some(r => nameOf(r) === got.names[0] && JSON.stringify(r).toLowerCase().includes(c.toLowerCase()));
     ok(got.type === 'unknown' || got.type === 'picker' || own, `${k || 'no letter'}, ${wording} is not ${got.names}`);
   }
-for (const [k, w] of [['', 'CHABAD OF MONSEY'], ['', 'BETH DIN OF FAR ROCKAWAY'], ['', 'VAAD HARABONIM OF MONSEY'], ['K', 'BROOKLYN'], ['K', 'JERUSALEM'], ['', 'RABBINATE OF ANTWERP']]) {
+for (const [k, w] of [['', 'CHABAD OF MONSEY'], ['', 'BETH DIN OF FAR ROCKAWAY'], ['', 'VAAD HARABONIM OF MONSEY'], ['K', 'BROOKLYN'], ['K', 'JERUSALEM'], ['', 'RABBINATE OF ANTWERP'],
+  ['', 'MIAMI BEACH KOSHER'], ['K', 'MIAMI BEACH KOSHER'], ['', 'LONG BEACH KOSHER'], ['K', 'LONG BEACH KOSHER'], ['', 'CHARLESTON KOSHER'], ['K', 'CHARLESTON KOSHER']]) {
   const got = ask(seal(k, O, w)); ok(!(got.names.length === 1 && green.has(got.names[0]) && got.type === 'agency'), `${w} is not ${got.names}`);
 }
 
