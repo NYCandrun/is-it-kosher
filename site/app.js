@@ -12062,13 +12062,14 @@ function sealOwners() {
   const key = AGENCIES.length + '/' + NOT_ON_LIST.length;
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
-    const o = { x, words: new Set(), names: new Map(), hints: new Set(), codes: new Set(),
+    const o = { x, words: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(),
       looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
       .map(n => n.replace(/^(unverified|disputed)[^:]*:/i, '').trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
         const w = ownerWords(n);
         w.tells.forEach(t => o.words.add(t));
+        if (own && w.plain.trim().includes(' ')) o.whole.add(w.plain.trim());
         if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
         if ((w.tells.size || /^orthodox union$/i.test(n)) && w.said.trim().includes(' ') && w.said.length >= 10)
           o.names.set(w.said, { own: own || !!(o.names.get(w.said) || {}).own, tells: w.tells, plain: [...((o.names.get(w.said) || {}).plain || []), w.plain] });
@@ -12160,7 +12161,7 @@ function settleSealOwner(d, r) {
     const wordless = sure && letters.length < 2 && said[0] && said[0].looks.length > 0 && said[0].looks.every(s => !s.all.size);
     const code = String(d.sealPrintedText ?? d.printedAgencyText ?? '').toUpperCase().replace(/[^A-Z]/g, '');
     const hinted = sure && r.type === 'agency' && !wordless ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))
-      || (wordless && code.length > 2 && code.length < 7 && o.codes.has(code))))].filter(o => !said.includes(o));
+      || (wordless && (o.whole.has(read.plain.trim()) || (code.length > 2 && code.length < 7 && o.codes.has(code))))))].filter(o => !said.includes(o));
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
     if (hinted.length && hinted.length <= 4 && !spoken) return pick(hinted.map(tile), cands);
     return wordless && read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && !said[0].words.has(ownerFold(t))) ? pick(cands) : r;
