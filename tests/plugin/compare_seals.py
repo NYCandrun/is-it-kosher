@@ -50,7 +50,7 @@ CAT_SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "
 def readings(n, seed=5):
     rnd = random.Random(seed)
     rows = [dict(a, names=[*a["names"], *a.get("loose", {})] or [a["name"]]) for a in CAT.agencies.values()]
-    codes = list(CAT.lookalikes)
+    codes, called = list(CAT.lookalikes), {norm(n) for a in rows for n in [a["name"], *a["names"]]}
     text = lambda s: {"hebrew": s} if HEBREW.search(s) else {"name": s}
     out = [dict(read(shape=rnd.choice(["circle", "other"]), **text(s)), truth=a["id"]) for a in rows for s in a["names"][:5]]
     letters_of = {}
@@ -84,7 +84,7 @@ def readings(n, seed=5):
             j = rnd.randrange(len(w))
             said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
             r.update(text(" ".join(said)), letters="")
-            if len(CAT.telling(norm(" ".join(said)))) > 1 or len(w) > 6:    # still nobody else's name
+            if norm(" ".join(said)) not in called and len(w) > 1:   # still nobody else's name
                 r["truth"] = a["id"]
         elif how == 5:                          # the name with other wording around it
             around = rnd.choice(FILLER), rnd.choice(FILLER)

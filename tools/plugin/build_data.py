@@ -127,7 +127,7 @@ def the_lists(app, rows, again):
 def unidentified(rows, by_id):
     """{id: [ids]} for each agency whose very same seal is also on record as a mark that nobody has identified."""
     words = lambda s: set(norm("%s %s" % (s.get("printed", ""), s.get("hebrew", ""))).split()) - PLAIN
-    looks = {key: [s for s in row.get("printedSeals") or [] if len(s["letters"]) > 1] for _, key, row in rows}
+    looks = {key: [s for s in row.get("printedSeals") or [] if len(s.get("letters", "")) > 1] for _, key, row in rows}
     out = {}
 
     def alike(mark, key):

@@ -3,7 +3,9 @@
     python3 tests/plugin/test_rules.py
 """
 import json
+import os
 import random
+import subprocess
 import sys
 import unittest
 from concurrent.futures import ProcessPoolExecutor
@@ -210,6 +212,42 @@ class Known(unittest.TestCase):
         self.assertEqual(ask(dict(seal(letters="MK", shape="circle"), same=shown))["next"], "ask")       # several "the same": nothing settled
         for odd in (dict(letters="U", shape="circle", registered=True), dict(letters="K", shape="circle", hebrew="הרב כהן")):
             self.assertEqual(ask(seal(**odd))["next"], "ask")
+
+    def test_every_seal_of_an_agency_is_held_against_the_photo(self):
+        """An agency joined with another entry keeps its own three pictures in the comparison. Only the exact seal counts as the same."""
+        for key, a in CAT.agencies.items():
+            self.assertGreaterEqual(len(CAT.looks(key)), min(3, len(a["pictures"])))
+        for key, first in (("vaad-hair-of-montreal", dict(letters="MK", shape="double-circle", name="YOUR KASHRUTH GUARANTEE VOTRE GARANTIE DE KASHRUTH")),
+                           ("vaad-harabanim-of-flatbush", dict(letters="", shape="circle", hebrew="ועד הרבנים דפלטבוש מחלקת כשרות"))):
+            s, true = seal(**first), CAT.agencies[key]["pictures"][2]
+            out = ask(s)
+            for _ in range(3):
+                if out["next"] == "compare":
+                    s["same"] = [true] if true in out["seals"][0]["pictures"] else []
+                    s["different"] = [c for c in out["seals"][0]["pictures"] if c != true]
+                    out = ask(s)
+            self.assertTrue(headline(out).startswith("✅ Recommended — " + CAT.agencies[key]["name"]), (key, headline(out)))
+
+    def test_a_name_inside_a_longer_one(self):
+        """Another word or other letters beside a common name: maybe someone else's seal, so nobody is named."""
+        for name in ("Mehadrin Kashrus of TexEs", "Tanadian Kosher Supervision, Inc.", "MK Kosher Sephardic & Yoshon Division", "CERTIFICADO KOSHER MK Kosher Sephardic",
+                     "K iT a star", "BIR Passaic-Clifton Kashrus Inc", "KC Badatz Mehadrin", "CK North American Kosher", "Star Kosher Supervision",
+                     "Chabad / Cincinnati Kehilah Kosher Supervision"):
+            found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
+            self.assertFalse(found["sure"] and found["ids"][0] != "sephardic-division-mk", (name, found["ids"]))
+        for name, key in (("BETH DIN DE LYON", "beth-din-de-lyon"), ("Comunidad Judía de Guatemala", "comunidad-judia-de-guatemala"), ("Kosher Supervision", "kosher-supervision-abraham-hochwald"),
+                          ("Passaic-Clifton Kashrus Inc", "passaic-clifton-kashrus-inc"), ("ORTHODOX UNION", "orthodox-union")):
+            found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
+            self.assertEqual((found["sure"], found["ids"][:1]), (True, [key]), name)
+
+    def test_the_same_answer_every_time(self):
+        """Python orders its sets differently in every run. The answers must not change with it."""
+        code = ("import sys, json, zlib; sys.path.insert(0, %r)\nfrom kosherlib import seals\nfrom kosherlib.catalog import Catalog\nC = Catalog()\n"
+                "print(zlib.crc32(json.dumps([seals.identify(C, seals.clean({'shape': 'circle', 'name': n})) for a in C.agencies.values() "
+                "for n in a['names'][:4] + ['K ' + a['name']]], default=sorted).encode()))" % str(SKILL / "scripts"))
+        runs = [subprocess.Popen([sys.executable, "-B", "-c", code], stdout=subprocess.PIPE, text=True, env=dict(os.environ, PYTHONHASHSEED=n)) for n in "125"]
+        self.assertEqual(len({r.communicate()[0] for r in runs}), 1)
+        self.assertEqual([r.returncode for r in runs], [0, 0, 0])
 
     def test_everyday_hebrew_beside_a_seal(self):
         """"Kosher", "kosher for Passover", dairy and pareve in Hebrew name nobody: the real seal is answered, a copy is not."""

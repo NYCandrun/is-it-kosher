@@ -138,8 +138,32 @@ class ByName(unittest.TestCase):
 
     def test_ches_k_is_a_name_of_two(self):
         found = kosher.asked(CAT, "Ches-K")
-        self.assertIn("ches-kosher", found)
-        self.assertIn("ches-k", found)
+        for key in ("ches-kosher", "ches-k"):
+            self.assertIn(key, found)
+            self.assertIn("ches k", {norm(n) for n in [*CAT.agencies[key]["names"], *CAT.agencies[key].get("loose", {})]}, key)
+
+    def test_part_of_a_second_name_is_enough(self):
+        for words, right in (("Fresno", "Central California Kosher"), ("Vaad of Philadelphia", "Philadelphia"), ("Kehillos Chareidim Lakewood", "Kashrus Council of Lakewood"),
+                             ("Vaad Le'inyane Kashruth", "Singapore Kashruth Services"), ("Blasberg", "")):
+            heads = [a["headline"] for a in self.ask("agency", words)["agencies"]]
+            self.assertTrue(any(right in h for h in heads), (words, heads))
+
+    def test_a_warning_and_a_limit_stay_when_entries_are_joined(self):
+        card = lambda words: next(a["card"] for a in self.ask("agency", words)["agencies"] if a.get("also_listed_as"))
+        chasam = card("Chatam Sofer BB")
+        self.assertIn("2024 recall notice", chasam["agency"])
+        self.assertTrue(chasam["alert"].startswith("⚠️ Alert on record"))
+        self.assertIn("only for Austria", card("Kehal Yisrael")["agency"])
+        self.assertIn("only when bearing Kosher for Passover identification", card("Bais Din Tzedek of Agudath Israel")["agency"])
+
+    def test_the_same_seal_without_a_name(self):
+        """An agency whose seal is also on record as a mark nobody has identified: the ruling on that mark is told too."""
+        self.assertEqual({k: a["same_seal"] for k, a in CAT.agencies.items() if "same_seal" in a}, {
+            "kr-kr-kosher": ["kr"], "kj-kosher-japan-k-k": ["kj-agency-identity-not-verified"], "ska-sephardi-kashrut-authority": ["ska"]})
+        for key, said in (("kr-kr-kosher", "❌ Not recommended — KR"), ("ska-sephardi-kashrut-authority", "⚠️ Conflicting rulings — SKA")):
+            out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"picked": CAT.agencies[key]["pictures"][0]}]})
+            self.assertTrue(out["answer"]["headline"].startswith("⚠️ Check needed"), out)
+            self.assertIn(said, out["answer"]["note"])
 
     def test_another_agency_in_the_same_city_does_not_answer(self):
         """Two agencies of one city are two agencies: one's approval never covers the other."""
