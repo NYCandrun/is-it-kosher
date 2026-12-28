@@ -90,6 +90,10 @@ def readings(n, seed=5):
             b = rnd.choice(rows)
             r.update(text(" ".join(said + b["names"][0].split())), letters="")
         out.append(r)
+    for r in out:                               # "KA" is only letters, and "OU Kitniyot" is OU's seal with a product word
+        c = seals.clean(r)
+        if c["status"] or c["letters"] != r["letters"]:
+            r.pop("truth", None)
     rnd.shuffle(out)
     return out[:max(n, 0)] if n < len(out) else out
 
@@ -105,7 +109,7 @@ def main():
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
         green = mine["sure"] and CAT.agencies[mine["ids"][0]]["status"] in ("recommended", "limited")
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
-        if green and not (app_sure and cands[0][0] == mine["ids"][0]):
+        if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")):
             bad.append(line)
         if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
             other.append(line)
@@ -126,7 +130,7 @@ def main():
     if out:
         out.write_text("\n".join(json.dumps(x, ensure_ascii=False)
                                  for x in bad + ["---"] + other + ["--- plugin WRONG"] + wrong["plugin"] + ["--- app WRONG"] + wrong["app"] + ["---"] + lost), "utf-8")
-    return 1 if bad else 0
+    return 1 if bad or wrong["plugin"] else 0
 
 
 if __name__ == "__main__":

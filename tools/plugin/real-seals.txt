@@ -247,7 +247,7 @@ padua-rabbinate | K | other | Under supervision of Rabbi A. Locci Chief Rabbi of
 cyprus-kosher | CK | scroll | Cyprus kosher Rabbi Arie Zeev Raskin
 bd-cape-town | BD | diamond | UOS SA KASHRUT | בית דין צדק דק״ק קייפטאון והמדינה
 badatz-chug-chatam-sofer-petach-tikva | | other | | המהדרין מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה בארה״ק
-bais-din-tzedek-of-agudath-israel-moetzes-hakashrus | | other | | בהשגחת הבד״צ אגודת ישראל | leaf
+bais-din-tzedek-of-agudath-israel-moetzes-hakashrus | | other | | בהשגחת הבד״צ של אגודת ישראל | leaf
 k-rabbi-schlesinger | K | circle | RABBI SCHLESINGER STRASBOURG
 badatz-hidur-hakashrut-petach-tikva | | other | | כשר למהדרין בד״ץ בהידור הכשרות ע״י הרבנות הראשית פ״ת
 chief-rabbinate-chalak-red-sticker | | box | | חלק באישור הרבנות הראשית
@@ -273,6 +273,7 @@ khal-adath-jeshurun-breuer-s | KAJ | circle | | בהשגחת בד״ץ דקהל �
 rabbinical-council-of-california | | circle | VAAD HAKASHRUT RABBINICAL COUNCIL OF CALIFORNIA | ועד הכשרות ועד הרבנים דקליפארניא
 lancaster-county-kosher | K | map | Lancaster County Kosher
 kosher-australia-pty-inc-melbourne-kosher | K | circle | KOSHER AUSTRALIA PTY. LTD. WWW.KOSHER.ORG.AU | | map
+kosher-australia-pty-inc-melbourne-kosher | K | circle | Under the Strict Supervision of Kosher Australia | | map
 kosher-australia-pty-inc-melbourne-kosher | MK | circle | MELBOURNE KASHRUT AUSTRALIA
 kashruth-council-of-canada-cor | COR | circle
 ottawa-vaad-hakashrut | | oval | Produced under the Supervision of the Ottawa Vaad HaKashrut

@@ -56,9 +56,8 @@ SEALS = {
     "K with flag blocks": (dict(letters="K", shape="none", marks=["flag-blocks"]), "✅ Recommended — KOF-K Kosher Supervision"),
     "cRc in a triangle": (dict(letters="CRC", shape="triangle"), "✅ Recommended — cRc Chicago Rabbinical Council"),
     "plain K": (dict(letters="K", shape="none"), "❌ Not recommended — Plain K"),
-    "K in an oval": (dict(letters="K", shape="oval"), "❌ Not recommended — Plain K"),
     "K in a triangle": (dict(letters="K", shape="triangle"), "❌ Not recommended — Triangle K"),
-    "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "⚠️ Check needed"),
+    "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "ask"),        # Gesher K, or nobody we know
     "K in a star, points not counted": (dict(letters="K", shape="star", star_points=-1), "ask"),
     "MK": (dict(letters="MK", shape="circle"), "ask"),
     "KMD": (dict(letters="KMD", shape="none"), "ask"),
@@ -86,6 +85,26 @@ class Known(unittest.TestCase):
         own = [c for c in out["seals"][0]["pictures"] if c in CAT.agencies["orthodox-union"]["pictures"]]
         s.update(same=own, different=[c for c in out["seals"][0]["pictures"] if c not in own])
         self.assertTrue(headline(ask(s)).startswith("✅"))
+
+    def test_plain_k_only_after_the_real_seals(self):
+        """United Mehadrin prints a K in an oval: hold its picture against the photo before saying "plain K"."""
+        s = seal(letters="K", shape="oval")
+        out = ask(s)
+        self.assertEqual(out["next"], "compare")
+        shown = out["seals"][0]["pictures"]
+        self.assertEqual({CAT.by_picture[c] for c in shown}, {"united-mehadrin-kosher"})
+        self.assertEqual(headline(ask(dict(s, same=[], different=shown))), "❌ Not recommended — Plain K")
+        same = ask(dict(s, same=shown, different=[]))
+        self.assertEqual(same["next"], "ask")
+        self.assertEqual(CAT.by_picture[same["seals"][0]["pictures"][0]] if same["seals"] else "", "united-mehadrin-kosher")
+
+    def test_real_seals(self):
+        """Every real seal is known: never another agency's answer, and its own picture is there whenever we ask."""
+        sys.path.insert(0, str(ROOT / "tests/plugin"))
+        import real_seals
+        for key, r in real_seals.parse():
+            with self.subTest(key, **{k: r[k] for k in ("letters", "shape", "name", "hebrew")}):
+                self.assertRegex(real_seals.result(key, r), "^ok |^asks, shown$")
 
     def test_words_are_not_the_seal(self):
         s = seal(name="Orthodox Union")
