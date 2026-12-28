@@ -254,6 +254,14 @@ class Known(unittest.TestCase):
         for wording in ("Congregation Beth Israel NY", "KOSHER UK UKRAINE", "KASHER DE OK", "KASHER DE KLBD", "Rabbanut Shomron Mehadrin", "KOSHER DE UK"):
             self.assertFalse(name(wording)["sure"], wording)
 
+    def test_russian_beside_the_letters(self):
+        """Russian for "kosher" names nobody. Any other Russian name can be somebody else's, so the letters alone don't answer."""
+        for letters, name, sure, first in (("", "Департамент Кашрута г. Одесса", True, "seal"), ("EUK", "Департамент Кашрута г. Одесса", False, "seal"),
+                                           ("K", "КАШРУТ БЕТ ДИН УКРАИНЫ", False, "ok-kosher-certification"), ("K", "КОШЕР", True, "ok-kosher-certification"),
+                                           ("U", "КОШЕР НА ПЕСАХ", True, "orthodox-union"), ("U", "Знак Кошер России", False, "chief-rabbinate-of-russia")):
+            found = seals.identify(CAT, seals.clean(dict(shape="circle", letters=letters, name=name)))
+            self.assertEqual((found["sure"], found["ids"][0]), (sure, first), (letters, name))
+
     def test_the_same_answer_every_time(self):
         """Python orders its sets differently in every run. The answers must not change with it."""
         code = ("import sys, json, zlib; sys.path.insert(0, %r)\nfrom kosherlib import seals\nfrom kosherlib.catalog import Catalog\nC = Catalog()\n"

@@ -18,7 +18,7 @@ CAT = Catalog()
 kosher.norm = functools.lru_cache(None)(norm)       # the same names are asked thousands of times here
 NAMES = {}
 for key, x in CAT.agencies.items():
-    for name in x["names"]:
+    for name in [x["name"], *x["names"]]:
         NAMES.setdefault(norm(name), []).append(key)
 
 FIRST = {"orthodox-union": ["OU kosher", "ou symbol", "the OU", "ou hechsher", "is OU reliable", "OU pareve", "ou certified", "OU כשר",

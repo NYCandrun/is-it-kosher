@@ -37,6 +37,8 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
 # Words between or beside names that never say whose seal it is; and places whose letters are no agency's letters there.
 LINKS = {"de", "del", "du", "des", "since", "est", "תחת"}
 PLACES = {"uk", "us", "usa", "ny", "nj"}
+# The same as words["generic"], in Russian: kosher, mehadrin, pareve, dairy, meat, Passover, product, for.
+RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
 
 
 def split_status(text):
@@ -59,7 +61,7 @@ def norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "").lower()) if not "\u0300" <= c <= "\u036f")
     s = re.sub("[\u0591-\u05c7]", "", s.replace("\u05be", " "))
     s = re.sub("[\"״׳'’`]", "", s)
-    return " ".join(re.sub("[^a-z0-9\u0590-\u05ff]+", " ", s).split())
+    return " ".join(re.sub("[^a-z0-9\u0590-\u05ff\u0400-\u04ff]+", " ", s).split())
 
 
 def fold(t):
@@ -252,7 +254,8 @@ class Catalog:
 
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
-        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic and not re.fullmatch(r"(19|20)\d\d", t)]
+        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic
+                and not re.fullmatch(r"(19|20)\d\d", t) and not RUSSIAN.match(t)]
 
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""

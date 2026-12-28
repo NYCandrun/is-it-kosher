@@ -70,11 +70,6 @@ KOSHER = set("kosher certification kasher koscher casher cacher כשר כשרה 
 def asked(cat, words):
     """The agencies a question may mean, best first: a whole name in it, an exact name, then what is left without the question words,
     then all the words."""
-    # Names in letters that are left out below (Russian) are looked up as they were typed.
-    typed = re.findall(r"[^\W\d_a-z\u0590-\u05ff]{3,}", str(words).lower())
-    found = [k for k, x in cat.agencies.items() if typed and all(w in " ".join((x["name"], *x["names"])).lower() for w in typed)]
-    if found:
-        return found
     names = {k: [norm(n) for n in (x["name"], *x["names"])] for k, x in cat.agencies.items()}
     loose = {k: [norm(n) for n in x.get("loose", {})] for k, x in cat.agencies.items()}
 
