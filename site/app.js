@@ -12037,7 +12037,7 @@ const OWNER_LINES = { 'circle-single-ring': 'circle', 'circle-double-wall': 'cir
 const OWNER_TELLING_LINES = new Set(['tablet', 'triangle', 'star5', 'star6', 'heart', 'map', 'diamond', 'scroll']);
 const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscroll\b/, ribbon: /\bribbons?\b/, globe: /\bglobe\b|\bcontinents?\b/,
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
-  building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
+  building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, alef: /\bale(f|ph)\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
   'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/ };
 /* Anything else drawn on a seal (a lighthouse, a keystone, a peach) is known by the plain word for it in printedSeals. */
 /* Words for a certifying body. OU, OK and Triangle K print none of them. */
@@ -12067,7 +12067,9 @@ function ownerLine(shape, points) {
   return s === 'star' ? 'star' + (Number(points) || '') : OWNER_LINES[s] || (s.includes('circle') ? 'circle' : s);
 }
 /* A Hebrew letter or two beside the K (ח, נ ב) are part of the drawing, not a word. */
-const ownerLone = t => { const he = String(t || '').replace(/[^\u05d0-\u05ea]/g, ''); return he && he.length < 3 ? (he === 'ח' ? 'ches' : 'he-' + he) : ''; };
+const ownerLone = t => { const he = String(t || '').replace(/[^\u05d0-\u05ea]/g, ''); return he && he.length < 3 ? ({ 'ח': 'ches', 'א': 'alef' }[he] || 'he-' + he) : ''; };
+/* A palm is a palm tree; and which Hebrew letter it is says more than that it is one. */
+const ownerMarks = m => { if (m.has('palm')) m.delete('tree'); if (m.has('alef')) m.delete('hebrew-letter-shape'); if (m.has('usa-map')) m.delete('map'); return m; };
 const ownerNear = (a, b) => a === b || (Math.min(a.length, b.length) >= (/[\u0590-\u05ff]/.test(a) ? 4 : 6) && edit1(a, b));
 let _sealOwners = null, _sealOwnersKey = '';
 function sealOwners() {
@@ -12075,7 +12077,7 @@ function sealOwners() {
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
     const o = { x, words: new Set(), every: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(), full: new Set(),
-      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', unproven: !!s.unproven, line: ownerLine(s.shape, s.starPoints), marks: new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean)),
+      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', unproven: !!s.unproven, line: ownerLine(s.shape, s.starPoints), marks: ownerMarks(new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean))),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
         if (own && (said.includes(' ') || /^.{2,}ko?sh?er/.test(said)) && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
@@ -12114,7 +12116,7 @@ function settleSealOwner(d, r) {
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
   const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
   if (letters === 'U' && /\b(two|double|overlapping|interlock\w+|joined) (\w+ )*u'?s?\b/.test(marksText)) letters = 'UU';
-  if (marks.has('usa-map')) marks.delete('map');
+  ownerMarks(marks);
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
   const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])));
@@ -12151,6 +12153,8 @@ function settleSealOwner(d, r) {
     if (!read.all.size) {
       /* A single letter with no outline and nothing around it is just that letter. */
       if (letters.length > 1 && !s.all.size && line === s.line) near.add(o);
+      /* A K in a shield or a rosette, with nothing said of what else is drawn: everybody's in that outline. */
+      if (letters && !s.all.size && line === s.line && !marks.size && /^(shield|rosette|hexagon)$/.test(line)) bare.add(o);
       if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
       /* No letters, only the word kosher or a drawing, in an outline few seals have (כשר in a triangle, a crown). */
       if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size || [...marks].some(m => s.marks.has(m)) : same && marks.size)) bare.add(o);
@@ -12173,7 +12177,7 @@ function settleSealOwner(d, r) {
   }
   /* KOF-K is a K in an outlined kaf, open on the left; Ches Kosher is a K under a solid ches with two legs. */
   if (bare.size || drawings.size || (letters === 'K' && marksText)) {
-    if (letters === 'K' && !read.all.size && marks.size < 2 && /hebrew[ -]letter/.test(marksText) && !/outline|open|hollow|k[ao]f|che[st]|כ|ח/.test(marksText)) owners.filter(o => /^(KOF-K Kosher Supervision|Ches Kosher)$/.test(o.x.name)).forEach(o => { drawings.clear(); bare.add(o); });
+    if (letters === 'K' && !read.all.size && marks.size < 2 && !marks.has('alef') && /hebrew[ -]letter/.test(marksText) && !/outline|open|hollow|k[ao]f|che[st]|כ|ח/.test(marksText)) owners.filter(o => /^(KOF-K Kosher Supervision|Ches Kosher)$/.test(o.x.name)).forEach(o => { drawings.clear(); bare.add(o); });
     const ches = /\bche[st]\b|ח|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/.test(marksText);
     if (ches || /\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision'))
       [bare, drawings].forEach(l => [...l.keys()].forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) l.delete(o); }));

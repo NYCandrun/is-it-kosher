@@ -8207,7 +8207,17 @@
    "sourceUrl": "",
    "goodLabel": "✓ Good according to our WhatsApp group (specific product)",
    "symbolImage": "symbols/kn-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/tests/cases/unknown-seals-01/photo.jpg) — Visual: boxed KN on Hot Dill Pickle pouch; test-case expected.json sourcePhoto IMG-20251030-WA0008.jpg, tier identified-no-ruling. Agency behind mark still unverified in DB; status recommended is group verdict, do not upgrade identity. Small mark, crop tight. Picker identification only; status/verdict unchanged (recommended)."
+   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/tests/cases/unknown-seals-01/photo.jpg) — Visual: boxed KN on Hot Dill Pickle pouch; test-case expected.json sourcePhoto IMG-20251030-WA0008.jpg, tier identified-no-ruling. Agency behind mark still unverified in DB; status recommended is group verdict, do not upgrade identity. Small mark, crop tight. Picker identification only; status/verdict unchanged (recommended).",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "box",
+     "hebrew": "א",
+     "marks": [
+      "alef"
+     ]
+    }
+   ]
   },
   {
    "symbol": "KSH Shomrei Hadas Antwerp",
