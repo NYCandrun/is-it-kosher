@@ -29,6 +29,8 @@ def fold(t):
         if len(t) >= 4 and t.startswith("ה"):
             t = t[1:]
         return re.sub(r"(.)\1+", r"\1", t.translate(FINALS))
+    if len(t) <= 3:
+        return t
     for a, b in (("ch", "h"), ("kh", "h"), ("tz", "ts"), ("sh", "s"), ("ph", "f"), ("y", "i")):
         t = t.replace(a, b)
     return re.sub("h$", "", re.sub(r"([bcdfgklmnprstz])\1+", r"\1", t))
@@ -56,16 +58,22 @@ class Catalog:
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
-        self.phrases, self.words_of = {}, {}
+        self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
         for a in info["agencies"]:
             mine = self.words_of[a["id"]] = set()
-            for name in a["names"]:
+            loose = a.get("loose", {})
+            for name in a["names"] + list(loose):
                 n = norm(name)
                 telling = self.telling(n)
                 mine.update(telling)
+                if telling == [n] and 3 <= len(n) <= 5 and not HEBREW.search(n):
+                    self.codes.setdefault(n, []).append(a["id"])
+                folded = " ".join(fold(t) for t in n.split())
+                entry = (folded, a["id"], frozenset(telling), tuple(loose[name]) if name in loose else None)
                 if telling and (" " in n or len(telling[0]) >= 6):
-                    folded = " ".join(fold(t) for t in n.split())
-                    self.phrases.setdefault(telling[0], set()).add((folded, a["id"], len(n) if " " in n else 0))
+                    self.phrases.setdefault(telling[0], []).append(entry)
+                elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
+                    self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
     def load(self, name):
         if name not in self._files:
@@ -77,44 +85,48 @@ class Catalog:
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic]
 
     def named(self, wording):
-        """{agency id: length of its longest name printed in the wording}. Exact names only."""
+        """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
         n = norm(wording)
         if n in ("חתם סופר", "chatam sofer", "chasam sofer"):
             return {}
-        folded = " %s " % " ".join(fold(t) for t in n.split())
-        hits = {(p, key, size) for t in set(self.telling(n)) for p, key, size in self.phrases.get(t, ())
-                if " %s " % p in folded}
+        folded, telling_words = " %s " % " ".join(fold(t) for t in n.split()), self.telling(n)
+        words = set(telling_words)
+        hits = {h for t in words for h in self.phrases.get(t, ()) if " %s " % h[0] in folded}
+        for h in self.common:                       # a short code counts only when it is all there is
+            if folded.strip() == h[0] or (" " in h[0] and " %s " % h[0] in folded):
+                hits.add(h)
         # A name inside another agency's longer printed name does not count.
         hits = [h for h in hits if not any(o[1] != h[1] and o[0] != h[0] and " %s " % h[0] in " %s " % o[0] for o in hits)]
         found = {}
-        for _, key, size in hits:
-            found[key] = max(size, found.get(key, 0))
+        for key in dict.fromkeys(h[1] for h in hits):
+            _, _, telling, confused = max((h for h in hits if h[1] == key), key=lambda h: (len(h[0]), h[3] is not None))
+            others = list(confused or [])
+            if len(telling_words) != len(telling):  # more is printed than this name: it may be another agency's
+                others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
+                others += [k for w in words - telling for k in self.codes.get(w, []) if k != key]
+            found[key] = (list(dict.fromkeys(others)), confused is not None)
         # "The Chief Rabbinate of Israel" beside a named badatz is its approval line, not the certifier.
         if len(found) > 1:
             found.pop("chief-rabbinate-of-israel", None)
         return found
 
-    def rivals(self, key, wording):
-        """Other agencies the printed wording also points to: it shares the name's only telling words, or adds theirs."""
-        words, mine = set(self.telling(norm(wording))), self.words_of[key]
-        told, stray = words & mine, words - mine
-        out = []
-        for other, theirs in self.words_of.items():
-            if other != key and ((told and told <= theirs and (len(told) == 1 or not stray)) or len(stray & theirs) >= 2):
-                out.append(other)
-        return out
+    def strangers(self, key, wording):
+        """Other agencies that words beyond this one's name point to (at least two of their telling words)."""
+        stray = set(self.telling(norm(wording))) - self.words_of[key]
+        return [k for k, theirs in self.words_of.items() if k != key and len(stray & theirs) >= 2] if len(stray) > 1 else []
 
     def outlined(self, shape, star_points, marks):
-        """Agencies some letters can stand for in a telling outline (triangle, star, map); None for other outlines."""
+        """Agencies that a telling outline (triangle, star, map, scroll) can stand for; None for other outlines."""
         cell = {"triangle": "triangle", "star": "star%s" % star_points}.get(shape)
-        maps = [m for m in marks if m in ("usa-map", "peru-map")]
-        if not cell and not maps:
+        marks = [m for m in marks if m in ("usa-map", "peru-map", "scroll")]
+        if not cell and not marks:
             return None
         ids = set()
         for table in self.lookalikes.values():
+            plain = set(table["none"]["bodies"])
             for part in ([table[cell]] if cell in table else []) + [
-                    c.get("marks", {}).get(m, {"bodies": []}) for m in maps for c in table.values()]:
-                ids.update(part["bodies"])
+                    c.get("marks", {}).get(m, {"bodies": []}) for m in marks for c in table.values()]:
+                ids.update(b for b in part["bodies"] if b not in plain)
         return ids
 
     def resembling(self, wording, limit=8):

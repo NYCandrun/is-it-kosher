@@ -1,6 +1,6 @@
 """Seal readings through the app and the plugin. The plugin may be more careful than the app, never less.
 
-    python3 tests/plugin/compare_seals.py [readings, default 9000]
+    python3 tests/plugin/compare_seals.py [readings, default 9000] [seed]
 """
 import collections
 import json
@@ -33,8 +33,10 @@ def read(letters="", shape="other", star=0, marks=(), name="", hebrew="", beside
 
 def app_form(r):
     outline = "star%d" % r["star_points"] if r["shape"] == "star" else CAT_SHAPES[r["shape"]]
-    form = harvest.reading(r["letters"], outline, r["marks"][0] if r["marks"] else "")
-    return dict(form, printedText=r["name"], hebrewText=r["hebrew"], adjacent=r["beside"])
+    c = seals.clean(r)
+    name = "" if c["letters"] and not r["letters"] else r["name"]       # the plugin takes "MK" as letters, not as a name
+    form = harvest.reading(c["letters"], outline, r["marks"][0] if r["marks"] else "")
+    return dict(form, printedText=name, hebrewText=r["hebrew"] if name or HEBREW.search(r["hebrew"]) else "", adjacent=r["beside"])
 
 
 CAT_SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "circle-double-wall", "map": "map-outline",
@@ -42,9 +44,9 @@ CAT_SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "
                                 "rosette", "globe", "other")}}
 
 
-def readings(n):
-    rnd = random.Random(5)
-    rows = list(CAT.agencies.values())
+def readings(n, seed=5):
+    rnd = random.Random(seed)
+    rows = [dict(a, names=[*a["names"], *a.get("loose", {})] or [a["name"]]) for a in CAT.agencies.values()]
     codes = list(CAT.lookalikes)
     text = lambda s: {"hebrew": s} if HEBREW.search(s) else {"name": s}
     out = [read(shape=rnd.choice(["circle", "other"]), **text(s)) for a in rows for s in a["names"][:5]]
@@ -88,13 +90,13 @@ def readings(n):
 
 
 def main():
-    asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000)
+    asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
     ids = {ref: key for ref, key, _ in appdata.rows()}
     app = harvest.ask([app_form(r) for r in asked])
-    tally, bad, other = collections.Counter(), [], []
+    tally, bad, other, lost = collections.Counter(), [], [], []
     for r, theirs in zip(asked, app):
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
-        cands = [(ids[c["ref"]], c["green"]) for c in theirs.get("cands", [])]
+        cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
         green = mine["sure"] and CAT.agencies[mine["ids"][0]]["status"] in ("recommended", "limited")
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
@@ -102,14 +104,17 @@ def main():
             bad.append(line)
         if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
             other.append(line)
+        if app_sure and cands[0][1] and mine["ids"] != [cands[0][0]]:
+            lost.append(line)
         what = "sure" if mine["sure"] else "choose" if mine["ids"] else "unknown"
         tally["plugin %s, app %s" % (what, theirs["type"] if theirs["type"] in ("picker", "unknown") else "sure")] += 1
     print(len(asked), "readings"), [print("  %5d  %s" % (n, k)) for k, n in tally.most_common()]
     print(len(bad), "where the plugin could say Recommended and the app would not")
     print(len(other), "where the plugin is sure of an agency that is not recommended and the app is not")
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    print(len(lost), "where the app is sure of a recommended agency and the plugin asks or does not know it")
+    out = Path(sys.argv[3]) if len(sys.argv) > 3 else None
     if out:
-        out.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in bad + ["---"] + other), "utf-8")
+        out.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in bad + ["---"] + other + ["---"] + lost), "utf-8")
     return 1 if bad else 0
 
 

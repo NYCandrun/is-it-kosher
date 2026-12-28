@@ -42,48 +42,56 @@ def clean(raw):
     marks = [marks] if isinstance(marks, str) else marks if isinstance(marks, list) else ["other"]
     star = raw.get("star_points", 0)
     letters = re.sub("[^A-Z]", "", text("letters", 40).upper())
+    if not name and hebrew and not HEBREW.search(hebrew):
+        name, hebrew = hebrew, ""               # put in the wrong field
+    if not letters and re.fullmatch("[A-Za-z]{1,3}", name):
+        letters, name = name.upper(), ""        # letters, not a name
     if len(letters) > 6:                        # a whole name, not a code
         name, letters = (name + " " + text("letters", 40)).strip(), ""
     return {"letters": letters, "shape": shape if shape in SHAPES else "other",
             "marks": list(dict.fromkeys(m if m in MARKS else "other" for m in map(str, marks) if m)),
             "star_points": star if star in (0, 5, 6) else 0 if star is None else -1,
-            "name": name, "hebrew": hebrew, "beside": text("beside", 80).strip(),
+            "name": name, "hebrew": hebrew, "has_hebrew": bool(HEBREW.search(text("name", 300) + text("hebrew", 300))), "beside": text("beside", 80).strip(),
             "status": " · ".join(dict.fromkeys([x for x in [text("status_words", 200).strip(), *s1, *s2] if x])),
             "registered": bool(raw.get("registered"))}
 
 
 def identify(cat, r):
-    """Which agencies this one reading can be: sure, ids, and whether the full name was printed."""
+    """Which agencies this one reading can be, and whether it is sure of one."""
     wording = (r["name"] + " " + r["hebrew"]).strip()
     named = cat.named(wording)
     sure, lettered = cat.lettered(r["letters"], r["shape"], r["star_points"], r["marks"]) if r["letters"] else (False, [])
-    if r["registered"] or (r["hebrew"] and r["letters"] in ("K", "U") and "circle" in r["shape"]):
-        sure = False                            # ® is not a seal; a circled K or U has no Hebrew in it
-    out = {"sure": False, "ids": [], "full_name": False, "by": ""}
+    if r["registered"] or (r["has_hebrew"] and r["letters"] in ("K", "OK")) or (r["hebrew"] and r["letters"] in ("U", "OU")):
+        sure = False                            # ® is not a seal; these seals have no Hebrew in them
+    out = {"sure": False, "ids": []}
+    union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))
     if len(named) == 1:
-        key, size = next(iter(named.items()))
-        family = cat.family(r["letters"]) if r["letters"] else []
-        fits = (not r["letters"] or key in family or fold(r["letters"].lower()) in cat.words_of[key]
-                or any(re.sub("[^A-Z]", "", n.upper()) == r["letters"] for n in cat.agencies[key]["names"]))
-        outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
-        clash = [b for b in lettered if b != key] if key not in lettered else []
-        rivals = cat.rivals(key, wording)
-        if fits and not clash and not rivals and (outline is None or key in outline):
-            out.update(sure=True, ids=[key], full_name=size >= 10, by="name")
+        key, (others, doubtful) = next(iter(named.items()))
+        doubts = union(cat.strangers(key, wording), others, [key] if doubtful else [])
+        if r["letters"]:
+            # The name must belong to the letters in this outline, or to letters the agency writes itself.
+            own = any(re.sub("[^A-Z]", "", n.upper()) == r["letters"] for n in cat.agencies[key]["names"])
+            if key in lettered:
+                doubts = doubts if sure and not cat.strangers(key, wording) else union(lettered, doubts)
+                doubts = [] if sure and lettered == [key] and not cat.strangers(key, wording) else doubts
+            elif r["letters"] in cat.lookalikes or not own:
+                doubts = union(lettered, doubts, [key])
         else:
-            out.update(ids=list(dict.fromkeys([key] + clash + rivals)), by="name")
+            outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
+            if outline is not None and key not in outline:
+                doubts = union(doubts, [key])
+        out.update(sure=not doubts, ids=union([key], doubts))
     elif named:
         both = [b for b in named if b in lettered]
-        out.update(ids=both + [b for b in named if b not in both], by="name", sure=len(both) == 1 and sure)
-        if out["sure"]:
-            out["ids"] = both
+        out.update(ids=union(both, named))
     elif lettered:
         # Letters alone, but the seal also names someone we do not know: not sure.
-        stray = [t for t in cat.telling(norm(r["name"])) if len(t) >= 3 and t != fold(r["letters"].lower())
+        stray = [t for t in cat.telling(norm(wording)) if len(t) >= 3 and t != fold(r["letters"].lower())
                  and not all(t in cat.words_of[b] for b in lettered)]
-        out.update(sure=sure and not stray, ids=lettered, by="letters")
+        odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
+        out.update(sure=sure and not stray and not odd, ids=lettered)
     else:
-        out.update(ids=cat.resembling(wording), by="resembles")
+        out.update(ids=cat.resembling(wording))
     return out
 
 
@@ -101,11 +109,9 @@ def compare_reads(cat, first, second):
     """One agency only when both readings are sure of the same one."""
     a, b = identify(cat, first), identify(cat, second)
     ids = [x for x in a["ids"] if x in b["ids"]] + [x for x in a["ids"] + b["ids"] if x not in a["ids"] or x not in b["ids"]]
-    out = {"sure": False, "ids": list(dict.fromkeys(ids)), "full_name": False, "agree": False}
+    out = {"sure": False, "ids": list(dict.fromkeys(ids))}
     if a["sure"] and b["sure"] and a["ids"] == b["ids"]:
-        out["agree"] = not (hebrew_seal(first) or hebrew_seal(second)) or same_wording(first, second)
-        out["sure"] = out["agree"]
-        out["full_name"] = a["full_name"] and b["full_name"]
+        out["sure"] = not (hebrew_seal(first) or hebrew_seal(second)) or same_wording(first, second)
     return out
 
 
@@ -205,12 +211,12 @@ def size_of(seal, photo):
     if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
         return None
     left, top, right, bottom = box
-    across, down = abs(right - left) / 100, abs(bottom - top) / 100
-    if not across or not down or max(across, down) > 1:
+    if not (0 <= left < right <= 100 and 0 <= top < bottom <= 100):
         return None
+    across, down = (right - left) / 100, (bottom - top) / 100
     if isinstance(w, (int, float)) and isinstance(h, (int, float)) and w > 0 and h > 0:
         return min(across * w, down * h)
-    return SMALLEST if min(across, down) >= .08 else 0     # size unknown: only a seal that fills a good part of it
+    return SMALLEST if min(across, down) >= .25 else 0     # size unknown: only a close-up will do
 
 
 def options(cat, ids, same=()):
@@ -226,12 +232,16 @@ def options(cat, ids, same=()):
 
 def look_beside(cat, key, first):
     """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for."""
-    own = cat.agencies[key]["pictures"]
+    own = cat.agencies[key]["pictures"][:3]
     near = [b for b in cat.family(first["letters"]) if b != key] if first["letters"] else []
     if not near:
         near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
     others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"]][:5]
     return own, others
+
+
+def known_codes(cat, given):
+    return [c for c in given if isinstance(c, str) and c in cat.by_picture] if isinstance(given, list) else []
 
 
 def judge(cat, seal, photo, product_text):
@@ -246,8 +256,7 @@ def judge(cat, seal, photo, product_text):
         read = first["letters"] or first["name"] or first["hebrew"]
         return {"state": "unknown", "read": " ".join(x for x in (first["letters"], first["name"], first["hebrew"]) if x)
                 if read else ""}
-    same = [c for c in seal.get("same") or [] if c in cat.by_picture]
-    different = [c for c in seal.get("different") or [] if c in cat.by_picture]
+    same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
     if not found["sure"]:
         return {"state": "choose", "ids": found["ids"], "same": same}
     key = found["ids"][0]
@@ -266,17 +275,13 @@ def judge(cat, seal, photo, product_text):
     size = size_of(seal, photo)
     if size is None or size < SMALLEST:
         return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
-    poor = str(photo.get("quality") or "poor") not in ("good", "fair")
-    if found["full_name"] and not poor and not (hebrew_seal(first) or hebrew_seal(second)) and not (same or different):
-        return out
+    # A name in print is not the seal. Only the seal itself, matched to its picture, can be recommended.
     own, others = look_beside(cat, key, first)
     if not own:
         return {"state": "no-picture", "id": key}
-    if not all(c in same + different for c in own[:1] + others) and not any(c in same for c in own if c not in different):
+    if not all(c in same + different for c in others) or not any(c in same for c in own) and not all(c in different for c in own):
         return {"state": "look", "id": key, "pictures": own + others}
-    if not all(c in same + different for c in others):
-        return {"state": "look", "id": key, "pictures": own + others}
-    if any(c in same for c in own) and not any(c in same for c in others):
+    if set(same) & set(own) and not set(same) & (set(others) | set(different)):
         return out
     ids = [key] + [cat.by_picture[c] for c in others]
     return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}

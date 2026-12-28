@@ -60,7 +60,9 @@ def names(row):
         out.append(re.split(r"\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(", row["agency"])[0])
     out += (row.get("aliases") or []) + (row.get("keywords") or []) + (row.get("sealKeys") or [])
     out += [part.strip() for n in out for part in str(n).split("/") if "/" in str(n)]
-    return list(dict.fromkeys(str(n) for n in out if n))
+    # Some rows are named by a remark about the seal, not by words printed on it.
+    remark = re.compile(r"\blogo\b|^(HISTORICAL|MERGED)\b|not verified|\bseen on\b|\bcrop\b", re.I)
+    return [n for n in dict.fromkeys(str(n) for n in out if n) if not remark.search(n)]
 
 
 def picture(job):
@@ -107,6 +109,7 @@ def main():
     without = args.parse_args().without
     app = app_export(without)
     meta, lookalikes = appdata.load("agencies.json")["meta"], json.loads((HERE / "lookalikes.json").read_text("utf-8"))
+    loose = json.loads((HERE / "loose-names.json").read_text("utf-8"))
     agencies, jobs, used, no_ruling = [], [], set(), {}
     for ref, key, row in appdata.rows():
         if "kosharot" in without:
@@ -125,7 +128,9 @@ def main():
             codes.append(code)
             jobs.append((code, src))
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
-             "basis": basis(ref, row), "names": names(row), "pictures": codes, "card": app["cards"][ref]}
+             "basis": basis(ref, row), "names": [n for n in names(row) if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
+        if key in loose:                        # names the app itself does not take as certain
+            a["loose"] = loose[key]
         a["answer"] = {k: {x: t for x, t in v.items() if t and x != "close"} for k, v in app["answers"][ref].items()}
         if a["status"] == "no-ruling":          # the same words for every one of these; kept once
             same = json.loads(json.dumps(a.pop("answer")).replace(json.dumps(a["name"])[1:-1], "{name}"))

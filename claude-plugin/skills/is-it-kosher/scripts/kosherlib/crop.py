@@ -53,3 +53,31 @@ def run(photo, out, boxes=(), tiles=0):
             result["pictures"].append({"left": round(left * 100, 1), "top": round(top * 100, 1), "width": round(step * 100, 1),
                                        "file": _save(Image, im, box, out, "part-%d-%d.png" % (r + 1, c + 1))})
     return result
+
+
+def sheet(cat, codes, out, name, numbered):
+    """One picture holding several bundled seals, labelled with their codes, or 1, 2, 3 for the person to choose."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return None
+    cell, label, wide = 300, 34, min(4, len(codes))
+    page = Image.new("RGB", (wide * cell, -(-len(codes) // wide) * (cell + label)), "white")
+    draw = ImageDraw.Draw(page)
+    try:
+        font = ImageFont.load_default(24)
+    except TypeError:                           # Pillow before 10.1 has one small size only
+        font = ImageFont.load_default()
+    for i, code in enumerate(codes):
+        x, y = i % wide * cell, i // wide * (cell + label)
+        with Image.open(cat.folder / "seals" / (code + ".webp")) as im:
+            im = im.convert("RGB")
+            grow = min((cell - 24) / im.width, (cell - 24) / im.height)
+            im = im.resize((max(1, round(im.width * grow)), max(1, round(im.height * grow))), Image.LANCZOS)
+        page.paste(im, (x + (cell - im.width) // 2, y + label + (cell - im.height) // 2))
+        draw.text((x + 10, y + 5), str(i + 1) if numbered else code, fill="black", font=font)
+        draw.rectangle((x, y, x + cell - 1, y + cell + label - 1), outline="#bbbbbb")
+    Path(out).mkdir(parents=True, exist_ok=True)
+    path = Path(out) / name
+    page.save(path)
+    return str(path)

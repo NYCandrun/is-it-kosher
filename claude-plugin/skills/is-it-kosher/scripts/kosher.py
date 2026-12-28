@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is It Kosher: the lists and the decisions. Python's standard library only, no network.
 
-  seal FILE              what was read on a package (JSON) -> the next step, or the answer
+  seal FILE --out DIR    what was read on a package (JSON) -> the next step, or the answer
   crop PHOTO --out DIR   enlarged pieces: --box left,top,right,bottom (percent, repeatable) or --tiles 3
   picture CODE...        where a seal picture is on this disk
   agency WORDS           an agency by name or letters
@@ -40,6 +40,11 @@ def seal(cat, a):
     if not isinstance(given, dict):
         return {"error": "The readings must be one JSON object."}
     out = answers.package(cat, given)
+    for part in out.get("seals", []):
+        if a.out and isinstance(part, dict):
+            page = crop.sheet(cat, part["pictures"], a.out, "compare-%d.png" % part["seal"], out["next"] == "ask")
+            if page:
+                part["sheet"] = page
     return pictures_in(cat, out)
 
 
@@ -47,7 +52,8 @@ def pictures_in(cat, out):
     """Gives each picture code its place on this disk."""
     for part in [out.get("more") or {}, *out.get("seals", [])]:
         if isinstance(part, dict) and "pictures" in part:
-            part["pictures"] = [{"code": c, "file": str(cat.folder / "seals" / (c + ".webp"))} for c in part["pictures"]]
+            part["pictures"] = [{"number": i, "code": c, "file": str(cat.folder / "seals" / (c + ".webp"))}
+                                for i, c in enumerate(part["pictures"], 1)]
     return out
 
 
@@ -163,7 +169,9 @@ def main():
             s.add_argument("words", nargs="*" if name in ("drink", "slurpee") else "+")
         return s
 
-    add("seal", seal, False).add_argument("file")
+    s = add("seal", seal, False)
+    s.add_argument("file")
+    s.add_argument("--out", help="a folder for one sheet with all pictures of a step")
     s = add("crop", None, False)
     s.add_argument("photo")
     s.add_argument("--out", required=True)

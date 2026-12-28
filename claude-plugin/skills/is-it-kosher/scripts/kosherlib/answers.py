@@ -48,7 +48,8 @@ def passover_line(text, seal_known):
 def package(cat, given):
     """What to do next, or the final answer, for what was read on a package."""
     photo = given.get("photo") if isinstance(given.get("photo"), dict) else {}
-    found = [s for s in given.get("seals") or [] if isinstance(s, dict)]
+    found = given.get("seals")
+    found = [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
     passover, about = bool(given.get("passover")), " ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
@@ -57,7 +58,7 @@ def package(cat, given):
     results = []
     for s in found:
         if s.get("picked"):
-            key = cat.by_picture.get(s["picked"])
+            key = cat.by_picture.get(str(s["picked"]))
             if key:
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
@@ -148,7 +149,7 @@ def package(cat, given):
         return out
     if maybe:
         return {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in maybe],
-                "do": "Open every picture listed for each seal and hold it against the seal in the photo: same letters, same "
+                "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same letters, same "
                       "outline, same wording and layout. Similar is not the same. Put every code you looked at in \"same\" or "
                       "\"different\" for that seal and run this again."}
 
@@ -177,7 +178,7 @@ def package(cat, given):
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH})
     if asks:
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST,
-                "do": "Show the person these pictures, numbered, with no agency names, and ask. Put the code they choose in "
+                "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
                       "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
     for state in ("one-product", "bad", "limited", "no-ruling"):
         for r in named:

@@ -9,6 +9,7 @@ only those marks that change it.
 import json
 import re
 import subprocess
+import sys
 import tempfile
 from itertools import product
 from pathlib import Path
@@ -67,6 +68,25 @@ def codes():
     return sorted(found)
 
 
+def loose_names():
+    """Recorded names the app does not take as certain, with the agencies it offers instead."""
+    from build_data import names
+    ids = {ref: key for ref, key, _ in appdata.rows()}
+    asked = [(key, name, shape) for _, key, row in appdata.rows() for name in names(row) for shape in ("none", "circle-single-ring")]
+    forms = []
+    for _, name, shape in asked:
+        field = "hebrewText" if re.search("[\u0590-\u05ff]", name) else "printedText"
+        forms.append(dict(reading("", shape), **{field: name}))
+    out = {}
+    for (key, name, _), a in zip(asked, ask(forms)):
+        found = [ids[c["ref"]] for c in a["cands"] if c["ref"] in ids]
+        if a["type"] not in ("agency", "not") or found != [key]:
+            offered = out.setdefault(key, {}).setdefault(name, [])
+            offered += [b for b in found if b not in offered and b != key]
+    (HERE / "loose-names.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), sort_keys=True), "utf-8")
+    print("%d names asked, %d not certain" % (len(asked) // 2, sum(map(len, out.values()))))
+
+
 def main():
     ids = {ref: key for ref, key, _ in appdata.rows()}
     all_codes, table, unmapped = codes(), {}, set()
@@ -109,4 +129,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["names"]:
+        main()
+    loose_names()
