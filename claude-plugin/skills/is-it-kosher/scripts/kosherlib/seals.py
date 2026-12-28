@@ -80,7 +80,7 @@ def identify(cat, r):
             outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
             if outline is not None and key not in outline:
                 doubts = union(doubts, [key])
-        out.update(sure=not doubts, ids=union([key], doubts))
+        out.update(sure=not doubts, ids=union([key], doubts), spelled=" " in norm(wording) and len(norm(wording)) >= 10)
     elif named:
         both = [b for b in named if b in lettered]
         out.update(ids=union(both, named))
@@ -111,7 +111,9 @@ def compare_reads(cat, first, second):
     ids = [x for x in a["ids"] if x in b["ids"]] + [x for x in a["ids"] + b["ids"] if x not in a["ids"] or x not in b["ids"]]
     out = {"sure": False, "ids": list(dict.fromkeys(ids))}
     if a["sure"] and b["sure"] and a["ids"] == b["ids"]:
-        out["sure"] = not (hebrew_seal(first) or hebrew_seal(second)) or same_wording(first, second)
+        hebrew = hebrew_seal(first) or hebrew_seal(second)
+        out["sure"] = not hebrew or same_wording(first, second)
+        out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     return out
 
 
@@ -275,10 +277,11 @@ def judge(cat, seal, photo, product_text):
     size = size_of(seal, photo)
     if size is None or size < SMALLEST:
         return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
-    # A name in print is not the seal. Only the seal itself, matched to its picture, can be recommended.
+    # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
     own, others = look_beside(cat, key, first)
-    if not own:
-        return {"state": "no-picture", "id": key}
+    if not own:                                 # nothing to compare with: both readings must hold its full name
+        clear = found.get("spelled") and str(photo.get("quality")) in ("good", "fair")
+        return out if clear else {"state": "no-picture", "id": key}
     if not all(c in same + different for c in others) or not any(c in same for c in own) and not all(c in different for c in own):
         return {"state": "look", "id": key, "pictures": own + others}
     if set(same) & set(own) and not set(same) & (set(others) | set(different)):

@@ -6,6 +6,7 @@ import json
 import random
 import sys
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,6 +94,13 @@ class Known(unittest.TestCase):
         s["different"] = out["seals"][0]["pictures"]
         self.assertEqual(headline(ask(s)), "ask")
 
+    def test_agencies_without_a_picture(self):
+        full = dict(shape="circle", name="Riga Rabbinate")
+        self.assertFalse(CAT.agencies["riga-rabbinate"]["pictures"])
+        self.assertRegex(headline(ask(seal(**full))), "^✅ Recommended — .*Riga Rabbinate")
+        self.assertEqual(headline(ask(seal(**full), photo=dict(PHOTO, quality="poor"))), "⚠️ Check needed — Riga Rabbinate")
+        self.assertFalse(headline(ask(seal(dict(shape="circle", name="Rabbinate"), **full))).startswith("✅"))
+
     def test_no_seal_is_never_not_kosher(self):
         self.assertEqual(ask()["next"], "search")
         out = ask(searched=True)["answer"]
@@ -174,10 +182,15 @@ class NeverBreak(unittest.TestCase):
                 "passover": rnd.random() < .2, "needs_symbol": rnd.choice(["yes", "usually-not", "not-food", ""])}
 
     def test_random_packages(self):
+        with ProcessPoolExecutor(4) as pool:
+            green = sum(pool.map(random_packages, range(4)))
+        self.assertGreater(green, 400)          # the test must reach the answer it guards
+
+    def random_packages(self, seed):
         self.codes, self.rows = list(CAT.lookalikes), list(CAT.agencies.values())
         self.pictures = list(CAT.by_picture)
-        rnd, green = random.Random(3), 0
-        for _ in range(20000):
+        rnd, green = random.Random(seed), 0
+        for _ in range(5000):
             p = self.package(rnd)
             out = answers.package(CAT, p)
             json.dumps(out)
@@ -198,12 +211,13 @@ class NeverBreak(unittest.TestCase):
                 if not (a["sure"] and b["sure"] and a["ids"] == b["ids"]):
                     continue
                 agency = CAT.agencies[a["ids"][0]]
-                matched = set(s["same"]) & set(agency["pictures"]) and not set(s["same"]) - set(agency["pictures"])
+                spelled = not agency["pictures"] and a.get("spelled") and b.get("spelled")
+                matched = spelled or set(s["same"]) & set(agency["pictures"]) and not set(s["same"]) - set(agency["pictures"])
                 big = s["box"] == BOX and p["photo"] == PHOTO
                 fits = agency["status"] in ("recommended", "limited") and seals.covers(agency, text, "")
                 good += bool(matched and big and fits)
             self.assertGreater(good, 0, json.dumps([out['answer'], p], ensure_ascii=False))
-        self.assertGreater(green, 400)         # the test must reach the answer it guards
+        return green
 
     def test_nonsense_is_refused(self):
         rnd = random.Random(4)
@@ -217,6 +231,10 @@ class NeverBreak(unittest.TestCase):
             p["seals"] = rnd.choice([[s], [s, s], rnd.choice(junk)])
             out = answers.package(CAT, p)
             self.assertFalse(headline(out).startswith("✅"), json.dumps(p))
+
+
+def random_packages(seed):
+    return NeverBreak().random_packages(seed)
 
 
 if __name__ == "__main__":
