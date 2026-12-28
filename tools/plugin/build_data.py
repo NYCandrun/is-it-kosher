@@ -59,7 +59,8 @@ NO_NAME = re.compile(r"(?:UNVERIFIED[A-Z/ ]*|INDEPENDENT|PRIVATE|LOCAL|WARNING|c
 HINTS = set("""rabbanut emet menora masorti elad megillot consistoire cochin boquete hillside kostanay palolem langerhuize industrial
     charedim 'charedim' mehudar aleph belz gateshead manchester monsey kehillos kehilos mercaz debracin haker schalom fresko regal
     hidurim eckstein kaufman borenstein מהודרת מקסיקו אריזונה קופנהגן קהילות נייטרא הידורים אדג'וור אדושווער אדזשווער עדושווער
-    עדזשווער עדזשוער""".split()) | {"rabbi jason", "rabi jason"}
+    עדזשווער עדזשוער""".split()) | {
+    "rabbi jason", "rabi jason", "central california", "jersey shore", "bergen county", "five towns", "פתח תקווה", "no agency"}
 
 
 def names(row):

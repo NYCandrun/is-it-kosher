@@ -188,7 +188,7 @@ class Known(unittest.TestCase):
     def test_a_word_is_not_a_name(self):
         """A remark in the source data is no name at all, and a place or an ordinary word alone never settles anything."""
         for word in ("Warning", "WARNING", "Independent", "Private", "Local", "Company", "Industrial", "Rabbanut", "Monsey", "Manchester",
-                     "Gateshead", "Menora", "Emet", "Vaad Hakashruth", "Rabbi Jason", "מקסיקו", "קופנהגן", "אריזונה", "מהודרת", "קהילות"):
+                     "Gateshead", "Menora", "Emet", "Vaad Hakashruth", "Rabbi Jason", "Jersey Shore", "Five Towns", "פתח תקווה", "מקסיקו", "קופנהגן", "אריזונה", "מהודרת", "קהילות"):
             r = {"letters": "", "shape": "other", "name": word if word.isascii() else "", "hebrew": "" if word.isascii() else word}
             self.assertFalse(seals.identify(CAT, seals.clean(r))["sure"], word)
             out = settle(seal(**r), real="nobody")
