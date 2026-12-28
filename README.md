@@ -42,16 +42,16 @@ See [`claude-plugin/README.md`](claude-plugin/README.md) for claude.ai and the C
 
 ## Web app
 
-- **Photo scan:** finds the seals on a package, separates wording such as pareve, dairy, meat and Passover, and answers Recommended, Check needed or Not recommended. It shows your symbol beside the one on file. When it is unsure, it asks you to pick from pictures, without naming the agencies.
-- **Agency directory:** 132 agencies on the cRc list and 1,334 others.
+- **Photo scan:** finds the seals on a package, separates wording such as pareve, dairy, meat and Passover, and answers Recommended, Check needed or Not recommended. It shows your symbol beside the one on file. When a seal fits two to four agencies equally, it shows the information for each. Otherwise, when it is unsure, it asks you to tap the picture that matches, and names the agency after that.
+- **Agency directory:** 1,351 agencies. The data file has 1,466 entries, 132 from the cRc list and 1,334 others; 115 of them repeat another agency and are shown with it.
 - **Other lists:** alcohol, Slurpee, foods that need no hechsher, produce checking, E-numbers, and about 4,900 kosher establishments.
-- **Barcode lookup:** built, but switched off.
+- **Barcode lookup:** finds the product in Open Food Facts. A newer lookup through `barcode.mjs` is built, but switched off.
 
 It is a static PWA with no build step:
 
-- `index.html`, `app.js`, `styles.css` and `sw.js` are the app itself. `match.js` works out whose seal it is, and the other `.js` files each hold one feature.
+- `index.html`, `app.js`, `styles.css` and `sw.js` are the app itself. `app.js` works out whose seal it is. `match.js` handles search and misread spellings, and the other `.js` files each hold one feature.
 - `data/*.json` holds the agencies, lists and earlier answers. `symbols/` and `produce-img/` hold the pictures.
-- `netlify/functions/` holds `scan.mjs` (reads the photo with Gemini), `verdict.mjs` (limits how sure an answer may be), `seal-catalog.mjs`, `training.mjs` (stores photos only with consent) and `barcode.mjs`.
+- `netlify/functions/` holds `scan.mjs` (reads the photo with Gemini), `verdict.mjs` (limits how sure an answer may be), `seal-catalog.mjs`, `training.mjs` (stores the photos people check; sharing is on by default and can be turned off in the menu) and `barcode.mjs`.
 
 ### Run it locally
 
