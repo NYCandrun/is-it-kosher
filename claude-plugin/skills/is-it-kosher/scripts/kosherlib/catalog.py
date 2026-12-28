@@ -80,6 +80,20 @@ class Catalog:
             self._files[name] = json.loads((self.folder / "data" / (name + ".json")).read_text("utf-8"))
         return self._files[name]
 
+    def lists(self):
+        """Every list with who is on it: {agency id: what the list says of its scope, or ""}."""
+        for x in self.load("lists"):
+            yield dict(x, who=x.get("who") or {k: "" for k, a in self.agencies.items() if a["status"] in x["status"]})
+
+    def lists_of(self, key):
+        """The approving lists an agency is on, and those it is not on. Lists differ in weight, so each is named."""
+        on, off = [], []
+        for x in self.load("lists"):
+            if "who" in x:
+                scope = x["who"].get(key)
+                (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
+        return {"on_lists": on, "not_on_lists": off}
+
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic]

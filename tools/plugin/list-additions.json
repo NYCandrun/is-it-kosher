@@ -402,6 +402,212 @@
      "רבנות רחובות מהדרין"
     ]
    }
+  },
+  {
+   "list": "AKO members (membership, not an approval)",
+   "url": "https://www.akokosher.org/members",
+   "checked": "2026-12-21, the 111 names in site/data/recommended-lists-agencies.json",
+   "set": {
+    "akoMember": true
+   },
+   "rows": {
+    "a2": [
+     "Truly Kosher Certification - TK Kosher",
+     "Truly Kosher"
+    ],
+    "a4": [
+     "Kehilla Kosher Heart K Igud Hakashrus of Los Angeles",
+     "Kehilla Kosher / Igud HaKashrus of Los Angeles"
+    ],
+    "a5": [
+     "Vaad of Northern California/Sunrise Kosher",
+     "Northern California Vaad/Sunrise Kosher"
+    ],
+    "a8": [
+     "Vaad Hakashrus of Greater Waterbury",
+     "Waterbury Vaad Hakashrus"
+    ],
+    "a13": [
+     "Gesher K",
+     "Jacksonville Vaad - Gesher K"
+    ],
+    "a15": [
+     "RCF - Rabbinate of Central & North Florida",
+     "Rabbinate of Central Florida – RCF"
+    ],
+    "a16": [
+     "Kosher Miami Dade Vaad",
+     "Miami Dade Vaad"
+    ],
+    "a18": [
+     "Orthodox Vaad of Orlando",
+     "Orlando Vaad"
+    ],
+    "a19": [
+     "Vaad Hakashrus of Atlanta",
+     "Atlanta Kashrus – Peach Kosher"
+    ],
+    "a26": [
+     "Vaad Hakashrus of Kansas City",
+     "Kansas City Vaad"
+    ],
+    "a27": [
+     "Louisiana Kashrut Committee - Chabad",
+     "Louisiana Kashrut Committee"
+    ],
+    "a28": [
+     "Vaad HaKashrus of Eastern Canada and Maine",
+     "Eastern Canada and Maine Vaad"
+    ],
+    "a33": [
+     "Vaad Harabonim of New England",
+     "Rabbinical Council of New England - KVH"
+    ],
+    "a39": [
+     "Vaad HaKashrus of Montana",
+     "Montana Vaad Hakashrus"
+    ],
+    "a45": [
+     "Vaad Harabonim of Metro West",
+     "Metro West NJ"
+    ],
+    "a46": [
+     "Passaic-Clifton Kashrus Inc",
+     "Passaic Clifton Kashrus – PCK"
+    ],
+    "a48": [
+     "Vaad Harabanim - Rab Council of Bergen Cnty - RCBC",
+     "Rabbinical Council of Bergen County - RCBC"
+    ],
+    "a51": [
+     "Rabbi Nussen Naftali Horowitz",
+     "Horowitz, Rabbi Nussen Naftoli"
+    ],
+    "a53": [
+     "Kehilah Kashrus- Flatbush Community Kashrus",
+     "Kehilah Kashrus (Flatbush)"
+    ],
+    "a55": [
+     "Beth Din Minchas Chinuch",
+     "Minchas Chinuch - Tartikov Bais Din"
+    ],
+    "a58": [
+     "OK Kosher Certification",
+     "OK Labs"
+    ],
+    "a59": [
+     "Rabbi Yechiel Babad (Tartikover Rav)",
+     "Tartikover Rav"
+    ],
+    "a61": [
+     "Nirbater Rav - Rabbi Aaron Teitelbaum",
+     "Nirbater Rav"
+    ],
+    "a64": [
+     "Vaad Harabanim of Flatbush",
+     "Flatbush Vaad"
+    ],
+    "a66": [
+     "Vaad Harabonim of Queens",
+     "Queens Va'ad"
+    ],
+    "a69": [
+     "Rabbi Menachem Meir Weissmandel",
+     "Weissmandel, Rabbi Menachem"
+    ],
+    "a71": [
+     "New Square Beth Din of Kashrus",
+     "New Square Kashrus Council"
+    ],
+    "a73": [
+     "Orthodox Union",
+     "Union of Orthodox Congregations - OU"
+    ],
+    "a76": [
+     "Cincinnati Vaad Hoier, Cincinnati & Central Kosher",
+     "Cincinnati Vaad"
+    ],
+    "a78": [
+     "Vaad Harabbonim Hachareidis Kashrus Cleveland, OH",
+     "Vaad Harabbonim Hachareidis for Kashrus of Cleveland Ohio"
+    ],
+    "a81": [
+     "Lancaster County Kosher",
+     "Lancaster County Kosher / Kosher PA"
+    ],
+    "a84": [
+     "Vaad Hakashrus of Charleston",
+     "Charleston Vaad"
+    ],
+    "a87": [
+     "Mehadrin Kashrus of Texas (MKT)",
+     "Mehadrin Kosher of Texas"
+    ],
+    "a88": [
+     "Vaad Hakashrus of Tidewater",
+     "Tidewater Vaad"
+    ],
+    "a91": [
+     "Orthodox Rabbinical Council of British Columbia",
+     "British Columbia BC Kosher - Kosher Check"
+    ],
+    "a94": [
+     "Vaad Hair of Montreal",
+     "Montreal Vaad – MK"
+    ],
+    "a99": [
+     "Kosher Authority of Australia and NZ",
+     "Kashrut Authority of Australia and NZ"
+    ],
+    "a100": [
+     "Kosher Australia Pty Inc - Melbourne Kosher",
+     "Kosher Australia and New Zealand"
+    ],
+    "a104": [
+     "KF Kosher & Kehillas Mehadrin; Beis Din of Kehillas Federation",
+     "KF Kosher / Kehillas Mehadrin"
+    ],
+    "a105": [
+     "KLBD - London Beis Din",
+     "London Beth Din/ KLBD"
+    ],
+    "a109": [
+     "BIR Badatz Iggud Rabbonim",
+     "BIR Badatz Igud Rabbonim"
+    ],
+    "a119": [
+     "Badatz Agudas Ashkenazim; IKC Italy Kosher Cert",
+     "Italy Kosher Certification/Badatz Agudas Ashkenazim"
+    ],
+    "a127": [
+     "Johannesburg Beis Din Union of Orthodox Syn SA",
+     "Beth-Din of Johannesburg"
+    ],
+    "n12": [
+     "KTR",
+     "Denet Gida - KTR"
+    ],
+    "n34": [
+     "KS",
+     "Kosher Strasbourg"
+    ],
+    "n104": [
+     "Buckeye Kosher",
+     "Columbus Vaad - Buckeye Kosher"
+    ],
+    "n130": [
+     "Va'ad HaKashrus of Las Vegas",
+     "Las Vegas Vaad"
+    ],
+    "n296": [
+     "KHC",
+     "Kashrus for HealthCare - KHC"
+    ],
+    "n299": [
+     "Rabbi Ben Zion Chanowitz",
+     "Chanowitz, Rabbi Ben Zion"
+    ]
+   }
   }
  ],
  "new": [

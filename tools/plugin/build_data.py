@@ -65,6 +65,10 @@ def names(row):
     return [n for n in dict.fromkeys(str(n) for n in out if n) if not remark.search(n)]
 
 
+# The skill stands alone, so its texts do not speak of an app.
+ALONE = [("in this app", "here"), ("paraphrased in app;", "paraphrased;")]
+
+
 def the_lists(app, ids):
     """Every list the app draws on: its own words about it, and who is on it. The rest follow from each agency's status."""
     words, seen = app["lists"]["words"], {x["organization"].split(" ")[0]: x for x in appdata.load("recommended-lists.json")}
@@ -190,8 +194,12 @@ def main():
         shutil.rmtree(SKILL / folder, ignore_errors=True)
         (SKILL / folder).mkdir(parents=True)
     for name, value in data.items():
-        (SKILL / "data" / (name + ".json")).write_text(
-            json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
+        for old, new in ALONE:
+            text = text.replace(old, new)
+        if re.search(r"\b(this|the|our|in) app\b", text):
+            raise SystemExit("%s.json speaks of the app: %s" % (name, re.search(r".{60}\b(this|the|our|in) app\b.{30}", text)[0]))
+        (SKILL / "data" / (name + ".json")).write_text(text, "utf-8")
     with ProcessPoolExecutor(4) as pool:
         for code, blob in pool.map(picture, jobs, chunksize=20):
             (SKILL / "seals" / (code + ".webp")).write_bytes(blob)

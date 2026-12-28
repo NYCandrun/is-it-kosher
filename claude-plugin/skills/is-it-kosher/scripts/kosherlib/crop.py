@@ -55,8 +55,8 @@ def run(photo, out, boxes=(), tiles=0):
     return result
 
 
-def sheet(cat, codes, out, name, numbered):
-    """One picture holding several bundled seals, labelled with their codes, or 1, 2, 3 for the person to choose."""
+def sheet(cat, codes, out, name, numbered, titles=()):
+    """One picture of several bundled seals, labelled with their codes, their titles, or 1, 2, 3 for the person to choose."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -75,7 +75,7 @@ def sheet(cat, codes, out, name, numbered):
             grow = min((cell - 24) / im.width, (cell - 24) / im.height)
             im = im.resize((max(1, round(im.width * grow)), max(1, round(im.height * grow))), Image.LANCZOS)
         page.paste(im, (x + (cell - im.width) // 2, y + label + (cell - im.height) // 2))
-        draw.text((x + 10, y + 5), str(i + 1) if numbered else code, fill="black", font=font)
+        draw.text((x + 10, y + 5), titles[i][:22] if titles else str(i + 1) if numbered else code, fill="black", font=font)
         draw.rectangle((x, y, x + cell - 1, y + cell + label - 1), outline="#bbbbbb")
     Path(out).mkdir(parents=True, exist_ok=True)
     path = Path(out) / name

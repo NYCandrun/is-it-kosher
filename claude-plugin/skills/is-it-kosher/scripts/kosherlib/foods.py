@@ -1,6 +1,6 @@
 """Plain foods that need no symbol, produce checking, E-numbers, Pas Yisroel, past answers, other marks.
 
-Ports of the web app's no-hechsher.js, produce.js, e-numbers.js and kofkPasFact. The lists' wording is the app's own.
+The wording of the lists is fixed; keep it word for word.
 """
 import re
 
@@ -116,7 +116,7 @@ def produce(items, q):
 
 
 def produce_card(data, it):
-    """Everything the app shows for one item, in its order."""
+    """Everything there is to say about one item, in order."""
     m = data["methods"].get(it["method"]) if it["method"] else None
     keys = list(dict.fromkeys(it["sources"] + [k for k in (m or {}).get("sourceKeys", []) if k in data["sources"]]))
     out = {"name": it["name"], "level": data["catLabel"].get(it["cat"], it["cat"])}

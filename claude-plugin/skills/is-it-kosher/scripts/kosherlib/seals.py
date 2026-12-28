@@ -3,7 +3,7 @@ import re
 
 from .catalog import HEBREW, MARKS, SHAPES, fold, norm
 
-# Product-status wording is not part of a seal (splitSealModifierText in the app's verdict.mjs).
+# Product-status wording is not part of a seal.
 STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"not\s+(?:kosher\s+)?for\s+(?:passover|pesach)", r"kosher\s+for\s+(?:passover|pesach)", r"kosher\s+l'?pesach",
     r"\bfor\s+(?:passover|pesach)\b", r"\b(?:passover|pesach)\b", r"\bnot\s+mevushal\b", r"\bmevushal\b",
@@ -14,7 +14,7 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
     r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
     r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
-SMALLEST = 48       # pixels across the seal in the photo, the app's own limit
+SMALLEST = 48       # pixels across the seal in the photo
 
 
 def split_status(text):
@@ -118,7 +118,7 @@ def compare_reads(cat, first, second):
 
 
 def covers(agency, product_text, seal_text):
-    """Does the recommendation cover this product? (kosharotApplies and generallyRecommended in the app)"""
+    """Does the recommendation cover this product?"""
     basis = agency["basis"]
     if any(not b.startswith("kosharot") for b in basis):
         return True
@@ -135,7 +135,7 @@ def covers(agency, product_text, seal_text):
 
 
 def conflicts(label, seals, passover):
-    """Wording on the package that contradicts itself (classifySecondaryEvidence in the app)."""
+    """Wording on the package that contradicts itself."""
     text = " · ".join([label] + [x for r in seals for x in (r["beside"], r["status"], r["name"], r["hebrew"]) if x])
     beside = {r["beside"].strip().upper() for r in seals}
     has = lambda rx: bool(re.search(rx, text, re.I))
@@ -193,7 +193,7 @@ def _note_words(text):
 
 
 def product_note(notes, product, label):
-    """A past "not recommended" answer about exactly this product (productNoteConflict in the app)."""
+    """A past "not recommended" answer about exactly this product."""
     want, hay = _note_words(product), _note_words(product + " " + label)
     best, most = None, 0
     for n in notes if len(want) >= 2 else []:

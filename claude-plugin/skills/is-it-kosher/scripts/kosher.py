@@ -4,7 +4,8 @@
   seal FILE --out DIR    what was read on a package (JSON) -> the next step, or the answer
   crop PHOTO --out DIR   enlarged pieces: --box left,top,right,bottom (percent, repeatable) or --tiles 3
   picture CODE...        where a seal picture is on this disk
-  agency WORDS           an agency by name or letters
+  agency WORDS           an agency by name or letters, and which lists it is on
+  list [WORDS]           the lists, or who is on one: --find AGENCY, --out DIR for its seal pictures
   drink WORDS            alcohol: --brand B --version V --type beer|wine|spirits --symbol S --passover
   slurpee WORDS          Slurpee flavors: --brand B --version V --sign (a handwritten or generic sign)
   plain WORDS            does this kind of food usually need a symbol?
@@ -70,14 +71,51 @@ def agency(cat, a):
     out = []
     for k in ids[:8]:
         x = cat.agencies[k]
-        out.append({"headline": answers.words_for(cat, k, x["status"], True)["head"], "card": x["card"], "pictures": x["pictures"],
-                    **{f: x[f] for f in ("place", "link") if x.get(f)}})
+        out.append({"headline": answers.words_for(cat, k, x["status"], True)["head"], **cat.lists_of(k), "card": x["card"],
+                    "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)}})
     res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
     if len(ids) > 1:
         res["note"] = "Several agencies fit. The same letters can belong to different agencies, so look at the seal itself."
     if not ids:
         res["note"] = NOT_LISTED
     return res
+
+
+def lists(cat, a):
+    every = list(cat.lists())
+    about_it = lambda x: {"list": x["short"], "called": x["name"], "agencies": len(x["who"]), "about": x["what"],
+                          **{k: x[k] for k in ("date", "link") if x.get(k)}}
+    want = set(norm(a.words).split())
+    hits = [x for x in every if want and want <= set(norm(" ".join((x["id"], x["short"], x["name"], x["what"]))).split())]
+    close = [x for x in hits if want <= set(norm(x["id"] + " " + x["short"]).split())]
+    hits = close or hits
+    if len(hits) != 1:
+        return {"lists": [about_it(x) for x in hits or every], "note": "The lists are not equal, and most are partial. "
+                "Not being on a list does not mean that a symbol is not reliable."}
+    x, found = hits[0], []
+    for key, scope in sorted(x["who"].items(), key=lambda i: cat.agencies[i[0]]["name"].lower()):
+        b = cat.agencies[key]
+        if a.find and not (key in cat.named(a.find) or key in cat.family(norm(a.find).replace(" ", "").upper())
+                           or any((" " + norm(a.find)) in (" " + norm(n)) for n in [b["name"], *b["names"]])):
+            continue
+        also = [n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"])]
+        plain = b["status"] == "recommended" or "status" in x
+        found.append((key, b["name"] + (" (%s)" % scope if scope else "") + ("" if plain else " — here: " + answers.ALSO[b["status"]].replace("also ", ""))
+                      + ("; also on: " + ", ".join(also) if also else "")))
+    out = dict(about_it(x), **({"find": a.find} if a.find else {}))
+    if len(found) > 250:
+        return dict(out, note="Too many to show at once. Add --find with a name or letters.")
+    out["who"] = [text for _, text in found]
+    if a.find and not found:
+        out["note"] = "Not on this list. That does not mean that the symbol is not reliable."
+    if a.out:
+        shown = [(cat.agencies[k]["pictures"][0], cat.agencies[k]["name"]) for k, _ in found if cat.agencies[k]["pictures"]]
+        pages = [shown[i:i + 24] for i in range(0, len(shown), 24)]
+        out["sheets"] = [crop.sheet(cat, [c for c, _ in page], a.out, "list-%d.png" % n, False, [t for _, t in page])
+                         for n, page in enumerate(pages, 1)]
+        if len(shown) < len(found):
+            out["without_picture"] = len(found) - len(shown)
+    return out
 
 
 def drink(cat, a, files=LIQUOR):
@@ -166,7 +204,7 @@ def main():
         s = sub.add_parser(name)
         s.set_defaults(run=fn)
         if words:
-            s.add_argument("words", nargs="*" if name in ("drink", "slurpee") else "+")
+            s.add_argument("words", nargs="*" if name in ("drink", "slurpee", "list") else "+")
         return s
 
     s = add("seal", seal, False)
@@ -179,6 +217,9 @@ def main():
     s.add_argument("--tiles", type=int, default=0, choices=range(0, 6))
     add("picture", picture, False).add_argument("codes", nargs="+")
     add("agency", agency)
+    s = add("list", lists)
+    s.add_argument("--find", default="")
+    s.add_argument("--out", help="a folder for sheets with the seals on the list")
     s = add("drink", drink)
     for flag in ("--brand", "--version", "--type", "--symbol"):
         s.add_argument(flag)

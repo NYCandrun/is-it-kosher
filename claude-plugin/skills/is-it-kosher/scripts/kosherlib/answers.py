@@ -1,4 +1,4 @@
-"""The answer for a whole package. The sentences are the app's own, kept word for word."""
+"""The answer for a whole package. The sentences are fixed; they are never reworded."""
 import re
 
 from . import drinks, seals
@@ -19,7 +19,7 @@ _RISKY = re.compile("wine|grape|meat|beef|chicken|poultry|lamb|veal|turkey|duck|
 
 
 def words_for(cat, key, status, picked=False):
-    """The app's answer for one agency: headline, plain sentence, reason, source."""
+    """The answer for one agency: headline, plain sentence, reason, source."""
     agency, words = cat.agencies[key], cat.load("words")
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
@@ -116,7 +116,7 @@ def package(cat, given):
         result = {"next": "answer", "answer": out}
         if key:
             a = cat.agencies[key]
-            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)})
+            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key))
         return result
 
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
