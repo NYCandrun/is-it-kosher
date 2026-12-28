@@ -11994,7 +11994,7 @@ const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscrol
   building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
   'hebrew-letter-shape': /\bhebrew letter (outline|shape)\b/ };
 /* A remark about a seal, or a place alone, is not an agency's name. */
-const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
+const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
 function ownerFold(t) {
   if (/[\u0590-\u05ff]/.test(t)) {
     if (t.length >= 4 && t.startsWith('ה')) t = t.slice(1);
@@ -12019,18 +12019,20 @@ function sealOwners() {
   const key = AGENCIES.length + '/' + NOT_ON_LIST.length;
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
-    const names = [x.name || String(x.symbol).replace(/\s*\(.*\)$/, ''),
-      x.agency && String(x.agency).split(/\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(/)[0], ...(x.aliases || []), ...(x.keywords || []), ...(x.sealKeys || [])]
-      .filter(Boolean).map(String).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n]).map(n => n.trim()).filter(n => !OWNER_NOT_A_NAME.test(n));
-    const o = { x, words: new Set(), names: [], codes: new Set(),
+    const o = { x, words: new Set(), names: new Map(), hints: new Set(), codes: new Set(),
       looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
-    for (const n of new Set(names)) {
-      const w = ownerWords(n);
-      w.tells.forEach(t => o.words.add(t));
-      if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
-      if (w.tells.size && w.said.trim().includes(' ') && w.said.length >= 10) o.names.push(w.said);
-    }
+    const add = (list, own) => list.filter(Boolean).map(String).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
+      .map(n => n.trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
+        const w = ownerWords(n);
+        w.tells.forEach(t => o.words.add(t));
+        if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
+        if ((w.tells.size || /^orthodox union$/i.test(n)) && w.said.trim().includes(' ') && w.said.length >= 10)
+          o.names.set(w.said, o.names.get(w.said) || own);
+        else if (w.tells.size === 1 && [...w.tells][0].length >= 4) o.hints.add([...w.tells][0]);
+      });
+    add([x.name || String(x.symbol).replace(/\s*\(.*\)$/, ''), ...(x.aliases || []), ...(x.keywords || []), ...(x.sealKeys || [])], true);
+    add([x.agency && String(x.agency).split(/\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(/)[0]], false);   /* the body behind the seal */
     return o;
   });
   owners.forEach(o => { o.first = o.x.sameSealAs ? owners.find(p => (p.x.name || p.x.symbol) === o.x.sameSealAs) || o : o; });
@@ -12041,63 +12043,77 @@ function settleSealOwner(d, r) {
   if (d._screenshotDocument || (Array.isArray(d._disagreement) && d._disagreement.length)) return r;
   const owners = sealOwners(), marksText = [d.marks, d.extraMarks].filter(Boolean).join(' ').toLowerCase();
   const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
+  /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
+  const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' ')).said;
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (letters.length > 6) letters = '';                             /* a word, not a monogram */
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
   if (marks.has('usa-map')) marks.delete('map');
-  const own = c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0]));
+
+  const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
+  const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])))
+    .map(o => o && o.first);
   const tile = o => o.x.name ? candAgency(o.x) : candNot(o.x);
   const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 8), basis: 'seal-owner' });
-  const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
-  const said = cands.map(own), has = o => said.some(p => p && p.first === o.first);
-  /* Names on record, longest first; one inside another agency's longer name does not count. */
-  let hits = owners.flatMap(o => o.names.filter(n => read.said.includes(n)).map(n => ({ o, n })));
-  hits = hits.filter(h => !hits.some(k => k.o.first !== h.o.first && k.n.length > h.n.length && k.n.includes(h.n)));
+
+  /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
+  let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.includes(n)).map(([n, own]) => ({ o: o.first, n, own })));
+  hits = hits.filter(h => !hits.some(k => k.o !== h.o && k.n.length > h.n.length && k.n.includes(h.n)));
   const best = new Map();
-  hits.forEach(({ o, n }) => { if (n.length > (best.get(o.first) || '').length) best.set(o.first, n); });
+  hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
   /* The chief rabbinate beside a named body is its approval line, not the certifier. */
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
-  /* Real seals with this wording (one letter may be misread), and real seals with these letters and no wording. */
-  const worded = new Set(), bare = new Set();
-  const most = (theirs, all) => theirs.length > 0 && theirs.filter(w => [...all].some(t => ownerNear(w, t))).length >= .75 * theirs.length;
+
+  /* Agencies whose real seal has this wording (one letter may be misread), or these letters and no wording. */
+  const worded = new Set(), bare = new Set(), hebrew = /[\u0590-\u05ff]/;
+  const most = theirs => theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length >= .75 * theirs.length;
   for (const o of owners) for (const s of o.looks) {
     if (s.letters !== letters) continue;
-    const fits = line === s.line || line === 'other' || s.line === 'other' || !(OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line));
-    const strange = [...read.all].some(t => ![...s.all].some(w => ownerNear(w, t)));
     const same = line === s.line && marks.size === s.marks.size && [...marks].every(m => s.marks.has(m));
-    if (read.all.size && fits && !strange && [/[\u0590-\u05ff]/, /[a-z]/].some(script => {
-      const theirs = [...s.all].filter(w => script.test(w)), tells = theirs.filter(w => s.tells.has(w));
-      return most(theirs, read.all) && (tells.length ? most(tells, read.all) : same && theirs.length > 1);
+    if (!read.all.size) {
+      /* A single letter with no outline and nothing around it is just that letter. */
+      if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o.first);
+      continue;
+    }
+    if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
+    if ([...read.all].some(t => ![...s.all].some(w => ownerNear(w, t)))) continue;      /* it says something this seal does not */
+    if ([true, false].some(he => {
+      const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
+      return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1);
     })) worded.add(o.first);
-    /* A single letter with no outline and nothing around it is just that letter. */
-    if (letters && !read.all.size && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o.first);
   }
+  if (/\bk[ao]f\b|כ/.test(marksText)) bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });   /* KOF-K's letter, not a ches */
+
   const named = [...new Set([...worded, ...best.keys()])];
-  const shares = o => o && [...read.tells].some(t => o.words.has(t));
   if (!named.length) {
-    const others = [...bare].filter(o => !has(o));
-    return others.length ? pick(...(sure && bare.has(said[0] && said[0].first) ? [cands, others.map(tile)] : [others.map(tile), cands])) : r;
+    const others = [...bare].filter(o => !said.includes(o));
+    if (others.length) return sure && bare.has(said[0]) ? pick(cands, others.map(tile)) : pick(others.map(tile), cands);
+    /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. */
+    const hinted = sure ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))).map(o => o.first))].filter(o => !said.includes(o));
+    return hinted.length && hinted.length <= 4 ? pick(hinted.map(tile), cands) : r;
   }
-  if (sure && has({ first: said[0] && said[0].first }) && named.includes(said[0] && said[0].first)) {
-    /* The very same recorded name can belong to two agencies: then nobody can tell from the name. */
-    const rivals = letters || worded.size === 1 ? [] : named.filter(o => o !== said[0].first && best.get(o) === best.get(said[0].first));
+  if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]))) {
+    /* The very same name, or a longer one, can be another agency's: then the name alone cannot tell. */
+    const mine = best.get(said[0]), rivals = letters || worded.size === 1 || !mine ? []
+      : [...best.values()].filter(h => h.o !== said[0] && h.own && h.n.length >= mine.n.length).map(h => h.o);
     return rivals.length ? pick(cands, rivals.map(tile)) : r;
   }
-  const inPicker = named.filter(has);
-  if (!sure && inPicker.length === named.length)
-    return r.type === 'picker' ? { ...r, cands: [...cands.filter(c => named.includes((own(c) || {}).first)), ...cands.filter(c => !named.includes((own(c) || {}).first))] } : r;
-  if (named.length > 1 && worded.size !== 1) return pick(named.map(tile), cands);
-  const it = worded.size === 1 ? [...worded][0] : named[0];
-  if (!cands.length) return pick(named.map(tile));
-  const kLike = !letters || /^K[PDM]?$/.test(letters);
-  const fits = kLike || it.codes.has(letters) || it.looks.some(s => s.letters === letters);
+  if (r.type === 'picker' && named.every(o => said.includes(o))) {
+    const first = cands.filter((c, i) => named.includes(said[i]));
+    return { ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] };
+  }
+  const it = worded.size === 1 ? [...worded][0] : named.length === 1 ? named[0] : null;
+  if (!it || !cands.length) return pick(named.map(tile), cands);
+
+  const fits = !letters || /^K[PDM]?$/.test(letters) || it.codes.has(letters) || it.looks.some(s => s.letters === letters);
   const drawn = !OWNER_TELLING_LINES.has(line) || it.looks.some(s => s.line === line);
-  /* The body named so far stays in view when the seal's words speak for it too, unless its real seal is known and is not this. */
-  const doubt = said.some((o, i) => o ? shares(o) && !(worded.has(it) && o.looks.length)
+  /* The body named so far stays in view when the seal's words speak for it too, unless its real seal is known and is not this one. */
+  const doubt = said.some((o, i) => o ? [...read.tells].some(t => o.words.has(t)) && !(worded.has(it) && o.looks.length)
     : !/no ruling on record/.test((cands[i].entry || {}).agency || ''));
   const stray = [...read.tells].filter(t => !it.words.has(t));
-  const others = worded.has(it) || stray.length < 2 ? [] : owners.filter(o => o.first !== it && o.first === o && stray.filter(t => o.words.has(t)).length >= 2).slice(0, 3);
+  const others = worded.has(it) || stray.length < 2 ? []
+    : owners.filter(o => o.first === o && o !== it && stray.filter(t => o.words.has(t)).length >= 2).slice(0, 3);
   if (doubt || others.length || !fits || !drawn) return pick(tile(it), others.map(tile), cands);
   return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
 }
@@ -12952,9 +12968,11 @@ function classifySymbolRaw(d) {
         || (/globe|continents?/i.test(marksText) && /^K[PD]?$/.test(letters))) {
       const r = ag('Earth Kosher Certification Agency'); if (r) return r;
     }
-    if (/soloveichik/i.test(printed + ' ' + marksText)) {
-      const r = heNot('KS — Soloveichik Rabbinic Supervision'); if (r) return r;
-    }
+    /* Two bodies carry the surname. The rest of the seal's wording settles
+       it (settleSealOwner); the surname alone does not. */
+    if (/soloveichik/i.test(printed + ' ' + marksText))
+      return pick([cNot('KS — Soloveichik Rabbinic Supervision'),
+        cNot('Organization of Orthodox Kashruth Supervision')]);
     /* v168 mirror: Petach Tikva round menorah seal (English/Hebrew
        ring wording) identifies outright, unknown/Check; מהדרין
        wording routes to the separate mehadrin entry. */
