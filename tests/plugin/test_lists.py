@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / "tools/plugin"), str(SKILL / "scripts")]
 import appdata  # noqa: E402
 import kosher  # noqa: E402
+from kosherlib import answers  # noqa: E402
 from kosherlib.catalog import Catalog, norm  # noqa: E402
 
 RAW = appdata.load("agencies.json")
@@ -144,7 +145,7 @@ class ByName(unittest.TestCase):
 
     def test_part_of_a_second_name_is_enough(self):
         for words, right in (("Fresno", "Central California Kosher"), ("Vaad of Philadelphia", "Philadelphia"), ("Kehillos Chareidim Lakewood", "Kashrus Council of Lakewood"),
-                             ("Vaad Le'inyane Kashruth", "Singapore Kashruth Services"), ("Blasberg", "")):
+                             ("Vaad Le'inyane Kashruth", "Singapore Kashruth Services"), ("Blasberg", "Chabad of Aruba")):
             heads = [a["headline"] for a in self.ask("agency", words)["agencies"]]
             self.assertTrue(any(right in h for h in heads), (words, heads))
 

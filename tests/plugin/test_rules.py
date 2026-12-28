@@ -230,7 +230,7 @@ class Known(unittest.TestCase):
 
     def test_a_name_inside_a_longer_one(self):
         """Another word or other letters beside a common name: maybe someone else's seal, so nobody is named."""
-        for name in ("Mehadrin Kashrus of TexEs", "Tanadian Kosher Supervision, Inc.", "MK Kosher Sephardic & Yoshon Division", "CERTIFICADO KOSHER MK Kosher Sephardic",
+        for name in ("Mehadrin Kashrus of TexEs", "Tanadian Kosher Supervision, Inc.", "MK Kosher Sephardic & Yoshon Division", "CERTIFICADO KOSHER MK Kosher Sephardic & Yoshon Division KOSHER",
                      "K iT a star", "BIR Passaic-Clifton Kashrus Inc", "KC Badatz Mehadrin", "CK North American Kosher", "Star Kosher Supervision",
                      "Chabad / Cincinnati Kehilah Kosher Supervision"):
             found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
