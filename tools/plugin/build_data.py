@@ -65,6 +65,23 @@ def names(row):
     return [n for n in dict.fromkeys(str(n) for n in out if n) if not remark.search(n)]
 
 
+def the_lists(app, ids):
+    """Every list the app draws on: its own words about it, and who is on it. The rest follow from each agency's status."""
+    words, seen = app["lists"]["words"], {x["organization"].split(" ")[0]: x for x in appdata.load("recommended-lists.json")}
+    links = {"crc": appdata.load("agencies.json")["meta"]["sourceUrl"], "kosharot": "https://www.kosharot.co.il/",
+             "chief2026": seen["Chief"]["url"], "chief2017": "https://www.chamber.org.il/media/157504/list.pdf"}
+    words["ako"] = {"name": seen["AKO"]["organization"], "what": seen["AKO"]["scope/notes"], "date": "checked " + seen["AKO"]["linkChecked"],
+                    "link": seen["AKO"]["url"]}
+    short = {"crc": "cRc", "kosharot": "Kosharot", "group": "Rulings on record", "ako": "AKO members",
+             "chief2026": "Chief Rabbinate of Israel import list, Aug 2026", "chief2017": "Chief Rabbinate of Israel import list, 2017"}
+    order = ["crc", "group", "kosharot", "COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher", "chief2026", "chief2017", "ako"]
+    who = {k: {ids[ref]: on[k] for ref, on in app["lists"]["on"].items() if k in on} for k in order}
+    out = [dict(words[k], id=k, short=short.get(k, k), **({"link": links[k]} if k in links else {}), who=who[k]) for k in order if who[k]]
+    for k, statuses in (("not-recommended", ["not-recommended", "conflicting"]), ("unknown", ["no-ruling"])):
+        out.append(dict(words[k], id=k, short=words[k]["name"], status=statuses))
+    return out
+
+
 def picture(job):
     code, src = job
     data = Path(src).read_bytes()
@@ -157,6 +174,7 @@ def main():
         "other-marks": [{k: m.get(k) for k in ("symbol", "description", "meaning", "organization", "sourceUrl") if m.get(k)}
                         for m in appdata.load("non-hechsher-symbols.json")],
     }
+    data["lists"] = the_lists(app, {ref: key for ref, key, _ in appdata.rows()})
     for f in DRINK_FILES:
         data[f] = {k: v for k, v in appdata.load(f + ".json").items() if k != "auditNote"}
     lists = json.loads(subprocess.run(["node", str(HERE / "export_lists.mjs"), str(appdata.SITE)], capture_output=True,

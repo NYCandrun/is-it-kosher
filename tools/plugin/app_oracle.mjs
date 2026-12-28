@@ -122,6 +122,26 @@ async function openApp(browser, port) {
   };
   window.__sentences = () => Object.fromEntries([...plainVerdictText.toString().matchAll(/^\s*'([a-z-]+)':/gm)]
       .map(m => [m[1], plainVerdictText(m[1])]));
+    /* The app's lists: what each is called and says about itself, and who is on it, by the app's own rules. */
+    window.__lists = () => {
+      const words = {}, on = {};
+      for (const chip of document.querySelectorAll('[data-gallery]')) {
+        galleryKind = chip.dataset.gallery; galleryQuery = ''; renderGallery();
+        words[galleryKind] = { name: chip.textContent.trim(), what: (window._galleryMeta || {}).describe || '' };
+      }
+      for (const [k, e] of [['chief2026', { chiefRabbinateImport2026: true }], ['chief2017', { chiefRabbinateImport: true }]])
+        words[k] = { name: CHIEF_LABEL, what: sourceApprovalNote(e).replace(/^[^(]*\(|\)$/g, '') };
+      const note = (e, green) => { const lists = Object.fromEntries(sourceApprovalsOf(e).map(x => [x.source, '']));
+        for (const x of sourceApprovalsOf(e)) if (!words[x.source]) words[x.source] = { name: x.label, what: x.scope, date: x.date, link: x.url };
+        if (e.chiefRabbinateImport2026 === true) lists.chief2026 = '';
+        if (e.chiefRabbinateImport === true) lists.chief2017 = '';
+        if (e.akoMember === true) lists.ako = '';
+        if (green) lists.kosharot = kosharotScopeLabel(e);
+        return lists; };
+      AGENCIES.forEach((a, i) => { on['a' + i] = { crc: '', ...note(a, a.kosharotRecommended === true) }; });
+      NOT_ON_LIST.forEach((n, i) => { on['n' + i] = { ...note(n, kosharotTier(n)), ...(generallyRecommended(n) ? { group: '' } : {}) }; });
+      return { words, on };
+    };
     window.__statuses = () => {
       window._detectedSymbols = []; window._labelText = ''; window._productInfo = {};
       const out = {};
@@ -156,7 +176,7 @@ async function main() {
           if (/^Group/.test(n.groupNote || '')) { n.groupVerdict = 'unknown'; n.goodLabel = ''; n.groupNote = ''; }
       }, (process.env.ORACLE_WITHOUT || '').split(','));
       fs.writeFileSync(a, JSON.stringify(await page.evaluate(() => ({
-        cards: window.__cards(), statuses: window.__statuses(), sentences: window.__sentences(), answers: window.__answers(),
+        cards: window.__cards(), lists: window.__lists(), statuses: window.__statuses(), sentences: window.__sentences(), answers: window.__answers(),
         generic: [...SEAL_GENERIC], genericHebrew: [...SEAL_GENERIC_HE] }))));
     } else if (cmd === 'ask') {
       const readings = fs.readFileSync(a, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
