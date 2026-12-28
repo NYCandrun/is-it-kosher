@@ -221,20 +221,20 @@ class Catalog:
     def recommended_by(self, key):
         """Who stands behind a "Recommended", in words, and the direct links to their lists.
         Membership is no approval, and an import list is named as what it is."""
-        by, imports, links = [], False, []
+        by, imports, links = [], [], []
         for x in self.load("lists"):
             if "who" not in x or key not in x["who"] or x["id"] == "ako":
                 continue
             if x["id"] == "group":
                 by.append("a ruling on record (there is no public list)")
             elif x["id"].startswith("chief"):
-                imports = True
+                imports.append(x["who"][key])
             else:
                 by.append(x["short"] + (" (%s)" % x["who"][key] if x["who"][key] else ""))
             link = x.get("links", {}).get(key) or x.get("link")
             if link and not x.get("link_gone"):
                 links.append({"list": x["short"], "link": link})
-        recognized = "recognized for import by the Chief Rabbinate of Israel"
+        recognized = "recognized for import by the Chief Rabbinate of Israel" + "".join(" (%s)" % s for s in imports[:1] if s)
         if by:
             text = "Recommended by: " + ", ".join(by) + "." + (" Also %s." % recognized if imports else "")
         elif imports:

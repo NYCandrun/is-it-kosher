@@ -139,7 +139,7 @@ def lists(cat, a):
         if scope is None:
             return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.")
         also = b.get("also")
-        return b["name"] + (" (%s)" % scope if scope else "") + (". Also listed as %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
+        return b["name"] + (" (%s)" % scope if scope else "") + (". Its other names here: %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
 
     by_name = lambda keys: sorted(keys, key=lambda k: cat.agencies[k]["name"].lower())
     found, others = by_name(x["who"]), []

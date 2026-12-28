@@ -80,6 +80,20 @@ class Lists(unittest.TestCase):
             self.assertEqual("COR" in a["on_lists"], on_card, (w, a["headline"]))
             self.assertEqual("✅ Recommended" in a["headline"], good, (w, a["headline"]))
 
+    def test_a_list_keeps_its_own_names(self):
+        """Every name a list has is on it here too: as the name we show, or as the name that the list uses for the same agency."""
+        rows = {key: (ref, row) for ref, key, row in appdata.rows()}
+        for x in self.lists.values():
+            if x["id"] in ("group", "not-recommended", "unknown"):
+                continue
+            theirs = {key for key, (ref, row) in rows.items() if marked(x["id"], row, ref)}
+            self.assertEqual({AGAIN.get(k, k) for k in theirs}, set(x["who"]), x["id"])
+            for key in theirs & set(AGAIN):
+                self.assertIn(rows[key][1].get("name") or rows[key][1]["symbol"], x["who"][AGAIN[key]], x["id"])
+            for key in set(x["who"]) - {AGAIN[k] for k in theirs & set(AGAIN)}:
+                self.assertFalse(x["who"][key].startswith("as "), (x["id"], key))
+        self.assertIn("(as Moscow Beth Din)", CAT.recommended_by("rabbinical-court-of-moscow")["recommended_by"])
+
     def test_every_addition_says_where_it_was_seen(self):
         for m in MORE["marks"]:
             self.assertTrue(m["list"] and m["url"].startswith("https://") and m["checked"])

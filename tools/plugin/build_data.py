@@ -96,6 +96,13 @@ ALONE = [("in this app", "here"), ("paraphrased in app;", "paraphrased;")]
 DEAD_LINKS = {"Kansas City Vaad"}      # the page is gone (checked 2026-12-28), so the link is not offered to people
 
 
+def names_it(list_id, ref, row):
+    """Whether the list itself has this entry, before it was joined to another one."""
+    flag = {"kosharot": "kosharotRecommended", "chief2026": "chiefRabbinateImport2026", "chief2017": "chiefRabbinateImport", "ako": "akoMember"}
+    return ref[0] == "a" if list_id == "crc" else row.get(flag[list_id]) is True if list_id in flag else any(
+        a["source"] == list_id for a in row.get("sourceApprovals") or [])
+
+
 def the_lists(app, rows, again):
     """Every list the app draws on: its own words about it, and who is on it. The rest follow from each agency's status."""
     words, seen = app["lists"]["words"], {x["organization"].split(" ")[0]: x for x in appdata.load("recommended-lists.json")}
@@ -114,7 +121,13 @@ def the_lists(app, rows, again):
     for _, key, row in sorted(rows, key=lambda r: r[1] in again):
         if row.get("kosharotSourceUrl"):
             pages.setdefault(again.get(key, key), row["kosharotSourceUrl"])
+    # A list names an agency its own way. Where that is not the name we show, or the list has it twice, it says so.
+    called = {key: row.get("name") or row["symbol"] for _, key, row in rows}
     for x in out:
+        on_it = [key for ref, key, row in rows if names_it(x["id"], ref, row)]
+        for first in {again[key] for key in on_it if key in again}:
+            as_named = " and ".join(called[key] for key in sorted(on_it, key=lambda k: k != first) if again.get(key, key) == first)
+            x["who"][first] = "; ".join(filter(None, (x["who"][first], "as " + as_named)))
         if x["id"] == "kosharot":
             x["links"] = {key: pages[key] for key in x["who"] if key in pages}
         if x["id"] in DEAD_LINKS:
