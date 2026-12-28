@@ -12027,7 +12027,7 @@ function sealOwners() {
       looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
-      .map(n => n.trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
+      .map(n => n.replace(/^(unverified|disputed)[^:]*:/i, '').trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
         const w = ownerWords(n);
         w.tells.forEach(t => o.words.add(t));
         if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
@@ -12094,7 +12094,9 @@ function settleSealOwner(d, r) {
     })) worded.add(o.first);
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o.first);
   }
-  if (/\bk[ao]f\b|כ/.test(marksText)) bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });   /* KOF-K's letter, not a ches */
+  /* KOF-K's Hebrew letter is a kof; Ches Kosher's look-alike is a ches. */
+  if (!/\bche[st]\b|ח/.test(marksText) && (/\bk[ao]f\b|כ/.test(marksText) || (said[0] && said[0].x.name === 'KOF-K Kosher Supervision')))
+    bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });
 
   const named = [...new Set([...worded, ...best.keys()])];
   if (!named.length) {
@@ -12107,7 +12109,8 @@ function settleSealOwner(d, r) {
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
     return hinted.length && hinted.length <= 4 && !spoken ? pick(hinted.map(tile), cands) : r;
   }
-  if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]))) {
+  const whole = o => best.has(o) && [read.said, full.said].includes(best.get(o).n);   /* its name is all that is printed */
+  if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]) || whole(said[0]))) {
     /* The very same name, or a longer one, can be another agency's: then the name alone cannot tell. */
     const mine = best.get(said[0]), rivals = (letters && bears(said[0])) || worded.size === 1 || !mine ? []
       : [...best.values()].filter(h => h.o !== said[0] && h.own && (h.exact || !mine.exact) && h.n.length >= mine.n.length && [...mine.tells].every(t => h.tells.has(t)))
