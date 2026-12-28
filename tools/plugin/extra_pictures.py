@@ -38,7 +38,7 @@ def fetch(job):
 def main():
     OUT.mkdir(exist_ok=True)
     jobs = [(key, row["symbolImage"]) for ref, key, row in appdata.rows()
-            if ref[0] == "a" and not appdata.pictures(row) and str(row.get("symbolImage", "")).startswith("http")]
+            if str(row.get("symbolImage", "")).startswith("https://askcrc.org/") and not (OUT / (key + ".webp")).is_file()]
     with ThreadPoolExecutor(6) as pool:
         results = list(pool.map(fetch, jobs))
     print("%d wanted, %d fetched" % (len(jobs), sum(not err for _, err in results)))

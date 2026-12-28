@@ -117,8 +117,8 @@ def main():
         if "community" in without and row.get("groupNote", "").startswith("Group"):
             row = dict(row, groupVerdict="unknown", goodLabel="")
         pics = [str(appdata.SITE / p) for p in appdata.pictures(row)]
-        if not pics and (HERE / "extra-pictures" / (key + ".webp")).is_file():
-            pics = [str(HERE / "extra-pictures" / (key + ".webp"))]
+        main = HERE / "extra-pictures" / (key + ".webp")    # the picture the app shows first, by a link
+        pics = [str(main)] * main.is_file() + pics
         codes = []
         for i, src in enumerate(pics[:4]):
             code = hashlib.sha1(("%s %d" % (key, i)).encode()).hexdigest()[:6]
