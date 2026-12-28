@@ -30,7 +30,7 @@ It needs only Python, and no network. Keep the photo pieces and notes you make i
 5. **Run `seal readings.json --out DIR`** and do what `next` says:
    - `search`: look for seals again.
    - `read-again`: a second reading is missing.
-   - `compare`: open the sheet it made and hold the seal in the photo against each picture. Then put every code in that seal's `same` or `different`, and run it again. Similar is not the same, and if the photo does not let you tell, it is `different`.
+   - `compare`: open the sheet it made and hold the seal in the photo against each picture. Then put every code in that seal's `same` or `different`, and run it again. Similar is not the same, and if the photo does not let you tell, it is `different`. Color, tilt, thicker or thinner lines, a bend in the package, and an added plant number or dairy or pareve wording are not differences.
    - `ask`: show the person the sheet and ask them the question it gives. Put the code of their choice in `picked` (`none` if none matches exactly) and run it again. Do not choose for them, and do not say which agencies the pictures belong to. If none matches, or the seal in the photo is small or blurred, ask for a closer photo of just the seal.
    - `answer`: finished.
 
