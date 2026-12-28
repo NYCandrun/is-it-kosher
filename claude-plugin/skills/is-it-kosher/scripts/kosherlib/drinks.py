@@ -420,7 +420,7 @@ def _disagree(verdicts, q):
                 "detail": detail + ". The " + ", ".join(_uniq(v["listedBy"] for v in stale))
                 + " list was accurate until " + ", ".join(_uniq(v["entry"]["accurateUntil"] for v in stale))
                 + ", so its current status is unknown. The other list(s) above have not expired" + more
-                + ". Choose the list you rely on, or ask a rabbi."}
+                + ". Tap the list you rely on, or ask a rabbi."}
     return {"kind": "picker", "headline": "Lists disagree — check which applies", "matches": verdicts, "detail": detail}
 
 
@@ -460,7 +460,7 @@ def match(entries, q):
         if exact:
             return {"kind": "picker", "headline": "Which brand is on the flavor box?",
                     "matches": [verdict_for(e, q) for e in exact[:8]],
-                    "detail": "The flavor name matches these listed brands — choose the brand printed on the flavor box. If "
+                    "detail": "The flavor name matches these listed brands — tap the brand printed on the flavor box. If "
                               "none matches, check the box hechsher or ask a rabbi."}
         seen = q.get("symbolSeen")
         sym = (f"A {seen} symbol was seen on the label, but this exact brand/version is not on the lists checked — "
@@ -529,7 +529,7 @@ def match(entries, q):
 
     order = sorted(scored, key=lambda x: (x[0] < 120, rank(x[1]), -x[0]))
     return {"kind": "picker", "headline": "Which one matches yours?", "matches": [verdict_for(e, q) for _, e in order[:8]],
-            "detail": "Close matches on the lists checked — choose the exact brand/version. If none matches yours (for "
+            "detail": "Close matches on the lists checked — tap the exact brand/version. If none matches yours (for "
                       "example the plain/original), do not pick a flavored variant — type the brand and type above, or ask "
                       "a rabbi."}
 
