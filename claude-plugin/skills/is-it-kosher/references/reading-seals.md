@@ -40,7 +40,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 - `shape`: the outline around the letters. One of `none`, `circle`, `double-circle`, `square`, `box`, `oval`, `triangle`, `star`, `diamond`, `hexagon`, `shield`, `heart`, `scroll`, `tablet`, `rosette`, `globe`, `map`, `other`.
 - `star_points`: count them: `5` or `6`. `-1` if you cannot. `0` for other shapes.
 - `marks`: extra parts of the emblem. From: `hebrew-ring`, `flag-blocks`, `hebrew-letter-shape`, `dots`, `gallows-stroke`, `crown`, `heart`, `scroll`, `ribbon`, `globe`, `usa-map`, `peru-map`, `map`, `leaf`, `wheat`, `grapes`, `stem`, `stripes`, `wax-edge`, `menorah`, `building`, `palm`, `star`, `other`. Put `other` for a drawing that is not on this list; never for a number, or for writing you cannot read.
-- `name`: English or other Latin-letter words in the emblem, and any number in it, such as the plant number `112` under the letters. `hebrew`: Hebrew words in the emblem.
+- `name`: English, Russian or other words in the emblem, all but the Hebrew, and any number in it, such as the plant number `112` under the letters. `hebrew`: Hebrew words in the emblem.
 - `beside`: a `D`, `P`, `DE` or `M`, or a word such as `Pareve`, right next to the emblem.
 - `status_words`: product wording around it, such as `Kosher for Passover`, `DAIRY / LAITIER` or `חלבי`, also when it is arched over the seal. It is not part of the seal.
 - `registered`: `true` if it is only ® or ©, not a seal.
