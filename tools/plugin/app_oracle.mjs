@@ -24,6 +24,10 @@ const site = path.resolve(here, '../../site');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
+/* The plugin lists every agency by itself and compares pictures to settle a seal. So the app answers here
+   without joining an agency's entries and without settling a seal by its wording. */
+const EACH_ALONE = '\njoinDoubles = d => d; settleSealOwner = (d, r) => r;\n';
+
 function serve() {
   const agencies = execFileSync('python3', ['-B', path.join(here, 'appdata.py')], { maxBuffer: 1 << 27 });
   const server = http.createServer((q, s) => {
@@ -33,6 +37,7 @@ function serve() {
     if (p === site || p.endsWith(path.sep)) p = path.join(p, 'index.html');
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404).end(); return; }
     s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
+    if (p === path.join(site, 'app.js')) { s.end(fs.readFileSync(p, 'utf8') + EACH_ALONE); return; }
     fs.createReadStream(p).pipe(s);
   });
   return new Promise(ok => server.listen(0, '127.0.0.1', () => ok(server)));
