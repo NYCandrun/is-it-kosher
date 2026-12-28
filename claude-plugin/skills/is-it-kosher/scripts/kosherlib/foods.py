@@ -193,6 +193,7 @@ _OTHER = _any(
     "bunches gingerbread instant_oatmeal "
     "sriracha wasabi rosemary thyme basil turmeric matcha sorbet sherbet glaze curry masala makhani dal vodka "
     "kettle sticks lick lozenges "
+    "spanish dirty_rice hoops thins overnight vanillin 3_in_1 kahlua seasons drinking_cocoa vitaminwater covered dyed mini_eggs egg_beaters "
     # sweets named after honey or sugar
     "bunches pops? lozenges? graham biscuits? wafers? cones? sushi_rolls? "
     # things

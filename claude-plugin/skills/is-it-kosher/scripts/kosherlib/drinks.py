@@ -299,6 +299,8 @@ def requirement(q):
                      "dual cask|double matured|double aged|double oaked|rum cask|rum barrel|tequila cask|tequila barrel|"
                      "brandy cask|brandy barrel|beer barrel|cider cask|cider barrel|stout barrel|ipa barrel|cask finish|"
                      "barrel finish|cask finished|barrel finished|finished|toasted barrel|"
+                     "liqueur|doublewood|double wood|triplewood|triple wood|"
+                     "kurant|mandrin|razberi|vanil|poire|peppar|ruby red|bison grass|"
                      "portwood|port wood|pedro ximenez|ximenez|px|marsala|amarone|rioja|pinot|bordeaux|burgundy|"
                      "barolo|tokaji|tokay|chardonnay|cabernet|merlot|syrah|zinfandel|malbec|moscatel|muscat|muscatel|"
                      "amontillado|manzanilla|palo cortado|vermouth|wine casks|wine barrels|wine finish|rum casks|"

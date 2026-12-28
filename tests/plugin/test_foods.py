@@ -132,6 +132,8 @@ NOT_PLAIN = rows("""
     Goya Black Beans | black beans
     Goya Black Beans | canned black beans
     Near East | rice pilaf
+    Zatarain's Dirty Rice | white rice
+    Goya Spanish Rice | brown rice
     Raw pork chops
     Frozen shrimp
     Cheddar cheese

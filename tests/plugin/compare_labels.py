@@ -8,7 +8,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-from test_rules import headline, seal, seals, settle  # noqa: E402
+from test_rules import headline, seal, settle  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1] / "tools/plugin"))
+import label_rules  # noqa: E402
 
 ROWS = json.loads((HERE / "label-wordings.json").read_text("utf-8"))
 FIELDS = ("passover", "pareve_conflict")
@@ -37,23 +39,10 @@ def apps():
         return [json.loads(x) for x in b.read_text("utf-8").splitlines()]
 
 
-RULES = ("NO_EVIDENCE NOT_PAREVE PAREVE DAIRY_SAID MEAT_SAID LISTED DAIRY NO_KITNIYOT NOT_PASSOVER YEAR_ONLY NO_CHAMETZ ONLY_WHEN "
-         "YES_PASSOVER").split()
-
-
-def same_rules():
-    """The plugin's rules are written out in the app and in its server function, word for word."""
-    for file in ("site/app.js", "site/netlify/functions/verdict.mjs"):
-        text = (HERE.parents[1] / file).read_text("utf-8")
-        for name in RULES:
-            rule = getattr(seals, name)
-            for part in [rule] if isinstance(rule, str) else rule:
-                if json.dumps(part, ensure_ascii=False) not in text:
-                    raise SystemExit("%s has another %s: %s" % (file, name, part))
-
-
 def main():
-    same_rules()
+    for file in label_rules.FILES:                          # the app's copy of the plugin's rules
+        if label_rules.block() not in file.read_text("utf-8"):
+            raise SystemExit("%s: run tools/plugin/label_rules.py" % file.name)
     wrong = {}
     for side, got in (("plugin", [ours(r) for r in ROWS]), ("app", apps())):
         bad = [(r, g) for r, g in zip(ROWS, got, strict=True) if any(r[f] != g[f] for f in FIELDS)]

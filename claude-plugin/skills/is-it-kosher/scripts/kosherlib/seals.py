@@ -173,13 +173,13 @@ def covers(agency, product_text, seal_text):
 
 
 MILK = "“Pareve” printed alongside a dairy allergen line — ask a rabbi before relying."
-# These patterns are also in site/app.js and site/netlify/functions/verdict.mjs: all lower case, no look-behind, no letter ranges.
+# tools/plugin/label_rules.py copies these patterns into the web app: all lower case, no look-behind, no letter ranges.
 _REST = r"(?:(?!\b(?:contains?|contient|allergens?|allergenes?|ingredients?|ingr|רכיבים|אלרגנים|מכיל)\b)[^.;·)])*"      # to the end of the sentence
 _FOOD = (r"(?:dairy|meat|milk|whey|casein(?:ate)?|lactose|cheese|cream|butter|eggs?|(?:tree )?nuts?|peanuts?|soy|gluten|wheat|fish|"
-         r"sesame|sugar)(?: (?:products?|ingredients?|powder|solids|proteins?|derivatives))?")
+         r"sesame|sugar|animal)(?: (?:products?|ingredients?|powder|solids|proteins?|derivatives))?")
 _FOODS = _FOOD + r"\b(?:(?:, ?| )(?:(?:or|and|nor) )?" + _FOOD + r"\b)*"
 _FOOD_HE = r"(?:(?:אבקת|מוצרי|רכיבי|חלבוני?) )?ו?(?:חלבי?|בשרי?|לקטוז|ביצים|גלוטן|סויה|אגוזים|בוטנים|סוכר|חמאה|גבינה|שמנת)\b"
-_MILKY = r"(?:milk|butter|cream cheese|cream|cheese|yogh?urt|dairy)"
+_MILKY = r"(?:(?:whipped|whipping|sour|mozzarella|cheddar|parmesan) )?(?:milk|butter|cream cheese|cream|cheese|yogh?urt|dairy)"
 # Wording that names dairy or meat and is no evidence of it, in this order.
 NO_EVIDENCE = (
     r"\b(?:may|might|could|can) (?:also )?contain\b" + _REST, r"\bpeut contenir\b" + _REST, r"\b(?:traces|trace amounts) (?:of|de)\b" + _REST,
@@ -190,21 +190,24 @@ NO_EVIDENCE = (
     r"\b(?:directions?|instructions?|preparation|to prepare|serving suggestions?)\b" + _REST,
     r"\b(?:serve|served|enjoy|goes|great|perfect|delicious)(?: \w+){0,3}? (?:with|after|before|in|over)\b" + _REST,
     r"\b(?:stir|mix|add|pour|whisk|blend|combine|dissolve)\b[^.;·,]{0,40}?\b" + _MILKY + r"\b",
+    r"\b(?:non[ -]*dairy|(?:dairy|milk)[ -]*free|vegan|plant[ -]based|coconut) (?:\w+ )?" + _MILKY + r"\b(?: " + _MILKY + r"\b)?",
     r"\bnon[ -]*(?:dairy|meat)\b", r"\bdairy (?:and|&) \w+[ -]free\b",
     r"\b(?:dairy|milk|lactose|casein|whey|cheese|cream|butter|meat)[ -]*(?:free\b|less\b)",
     r"\b(?:contains? no|(?:not|[a-z]+n't) contain(?:ing)?|without|free of|free from):?(?: (?:any|added|real|a))* " + _FOODS,
-    r"\b(?:no|not)(?: (?:any|added|real|a|containing))* " + _FOOD + r"\b(?: (?:or|and|nor) " + _FOOD + r"\b)*",
+    r"\b(?:no|not|zero|neither)(?: (?:any|added|real|a|containing))* " + _FOOD + r"\b(?: (?:or|and|nor) " + _FOOD + r"\b)*",
     r"\b(?:ללא|לא|אינו|אינה|נטול|נטולת|בלי|אין)(?: (?:מכיל|מכילה|תוספת|בו|בה))* " + _FOOD_HE + "(?:(?:, ?| )" + _FOOD_HE + ")*",
     r"\b(?:sans|pas de) (?:lait|lactose|produits laitiers)\b|\blaits? (?:de |d')?(?:coco|soja|soya|riz|avoine|amandes?|cajou)\b|"
     r"\bbeurre (?:de |d')?(?:cacao|arachides?|karite|amandes?)\b",
     r"\b(?:coconut|almond|soya?|oat|rice|cashew|hazelnut|hemp|pea|macadamia|walnut|pistachio|flax|peanut|cocoa|cacao|shea|apple|"
-    r"nut|seed|sunflower|sesame|pumpkin|mango|vegan|vegetable|plant(?:[ -]based)?|imitation)[ -]*(?:seed )?"
+    r"nut|seed|sunflower|sesame|pumpkin|mango|banana|quinoa|pecan|chickpea|cookie|vegan|vegetable|plant(?:[ -]based)?|imitation)[ -]*(?:seed )?"
     r"(?:" + _MILKY + r"|meat)s?\b(?: powder)?", r"\b(?:vegetarian|veggie|mock|faux|fake) meats?\b",
     r"\bmeat[ -]*(?:substitutes?|alternatives?|analogues?|replacements?|replacers?|tenderi[sz]ers?|seasonings?|rubs?|marinades?)\b",
     r"\bfor (?:(?:both|all|your|any|use|with|on|red|grilling|\w+ (?:and|or|&)|\w+,) )*(?:meats?|dairy)\b(?:,? (?:and |or |& )?(?:meats?|dairy|poultry|fish)\b)*",
-    r"\b(?:meat|dairy) (?:and|or|&) (?:dairy|meat) (?:meals?|dishes|foods?)\b",
+    r"\b(?:meat|dairy) (?:and|or|&) (?:dairy|meat) (?:meals?|dishes|foods?)\b|\bלארוח(?:ה|ות)(?: \w+){1,2}",
+    r"\b(?:(?:eat|eaten|consumed?)(?: \w+){0,2}? with|(?:sprinkle|rub|brush)(?: \w+){0,2}? (?:on|over|onto)|(?:looks|tastes) like|tenderi[sz]es|"
+    r"alternative to|replaces|instead of|than|as much \w+ as)(?: dairy)? (?:meats?|dairy|milk|butter)\b(?: (?:or|and) (?:meat|dairy|milk)\b)?",
     r"\b" + _MILKY + r"[ -]*(?:substitutes?|alternatives?|replacements?|replacers?)\b",
-    r"\bcream of (?:tartar|coconut|wheat|rice)\b|\bcream (?:soda|crackers?|fillings?)\b|\bbutter (?:beans?|lettuce)\b|\bmilk thistle\b",
+    r"\bcream of (?:tartar|coconut|wheat|rice)\b|\bcream[ -](?:soda|crackers?|fillings?|style)\b|\bbutter (?:beans?|lettuce)\b|\bmilk thistle\b",
     r"\b(?:milk|butter|cream|cheese) flavou?r(?:s|ed|ing)?\b",
     r"\bתחלי(?:ף|פי) חלב\b|\b(?:חלב|חמאת|קרם|שמנת|משקה) (?:קוקוס|שקדים|סויה|שיבולת שועל|אורז|קשיו|אגוזים|בוטנים|קקאו|שומשום|צמחית?)\b")
 NOT_PAREVE = r"\b(?:non|not|no)[ -]*(?:pareve|parve|parev)\b|\b(?:לא|אינו|אינה) פרווה"
@@ -214,13 +217,14 @@ MEAT_SAID = r"\b(?:meat|glatt|fleishig)\b|בשרי"
 LISTED = (r"\b(?:contains?|contient|allergens?|allergenes?|allergy (?:advice|information)|ingredients?|ingr|made with|ה?מ?רכיבים|"
           r"אלרגנים|מכיל(?:ה|ים)?)\b((?:(?!\.(?: |$))[^·])*)")
 DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfat|butter ?oil|cheeses?|cream|butter|yogh?urt|ghee|"
-         r"lait|lactoserum|caseine|beurre|fromages?|creme fraiche)\b|\b[וה]?(?:חלב|לקטוז|קזאין|קזאינט|קזאינאט|חמאה|שמנת|גבינה|גבינות)\b")
+         r"parmesan|romano|mozzarella|cheddar|ricotta|lactalbumin|lait|lactoserum|caseine|beurre|fromages?|creme fraiche)\b|\b[וה]?(?:חלב|לקטוז|קזאין|קזאינט|קזאינאט|חמאה|חמאת|יוגורט|שמנת|גבינה|גבינות)\b")
 
 
 def plain_text(text):
     """Lower case, one space between words, no accents or vowel points; "no. 5" is a number and not a "no"."""
     text = re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", text)).replace("’", "'").replace("\u05be", " ").lower()
     text = re.sub(r"\bno\.? ?(?=\d)", "number ", re.sub(r"\s+", " ", text))
+    text = re.sub(r"\b(vit|st|fl|oz|incl|approx|min|max)\. ", r"\1 ", text)
     return re.sub(r"\b(that|which) (?:also )?contains?\b", r"\1 has", text)
 
 
@@ -278,23 +282,25 @@ def kitniyot(text, passover=False):
 # Only these words may stand between "not" and "Passover": any other word means that the "no" is about something else.
 _PESACH = r"(?:l'? ?|le[ -]?|li[ -]?)?(?:passover|pesach|pessa'?[hc]h?|paques?)\b"
 NOT_PASSOVER = (
-    r"\b(?:(?:not(?! only\b)|no|non|pas|never|without|cannot|can'?t|(?:is|are|was|were|does|do|has|have|should|must)n'?t|unsuitable|unfit|"
+    r"\b(?:(?:not(?! only\b)|n0t|n o t|no|non|pas|never|without|cannot|can'?t|(?:is|are|was|were|does|do|has|have|should|must)n'?t|unsuitable|unfit|"
     r"forbidden|prohibited)(?:[ -]+(?:longer|yet|certified|approved|endorsed|suitable|intended|meant|valid|acceptable|appropriate|"
     r"recommended|permitted|allowed|supervised|considered|kosher|cacher|cachere|kascher|casher|for|pour|as|use|used|using|eat|eaten|"
-    r"consume|consumed|consumption|only|a|an|the|la|to|be|been|it|is|this|product|on|during|in|by|under|holiday|week|of|include|includes|"
+    r"consume|consumed|consumption|only|or|at|over|kasher|a|an|the|la|to|be|been|it|is|this|product|on|during|in|by|under|holiday|week|of|include|includes|"
     r"including|cover|supervision|certification|ou|ok|cor|crc|star|kof|k|orthodox|union|rabbinate))*|"
-    r"(?:except|excluding|excludes|excl\.?|other than|apart from|sauf|excepte)(?: (?:for|on|during|the|use|pour|à|la))*)[ -]+" + _PESACH
-    + r"|\b(?:passover|pesach) (?:use )?(?:is )?(?:not included|excluded)\b|\bfor (?:passover|pesach) ?[:?-] ?no(?= ?(?:[.,;·]|$))",
-    r"(?:\bו?(?:לא|אינו|אינה|אינם|איננו|איננה|ללא|אין|בלי|אסור|אסורה)(?: (?:מאושר|מאושרת|מיועד|מיועדת|מתאים|מתאימה|ככשר|כשר|כשרה|כשרים|"
-    r"כשרות|בחזקת|המוצר|מוצר|זה|כולל|כוללת|לשימוש|להשתמש|לאכילה|לאכול|לצריכה|גם|בימי|לימי|ימי|בחג|לחג|חג))* ?|"
+    r"(?:except|excluding|excludes|excl\.?|other than|apart from|sauf|excepte|with the exception of)(?: (?:for|on|during|the|use|pour|à|la))*)[ -]+" + _PESACH
+    + r"|\b(?:passover|pesach) (?:use )?(?:is )?(?:not included|excluded)\b|\bfor (?:passover|pesach) ?[:?-] ?not?(?= ?(?:[.,;·]|$))",
+    r"(?:\b[וש]?(?:לא|בלתי|אינו|אינה|אינם|איננו|איננה|ללא|אין|בלי|אסור|אסורה)(?: (?:מאושר|מאושרת|מיועד|מיועדת|מתאים|מתאימה|ככשר|כשר|כשרה|כשרים|"
+    r"כשרות|בכשרות|בחזקת|המוצר|מוצר|במוצר|זה|כולל|כוללת|לשימוש|להשתמש|לאכילה|לאכול|לצריכה|גם|בימי|לימי|ימי|בחג|לחג|חג))* ?|"
     r"\b(?:חוץ מ|למעט |פרט ל|מלבד |להוציא )-?(?:ימי |חג )?)[לב]?ה?פסח")
-YEAR_ONLY = r"\bfor year[- ]round use only\b|\byear[- ]round only\b|לימות השנה בלבד|\bcontains cha?o?metz\b|\bמכיל(?:ה)? חמץ\b"
+YEAR_ONLY = r"\bfor year[- ]round use only\b|\byear[- ]round (?:use )?only\b|לימות השנה בלבד|\bcontains cha?o?metz\b|\bמכיל(?:ה)? חמץ\b"
 NO_CHAMETZ = r"\b(?:לא|אינו|אינה) מכיל(?:ה)? חמץ\b"
 # A condition, or talk of other products, is no claim about this one.
 ONLY_WHEN = (
-    r"\bfor (?:passover|pesach) (?:use )?(?:(?:only )?(?:when|if|unless)|only with)\b|"
-    r"\b(?:look for|try|ask for|see|visit)(?: (?:our|the|all|other))* kosher[ -]for[ -](?:passover|pesach)\b|"
-    r"\bkosher[ -]for[ -](?:passover|pesach) (?:varieties|versions?|products are|items are)\b|"
+    r"\bfor (?:passover|pesach)(?: use)?[:,]? (?:(?:only )?(?:when|if|unless|until)|only with|with (?:a |the )?(?:special|sticker|stamp|label|seal)|"
+    r"see|check|(?:please )?(?:consult|ask|contact))\b|\bkosher[ -]for[ -](?:passover|pesach) ?[?]|"
+    r"\b(?:look for|try|ask for|see|visit|for|also available:?)(?: (?:our|the|all|other|in))* kosher[ -]for[ -](?:passover|pesach)\b|"
+    r"\bkosher[ -]for[ -](?:passover|pesach) (?:(?:products?|items?) )?(?:varieties|versions?|are|available|information|status|seasonal)\b|"
+    r"להשיג (?:גם )?ב?כשר(?:ות)? לפסח|"
     r"לפסח (?:(?:רק|אך ורק) )?(?:בצירוף|בתנאי|כאשר|אם)\b|לפסח (?:רק|אך ורק) עם\b")
 YES_PASSOVER = (
     r"\b(?:kosher|certified|approved|suitable|acceptable)(?: (?:pareve|parve|dairy|meat))*[ -]for[ -](?:use (?:on|during) )?(?:the )?(?:passover|pesach)\b|"

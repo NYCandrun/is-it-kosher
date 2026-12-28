@@ -303,7 +303,8 @@ class Known(unittest.TestCase):
                 ("Scotch whisky", "Finished in sherry casks", False), ("Scotch whisky", "Aged in new oak barrels", True),
                 ("Bourbon", "Notes of vanilla and honey", True), ("Scotch whisky", "Aged 12 years. Colour: caramel", True),
                 ("Scotch whisky", "Pedro Ximénez casks", False), ("Scotch whisky", "Marsala finish", False),
-                ("Scotch whisky", "Matured in wine casks", False)):
+                ("Scotch whisky", "Matured in wine casks", False), ("Absolut Mandrin vodka", "", False), ("Stoli Razberi vodka", "", False),
+                ("Balvenie DoubleWood Scotch whisky", "", False)):
             for need in ("yes", "usually-not"):
                 got = headline(ask(product=product, label=label, needs_symbol=need, searched=True))
                 self.assertEqual(got == "ℹ️ Usually no hechsher needed", none_needed, (product, label, got))
