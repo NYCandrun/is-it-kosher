@@ -92,6 +92,16 @@ class Rows(unittest.TestCase):
             self.assertIn("Not recommended on the STAR-K list", out["say"])
         self.assertIn("STAR-K", str(ask(kosher.LIQUOR, "Grenadine")["rows"]))
 
+    def test_an_exact_row_comes_before_general_guidance(self):
+        for brand, version, head in (("Belvedere Vodka", "", "Acceptable"), ("Grey Goose", "Vodka", "Acceptable"),
+                                     ("Absolut", "Vodka", "Check needed"), ("Fleischmann's", "Vodka", "Check needed"),
+                                     ("Grey Goose", "Assorted Flavored Vodkas", "Not recommended"), ("Belvedere", "Mango Vodka", "Check needed")):
+            self.assertTrue(ask(kosher.LIQUOR, brand, version)["headline"].startswith(head), (brand, version))
+
+    def test_a_flavor_brings_up_the_row_for_flavors(self):
+        row = ask(kosher.LIQUOR, "Grey Goose", "Cherry Vodka")["rows"][0]
+        self.assertEqual((row["version"], row["headline"]), ("Assorted Flavored Vodkas", "Not recommended"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@
 
 The wording is fixed; keep it word for word.
 """
+import functools
 import math
 import re
 import unicodedata
@@ -539,9 +540,11 @@ def with_names(entries):
     return [e if str(e.get("brand") or "").strip() else dict(e, brand=_version(e)) for e in entries]
 
 
-def _whole_name(brand, version):
+@functools.lru_cache(None)
+def _whole_name(brand, version, kinds=True):
     """Brand and version in one piece, each word once: the lists split the same name in different places."""
-    return "".join(dict.fromkeys(sig(re.sub(r"\([^)]*\)", " ", str(brand or ""))) + sig(version)))
+    words = dict.fromkeys(sig(re.sub(r"\([^)]*\)", " ", str(brand or ""))) + sig(version))
+    return "".join(w for w in words if kinds or w not in TYPE_TOKENS)
 
 
 def other_lists(entries, q, found):
@@ -551,16 +554,32 @@ def other_lists(entries, q, found):
     shown = {id(v["entry"]) for v in found["matches"]}
     orgs = {v["entry"]["sourceOrg"] for v in found["matches"]}
     brand = sorted(_parts(found["matches"][0]["entry"])[0]) if found["matches"] else []
-    name, asked, out = _whole_name(q.get("brand"), _version(q)), set(sig(q.get("brand")) + sig(_version(q))), []
+    names = {_whole_name(q.get("brand"), _version(q)), _whole_name(q.get("brand"), _version(q), False)} - {""}    # "Grey Goose Vodka" too
+    asked, out = set(sig(q.get("brand")) + sig(_version(q))), []
     for e in entries:
         words, scope, version = _parts(e)
         if id(e) in shown or set(scope) - asked:
             continue
         whole_brand = (e["sourceOrg"] not in orgs and brand and sorted(words) == brand
                        and (not version or WILDCARD.match(norm(_version(e)))))
-        if whole_brand or name and _whole_name(e.get("brand"), _version(e)) == name:
+        if whole_brand or _whole_name(e.get("brand"), _version(e)) in names:
             out.append(verdict_for(e, q))
     return out[:8]
+
+
+def look_up(entries, q):
+    """(the answer, rows of other lists beside it). A row with exactly this name comes before general guidance."""
+    found = match(entries, q)
+    others = [] if q.get("genericSign") else other_lists(entries, q, found)
+    if others and not found["matches"] and len({v["kind"] for v in others}) == 1:
+        return dict(others[0], matches=others), []
+    if found["kind"] == "picker" and found["matches"] and set(sig(_version(q))) & _FLAVORS:
+        # "Assorted Flavored Vodkas" speaks for a flavor that has no row of its own, so it goes first.
+        have, brand = {id(v["entry"]) for v in found["matches"]}, {tuple(sorted(_parts(v["entry"])[0])) for v in found["matches"]}
+        flavored = [e for e in entries if re.search(r"\bflavou?r(ed|s)\b", _version(e), re.I) and id(e) not in have
+                    and tuple(sorted(_parts(e)[0])) in brand and not (set(sig(_version(e))) & _FLAVORS) - {"flavored", "flavoured"}]
+        found = dict(found, matches=([verdict_for(e, q) for e in flavored] + found["matches"])[:8])
+    return found, others
 
 
 REC = {"C": "Certified", "A": "Acceptable (not certified)", "N": "Not Recommended", "O": "Other", "R": "Recommended"}

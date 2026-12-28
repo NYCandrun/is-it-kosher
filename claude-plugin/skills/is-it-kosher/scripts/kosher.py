@@ -141,8 +141,7 @@ def drink(cat, a, files=LIQUOR):
     q = {"brand": a.brand or ("" if a.version else a.words), "version": a.version or "", "type": getattr(a, "type", "") or "",
          "symbolSeen": getattr(a, "symbol", "") or "", "passover": getattr(a, "passover", False), "today": a.today,
          "genericSign": getattr(a, "sign", False)}
-    m = drinks.match(entries, q)
-    others = drinks.other_lists(entries, q, m)
+    m, others = drinks.look_up(entries, q)
     found = m.get("matches", []) + others
     sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
