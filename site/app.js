@@ -11995,6 +11995,8 @@ const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscrol
   'hebrew-letter-shape': /\bhebrew letter (outline|shape)\b/ };
 /* A remark about a seal, or a place alone, is not an agency's name. */
 const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
+/* Words that are in many agencies' names tell none of them apart. */
+const OWNER_COMMON = /^(ha?rabb?[aio]nim|rabb?[aio]nim|rabbanut|rabbinat|rabbinato?|department|min|ה?רבנים|ה?מחלקה|מחלקת|ל?מחלקות|מן|של|על|ידי|שליטא)$/;
 function ownerFold(t) {
   if (/[\u0590-\u05ff]/.test(t)) {
     if (t.length >= 4 && t.startsWith('ה')) t = t.slice(1);
@@ -12002,11 +12004,13 @@ function ownerFold(t) {
   }
   return t.length <= 3 ? t : sealFold(t);
 }
+let _ownerGenericHe = null;
 function ownerWords(text) {
+  _ownerGenericHe = _ownerGenericHe || new Set([...SEAL_GENERIC_HE].map(ownerFold));
   const plain = sealNorm(String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
   const all = plain.split(' ').filter(t => t.length > 1 && !/^\d+$/.test(t));
-  const tells = all.filter(t => !SEAL_GENERIC.has(t) && !SEAL_GENERIC_HE.has(t));
-  return { said: ' ' + plain.split(' ').map(ownerFold).join(' ') + ' ',
+  const tells = all.filter(t => !SEAL_GENERIC.has(t) && !_ownerGenericHe.has(ownerFold(t)) && !OWNER_COMMON.test(t));
+  return { plain: ' ' + plain + ' ', said: ' ' + plain.split(' ').map(ownerFold).join(' ') + ' ',
     all: new Set(all.map(ownerFold).filter(t => !/^(kosher|koser|כשר)$/.test(t))), tells: new Set(tells.map(ownerFold)) };
 }
 function ownerLine(shape, points) {
@@ -12028,7 +12032,7 @@ function sealOwners() {
         w.tells.forEach(t => o.words.add(t));
         if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
         if ((w.tells.size || /^orthodox union$/i.test(n)) && w.said.trim().includes(' ') && w.said.length >= 10)
-          o.names.set(w.said, o.names.get(w.said) || own);
+          o.names.set(w.said, { own: own || !!(o.names.get(w.said) || {}).own, tells: w.tells, plain: [...((o.names.get(w.said) || {}).plain || []), w.plain] });
         else if (w.tells.size === 1 && [...w.tells][0].length >= 4) o.hints.add([...w.tells][0]);
       });
     add([x.name || String(x.symbol).replace(/\s*\(.*\)$/, ''), ...(x.aliases || []), ...(x.keywords || []), ...(x.sealKeys || [])], true);
@@ -12036,6 +12040,7 @@ function sealOwners() {
     return o;
   });
   owners.forEach(o => { o.first = o.x.sameSealAs ? owners.find(p => (p.x.name || p.x.symbol) === o.x.sameSealAs) || o : o; });
+  owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
 }
@@ -12044,7 +12049,7 @@ function settleSealOwner(d, r) {
   const owners = sealOwners(), marksText = [d.marks, d.extraMarks].filter(Boolean).join(' ').toLowerCase();
   const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
   /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
-  const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' ')).said;
+  const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (letters.length > 6) letters = '';                             /* a word, not a monogram */
@@ -12058,7 +12063,8 @@ function settleSealOwner(d, r) {
   const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 8), basis: 'seal-owner' });
 
   /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
-  let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.includes(n)).map(([n, own]) => ({ o: o.first, n, own })));
+  let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.said.includes(n))
+    .map(([n, how]) => ({ o: o.first, n, own: how.own, tells: how.tells, exact: how.plain.some(p => read.plain.includes(p) || full.plain.includes(p)) })));
   hits = hits.filter(h => !hits.some(k => k.o !== h.o && k.n.length > h.n.length && k.n.includes(h.n)));
   const best = new Map();
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
@@ -12077,10 +12083,12 @@ function settleSealOwner(d, r) {
       continue;
     }
     if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
-    if ([...read.all].some(t => ![...s.all].some(w => ownerNear(w, t)))) continue;      /* it says something this seal does not */
+    /* A word that names someone else rules this seal out; one that is in nobody's name is a misreading. */
+    const strange = [...read.all].filter(t => ![...s.all].some(w => ownerNear(w, t)));
+    if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
-      return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1);
+      return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
     })) worded.add(o.first);
   }
   if (/\bk[ao]f\b|כ/.test(marksText)) bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });   /* KOF-K's letter, not a ches */
@@ -12089,22 +12097,24 @@ function settleSealOwner(d, r) {
   if (!named.length) {
     const others = [...bare].filter(o => !said.includes(o));
     if (others.length) return sure && bare.has(said[0]) ? pick(cands, others.map(tile)) : pick(others.map(tile), cands);
-    /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. */
-    const hinted = sure ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))).map(o => o.first))].filter(o => !said.includes(o));
-    return hinted.length && hinted.length <= 4 ? pick(hinted.map(tile), cands) : r;
+    /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. "Not recommended" by the letter's outline alone yields to it. */
+    const hinted = sure && r.type === 'agency' ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))).map(o => o.first))].filter(o => !said.includes(o));
+    const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
+    return hinted.length && hinted.length <= 4 && !spoken ? pick(hinted.map(tile), cands) : r;
   }
   if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]))) {
     /* The very same name, or a longer one, can be another agency's: then the name alone cannot tell. */
     const mine = best.get(said[0]), rivals = letters || worded.size === 1 || !mine ? []
-      : [...best.values()].filter(h => h.o !== said[0] && h.own && h.n.length >= mine.n.length).map(h => h.o);
+      : [...best.values()].filter(h => h.o !== said[0] && h.own && (h.exact || !mine.exact) && h.n.length >= mine.n.length && [...mine.tells].every(t => h.tells.has(t)))
+        .map(h => h.o);
     return rivals.length ? pick(cands, rivals.map(tile)) : r;
   }
   if (r.type === 'picker' && named.every(o => said.includes(o))) {
     const first = cands.filter((c, i) => named.includes(said[i]));
     return { ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] };
   }
-  const it = worded.size === 1 ? [...worded][0] : named.length === 1 ? named[0] : null;
-  if (!it || !cands.length) return pick(named.map(tile), cands);
+  const it = named.length === 1 ? named[0] : null;
+  if (!it || !cands.length) return sure && named.includes(said[0]) ? pick(cands, named.map(tile)) : pick(named.map(tile), cands);
 
   const fits = !letters || /^K[PDM]?$/.test(letters) || it.codes.has(letters) || it.looks.some(s => s.letters === letters);
   const drawn = !OWNER_TELLING_LINES.has(line) || it.looks.some(s => s.line === line);
@@ -12968,11 +12978,14 @@ function classifySymbolRaw(d) {
         || (/globe|continents?/i.test(marksText) && /^K[PD]?$/.test(letters))) {
       const r = ag('Earth Kosher Certification Agency'); if (r) return r;
     }
-    /* Two bodies carry the surname. The rest of the seal's wording settles
-       it (settleSealOwner); the surname alone does not. */
-    if (/soloveichik/i.test(printed + ' ' + marksText))
+    /* Two bodies carry the surname; it does not name one alone. */
+    if (/soloveichik/i.test(printed + ' ' + marksText)) {
+      const r = /organization of|orthodox kashru/i.test(printed) ? heNot('Organization of Orthodox Kashruth Supervision')
+        : letters === 'KS' || /\bks\b|rabbinic supervision/i.test(printed) ? heNot('KS — Soloveichik Rabbinic Supervision') : null;
+      if (r) return r;
       return pick([cNot('KS — Soloveichik Rabbinic Supervision'),
         cNot('Organization of Orthodox Kashruth Supervision')]);
+    }
     /* v168 mirror: Petach Tikva round menorah seal (English/Hebrew
        ring wording) identifies outright, unknown/Check; מהדרין
        wording routes to the separate mehadrin entry. */
