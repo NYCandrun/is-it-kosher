@@ -12129,8 +12129,8 @@ function settleSealOwner(d, r) {
   const best = new Map();
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
   /* All that is printed is one agency's own short name (K-ALEPH). */
-  const exactly = read.tells.size ? owners.filter(o => o.full.has(read.said.trim())) : [];
-  if (exactly.length === 1 && !best.has(exactly[0])) best.set(exactly[0], { o: exactly[0], n: read.said, own: true, exact: true, tells: read.tells, all: read.all });
+  const exactly = owners.filter(o => o.full.has(read.said.trim())), itself = exactly.length === 1 && read.tells.size > 0;
+  if (itself && !best.has(exactly[0])) best.set(exactly[0], { o: exactly[0], n: read.said, own: true, exact: true, tells: read.tells, all: read.all });
   /* The chief rabbinate beside a named body is its approval line, not the certifier. */
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
@@ -12156,7 +12156,9 @@ function settleSealOwner(d, r) {
       if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size || [...marks].some(m => s.marks.has(m)) : same && marks.size)) bare.add(o);
       continue;
     }
-    if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
+    /* A triangle is not a circle, unless a long wording is the same word for word. */
+    if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))
+      && !(s.tells.size > 2 && [...s.tells].every(w => [...read.tells].some(t => ownerNear(w, t))))) continue;
     /* A word that names someone else rules this seal out; one that is in nobody's name is a misreading. */
     const strange = [...read.all].filter(t => ![...s.all].some(w => ownerNear(w, t)));
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
@@ -12181,7 +12183,8 @@ function settleSealOwner(d, r) {
   const grounds = o => {
     const mine = o ? [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))) : [], foreign = read.tells.size - mine.length;
     /* Nobody has shown whose these letters are (EKB, seen once beside this agency's seal). */
-    if (o && word && !read.all.size && !bare.has(o) && !drawings.has(o)) return 'no';      /* only the word KOSHER and a drawing nobody is known by */
+    /* No letters and no wording, only a drawing, and not the one on this agency's seal. */
+    if (o && !letters && !read.all.size && o.looks.length && !bare.has(o) && !drawings.has(o)) return 'no';
     if (o && letters && !worded.has(o) && bears(o) && o.looks.some(s => s.letters === letters) && o.looks.every(s => s.letters !== letters || s.unproven)) return 'ask';
     if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
@@ -12216,7 +12219,7 @@ function settleSealOwner(d, r) {
     if (partly.size && partly.size <= 4 && !said.some(o => partly.has(o))) return pick([...partly].map(tile), cands);
     /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. "Not recommended" by the letter's outline alone yields to it. */
     /* A seal that prints no words, like OU, OK or Triangle K, does not carry another body's name or say KASHRUTH COMMITTEE. */
-    const wordless = sure && letters.length < 2 && said[0] && said[0].looks.length > 0 && said[0].looks.every(s => !s.all.size);
+    const wordless = sure && letters.length < 2 && said[0] && (said[0].x.symbol === 'Plain K' || said[0].looks.length > 0 && said[0].looks.every(s => !s.all.size));
     const code = String(d.sealPrintedText ?? d.printedAgencyText ?? '').toUpperCase().replace(/[^A-Z]/g, '');
     const hinted = sure && r.type === 'agency' && !wordless ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))
       || (wordless && (o.whole.has(read.plain.trim()) || (code.length > 2 && code.length < 7 && o.codes.has(code))))))].filter(o => !said.includes(o));
@@ -12234,12 +12237,13 @@ function settleSealOwner(d, r) {
         .map(h => h.o);
     return rivals.length ? pick(cands, rivals.map(tile)) : r;
   }
+  if (itself && named.length === 1 && named[0] === exactly[0] && r.type === 'picker' && cands.length === 1) return { type: named[0].x.name ? 'agency' : 'not', det: d, cands: [tile(named[0])], basis: 'seal-owner' };
   if (r.type === 'picker' && named.every(o => said.includes(o))) {
     const first = cands.filter((c, i) => named.includes(said[i]));
     return { ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] };
   }
   const it = named.length === 1 ? named[0] : null;
-  if (it && !cands.length && it === exactly[0] && exactly.length === 1) return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
+  if (it && !cands.length && itself && it === exactly[0]) return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
   if (!it || !cands.length) return sure && named.includes(said[0]) ? pick(cands, named.map(tile)) : pick(named.map(tile), cands);
 
   const fits = !letters || /^K[PDM]?$/.test(letters) || bears(it);

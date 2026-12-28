@@ -13050,17 +13050,6 @@
      ],
      "printed": "Comite Cashrut Portugal",
      "hebrew": "ועד הכשרות פורטוגל"
-    },
-    {
-     "letters": "",
-     "shape": "other",
-     "printed": "Comité de Cashrut Portugal",
-     "hebrew": "ועד הכשרות פורטוגל",
-     "marks": [
-      "star",
-      "flag",
-      "portugal"
-     ]
     }
    ]
   },
@@ -16565,7 +16554,12 @@
    "aliases": [
     "Badatz RCE-EK",
     "Badatz Rabbinical Centre of Europe"
-   ]
+   ],
+   "sameSealAs": "European Kashruth (EK), formerly 1K Kosher, Brussels/Etterbeek, Belgium — Rabbinical Centre of Europe; Rabbi Yosef Minsky and Rabbi Menachem Hadad",
+   "sameSealProof": {
+    "reason": "Founded by the Rabbinical Centre of Europe; same address.",
+    "url": "https://www.ekosher.eu/about-us/"
+   }
   },
   {
    "symbol": "Magen Tzedek",
@@ -17208,12 +17202,7 @@
    "sourceUrl": "https://kosher-compass.com/en/agencies/",
    "aliases": [
     "Kashrus-Komitee Wien"
-   ],
-   "sameSealAs": "Komitee Kosher Wien",
-   "sameSealProof": {
-    "reason": "Hamadrich is the list this agency publishes.",
-    "url": "https://kosherwien.com/wp-content/uploads/2026/12/Hamadrich-2026-Dec.pdf"
-   }
+   ]
   },
   {
    "symbol": "Beit Din Kehillot Tbilisi",
@@ -17398,7 +17387,12 @@
    "aliases": [
     "רבנות סינגפור",
     "Rabbinate of Singapore"
-   ]
+   ],
+   "sameSealAs": "Singapore Kashruth Services-Asia Kosher",
+   "sameSealProof": {
+    "reason": "The seal names Rabbi M. Abergel, rabbi of the Jewish community of Singapore.",
+    "url": "https://singaporejews.com/awafi-restaurant/"
+   }
   },
   {
    "symbol": "Rabbinat d'Aix-les-Bains",
@@ -22477,12 +22471,7 @@
    "sourceUrl": "https://kosherwherever.com/kosher/china/",
    "aliases": [
     "Chabad of Guangzhou"
-   ],
-   "sameSealAs": "KGC Kosher",
-   "sameSealProof": {
-    "reason": "KGC Kosher is the certification of the same Rabbi Eliyahu Rozenberg.",
-    "url": "https://kgckosher.cn/kgckosher-en/"
-   }
+   ]
   },
   {
    "symbol": "Chabad Shenzhen",
@@ -27419,7 +27408,12 @@
    "aliases": [
     "קהילה החרדית ברזיל",
     "Kehilla Charedit Brazil"
-   ]
+   ],
+   "sameSealAs": "BKA",
+   "sameSealProof": {
+    "reason": "The import list gives this body the phone and fax of Rabbi Iliovits.",
+    "url": "https://www.chamber.org.il/media/157504/list.pdf"
+   }
   },
   {
    "symbol": "Rabbi Avraham Kozma (Macedonia)",
