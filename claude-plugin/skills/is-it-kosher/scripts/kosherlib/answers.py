@@ -130,8 +130,10 @@ def package(cat, given):
         out = {"headline": head, "say": plain}
         if printed:
             out["on_the_label"] = " · ".join(printed)
-        if notes:
-            out["note"] = "; ".join(notes)
+        same = ["the same seal is also on record without a name: " + words_for(cat, k, cat.agencies[k]["status"], True)["head"]
+                for k in cat.agencies[key].get("same_seal", [])] if key else []
+        if notes or same:
+            out["note"] = "; ".join(notes + same)
         if source and head.startswith("❌"):          # a list the symbol is on is not why it is not recommended
             out["also_on"] = source.replace("Source: ", "", 1)
         elif source:

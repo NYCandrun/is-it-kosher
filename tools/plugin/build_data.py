@@ -13,12 +13,15 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "claude-plugin/skills/is-it-kosher/scripts")]
 import appdata
 from extra_pictures import shrink
+from kosherlib.catalog import PLAIN, norm
 
 HERE = Path(__file__).resolve().parent
 SKILL = appdata.ROOT / "claude-plugin/skills/is-it-kosher"
@@ -121,6 +124,35 @@ def the_lists(app, rows, again):
     return out
 
 
+def unidentified(rows, by_id):
+    """{id: [ids]} for each agency whose very same seal is also on record as a mark that nobody has identified."""
+    words = lambda s: set(norm("%s %s" % (s.get("printed", ""), s.get("hebrew", ""))).split()) - PLAIN
+    looks = {key: [s for s in row.get("printedSeals") or [] if len(s["letters"]) > 1] for _, key, row in rows}
+    out = {}
+
+    def alike(mark, key):
+        theirs = [s for s in looks[key] if s["letters"] == mark["letters"]]
+        if not words(mark):                     # letters alone: only where the agency's own seal has no words either
+            return any(s["shape"] == mark["shape"] for s in theirs) and not any(map(words, theirs))
+        return any(words(s) == words(mark) for s in theirs) or bool(theirs) and any(
+            len(n.split()) > 1 and set(norm(n).split()) <= words(mark) for n in names(by_id[key]))
+
+    for _, mark, row in rows:
+        if str(row.get("agency", "")).startswith("Agency identity not verified"):
+            for key in looks:
+                if key != mark and any(alike(s, key) for s in looks[mark]):
+                    out.setdefault(key, []).append(mark)
+    return out
+
+
+def check(ids, **files):
+    """The files from harvest.py must name agencies that exist, or the engine fails on them later."""
+    for name, used in files.items():
+        gone = sorted(set(used) - ids)
+        if gone:
+            raise SystemExit("%s names %s, which the data no longer has: run harvest.py first" % (name.replace("_", "-"), ", ".join(gone[:5])))
+
+
 def picture(job):
     code, src = job
     data = Path(src).read_bytes()
@@ -169,6 +201,11 @@ def main():
     agencies, jobs, used, no_ruling = [], [], set(), {}
     rows, again = appdata.rows(), appdata.repeats()
     by_id = {key: row for _, key, row in rows}
+    seals = json.loads((HERE / "real-seals.json").read_text("utf-8"))
+    parts = [p for table in lookalikes.values() for cell in table.values() for p in (cell, *cell.get("marks", {}).values())]
+    check(set(by_id) - set(again), lookalikes=[b for p in parts for b in p["bodies"]], real_seals=[s["id"] for s in seals],
+          loose_names=[k for key, found in loose.items() for k in (key, *(b for ids in found.values() for b in ids))])
+    nameless = {k: v for k, v in unidentified(rows, by_id).items() if again.get(k) not in v}
     for ref, key, row in rows:
         if key in again:                        # its names, seals and lists stand with the entry it repeats
             continue
@@ -178,8 +215,10 @@ def main():
             row = {k: v for k, v in row.items() if not k.startswith("kosharot")}
         if "community" in without and row.get("groupNote", "").startswith("Group"):
             row = dict(row, groupVerdict="unknown", goodLabel="")
-        codes, seen = [], set()
-        for code, src, _ in sorted((p for k in every for p in seal_pictures(k, by_id[k])), key=lambda p: p[2]):     # first the first of each
+        codes, seen, looks = [], set(), 0
+        # Held against a photo: its own first three, and the first of each other entry. The rest come after them.
+        pics = [(i >= (3 if k == key else 1), code, src) for k in every for code, src, i in seal_pictures(k, by_id[k])]
+        for later, code, src in sorted(pics, key=lambda p: p[0]):
             if (same := hashlib.sha1(Path(src).read_bytes()).digest()) in seen:
                 continue
             seen.add(same)
@@ -187,10 +226,15 @@ def main():
                 raise SystemExit("two pictures share the code " + code)
             used.add(code)
             codes.append(code)
+            looks += not later
             jobs.append((code, src))
         called = list(dict.fromkeys(n for r in (row, *(by_id[k] for k in every)) for n in names(r)))
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
              "basis": basis(ref, row), "names": [n for n in called if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
+        if looks > 3:
+            a["looks"] = looks
+        if key in nameless:
+            a["same_seal"] = nameless[key]
         if every[1:]:
             a["also"] = [by_id[k].get("name") or by_id[k]["symbol"] for k in every[1:]]
         if key in loose:                        # names the app itself does not take as certain
@@ -218,14 +262,14 @@ def main():
         if link:
             a["link"] = link
         agencies.append(a)
-    conflict, told = next((a["answer"]["picked"], a["name"]) for a in agencies if a["status"] == "conflicting")
+    conflict, told = next(((a["answer"]["picked"], a["name"]) for a in agencies if a["status"] == "conflicting"), ({}, ""))
     for a in agencies:
         if a["status"] == "conflicting":        # the app shows "Conflicting rulings" on its card but answers "Not recommended"
             a["answer"]["found"] = {k: t.replace(told, a["name"]).replace("You picked this symbol. ", "") for k, t in conflict.items()}
     data = {
         "agencies": {"crcChecked": meta["retrieved"], "crcUrl": meta["sourceUrl"], "agencies": agencies},
         "lookalikes": lookalikes,
-        "real-seals": json.loads((HERE / "real-seals.json").read_text("utf-8")),
+        "real-seals": seals,
         "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
                   "generic": app["generic"], "genericHebrew": app["genericHebrew"],
                   "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},

@@ -104,7 +104,7 @@ class Catalog:
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
-        self.phrases, self.words_of, self.common, self.codes, self.spelled = {}, {}, [], {}, []
+        self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
         for a in info["agencies"]:
             key = a["id"]
             mine = self.words_of.setdefault(key, set())
@@ -112,14 +112,14 @@ class Catalog:
             for name in a["names"] + list(loose):
                 n = norm(name)
                 telling = self.telling(n)
-                self.spelled.append((key, n.split()))
                 mine.update(telling)
                 if telling == [n] and 3 <= len(n) <= 5 and not HEBREW.search(n):
                     self.codes.setdefault(n, []).append(key)
-                short = norm(split_status(name)[0])     # a seal is read without its product wording
-                for n in dict.fromkeys([n, short] if self.telling(short) == telling else [n]):
-                    folded = " ".join(fold(t) for t in n.split())
-                    entry = (folded, key, frozenset(telling), tuple(loose[name]) if name in loose else None)
+                doubt = tuple(loose[name]) if name in loose else None
+                short = norm(split_status(name)[0])     # a seal is read without its product wording: a hint, no more
+                for n, doubt in [(n, doubt)] + [(short, doubt or ())] * (short != n and " " in short):
+                    telling = self.telling(n)
+                    entry = (" ".join(fold(t) for t in n.split()), key, frozenset(telling), doubt)
                     if telling and (" " in n or len(telling[0]) >= 6):
                         self.phrases.setdefault(telling[0], []).append(entry)
                     elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
@@ -130,6 +130,10 @@ class Catalog:
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
             self.lettering.setdefault(s["letters"], []).append(self.seals[-1])
+
+    def looks(self, key):
+        """The pictures to hold against a photo: the agency's first three, and one of each other entry it is listed under."""
+        return self.agencies[key]["pictures"][:self.agencies[key].get("looks", 3)]
 
     @staticmethod
     def wording(r):
@@ -267,9 +271,8 @@ class Catalog:
                 others += [k for w in more for k in self.codes.get(w, []) if k != key]
                 letters = [w.upper() for w in more if w not in self.words_of[key] and w.upper() in self.lookalikes]
                 others += [k for w in letters if key not in self.family(w) for k in self.family(w)]
-            if not telling or name in ("mk koser",):
-                others += self.longer(key, name, n)
-            found[key] = (list(dict.fromkeys(others)), confused is not None)
+            weak = not telling or all(len(w) <= 2 for w in name.split())    # "Kosher Supervision", "K-IT"
+            found[key] = (list(dict.fromkeys(others)), confused is not None or bool(more) and weak)
         # "The Chief Rabbinate of Israel" beside a named badatz is its approval line, not the certifier.
         if len(found) > 1:
             found.pop("chief-rabbinate-of-israel", None)

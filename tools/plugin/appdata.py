@@ -44,7 +44,7 @@ def agencies():
         pair = [row.get("name") or row["symbol"], row.get("sameSealAs")]
         if pair in unproven:
             unproven.remove(pair)
-            del row["sameSealAs"], row["sameSealProof"]
+            row.pop("sameSealAs"), row.pop("sameSealProof", None)
     if unproven:
         raise SystemExit("same-agency.json: the app does not join %s" % unproven)
     return app
@@ -76,7 +76,11 @@ def repeats():
     every, out = rows(), {}
     for _, key, row in every:
         if row.get("sameSealAs"):
-            out[key], = [k for _, k, r in every if not r.get("sameSealAs") and row["sameSealAs"] in (r.get("name") or r["symbol"], r.get("agency"))]
+            first = [k for _, k, r in every if not r.get("sameSealAs") and row["sameSealAs"] in (r.get("name") or r["symbol"], r.get("agency"))]
+            if len(first) != 1:
+                raise SystemExit("agencies.json: sameSealAs of %s must name one entry that is no repeat itself, and %r names %d"
+                                 % (key, row["sameSealAs"], len(first)))
+            out[key] = first[0]
     return out
 
 

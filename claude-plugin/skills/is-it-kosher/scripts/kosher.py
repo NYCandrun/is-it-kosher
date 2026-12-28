@@ -72,7 +72,7 @@ def asked(cat, words):
     def look(q):
         letters = q.replace(" ", "").upper()
         exact = [k for k, x in cat.agencies.items() if q and any(norm(n) == q for n in x["names"])]
-        part = [k for k, x in cat.agencies.items() if len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in x["names"])]
+        part = [k for k, x in cat.agencies.items() if len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in [*x["names"], *x.get("loose", {})])]
         named = cat.named(q)                        # its order changes from run to run, so take the catalog's
         return exact, [*exact, *(k for k in cat.agencies if k in named), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
 

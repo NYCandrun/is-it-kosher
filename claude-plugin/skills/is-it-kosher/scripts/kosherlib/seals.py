@@ -344,12 +344,12 @@ def options(cat, ids, same=()):
 
 def look_beside(cat, key, first, real=()):
     """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for (real ones first)."""
-    own = cat.agencies[key]["pictures"][:3]
+    own = cat.looks(key)
     near = [b for b in dict.fromkeys([*real, *(cat.family(first["letters"]) if first["letters"] else [])]) if b != key]
     if not near:
         near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
     twins = cat.twins(key)
-    others = [c for b in near if b not in twins for c in cat.agencies[b]["pictures"][:3 if b in real else 1]][:8]
+    others = [c for b in near if b not in twins for c in (cat.looks(b) if b in real else cat.agencies[b]["pictures"][:1])][:8]
     return own, others
 
 
@@ -362,7 +362,7 @@ def by_the_pictures(cat, found, same, different):
     if not found["fits"]:
         return None, []
     ids = [k for k in found["fits"] if k in found["ids"]] + [k for k in found["ids"] if k not in found["fits"]]
-    shown = [c for k in ids[:8] for c in cat.agencies[k]["pictures"][:3 if k in found["fits"] else 1]][:12]
+    shown = [c for k in ids[:8] for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])][:12]
     if not all(c in same + different for c in shown):
         return None, shown
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
@@ -403,13 +403,13 @@ def judge(cat, seal, photo, product_text):
                               and cat.agencies[b]["status"] == "recommended"]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
-        and agency["pictures"] and all(c in different for c in agency["pictures"][:3]) and not set(same) & set(different) else None
+        and agency["pictures"] and all(c in different for c in cat.looks(key)) and not set(same) & set(different) else None
     rivals = [cat.agencies[b]["pictures"][0] for b in rivals if cat.agencies[b]["pictures"]][:5]
     if status != "recommended" and rivals:
         # Real seals look like this one too: "not recommended" only after holding their pictures against it.
         shown = rivals
         if not all(c in same + different for c in shown):
-            return {"state": "look", "id": key, "pictures": agency["pictures"][:3] + shown}
+            return {"state": "look", "id": key, "pictures": cat.looks(key) + shown}
         if theirs:
             return is_it(theirs)
         if any(c not in different for c in shown):
