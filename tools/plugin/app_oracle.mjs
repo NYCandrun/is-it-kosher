@@ -10,7 +10,7 @@
    "labelText", "product" and "productType". An answer is
    {type: agency|not|picker|unknown, cands: [{ref: "a12"|"n345", green: bool}]},
    where ref is the row in site/data/agencies.json (a = agencies, n = notOnCrcList).
-   The app is served with list-additions.json applied and each agency once (appdata.py); site/ itself is never changed. */
+   The app is served with list-additions.json applied; site/ itself is never changed. */
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';
@@ -46,6 +46,8 @@ async function openApp(browser, port) {
     if (typeof ensureVerdictModules === 'function') await ensureVerdictModules();
     if (!AGENCIES.length || !NOT_ON_LIST.length) throw new Error('the app did not load its data');
     const V = await import('/netlify/functions/verdict.mjs');
+    const aRef = new Map(AGENCIES.map((a, i) => [a, 'a' + i]));
+    const nRef = new Map(NOT_ON_LIST.map((n, i) => [n, 'n' + i]));
     const greenEntry = n => !!(generallyRecommended(n) || kosharotApplies(n) || sourceApprovedGeneral(n));
     window.__ask = r => {
       const out = V.processScanOut({ symbols: [r], sealCount: 1, labelText: r.labelText || '' }, { mode: 'read' });
@@ -58,10 +60,10 @@ async function openApp(browser, port) {
       return { type: c.type, name: d.name, cands: (c.cands || []).map(x => {
         if (x.kind === 'agency') {
           const a = AGENCIES.find(y => y.name === x.name);
-          return { ref: (a || {}).ref, green: x.verdictOverride !== 'check' };
+          return { ref: aRef.get(a), green: x.verdictOverride !== 'check' };
         }
         const e = x.entry || NOT_ON_LIST.find(y => y.symbol === x.symbol);
-        return { ref: (e || {}).ref || 'x:' + x.symbol, green: x.verdictOverride !== 'check' && greenEntry(e) };
+        return { ref: nRef.get(e) || 'x:' + x.symbol, green: x.verdictOverride !== 'check' && greenEntry(e) };
       }) };
     };
     /* The app cleans the same few thousand strings again for every reading. These are pure
@@ -80,16 +82,16 @@ async function openApp(browser, port) {
       const parse = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
       const text = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
       const out = {};
-      AGENCIES.forEach(a => {
+      AGENCIES.forEach((a, i) => {
         const c = parse(agencyCardHtml(a, { ask: false }));
-        out[a.ref] = { notes: [...c.querySelectorAll('article > p')].map(text)
+        out['a' + i] = { notes: [...c.querySelectorAll('article > p')].map(text)
           .filter(t => t && !/product notes mention|notes could not be loaded|seal variants — any one/i.test(t)) };
       });
-      NOT_ON_LIST.forEach(n => {
+      NOT_ON_LIST.forEach((n, i) => {
         const c = parse(notOnCrcCard(n, { ask: false }));
         const badges = [...c.querySelectorAll('h3 .badge')].map(text);
         const after = l => { const p = [...c.querySelectorAll('p.meta')].find(x => text(x).startsWith(l)); return p ? text(p).slice(l.length).trim() : ''; };
-        out[n.ref] = { badge: badges[badges.length - 1] || '', alert: text(c.querySelector('p.caveat')),
+        out['n' + i] = { badge: badges[badges.length - 1] || '', alert: text(c.querySelector('p.caveat')),
           symbol: after('Symbol:'), agency: after('Agency behind it:'),
           note: text([...c.querySelectorAll('article > p')].find(p => !p.className)) };
       });
@@ -109,13 +111,13 @@ async function openApp(browser, port) {
     };
     const picked = (c, e) => { const o = pickerOutcome(c, e); return { head: o.head, plain: o.plain, why: o.why, source: o.stamp }; };
     const out = {};
-    AGENCIES.forEach(a => { const c = { kind: 'agency', name: a.name }; out[a.ref] = { found: say({ agencies: [c] }, ''), picked: picked(c, a) }; });
-    NOT_ON_LIST.forEach(n => { const c = { kind: 'not', symbol: n.symbol, agency: n.agency, entry: n };
-      out[n.ref] = { found: say({ nots: [c] }, ''), picked: picked(c, n) };
+    AGENCIES.forEach((a, i) => { const c = { kind: 'agency', name: a.name }; out['a' + i] = { found: say({ agencies: [c] }, ''), picked: picked(c, a) }; });
+    NOT_ON_LIST.forEach((n, i) => { const c = { kind: 'not', symbol: n.symbol, agency: n.agency, entry: n };
+      out['n' + i] = { found: say({ nots: [c] }, ''), picked: picked(c, n) };
       /* A Kosharot listing answers differently when the package is, or is not, within its scope. */
       if (kosharotTier(n) && !generallyRecommended(n) && !sourceApprovedGeneral(n)) {
-        out[n.ref].within = say({ nots: [c] }, 'mehadrin');
-        out[n.ref].beyond = say({ nots: [c] }, 'lettuce, date spread'); } });
+        out['n' + i].within = say({ nots: [c] }, 'mehadrin');
+        out['n' + i].beyond = say({ nots: [c] }, 'lettuce, date spread'); } });
     return out;
   };
   window.__sentences = () => Object.fromEntries([...plainVerdictText.toString().matchAll(/^\s*'([a-z-]+)':/gm)]
@@ -136,16 +138,16 @@ async function openApp(browser, port) {
         if (e.akoMember === true) lists.ako = '';
         if (green) lists.kosharot = kosharotScopeLabel(e);
         return lists; };
-      AGENCIES.forEach(a => { on[a.ref] = { crc: '', ...note(a, a.kosharotRecommended === true) }; });
-      NOT_ON_LIST.forEach(n => { on[n.ref] = { ...note(n, kosharotTier(n)), ...(generallyRecommended(n) ? { group: '' } : {}) }; });
+      AGENCIES.forEach((a, i) => { on['a' + i] = { crc: '', ...note(a, a.kosharotRecommended === true) }; });
+      NOT_ON_LIST.forEach((n, i) => { on['n' + i] = { ...note(n, kosharotTier(n)), ...(generallyRecommended(n) ? { group: '' } : {}) }; });
       return { words, on };
     };
     window.__statuses = () => {
       window._detectedSymbols = []; window._labelText = ''; window._productInfo = {};
       const out = {};
-      AGENCIES.forEach(a => { out[a.ref] = 'recommended'; });
-      NOT_ON_LIST.forEach(n => {
-        out[n.ref] = greenEntry(n) ? 'recommended'
+      AGENCIES.forEach((a, i) => { out['a' + i] = 'recommended'; });
+      NOT_ON_LIST.forEach((n, i) => {
+        out['n' + i] = greenEntry(n) ? 'recommended'
           : n.groupVerdict === 'recommended' ? 'one-product'
           : n.groupVerdict === 'unknown' && kosharotTier(n) ? 'limited'
           : n.groupVerdict;
@@ -175,7 +177,7 @@ async function main() {
       }, (process.env.ORACLE_WITHOUT || '').split(','));
       fs.writeFileSync(a, JSON.stringify(await page.evaluate(() => ({
         cards: window.__cards(), lists: window.__lists(), statuses: window.__statuses(), sentences: window.__sentences(), answers: window.__answers(),
-        drawings: Object.fromEntries(Object.entries(OWNER_MARKS).map(([k, p]) => [k, p.source])), generic: [...SEAL_GENERIC], genericHebrew: [...SEAL_GENERIC_HE] }))));
+        generic: [...SEAL_GENERIC], genericHebrew: [...SEAL_GENERIC_HE] }))));
     } else if (cmd === 'ask') {
       const readings = fs.readFileSync(a, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
       const answers = new Array(readings.length);

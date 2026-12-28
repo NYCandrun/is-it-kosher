@@ -1,4 +1,4 @@
-"""Every real seal through the whole seal engine.
+"""Every seal in tools/plugin/real-seals.txt through the whole seal engine.
 
     python3 tests/plugin/real_seals.py [--app] [-v]      --app also asks the web app about each one
 """
@@ -14,15 +14,21 @@ sys.path.insert(0, str(HERE))
 import compare_seals as C  # noqa: E402
 from kosherlib import seals  # noqa: E402
 
+SEALS = (HERE.parents[1] / "tools/plugin/real-seals.txt").read_text("utf-8")
 
 
 def parse():
-    for s in C.CAT.load("real-seals"):
-        yield s["id"], C.read(s["letters"], s["shape"], s["star_points"], s["marks"], s["name"], s["hebrew"])
+    for line in SEALS.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, letters, shape, name, hebrew, marks = ([p.strip() for p in line.split("|")] + [""] * 6)[:6]
+        star = int(shape[4:]) if shape.startswith("star") else 0
+        yield key, C.read(letters, "star" if star else shape, star, [marks] if marks else [], name, hebrew)
 
 
 def result(key, r):
     """How this real seal comes out when the two readings agree and the pictures are judged correctly."""
+    key = C.CAT.same_seal.get(key, key)
     ours = {key} | C.CAT.twins(key)             # two agencies can print the very same seal
     own = [c for k in ours for c in C.CAT.agencies[k]["pictures"]]
     seal = {"first": r, "second": dict(r)}

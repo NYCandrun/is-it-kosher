@@ -68,11 +68,12 @@ def agency(cat, a):
     ids = list(dict.fromkeys(x["id"] for x in exact + named + rest + part))
     if not ids:
         ids = cat.resembling(a.words)
+    ids = list(dict.fromkeys(e for k in ids for e in (cat.other_name(k)[0], cat.agencies[k].get("disputed")) if e))
     out = []
     for k in ids[:8]:
-        x = cat.agencies[k]
-        out.append({"headline": answers.words_for(cat, k, x["status"], True)["head"], **cat.lists_of(k),
-                    **({"also_listed_as": x["also"]} if "also" in x else {}), "card": x["card"],
+        x, also = cat.agencies[k], cat.other_name(k)[1]
+        out.append({"headline": answers.words_for(cat, k, cat.status(k), True)["head"], **cat.lists_of(k),
+                    **({"same_seal_as": also} if also else {}), "card": x["card"],
                     "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)}})
     res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
     if len(ids) > 1:
@@ -97,19 +98,20 @@ def lists(cat, a):
 
     def line(key):
         b = cat.agencies[key]
-        scope = x["who"].get(key)
+        scope = x["who"].get(key, x["who"].get(b.get("disputed")))
         on = "; ".join(n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"]))
         if scope is None:
             return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.")
-        return b["name"] + (" (%s)" % scope if scope else "") + (". Also listed as: " + ", ".join(b["also"]) if "also" in b else "") + (
-            ". Also on: " + on if on else "")
+        also = cat.other_name(key)[1]
+        return b["name"] + (" (%s)" % scope if scope else "") + (". The same seal is also listed as %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
 
     by_name = lambda keys: sorted(keys, key=lambda k: cat.agencies[k]["name"].lower())
     found, others = by_name(x["who"]), []
     if a.find:
         wanted = [k for k, b in cat.agencies.items() if k in cat.named(a.find) or k in cat.carriers(norm(a.find).replace(" ", "").upper())
                   or any((" " + norm(a.find)) in (" " + norm(n)) for n in [b["name"], *b["names"]])]
-        here = [k for k in wanted if k in x["who"]]
+        wanted = list(dict.fromkeys(cat.other_name(k)[0] for k in wanted))
+        here = [k for k in wanted if k in x["who"] or cat.agencies[k].get("disputed") in x["who"]]
         found, others = by_name(here), by_name(k for k in wanted if k not in here)
     out = dict(about_it(x), **({"find": a.find} if a.find else {}))
     if len(found) > 250:

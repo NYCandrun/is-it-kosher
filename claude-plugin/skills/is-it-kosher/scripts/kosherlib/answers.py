@@ -8,7 +8,6 @@ ALSO = {"recommended": "also recommended", "not-recommended": "not recommended",
         "limited": "no ruling on record — check needed", "no-ruling": "no ruling on record — check needed"}
 UNKNOWN_SEAL = "another symbol that could not be identified from this photo"
 WHICH = "Which symbol matches yours?"
-ONE_OF = "It’s probably one of these. Here is the information for %s. Compare the pictures with your symbol."
 IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
 _SEAL_WORDING = re.compile(
@@ -25,6 +24,8 @@ def words_for(cat, key, status, picked=False):
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
+    if status == "conflicting" and "disputed" in texts:
+        return texts["disputed"]
     if picked:
         if status == "limited" and agency["status"] == "recommended":       # outside what the listing covers
             return dict(texts["beyond"], plain=cat.sentences["picker-selected-check"])
@@ -52,8 +53,8 @@ def package(cat, given):
     found = given.get("seals")
     found = [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
-    passover, about_it = bool(given.get("passover")), " ".join((product, kind, label))
-    first = [seals.clean(s.get("first"), cat) for s in found]
+    passover, about = bool(given.get("passover")), " ".join((product, kind, label))
+    first = [seals.clean(s.get("first")) for s in found]
     say = cat.sentences
 
     results = []
@@ -61,14 +62,14 @@ def package(cat, given):
         if s.get("picked"):
             key = cat.by_picture.get(str(s["picked"]))
             if key:
-                status = cat.agencies[key]["status"]
-                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about_it, ""):
+                status = cat.status(key)
+                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
                     status = "limited"
                 results.append({"state": "picked", "id": key, "status": status})
             else:
                 results.append({"state": "unknown", "read": ""})
         else:
-            results.append(seals.judge(cat, s, photo, about_it))
+            results.append(seals.judge(cat, s, photo, about))
     again = [i + 1 for i, r in enumerate(results) if r["state"] == "read-again"]
     if again:
         return {"next": "read-again", "seals": again,
@@ -120,17 +121,9 @@ def package(cat, given):
         result = {"next": "answer", "answer": out}
         if key:
             a = cat.agencies[key]
-            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link", "also") if a.get(k)}, **cat.lists_of(key))
+            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
+                                  **({"same_seal_as": cat.other_name(key)[1]} if cat.other_name(key)[1] else {}))
         return result
-
-    def about(key):
-        """One of the agencies a seal probably belongs to."""
-        a, status = cat.agencies[key], cat.agencies[key]["status"]
-        if status in ("recommended", "limited"):
-            status = "recommended" if seals.covers(a, about_it, "") else "limited"
-        w = words_for(cat, key, status, True)
-        return dict({"headline": w["head"], "if_it_matches_exactly": w["why"]}, **({"source": w["source"]} if w.get("source") else {}),
-                    **a["card"], pictures=a["pictures"][:3], **{k: a[k] for k in ("place", "link", "also") if a.get(k)}, **cat.lists_of(key))
 
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
     if green or maybe:
@@ -175,7 +168,7 @@ def package(cat, given):
     no_symbol = (need == "not-food" and not choose) or (
         need == "usually-not" and not choose and not passover and not clash
         and (drink or not _RISKY.search(plain_text))
-        and not re.search(r"\b(product of|made in|produced in) israel\b|ישראל", about_it, re.I)
+        and not re.search(r"\b(product of|made in|produced in) israel\b|ישראל", about, re.I)
         and (named or not _SEAL_WORDING.search(re.sub(r"\bkosher\s+(salt|style|dill)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I)))
         and not seals.product_note(cat.load("product-answers"), product, label))
     if no_symbol:
@@ -187,19 +180,13 @@ def package(cat, given):
         return answer(head, lead + text + also(None, " The guidance above is about the type of product, not that symbol."))
     asks = []
     for i in choose:
-        few = results[i].get("probably") or []
-        codes = seals.options(cat, few or results[i]["ids"], results[i]["same"])
-        if few:                                 # it names them and tells about each
-            few.sort(key=lambda k: next((n for n, c in enumerate(codes) if cat.by_picture[c] == k), len(codes)))
-            asks.append({"seal": i + 1, "pictures": codes, "say": ONE_OF % ["both", "all three", "all four"][len(few) - 2],
-                         "one_of": [about(k) for k in few], "ask": WHICH})
-        elif codes:
+        codes = seals.options(cat, results[i]["ids"], results[i]["same"])
+        if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH})
     if asks:
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST,
-                "do": "Show the person the sheet (or the pictures, numbered) and ask. For a seal with \"one_of\", first give its \"say\" and what "
-                      "is said about each agency there. For any other seal, give no agency names. Put the code they choose in \"picked\" for that "
-                      "seal (\"none\" if none matches exactly) and run this again."}
+                "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
+                      "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
     for state in ("one-product", "bad", "limited", "no-ruling"):
         for r in named:
             bad = r["status"] in ("not-recommended", "conflicting")

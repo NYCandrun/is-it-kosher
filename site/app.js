@@ -7627,7 +7627,6 @@ function joinDoubles(d) {
     if (!first) continue;
     gone.add(x);
     first.aliases = [...new Set([...(first.aliases || []), ...names(x)])].filter(n => n !== (first.name || first.symbol));
-    first.alsoEntered = [...(first.alsoEntered || []), x.name || x.symbol];
     if ((x.sealKeys || []).length) first.sealKeys = [...new Set([...(first.sealKeys || []), ...x.sealKeys])];
     if ((x.printedSeals || []).length) first.printedSeals = [...(first.printedSeals || []), ...x.printedSeals];
     /* One entry approved and the other not recommended: the rulings disagree, and the seal says so. */

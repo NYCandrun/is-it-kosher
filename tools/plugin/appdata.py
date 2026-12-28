@@ -2,10 +2,8 @@
 
     python3 appdata.py     prints agencies.json with list-additions.json applied (the app runner serves this)
 """
-import functools
 import json
 import re
-import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -23,9 +21,8 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].strip("-")
 
 
-@functools.lru_cache(None)
 def agencies():
-    """agencies.json, plus what list-additions.json adds, each agency once. "ref" is a row's place in the file: a = on the cRc list, n = not."""
+    """agencies.json, plus what list-additions.json adds."""
     app = load("agencies.json")
     more = json.loads((Path(__file__).resolve().parent / "list-additions.json").read_text("utf-8"))
     table = {"a": app["agencies"], "n": app["notOnCrcList"]}
@@ -42,22 +39,19 @@ def agencies():
             if approval:
                 row["sourceApprovals"] = (row.get("sourceApprovals") or []) + [approval]
     app["notOnCrcList"] += more["new"]
-    for kind, those in table.items():
-        for i, row in enumerate(those):
-            row["ref"] = "%s%d" % (kind, i)
-    return json.loads(subprocess.run(["node", str(Path(__file__).with_name("joined.mjs"))], input=json.dumps(app), capture_output=True,
-                                     text=True, check=True).stdout)
+    return app
 
 
 def rows():
-    """[(ref, id, row)] for every agency."""
+    """[(ref, id, row)] for every agency: a = on the cRc list, n = not on it."""
     app = agencies()
     out, used = [], set()
-    listed = [(r["ref"], r.get("name") or r["symbol"], r) for r in app["agencies"] + app["notOnCrcList"]]
+    listed = [("a%d" % i, r["name"], r) for i, r in enumerate(app["agencies"])]
+    other = [("n%d" % i, r["symbol"], r) for i, r in enumerate(app["notOnCrcList"])]
     counts = {}
-    for _, name, _ in listed:
+    for _, name, _ in listed + other:
         counts[slug(name)] = counts.get(slug(name), 0) + 1
-    for ref, name, row in listed:
+    for ref, name, row in listed + other:
         base = slug(name) or "seal"
         if counts.get(base, 0) > 1:
             base = slug(name + " " + " ".join(re.findall(r"[A-Za-z]+", row.get("agency", ""))[:4])) or base
