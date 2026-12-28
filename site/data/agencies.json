@@ -1780,14 +1780,6 @@
      "marks": [
       "star"
      ]
-    },
-    {
-     "letters": "D",
-     "shape": "other",
-     "printed": "DAIRY",
-     "marks": [
-      "star"
-     ]
     }
    ]
   },
@@ -2035,8 +2027,7 @@
     },
     {
      "letters": "KVH",
-     "shape": "box",
-     "printed": "PAREVE"
+     "shape": "box"
     }
    ]
   },
@@ -6772,16 +6763,6 @@
      ],
      "printed": "RAV M. ROTTENBERG C.I.O.P. PARIS",
      "hebrew": "הרה״ג מ ראטטענבערג כשר"
-    },
-    {
-     "letters": "CIOP",
-     "shape": "circle-double-wall",
-     "printed": "RAV M. ROTTENBERG PARIS",
-     "hebrew": "הרה״ג מ ראטטענבערג כשר ק״ח",
-     "marks": [
-      "scroll",
-      "torah"
-     ]
     }
    ]
   },
@@ -7840,18 +7821,6 @@
      "letters": "UK",
      "shape": "circle-single-ring",
      "printed": "KOSHER UKRAINE"
-    },
-    {
-     "letters": "UK",
-     "shape": "circle-single-ring",
-     "printed": "KOSHER UKRAINE a Cyrillic",
-     "hebrew": "בהשגחת הרב פנחס וישצקי אוקראינה"
-    },
-    {
-     "letters": "UK",
-     "shape": "circle-double-wall",
-     "printed": "UKRAINIAN KOSHER UKRAINIAN KASHRUTH COMMITTEE",
-     "hebrew": "ועד הכשרות אוקראינה"
     }
    ]
   },
@@ -10591,10 +10560,13 @@
     {
      "letters": "K",
      "shape": "map-outline",
-     "printed": "©",
      "marks": [
       "ohio"
      ]
+    },
+    {
+     "letters": "K",
+     "shape": "map-outline"
     }
    ]
   },
@@ -10631,10 +10603,13 @@
     {
      "letters": "K",
      "shape": "map-outline",
-     "printed": "PAREVE",
      "marks": [
       "michigan"
      ]
+    },
+    {
+     "letters": "K",
+     "shape": "map-outline"
     }
    ]
   },
@@ -10713,7 +10688,6 @@
     {
      "letters": "MSP",
      "shape": "other",
-     "printed": "PAREVE",
      "marks": [
       "kaf",
       "pe"
@@ -13987,7 +13961,12 @@
    "sourceUrl": "https://kosherlytrvl.com/destinations/buenos-aires-ar",
    "aliases": [
     "Vaad Hakashrut Iahadut HaTora"
-   ]
+   ],
+   "sameSealAs": "Yeshiva and Kolel Jafetz Jaim",
+   "sameSealProof": {
+    "reason": "The seal itself names Iahadut HaTora and Yeshivat Jafetz Jaim; same rabbi.",
+    "url": "https://www.periodismokosher.com.ar/2025/03/se-autorizo-el-consumo-de-la-cerveza-st.html"
+   }
   },
   {
    "symbol": "Yesod Hadat",
@@ -16360,6 +16339,11 @@
     "Kashruth Council of Ukraine",
     "UK Ukraine"
    ],
+   "sameSealAs": "Vaad Hakashrus of Ukraine - UK",
+   "sameSealProof": {
+    "reason": "Same Rabbi Pinchas Vishedski and same Hebrew name; Donetsk was the earlier address.",
+    "url": "https://kosher.org.ua/"
+   },
    "printedSeals": [
     {
      "letters": "UK",
@@ -21743,7 +21727,12 @@
    "sourceUrl": "https://www.chabad.org/news/article_cdo/aid/5960943/jewish/Dairy-Products-Arrive-in-Ukraine-Cities-Just-in-Time-for-Shavuot.htm",
    "aliases": [
     "Kosher Committee in Ukraine, headed by Rabbi Pinchas Vishetski"
-   ]
+   ],
+   "sameSealAs": "Vaad Hakashrus of Ukraine - UK",
+   "sameSealProof": {
+    "reason": "The same committee, headed by Rabbi Pinchas Vishedski.",
+    "url": "https://kosher.org.ua/"
+   }
   },
   {
    "symbol": "Moscow Beth Din",
@@ -21756,7 +21745,12 @@
     "בית דין מוסקבה",
     "Beth Din of Moscow"
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "sameSealAs": "Rabbinical Court of Moscow",
+   "sameSealProof": {
+    "reason": "The same court, by its Hebrew name.",
+    "url": "https://www.kashrut.com/agencies/"
+   }
   },
   {
    "symbol": "Serbia Rabbinate",
@@ -24226,7 +24220,12 @@
    "sourceUrl": "https://delta-eco.ru/ekotehnologii/znaki-pererabotki-i-utilizatsii.html",
    "aliases": [
     "ANO Kosher-R sign"
-   ]
+   ],
+   "sameSealAs": "Chief Rabbinate of Russia",
+   "sameSealProof": {
+    "reason": "The sign is issued by the kashrut department of the Chief Rabbinate of Russia.",
+    "url": "https://www.kosher.ru/about"
+   }
   },
   {
    "symbol": "KC (Kurson)",
@@ -26781,8 +26780,7 @@
    "printedSeals": [
     {
      "letters": "KM",
-     "shape": "other",
-     "printed": "pareve"
+     "shape": "other"
     }
    ]
   },
@@ -27119,7 +27117,12 @@
    "sourceUrl": "https://kacher.alliancefr.com/ActuK2014.htm",
    "aliases": [
     "Rav Y. Teboul"
-   ]
+   ],
+   "sameSealAs": "Beth Din de Lyon",
+   "sameSealProof": {
+    "reason": "Rabbi Yahyia Teboul heads the Beth Din of Lyon and his name stands on its seal.",
+    "url": "https://www.bethdin-lyon.fr/lequipe/"
+   }
   },
   {
    "symbol": "Rav Yehouda Berdugo",

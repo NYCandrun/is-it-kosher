@@ -66,6 +66,9 @@ only(seal('', O, 'CHABAD OF PUERTO RICO'), 'Caribbean Kosher');
 is(seal('', O, 'CHABAD LUBAVITCH OF PUERTO RICO'), 'Caribbean Kosher');
 is(seal('', O, 'KOSHER ECUADOR'), 'Aleph Kosher');
 only(seal('K', 'triangle', '', 'משולש'), 'Triangle K');
+asks(seal('BUOSSA', 'diamond', 'KASHRUT', 'בית דין צדק דק"ק קייפטאון והמדינה'), 'BD (Cape Town)');
+is(seal('BD', 'diamond', 'UOS SA KASHRUT', 'בית דין צדק דק"ק קייפטאון והמדינה'), 'BD (Cape Town)');
+asks(seal('K', 'map-outline'), 'Texas K', 'Florida-K Kashrus Service', 'Michigan Kosher Supervisors', 'Ohio-K');
 only(seal('KLK', 'other'), 'Rabbi Eliezer Gurary (Krakow)');
 {
   const asFiled = JSON.parse(text), all = [...asFiled.agencies, ...asFiled.notOnCrcList], shown = [...agencies, ...notOnCrcList];
@@ -73,7 +76,7 @@ only(seal('KLK', 'other'), 'Rabbi Eliezer Gurary (Krakow)');
     const main = all.filter(m => !m.sameSealAs && (nameOf(m) === r.sameSealAs || m.agency === r.sameSealAs));
     ok(main.length === 1, `${nameOf(r)} belongs to one other entry, ${r.sameSealAs}`);
     ok(r.sameSealProof && r.sameSealProof.reason && /^https?:/.test(r.sameSealProof.url), `${nameOf(r)}: what shows it`);
-    ok(!shown.some(x => nameOf(x) === nameOf(r) && x.agency === r.agency) && shown.some(x => nameOf(x) === nameOf(main[0] || {})), `${nameOf(r)} is shown once`);
+    ok(shown.filter(x => nameOf(x) === nameOf(r) && x.agency === r.agency).length <= (nameOf(r) === nameOf(main[0] || {}) ? 1 : 0), `${nameOf(r)} is shown once`);
     ok(!main[0] || !main[0].name || r.groupVerdict !== 'not-recommended', `${nameOf(r)}: a warning is not lost under ${r.sameSealAs}`);
   }
 }

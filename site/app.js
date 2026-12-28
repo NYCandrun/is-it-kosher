@@ -908,7 +908,7 @@ function validateSavedResult(raw) {
   const age = Date.now() - Number(raw.savedAt);
   if (!isFinite(age) || age < -5 * 60 * 1000 || age > SAVED_RESULT_TTL_MS) return null;
   if (typeof raw.html !== 'string' || !raw.html || raw.html.length > 2000000) return null;
-  const picker = (Array.isArray(raw.picker) ? raw.picker : []).slice(0, 8)
+  const picker = (Array.isArray(raw.picker) ? raw.picker : []).slice(0, 12)
     .filter(c => c && typeof c === 'object' && !Array.isArray(c)
       && ['agency', 'not', 'generic'].includes(c.kind))
     .map(c => ({ kind: c.kind, id: savedStr(c.id, 300), name: savedStr(c.name, 200),
@@ -980,7 +980,7 @@ function buildSavedResultState(kind) {
   if (!html || !html.includes('scan-response')) return null;
   const state = {
     v: 1, appVersion: APP_VERSION, kind, savedAt: Date.now(), html, thumb,
-    picker: (window._picker || []).slice(0, 8).map(c => ({
+    picker: (window._picker || []).slice(0, 12).map(c => ({
       kind: c.kind, id: c.id || '', name: c.name || '', symbol: c.symbol || '',
       wording: c.wording || '', img: resultUrlAllowed(c.img, true),
       glyph: c.glyph || '', glyphSide: c.glyphSide || '',
@@ -5131,7 +5131,7 @@ function garbleTilesForDet183(det, existingCands, maxAdd) {
 }
 function withGarbleTiles183(cands, det) {
   const base = dedupeCands(cands || []);
-  if (base.length >= 8) return base.slice(0, 8);
+  if (base.length >= 8) return base.slice(0, 12);
   const extra = garbleTilesForDet183(det, base);
   return extra.length ? dedupeCands([...base, ...extra]).slice(0, 8) : base;
 }
@@ -12103,12 +12103,13 @@ function sealOwners() {
 function settleSealOwner(d, r) {
   if (d._screenshotDocument || (Array.isArray(d._disagreement) && d._disagreement.length)) return r;
   const owners = sealOwners(), marksText = [d.marks, d.extraMarks].filter(Boolean).join(' ').toLowerCase();
-  const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
+  /* More than six letters are a word (LAKEWOOD), and so is KOSHER: wording, not a monogram. */
+  let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const word = letters.length > 6 || /^K[AO]SHER$/.test(letters) ? String(d.letters) : ''; if (word) letters = '';
+  const read = ownerWords([word, d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
   /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
-  let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
-  if (letters.length > 6 || /^K[AO]SHER$/.test(letters)) letters = '';                             /* a word, not a monogram */
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
   const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
@@ -12119,7 +12120,7 @@ function settleSealOwner(d, r) {
   const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])));
   const tile = o => o.x.name ? candAgency(o.x) : candNot(o.x);
   const bears = o => o.codes.has(letters) || o.looks.some(s => s.letters === letters);
-  const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 8), basis: 'seal-owner' });
+  const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 12), basis: 'seal-owner' });
 
   /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
   let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.said.includes(n))
@@ -12151,7 +12152,7 @@ function settleSealOwner(d, r) {
       /* A single letter with no outline and nothing around it is just that letter. */
       if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
       /* No letters, only the word kosher or a drawing, in an outline few seals have (כשר in a triangle, a crown). */
-      if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size : same && marks.size)) bare.add(o);
+      if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size || [...marks].some(m => s.marks.has(m)) : same && marks.size)) bare.add(o);
       continue;
     }
     if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
@@ -12160,7 +12161,7 @@ function settleSealOwner(d, r) {
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
     /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
     if (letters.length > 1 && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
-    if (other) { if (!strange.length && [...s.tells].filter(w => [...read.tells].some(t => ownerNear(w, t))).length >= Math.max(2, .75 * s.tells.size)) worded.add(o); continue; }
+    if (other) { if (!strange.length && [true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); return own.length > 1 && most(own); })) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
@@ -12179,6 +12180,7 @@ function settleSealOwner(d, r) {
   const grounds = o => {
     const mine = o ? [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))) : [], foreign = read.tells.size - mine.length;
     /* Nobody has shown whose these letters are (EKB, seen once beside this agency's seal). */
+    if (o && word && !read.all.size && !bare.has(o) && !drawings.has(o)) return 'no';      /* only the word KOSHER and a drawing nobody is known by */
     if (o && letters && !worded.has(o) && bears(o) && o.looks.some(s => s.letters === letters) && o.looks.every(s => s.letters !== letters || s.unproven)) return 'ask';
     if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
@@ -12189,7 +12191,7 @@ function settleSealOwner(d, r) {
     if (hit) return (foreign && foreign >= hit.tells.size) || (body && hit.tells.size < 2 && !code) ? 'ask' : 'yes';
     /* The same words in another order (KOSHER DALLAS). */
     if (!foreign && !body && [...o.names.values()].some(n => n.own && [...n.all].every(w => [...read.all].some(t => ownerNear(w, t))))) return 'yes';
-    if (code) return !foreign || mine.length || !bears(o) ? 'yes' : 'ask';
+    if (code) return !foreign || mine.length ? 'yes' : 'ask';
     return mine.length || !read.tells.size ? 'ask' : 'no';
   };
   const ground = sure ? grounds(said[0]) : 'yes';
@@ -12236,6 +12238,7 @@ function settleSealOwner(d, r) {
     return { ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] };
   }
   const it = named.length === 1 ? named[0] : null;
+  if (it && !cands.length && it === exactly[0] && exactly.length === 1) return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
   if (!it || !cands.length) return sure && named.includes(said[0]) ? pick(cands, named.map(tile)) : pick(named.map(tile), cands);
 
   const fits = !letters || /^K[PDM]?$/.test(letters) || bears(it);
@@ -15255,7 +15258,7 @@ function scanDecision(matches, symbolHits) {
          tile never asserts or greens anything by itself. */
       const tplTiles = templateTilesForDet179(pickers[0].det, 5);
       if (tplTiles.length)
-        cands = dedupeCands([...cands, ...tplTiles]).slice(0, 8);
+        cands = dedupeCands([...cands, ...tplTiles]).slice(0, 12);
       cands = withGarbleTiles183(cands, pickers[0].det);
       if (cands.every(c => c.kind === 'agency')) {
         const plain = notBySymbol('Plain K')[0];
@@ -15314,7 +15317,7 @@ function scanDecision(matches, symbolHits) {
         }
         if (cands.length > 1)
           return { unsure: true, classified, agencies, nots, pickers,
-                   unknowns, cands: cands.slice(0, 8),
+                   unknowns, cands: cands.slice(0, 12),
                    badSymbolNote: false, garbleRescue: true };
       }
     }
