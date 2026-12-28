@@ -4727,7 +4727,10 @@
    "phone": "216-407-7398",
    "symbolImage": "https://askcrc.org/Item_Images/0089~Ches%20Kosher.jpg",
    "aliases": [
-    "Ches Kosher"
+    "Ches Kosher",
+    "Ches-K",
+    "Ches K",
+    "חי'ת - קיי"
    ],
    "keywords": [
     "ches kosher"
@@ -14076,11 +14079,6 @@
    "symbolImage": "symbols/seal-hunt-ska-sephardi-kashrut-authority-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 213): Official S&P Sephardi-hosted SKA Certified Product List PDF header seal (Update #1, 6 May 2020); ska.org.uk confirms SKA certifies under Sephardi Beth Din. Source: https://www.ska.org.uk/about-us",
    "symbolImageNote": "Visually read: oval seal sKA with Hebrew ועדת הכשרות של הספרדים, beside SEPHARDI KASHRUT AUTHORITY / THE SEPHARDI BETH DIN. Actual agency seal from official product-list document. Status unchanged unknown; no approval inferred.",
-   "sameSealAs": "SKA",
-   "sameSealProof": {
-    "reason": "The Sephardi Kashrut Authority writes that McCain products with its SKA logo are its own; this is that logo.",
-    "url": "https://www.kashrut.com/Alerts/SephardiMcCain.pdf"
-   },
    "printedSeals": [
     {
      "letters": "SKA",
@@ -14812,11 +14810,6 @@
    "symbolImage": "symbols/seal-hunt-kj-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 134): Official Kosher Japan site certification-mark ribbon SVG, rendered to PNG and visually read; oval mark cropped tight. Official brand SVG corroborates the same oval. Source: https://www.kosherjapan.co.jp/en/",
    "symbolImageNote": "Ribbon headed 'Kosher Japan Certification Mark' states products passing Kosher Japan's screening may display this mark on labels/packaging. Oval reads 'RABBI BINYOMIN Y. EDERY' above large 'KJ', 'KOSHER JAPAN · כשר' below, over a Japan map. Brand lockup adds コーシャジャパン and 'RABBI BINYOMIN YEHEZKEL EDERY'. Official package certification mark. Lookalikes rejected: Japan Kosher Service (JKS), Japan Kosher Association (JKA). Status/verdict unchanged.",
-   "sameSealAs": "Agency identity not verified; seen on sake and pomegranate juice concentrate",
-   "sameSealProof": {
-    "reason": "The same oval with the same rabbi's name, Binyomin Y. Edery.",
-    "url": "https://www.kosherjapan.co.jp/en/"
-   },
    "printedSeals": [
     {
      "letters": "KJ",
@@ -15632,11 +15625,6 @@
    ],
    "torahIndexId": "5231",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5231: Rabbinat Hamburg / רבנות המבורג; head: Rabbi Dov-Levy Barsilay; Hamburg Germany. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "sameSealAs": "SHK",
-   "sameSealProof": {
-    "reason": "Same Rabbi Dov Levy Barsilay and same phone; HK for Hamburg is his older seal.",
-    "url": "https://www.vaad.org/germany/rabbinat-hamburg/"
-   },
    "printedSeals": [
     {
      "letters": "HK",
@@ -17210,12 +17198,7 @@
    "aliases": [
     "Badatz RCE-EK",
     "Badatz Rabbinical Centre of Europe"
-   ],
-   "sameSealAs": "European Kashruth (EK), formerly 1K Kosher, Brussels/Etterbeek, Belgium — Rabbinical Centre of Europe; Rabbi Yosef Minsky and Rabbi Menachem Hadad",
-   "sameSealProof": {
-    "reason": "Founded by the Rabbinical Centre of Europe; same address.",
-    "url": "https://www.ekosher.eu/about-us/"
-   }
+   ]
   },
   {
    "symbol": "Magen Tzedek",
@@ -17935,12 +17918,7 @@
    "agency": "Chabad Thessaloniki, Thessaloniki, Greece — local supervision listed by Kosher Compass",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher-compass.com/en/agencies/",
-   "sameSealAs": "BK Kosher (Balkan Kosher)",
-   "sameSealProof": {
-    "reason": "Same house, same phone and same rabbi, Yoel Kaplan.",
-    "url": "https://www.kosherdelight.com/Greece_Chabad.shtml"
-   }
+   "sourceUrl": "https://kosher-compass.com/en/agencies/"
   },
   {
    "symbol": "Communauté Israélite de Marrakech",
@@ -18237,11 +18215,6 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-hoeir-of-columbus.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "sameSealAs": "Buckeye Kosher",
-   "sameSealProof": {
-    "reason": "The Columbus Vaad Ho-ir renamed its supervision Buckeye Kosher in July 2013.",
-    "url": "https://buckeyekosher.org/buckeye-kosher-news/"
-   },
    "printedSeals": [
     {
      "letters": "VH",
@@ -18443,12 +18416,7 @@
    "sourceUrl": "https://israel613.org/KosherSymbols.pdf",
    "aliases": [
     "Rabbi Avraham Binyamin"
-   ],
-   "sameSealAs": "Kosher Inspection Service",
-   "sameSealProof": {
-    "reason": "Rabbi Avraham Binyamin, at the same address, founded Kosher Inspection Service India.",
-    "url": "https://kosherepicurean.blogspot.com/2005/08/kosher-inspection-service-india.html"
-   }
+   ]
   },
   {
    "symbol": "Rabbanut Bnei Brak",
@@ -22296,12 +22264,7 @@
      "symbolDescription": "Logo/seal shown in KosherQuest kosher-symbol gallery under this name; exact graphic not text-described in source",
      "sourceUrl": "https://kosherquest.org/kosher-symbols/"
     }
-   ],
-   "sameSealAs": "Rabbi Mendy Attal (Chabad Marbella)",
-   "sameSealProof": {
-    "reason": "Chabad Marbella, the same Kosher Grill.",
-    "url": "https://kosherwherever.com/hechsherim/"
-   }
+   ]
   },
   {
    "symbol": "Chabad Madrid",
@@ -23603,12 +23566,7 @@
    "sourceUrl": "https://kosher.org.au/pages/201601052313-The-Rav-Hamachshir",
    "aliases": [
     "Sydney Beth Din"
-   ],
-   "sameSealAs": "Kosher Authority of Australia and NZ",
-   "sameSealProof": {
-    "reason": "The Kashrut Authority began as the kosher department of the Sydney Beth Din, by its own history.",
-    "url": "https://www.ka.org.au/index.php/kosher-certification/history-ka"
-   }
+   ]
   },
   {
    "symbol": "Melbourne Kashrut",
@@ -24478,12 +24436,7 @@
    "sourceUrl": "https://www.childabuseroyalcommission.gov.au/sites/default/files/STAT.0458.001.0001.pdf",
    "aliases": [
     "Yeshiva Kashrut"
-   ],
-   "sameSealAs": "Kosher Authority of Australia and NZ",
-   "sameSealProof": {
-    "reason": "The Kashrut Authority was formed in 1990 by the merger of the Sydney Beth Din and the Yeshiva Rabbinate, by its own account.",
-    "url": "https://www.jwire.com.au/ka-myths-and-facts/"
-   }
+   ]
   },
   {
    "symbol": "NSW Kashruth Administration Committee",
@@ -24499,12 +24452,7 @@
    "agency": "HISTORICAL/MERGED: Mizrachi Kashrut, Melbourne, Australia — founded 1968 under Rabbi Baruch Abaranok of Mizrachi; amalgamated with Rabbi Mordechai Gutnick's kashrut activities in 1994 as Melbourne Kashrut, later Kosher Australia (2004)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher.org.au/pages/201601052313-Our-History",
-   "sameSealAs": "Kosher Australia Pty Inc - Melbourne Kosher",
-   "sameSealProof": {
-    "reason": "Mizrachi Kashrut became Melbourne Kashrut and then Kosher Australia, by its own history.",
-    "url": "https://kosher.org.au/pages/201601052313-Our-History"
-   }
+   "sourceUrl": "https://kosher.org.au/pages/201601052313-Our-History"
   },
   {
    "symbol": "Kashruth Committee / Vaad Hakashruth of the Canadian Jewish Congress",
@@ -24660,12 +24608,7 @@
    "sourceUrl": "https://docslib.org/download/3220857/kosher-symbols-when-these-are-on-the-outside-you-can-trust-whats-inside",
    "aliases": [
     "Congregation Kesser Israel"
-   ],
-   "sameSealAs": "Oregon Kosher",
-   "sameSealProof": {
-    "reason": "The earlier listing of the same kosher supervision: same rabbi and same address.",
-    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5030"
-   }
+   ]
   },
   {
    "symbol": "Rabbi Judah Dardik",
@@ -24831,11 +24774,6 @@
    "symbolImage": "symbols/seal-hunt-kr-kosher.jpg",
    "symbolImageSource": "https://www.krkosher.com/about",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 422: Official KR Kosher about page logo (Rabbi Yisroel Newman, Rabbinic Administrator). White KR inside a circle on black; note queue symbol 'kR' vs logo 'KR'. Status/verdict unchanged (unknown); finding an image does not imply approval.",
-   "sameSealAs": "KR",
-   "sameSealProof": {
-    "reason": "The same logo: a circle, a K with a curved arm, an R.",
-    "url": "https://www.krkosher.com/"
-   },
    "printedSeals": [
     {
      "letters": "KR",
@@ -24984,12 +24922,7 @@
    "sourceUrl": "http://www.chabad.odessa.ua/media/pdf/944/poKd9449113.pdf",
    "aliases": [
     "Odessa Kashrut Department"
-   ],
-   "sameSealAs": "Chabad of Odesa",
-   "sameSealProof": {
-    "reason": "The department publishes on Chabad of Odesa's own site.",
-    "url": "http://www.chabad.odessa.ua/media/pdf/944/poKd9449113.pdf"
-   }
+   ]
   },
   {
    "symbol": "Знак Кошер России",
@@ -27440,11 +27373,6 @@
    "symbolImage": "symbols/seal-hunt-rabbi-mordechai-kaplinsky.jpg",
    "symbolImageSource": "https://www.vaad.org/new-york-brooklyn/rabbi-mordechai-kaplinsky/",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 1066: vaad.org page Rabbi Mordechai Kaplinsky, image alt same. Image read: stylized K with Hebrew letters. Benjamin Kaplinsky card rejected (different person). vaad.org page Rabbi Mordechai Kaplinsky, image alt same. Image read: stylized K with Hebrew letters. Benjamin Kaplinsky card rejected (different person). Status/verdict unchanged; no approval inferred from finding an image.",
-   "sameSealAs": "Rabbi Benjamin Kaplinsky",
-   "sameSealProof": {
-    "reason": "One supervision: the same seal, address, phone and fax stand under both first names.",
-    "url": "https://www.kashrut.com/agencies/"
-   },
    "printedSeals": [
     {
      "letters": "K",
@@ -30787,11 +30715,6 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-ha-ir-of-winnepeg.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "sameSealAs": "Western Kosher (WK) in partnership with the Orthodox Union (OU), Winnipeg, Manitoba, Canada — Richard Stokoloff",
-   "sameSealProof": {
-    "reason": "Same seal, address and manager; Western Kosher is the later name.",
-    "url": "https://www.kashrut.com/agencies/"
-   },
    "printedSeals": [
     {
      "letters": "WK",
@@ -30987,11 +30910,6 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/vaad-harabonim-lemeshmeret-hakashruth.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "sameSealAs": "CupK (Cup-K)",
-   "sameSealProof": {
-    "reason": "The cup with K belongs to this rabbi and this vaad; both are registered at 1823 53rd Street.",
-    "url": "https://apps.agriculture.ny.gov/FS/kosher-establishment-registrations.html"
-   },
    "printedSeals": [
     {
      "letters": "",
@@ -31301,12 +31219,7 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kosherworld.app/places/avner-s-kosher-fish-market",
-   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market",
-   "sameSealAs": "SBD (Sephardic Bet Din)",
-   "sameSealProof": {
-    "reason": "Same rabbi, same address and the same shop.",
-    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4882"
-   }
+   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market"
   },
   {
    "symbol": "Rabbi Jonathan Watman",

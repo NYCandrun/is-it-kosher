@@ -30,8 +30,6 @@ def words_for(cat, key, status, picked=False):
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
-    if status == "conflicting" and "disputed" in texts:
-        return texts["disputed"]
     if picked:
         if status == "limited" and agency["status"] == "recommended":       # outside what the listing covers
             return dict(texts["beyond"], plain=cat.sentences["picker-selected-check"])
@@ -85,7 +83,7 @@ def package(cat, given):
         if s.get("picked"):
             key = cat.by_picture.get(str(s["picked"]))
             if key:
-                status = cat.status(key)
+                status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
                     status = "limited"
                 results.append({"state": "picked", "id": key, "status": status})
@@ -152,7 +150,7 @@ def package(cat, given):
         if key:
             a = cat.agencies[key]
             result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
-                                  **({"same_seal_as": cat.other_name(key)[1]} if cat.other_name(key)[1] else {}))
+                                  **({"also_listed_as": a["also"]} if "also" in a else {}))
         return result
 
     need, drink = needed(cat, given, product, kind, label)

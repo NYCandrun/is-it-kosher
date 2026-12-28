@@ -1,6 +1,6 @@
 """Reads the web app's data (site/data) and gives every agency a stable id.
 
-    python3 appdata.py     prints agencies.json with list-additions.json applied (the app runner serves this)
+    python3 appdata.py     prints agencies.json with list-additions.json and same-agency.json applied (the app runner serves this)
 """
 import json
 import re
@@ -39,6 +39,14 @@ def agencies():
             if approval:
                 row["sourceApprovals"] = (row.get("sourceApprovals") or []) + [approval]
     app["notOnCrcList"] += more["new"]
+    unproven = json.loads((Path(__file__).resolve().parent / "same-agency.json").read_text("utf-8"))["not_proven"]
+    for row in app["agencies"] + app["notOnCrcList"]:
+        pair = [row.get("name") or row["symbol"], row.get("sameSealAs")]
+        if pair in unproven:
+            unproven.remove(pair)
+            del row["sameSealAs"], row["sameSealProof"]
+    if unproven:
+        raise SystemExit("same-agency.json: the app does not join %s" % unproven)
     return app
 
 
@@ -60,6 +68,15 @@ def rows():
             key, n = "%s-%d" % (base, n), n + 1
         used.add(key)
         out.append((ref, key, row))
+    return out
+
+
+def repeats():
+    """{id: the id of the entry it repeats} for every agency that the data lists more than once."""
+    every, out = rows(), {}
+    for _, key, row in every:
+        if row.get("sameSealAs"):
+            out[key], = [k for _, k, r in every if not r.get("sameSealAs") and row["sameSealAs"] in (r.get("name") or r["symbol"], r.get("agency"))]
     return out
 
 

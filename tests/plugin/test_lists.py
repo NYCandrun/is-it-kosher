@@ -16,7 +16,8 @@ import appdata  # noqa: E402
 
 RAW = appdata.load("agencies.json")
 MORE = json.loads((ROOT / "tools/plugin/list-additions.json").read_text("utf-8"))
-IDS = {ref: key for ref, key, _ in appdata.rows()}
+AGAIN = appdata.repeats()       # a second entry of an agency: its marks stand with the first
+IDS = {ref: AGAIN.get(key, key) for ref, key, _ in appdata.rows()}
 SOURCES = ["COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher"]
 FLAGS = {"kosharot": "kosharotRecommended", "chief2026": "chiefRabbinateImport2026", "chief2017": "chiefRabbinateImport", "ako": "akoMember"}
 

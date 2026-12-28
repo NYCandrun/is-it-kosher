@@ -104,13 +104,12 @@ def agency(cat, a):
     ids = asked(cat, a.words)
     if not ids:
         ids = cat.resembling(a.words)
-    ids = list(dict.fromkeys(e for k in ids for e in (cat.other_name(k)[0], cat.agencies[k].get("disputed")) if e))
     out = []
     for k in ids[:8]:
-        x, also = cat.agencies[k], cat.other_name(k)[1]
-        by = cat.recommended_by(k) if cat.status(k) == "recommended" else {}
-        out.append({"headline": answers.words_for(cat, k, cat.status(k), True)["head"], **by, **cat.lists_of(k),
-                    **({"same_seal_as": also} if also else {}), "card": x["card"],
+        x = cat.agencies[k]
+        by = cat.recommended_by(k) if cat.agencies[k]["status"] == "recommended" else {}
+        out.append({"headline": answers.words_for(cat, k, cat.agencies[k]["status"], True)["head"], **by, **cat.lists_of(k),
+                    **({"also_listed_as": x["also"]} if "also" in x else {}), "card": x["card"],
                     "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)}})
     res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
     if len(ids) > 1:
@@ -135,18 +134,18 @@ def lists(cat, a):
 
     def line(key):
         b = cat.agencies[key]
-        scope = x["who"].get(key, x["who"].get(b.get("disputed")))
+        scope = x["who"].get(key)
         on = "; ".join(n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"]))
         if scope is None:
             return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.")
-        also = cat.other_name(key)[1]
-        return b["name"] + (" (%s)" % scope if scope else "") + (". The same seal is also listed as %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
+        also = b.get("also")
+        return b["name"] + (" (%s)" % scope if scope else "") + (". Also listed as %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
 
     by_name = lambda keys: sorted(keys, key=lambda k: cat.agencies[k]["name"].lower())
     found, others = by_name(x["who"]), []
     if a.find:
-        wanted = list(dict.fromkeys(cat.other_name(k)[0] for k in asked(cat, a.find)))
-        here = [k for k in wanted if k in x["who"] or cat.agencies[k].get("disputed") in x["who"]]
+        wanted = asked(cat, a.find)
+        here = [k for k in wanted if k in x["who"]]
         found, others = here, [k for k in wanted if k not in here]
     out = dict(about_it(x), **({"find": a.find} if a.find else {}))
     if len(found) > 250:

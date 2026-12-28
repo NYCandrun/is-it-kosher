@@ -416,7 +416,7 @@ def judge(cat, seal, photo, product_text):
     key = found["ids"][0]
 
     def is_it(k):
-        status = cat.status(k)
+        status = cat.agencies[k]["status"]
         if status in ("recommended", "limited"):
             status = "recommended" if covers(cat.agencies[k], product_text, seen) else "limited"
         return {"state": "found", "id": k, "status": status}
@@ -430,7 +430,7 @@ def judge(cat, seal, photo, product_text):
     status = out["status"]
     also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
     rivals = found["bare"] + [b for b in found["beside"] if len(first["letters"]) > 1 and b in found["fits"]
-                              and cat.status(b) == "recommended"]
+                              and cat.agencies[b]["status"] == "recommended"]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
         and agency["pictures"] and all(c in different for c in agency["pictures"][:3]) and not set(same) & set(different) else None

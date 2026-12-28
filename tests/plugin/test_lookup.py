@@ -33,7 +33,7 @@ SAME = {"Earth Kosher": "Earth Kosher Certification Agency", "is Earth Kosher re
 
 
 def found(words):
-    return list(dict.fromkeys(CAT.other_name(k)[0] for k in kosher.asked(CAT, words)))
+    return kosher.asked(CAT, words)
 
 
 def heads(words):
@@ -74,7 +74,7 @@ class Lookup(unittest.TestCase):
 
     def test_short_names_of_the_recommended(self):
         for name, keys in NAMES.items():
-            if len(name) > 12 or not any(CAT.status(k) == "recommended" for k in keys):
+            if len(name) > 12 or not any(CAT.agencies[k]["status"] == "recommended" for k in keys):
                 continue
             for words in (name + " kosher", name + " symbol"):
                 if norm(words) not in NAMES:

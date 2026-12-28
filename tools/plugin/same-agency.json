@@ -1,0 +1,19 @@
+{
+ "about": "The web app shows an agency that its data lists twice as one, with the names, seals and lists of both (sameSealAs in agencies.json). The plugin does the same, except for the pairs here: they are probably one agency, but no page says so outright. Take a pair out once it is proven, then run harvest.py and build_data.py.",
+ "not_proven": [
+  ["Kashruth Supervisory Organization of Greater Springfield", "Massachusetts Kosher Commission"],
+  ["CHES K", "Chelkas Hakashrus of Zichron Yaakov"],
+  ["Rohr Chabad", "Lancaster County Kosher"],
+  ["Gold Coast Shul (local supervision)", "Gold Coast Hebrew Congregation"],
+  ["Beis Medrash Kehilas Yaakov (Denver)", "TRI"],
+  ["Kosher Supervision Associates of America", "Kosher Supervision of America"],
+  ["Kosher Overseers of America", "Half Moon K"],
+  ["Manchester Shechita Board", "Manchester Beis Din"],
+  ["Chief Rabbi of Georgia", "Rabbi Avimelech Rosenblatt / Rabbi Chaim Atias (Tbilisi)"],
+  ["Adas Harabonim of Philadelphia", "Ko Kosher"],
+  ["Kolel Rio / Rabbi Netanel Tzippel", "Local Rabbanut Rio de Janeiro (Tzippel)"],
+  ["Rav Y. Teboul (Lyon)", "Beth Din de Lyon"],
+  ["EMIH Kehal Adas Shomrei Torah", "Beth Din Tzedek of Budapest"],
+  ["Tri-County Vaad Hakashruth", "Cherry-K / Cherry K"]
+ ]
+}
