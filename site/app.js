@@ -15870,10 +15870,11 @@ function buildScanResult(matches, symbolHits) {
   // agency/no-ruling cards, no Ask button) OR verdict + detail cards with
   // exactly one Ask button. Never verdict + picker together.
   const decision = scanDecision(matches, symbolHits);
-  finalizeScanProcess(decision, !!(decision.unsure && decision.cands.length > 1 && !noCertNeededFirst(decision)));
+  const asks = decision.unsure && (decision.cands.length > 1 || (decision.cands.length === 1 && decision.pickers.length > 0));
+  finalizeScanProcess(decision, !!(asks && !noCertNeededFirst(decision)));
   const noCertFirst = noCertNeededFirst(decision);
   /* no-cert-first: Step 2 stays optional, deeper not headlined */
-  const unsure = decision.unsure && decision.cands.length > 1 && !noCertFirst;
+  const unsure = asks && !noCertFirst;
   window._unsure = unsure;
   // A verdict (non-picker) result owns no picker state: clear any choice/
   // telemetry left by an earlier photo on paths that never called

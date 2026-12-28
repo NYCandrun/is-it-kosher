@@ -115,6 +115,16 @@ asks(seal('1K', 'square'), 'EK', 'Maayan Chai');
 asks(seal('1K', 'other'), 'Rabbi Benjamin Weinbach - Plaza Torah Center', '1K');
 asks(seal('', O, 'MONSEY KOSHER'), 'Badatz of Kehilat Eitz Chaim of Monsey', 'Badatz Harav Sholom Rokeach');
 
+// one agency that fits, but is not certain, is shown as a question, never as "No match"
+function screen(s) {
+  [page.seal] = processScanOut({ symbols: [s], sealCount: 1, labelText: '' }, { mode: 'read' }).symbols;
+  return vm.runInContext('window._detectedSymbols = [seal]; window._labelText = ""; window._productInfo = {}; buildScanResult([], [])', page);
+}
+for (const [s, name] of [[seal('MSP', 'other'), 'MSP Kosher'], [seal('KVH', 'other'), 'Vaad Harabonim of New England']]) {
+  const r = screen(s); ok(r.unsure && r.cands.some(c => (c.name || c.symbol) === name) && !/No match/.test(r.html), `${s.letters} is asked about, not left unanswered`);
+}
+ok(/Is this your symbol\?/.test(screen(seal('MSP', 'other')).html), 'a single agency is a yes-or-no question');
+
 // a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
 const green = new Set(agencies.map(nameOf));
 for (const [k, w] of [['K', 'LA JOLLA KOSHER'], ['', 'GEORGIA KOSHER'], ['', 'RABBINICAL COUNCIL OF WISCONSIN'], ['K', 'VAAD HARABONIM OF PHILADELPHIA']]) {
