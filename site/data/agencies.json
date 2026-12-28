@@ -729,9 +729,9 @@
      "printed": "SUNSHINE STATE KOSHER"
     },
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "other",
-     "printed": "SUNSHINE , STATE",
+     "printed": "KOSHER SUNSHINE , STATE",
      "marks": [
       "sun"
      ]
@@ -2544,9 +2544,9 @@
      "hebrew": "ועד הרבנים דראריטן וולי"
     },
     {
-     "letters": "VAADRV",
+     "letters": "",
      "shape": "circle-single-ring",
-     "printed": "VAAD HARABBONIM OF RARITAN VALLEY",
+     "printed": "VAAD RV VAAD HARABBONIM OF RARITAN VALLEY",
      "hebrew": "ועד הרבנים דראריטן וולי"
     }
    ]
@@ -3122,7 +3122,7 @@
      "hebrew": "בהשגחת הרה״ג רבי נפתלי מאיר באב״ד שליט״א אבד״ק טארנאפאל"
     },
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "box",
      "printed": "KOSHER TARNOPOL"
     },
@@ -3581,8 +3581,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "printed": "Rabbi Yechiel Babad",
-     "hebrew": "הרה\"ג יחיאל באב\"ד אב\"ד בהשגחת טארטיקוב TARTIKOV",
+     "printed": "Rabbi Yechiel Babad TARTIKOV",
+     "hebrew": "הרה\"ג יחיאל באב\"ד אב\"ד בהשגחת טארטיקוב",
      "marks": [
       "ribbon"
      ]
@@ -5870,9 +5870,10 @@
      "hebrew": "בהשגחת הרב אהרן הכהן בלסברג"
     },
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "circle-single-ring",
-     "hebrew": "Under Rabbi Ahron Blasberg – Chabad Aruba * כשר למהדרין בהשגחת הרב אהרן הכהן בלסברג * .JewishAruba",
+     "hebrew": "כשר למהדרין בהשגחת הרב אהרן הכהן בלסברג",
+     "printed": "KOSHER ARUBA Under Rabbi Ahron Blasberg Chabad Aruba .JewishAruba",
      "marks": [
       "tree",
       "flame"
@@ -6478,9 +6479,9 @@
      ]
     },
     {
-     "letters": "KEDASS",
+     "letters": "",
      "shape": "circle-double-wall",
-     "printed": "Conforming to the requirements of the Rabbinate of the : Union of Orthodox Hebrew Congregations - London Under the supervision of the RABBINATE of the Union of Orthodox Hebrew Congregations London",
+     "printed": "KEDASSIA Conforming to the requirements of the Rabbinate of the : Union of Orthodox Hebrew Congregations - London Under the supervision of the RABBINATE of the Union of Orthodox Hebrew Congregations London KEDASSIA-כדתיא",
      "hebrew": "תחת השגחת הרבנות דהתאחדות קהלות החרדים כשר KEDASSIA-כדתיא"
     }
    ]
@@ -6835,9 +6836,9 @@
      "hebrew": "עדת יראים"
     },
     {
-     "letters": "CACHER",
+     "letters": "",
      "shape": "other",
-     "printed": "ADATH-YEREÏM Le Rabbin J.D. FRANKFORTER Paris",
+     "printed": "CACHER ADATH-YEREÏM Le Rabbin J.D. FRANKFORTER Paris",
      "hebrew": "דק״ק עדת יראים פאריש הרב י.ד. פראנקפורטר כ ש ר",
      "marks": [
       "scroll",
@@ -7752,12 +7753,9 @@
      "printed": "UOS SA"
     },
     {
-     "letters": "BUOSSA",
-     "shape": "diamond"
-    },
-    {
-     "letters": "BFSUCD",
-     "shape": "diamond"
+     "letters": "BD",
+     "shape": "diamond",
+     "printed": "FS UC"
     }
    ]
   },
@@ -7851,8 +7849,8 @@
     {
      "letters": "UK",
      "shape": "circle-single-ring",
-     "printed": "KOSHER UKRAINE",
-     "hebrew": "בהשגחת הרב פנחס וישצקי אוקראינה a Cyrillic КОШЕР"
+     "printed": "KOSHER UKRAINE a Cyrillic",
+     "hebrew": "בהשגחת הרב פנחס וישצקי אוקראינה"
     },
     {
      "letters": "UK",
@@ -8475,7 +8473,8 @@
     {
      "letters": "BDK",
      "shape": "oval",
-     "hebrew": "בהשגחת הרב שמואל א. הבלין שליט״א פרווה בד״ץ BDK - ס. פאולו - ברזיל כשר למהדרין",
+     "hebrew": "בהשגחת הרב שמואל א. הבלין שליט״א פרווה בד״ץ ס. פאולו ברזיל כשר למהדרין",
+     "printed": "BDK",
      "marks": [
       "ribbon"
      ]
@@ -8712,8 +8711,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "printed": "Zagreb, Croatia Chief Rabbi Dr. Kotel Da-Don",
-     "hebrew": "הרב הראשי כותל דא-דון ק\"ק בית ישראל Kosher כשר כ ש ר",
+     "printed": "Zagreb, Croatia Chief Rabbi Dr. Kotel Da-Don Kosher",
+     "hebrew": "הרב הראשי כותל דא-דון ק\"ק בית ישראל כשר כ ש ר",
      "marks": [
       "ribbon",
       "star"
@@ -9192,8 +9191,8 @@
     {
      "letters": "WKS",
      "shape": "circle-single-ring",
-     "printed": "Whole Kosher Services Kosher Certifying Agency",
-     "hebrew": "WHOLE KOSHER SERVICES - הרב יעקב כהן - כשר"
+     "printed": "Whole Kosher Services Kosher Certifying Agency WHOLE KOSHER SERVICES",
+     "hebrew": "הרב יעקב כהן כשר"
     }
    ]
   },
@@ -9300,7 +9299,8 @@
     {
      "letters": "NHK",
      "shape": "circle-single-ring",
-     "hebrew": "כשר , VAAD"
+     "hebrew": "כשר",
+     "printed": "VAAD"
     }
    ]
   },
@@ -9485,9 +9485,9 @@
    "symbolImage": "https://www.kashrut.com/agencies/chai-center.gif",
    "printedSeals": [
     {
-     "letters": "CHAICE",
+     "letters": "",
      "shape": "other",
-     "printed": "CENTER",
+     "printed": "CHAI CENTER CENTER",
      "marks": [
       "flame",
       "candle",
@@ -10120,9 +10120,9 @@
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 1030: Official site: 'updated logo and kosher symbol... new seal on certificates and product packaging.' Image read: VA'AD HAKASHRUTH OF RICHMOND / VAAD over Virginia outline. Official site: 'updated logo and kosher symbol... new seal on certificates and product packaging.' Image read: VA'AD HAKASHRUTH OF RICHMOND / VAAD over Virginia outline. Status/verdict unchanged; no approval inferred from finding an image.",
    "printedSeals": [
     {
-     "letters": "THEVAA",
+     "letters": "",
      "shape": "box",
-     "printed": "The"
+     "printed": "The VAAD The"
     },
     {
      "letters": "VAAD",
@@ -10545,8 +10545,8 @@
     {
      "letters": "KBY",
      "shape": "circle-single-ring",
-     "printed": "UNDER THE SUPERVISION OF RABBI BINYAMIN E. TERENYO",
-     "hebrew": "כשרות Kosher בית יוסף Beit",
+     "printed": "UNDER THE SUPERVISION OF RABBI BINYAMIN E. TERENYO Kosher Beit",
+     "hebrew": "כשרות בית יוסף",
      "marks": [
       "star",
       "map",
@@ -11153,8 +11153,9 @@
    ],
    "printedSeals": [
     {
-     "letters": "TRISUL",
+     "letters": "",
      "shape": "tablet",
+     "printed": "TRI SULOM",
      "marks": [
       "lion"
      ]
@@ -11528,8 +11529,8 @@
     {
      "letters": "MK",
      "shape": "circle-single-ring",
-     "printed": "Certificado Kosher",
-     "hebrew": "כשר PAREVE"
+     "printed": "Certificado Kosher PAREVE",
+     "hebrew": "כשר"
     }
    ]
   },
@@ -12377,8 +12378,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "printed": "CHIEF RABBINAT PETAH-TIQVA AND DISTRICT",
-     "hebrew": "Outer הרבנות הראשית לפתח-תקוה והמחוז",
+     "printed": "CHIEF RABBINAT PETAH-TIQVA AND DISTRICT Outer",
+     "hebrew": "הרבנות הראשית לפתח-תקוה והמחוז",
      "marks": [
       "star",
       "menorah"
@@ -13084,8 +13085,8 @@
     {
      "letters": "",
      "shape": "other",
-     "printed": "Comité de Cashrut",
-     "hebrew": "ועד הכשרות Portugal - פורטוגל",
+     "printed": "Comité de Cashrut Portugal",
+     "hebrew": "ועד הכשרות פורטוגל",
      "marks": [
       "star",
       "flag",
@@ -13129,8 +13130,8 @@
     {
      "letters": "",
      "shape": "other",
-     "printed": "KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME",
-     "hebrew": "בהשגחת בד\"צ דק\"ק רומא יע\"א מבושל KOSHER",
+     "printed": "KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME KOSHER",
+     "hebrew": "בהשגחת בד\"צ דק\"ק רומא יע\"א מבושל",
      "marks": [
       "star",
       "menorah",
@@ -14088,8 +14089,9 @@
    ],
    "printedSeals": [
     {
-     "letters": "UKIPER",
+     "letters": "UKI",
      "shape": "other",
+     "printed": "PERU",
      "marks": [
       "peru"
      ]
@@ -14113,8 +14115,8 @@
     {
      "letters": "VKC",
      "shape": "oval",
-     "printed": "COLOMBIA",
-     "hebrew": "KOSHER כשר"
+     "printed": "COLOMBIA KOSHER",
+     "hebrew": "כשר"
     }
    ]
   },
@@ -14367,9 +14369,9 @@
      "printed": "KEHILAT ZION HONG KONG KOSHER Kashrut Supervision by Rabbi Netanel Meoded"
     },
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "circle-double-wall",
-     "printed": "KEHILAT ZION HONG KONG Kashrut Supervision by Rabbi Netanel Meoded",
+     "printed": "KOSHER small oval with a stacked F over E then a large K KEHILAT ZION HONG KONG Kashrut Supervision by Rabbi Netanel Meoded",
      "marks": [
       "star",
       "flower"
@@ -14534,8 +14536,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "printed": "ORTHODOX KOSHER SUPERVISION",
-     "hebrew": "כשר KOSHER CERTIFICATION כשרות כהלכה כ ש ר",
+     "printed": "ORTHODOX KOSHER SUPERVISION KOSHER CERTIFICATION",
+     "hebrew": "כשר כשרות כהלכה כ ש ר",
      "marks": [
       "ribbon"
      ]
@@ -14691,11 +14693,15 @@
    "symbolImage": "symbols/seal-hunt-industrial-ideal-kosher-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 222): Current kosher certificate PDF (Clysar LLC, issued 05/01/2026, valid through April 30, 2027) on Industrial Kosher LLC letterhead, Houston TX, signed Rabbi Yossi Grossman; official site industrialkosher.org states the IK symbol may be used on approved products/labels. Source: https://clysar.com/wp-content/uploads/2026/05/Kosher-Certification.pdf",
    "symbolImageNote": "Crop shows IK mark with INDUSTRIAL KOSHER printed vertically; certificate header gives Industrial Kosher LLC, www.industrialkosher.org, Houston TX. Crop is the IK mark from the certificate letterhead, which the official site identifies as the product/label symbol; \"Ideal Kosher\" alias not independently verified. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
+   "aliases": [
+    "Industrial Kosher",
+    "Ideal Kosher"
+   ],
    "printedSeals": [
     {
      "letters": "IK",
      "shape": "other",
-     "printed": "INDUSTRIAL KOSHER, the of the I"
+     "printed": "INDUSTRIAL KOSHER"
     }
    ]
   },
@@ -15164,7 +15170,12 @@
     {
      "letters": "K",
      "shape": "other",
-     "printed": "Kosher Information Bureau, the of the K",
+     "printed": "KOSHER INFORMATION BUREAU"
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "printed": "Kosher Information Bureau, the K",
      "marks": [
       "book"
      ]
@@ -15518,9 +15529,9 @@
      "hebrew": "ניו סקווירא"
     },
     {
-     "letters": "RABBIM",
+     "letters": "",
      "shape": "circle-double-wall",
-     "printed": "NEW SQUARE N.Y",
+     "printed": "RABBI M UNGAR NEW SQUARE N.Y",
      "hebrew": "ניו סקווירא נ.י בהשגחת בד\"ץ מהדרין בהשגחת הרב מרדכי אונגאר",
      "marks": [
       "leaf",
@@ -16889,9 +16900,10 @@
      ]
     },
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "circle-double-wall",
-     "hebrew": "בנימין הלוי גרובער דומ\"ץ התאחדות הרבנים, מאנסי בהשגחת"
+     "hebrew": "בנימין הלוי גרובער דומ\"ץ התאחדות הרבנים, מאנסי בהשגחת",
+     "printed": "KOSHER"
     }
    ]
   },
@@ -17499,8 +17511,9 @@
    },
    "printedSeals": [
     {
-     "letters": "TRISUL",
+     "letters": "",
      "shape": "tablet",
+     "printed": "TRI SULOM",
      "marks": [
       "lion"
      ]
@@ -18069,7 +18082,8 @@
     {
      "letters": "",
      "shape": "other",
-     "hebrew": "Left: כשר למהדרין בס\"ד המועצה הדתית לשכת הרבנות רחוב אלי כהן 9, ת.ד 7, אופקים. טלפון: פקס: המועצה הדתית … אופקים כשר אופקים"
+     "hebrew": "כשר למהדרין בס\"ד המועצה הדתית לשכת הרבנות רחוב אלי כהן ת.ד אופקים. טלפון: פקס: המועצה הדתית אופקים כשר אופקים",
+     "printed": "Left:"
     }
    ]
   },
@@ -18183,7 +18197,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "hebrew": "Arched: הרבנות והמועצה הדתית רמלה",
+     "hebrew": "הרבנות והמועצה הדתית רמלה",
+     "printed": "Arched:",
      "marks": [
       "star",
       "book"
@@ -18935,7 +18950,8 @@
     {
      "letters": "",
      "shape": "shield",
-     "hebrew": "Centre: בס\"ד הרבנות והמועצה הדתית נשר צבר 19 נשר טלפון: פקס: מועצה דתית נשר נ ש ר",
+     "hebrew": "בס\"ד הרבנות והמועצה הדתית נשר צבר נשר טלפון: פקס: מועצה דתית נשר נ ש ר",
+     "printed": "Centre:",
      "marks": [
       "star",
       "tower",
@@ -20050,7 +20066,8 @@
     {
      "letters": "",
      "shape": "oval",
-     "hebrew": "Arched המועצה הדתית מטה בנימין מהדרין מהדרין",
+     "hebrew": "המועצה הדתית מטה בנימין מהדרין מהדרין",
+     "printed": "Arched",
      "marks": [
       "scroll"
      ]
@@ -21088,8 +21105,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "printed": "Vaad HaKaschrut Deutschland",
-     "hebrew": "Bestätigt מאושר ועד הכשרות גרמניה",
+     "printed": "Vaad HaKaschrut Deutschland Bestätigt",
+     "hebrew": "מאושר ועד הכשרות גרמניה",
      "marks": [
       "ribbon",
       "arch"
@@ -22167,12 +22184,6 @@
      "shape": "diamond",
      "printed": "UOS SA KASHRUT",
      "hebrew": "בית דין צדק דק״ק קייפטאון והמדינה"
-    },
-    {
-     "letters": "BUOSSA",
-     "shape": "diamond",
-     "printed": "KASHRUT",
-     "hebrew": "בית דין צדק דק\"ק קייפטאון והמדינה"
     }
    ]
   },
@@ -22188,9 +22199,9 @@
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 388: UOS/Kosher SA Mashgiach Working Manual Nov 2021, pp.99-101 Shechita Stamps Explained Combination carcass stamp photographed in manual under Mehadrin Commission section: Hebrew letters over MHC MEHADRIN beside BD diamond. Manual text: second stamp is Hebrew letters with BD and Mehadrin Commission logo. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published.",
    "printedSeals": [
     {
-     "letters": "MHCMEH",
+     "letters": "MHC",
      "shape": "box",
-     "hebrew": "דוקה"
+     "printed": "MEHADRIN"
     }
    ]
   },
@@ -22381,9 +22392,9 @@
    "symbolImageNote": "Visually verified oval seal: KGC KOSHER center, Hebrew above, English below 'Under the Supervision of Rabbi Eliyahu Rozenberg, Chief Rabbi of Guangzhou, South China.' Trademark description matches. Trademark application abandoned 2015-06-01; identity clear, approval/status unchanged.",
    "printedSeals": [
     {
-     "letters": "KGCKOS",
+     "letters": "KGC",
      "shape": "oval",
-     "printed": "Under the Supervision of Rabbi Eliyahu Rozenberg, Chief Rabbi of Guangzhou, South China",
+     "printed": "KOSHER Under the Supervision of Rabbi Eliyahu Rozenberg, Chief Rabbi of Guangzhou, South China",
      "hebrew": "בהשגחת הרב אליהו הכהן רוזנברג, רב העיר גואנגזו, דרום סין"
     }
    ]
@@ -23032,9 +23043,9 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "printedSeals": [
     {
-     "letters": "NATION",
+     "letters": "",
      "shape": "circle-single-ring",
-     "printed": "RABBI AARON D. MEHLMAN makeitkosher.com",
+     "printed": "NATIONAL KOSHER SUPERVISION RABBI AARON D. MEHLMAN makeitkosher.com",
      "hebrew": "רב אהרן דוד מעלמאן כשר למהדרין",
      "marks": [
       "usa-map"
@@ -23107,9 +23118,9 @@
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 788: Bagel Boss certificate letter, Congregation Ohr Moshe letterhead, valid through Oct 2 2027 כשר KOSHER / Rabbi Asher Schechter, Queens, NY (Hebrew ring: הרב אשר שכטר, קווינס, נוא יארק) Circular certificate stamp cropped from PDF p.1. Status/verdict unchanged; no approval inferred; no publish.",
    "printedSeals": [
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "circle-double-wall",
-     "printed": "Rabbi Asher Schechter, Queens, NY",
+     "printed": "KOSHER Rabbi Asher Schechter, Queens, NY",
      "hebrew": "הרב אשר שכטר, קווינס, נוא יארק כ ש ר"
     }
    ]
@@ -25577,8 +25588,8 @@
     {
      "letters": "",
      "shape": "box",
-     "printed": "Beth Jacob Kosher Rabbi Hillel Lavery-Yisraëli, Hamilton",
-     "hebrew": "כשר בית יעקב בהשגחת הרב הלל לברי-ישראלי PAREVE פרווה",
+     "printed": "Beth Jacob Kosher Rabbi Hillel Lavery-Yisraëli, Hamilton PAREVE",
+     "hebrew": "כשר בית יעקב בהשגחת הרב הלל לברי-ישראלי פרווה",
      "marks": [
       "scroll",
       "star",
@@ -25890,8 +25901,9 @@
    "symbolImageNote": "Visually verified green leaf over navy semicircular striped arc with text KOSHER KETER. Agency logo only: Kosher Keter represents OU in Costa Rica and seal issued on products is OU, separately labelled on official site. Status unchanged.",
    "printedSeals": [
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "other",
+     "printed": "KOSHER KETER",
      "marks": [
       "leaf"
      ]
@@ -26082,7 +26094,8 @@
     {
      "letters": "",
      "shape": "other",
-     "hebrew": "Left: כשר למהדרין הרבנות הראשית … המועצה הדתית יהוד-מונוסון רחוב צבי ישי 13, יהוד – מונוסון * טלפון: * פקס: תעודת הכשר מהדרין כשר למהדרין פרווה כשר יהודמונוסון",
+     "hebrew": "כשר למהדרין הרבנות הראשית המועצה הדתית יהוד-מונוסון רחוב צבי ישי יהוד מונוסון טלפון: פקס: תעודת הכשר מהדרין כשר למהדרין פרווה כשר יהודמונוסון",
+     "printed": "Left:",
      "marks": [
       "star",
       "tablets"
@@ -26872,7 +26885,8 @@
     {
      "letters": "K",
      "shape": "circle-single-ring",
-     "hebrew": "KAY KOSHER כשר SUPERVISION כשר כ"
+     "hebrew": "כשר כשר כ",
+     "printed": "KAY KOSHER SUPERVISION"
     }
    ]
   },
@@ -27177,7 +27191,8 @@
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "hebrew": "LEFT: הלל וויינבערגער * מאונט קיסקא, נ.י אבד\"ק סערדאהעלי דיין ומו\"צ דק\"ק ניטרא. RIGHT: איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר"
+     "hebrew": "הלל וויינבערגער מאונט קיסקא, נ.י אבד\"ק סערדאהעלי דיין ומו\"צ דק\"ק ניטרא. איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר",
+     "printed": "LEFT: RIGHT:"
     }
    ]
   },
@@ -27780,9 +27795,9 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "printedSeals": [
     {
-     "letters": "ALLRIG",
+     "letters": "",
      "shape": "circle-double-wall",
-     "printed": "Rabbi Abraham Tzvi Glick, Monsey, N.Y",
+     "printed": "ALL RIGHT KOSHER Rabbi Abraham Tzvi Glick, Monsey, N.Y",
      "hebrew": "בהשגחת הרב אברהם צבי הלוי גליק מאנסי, נ.י"
     }
    ]
@@ -28107,7 +28122,7 @@
     {
      "letters": "CK",
      "shape": "tablet",
-     "printed": "Certified Kosher p to the of the C",
+     "printed": "CERTIFIED KOSHER",
      "hebrew": "כשר"
     }
    ]
@@ -28136,9 +28151,10 @@
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "printedSeals": [
     {
-     "letters": "KOSHER",
+     "letters": "",
      "shape": "other",
-     "hebrew": "בית חב\"ד טיחואנא רב מענדל פליצנקא כ ש ר"
+     "hebrew": "בית חב\"ד טיחואנא רב מענדל פליצנקא כ ש ר",
+     "printed": "KOSHER"
     }
    ]
   },
@@ -28310,9 +28326,9 @@
    },
    "printedSeals": [
     {
-     "letters": "KASHER",
+     "letters": "",
      "shape": "oval",
-     "printed": "Congregação BEIT YAAKOV Rab. E. Laniado Rab. D. Weitman LEITE",
+     "printed": "KASHER Congregação BEIT YAAKOV Rab. E. Laniado Rab. D. Weitman LEITE",
      "hebrew": "בס״ד"
     }
    ]

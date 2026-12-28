@@ -12108,7 +12108,7 @@ function settleSealOwner(d, r) {
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
-  if (letters.length > 6) letters = '';                             /* a word, not a monogram */
+  if (letters.length > 6 || /^K[AO]SHER$/.test(letters)) letters = '';                             /* a word, not a monogram */
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
   const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
@@ -12135,7 +12135,8 @@ function settleSealOwner(d, r) {
   const most = theirs => { const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
     return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
   for (const o of owners) for (const s of o.looks) {
-    if (s.letters !== letters) continue;
+    const other = s.letters !== letters;                            /* letters read otherwise: then only the seal's own words can tell */
+    if (other && !(read.tells.size > 1 && s.tells.size > 1)) continue;
     /* The same letters with the same thing drawn (a keystone, a lighthouse): the seal with the most in common. */
     if (letters && !read.tells.size && (line === s.line || line === 'other' || s.line === 'other')) {
       const both = [...marks].filter(m => s.marks.has(m)).length, fit = 4 * both - marks.size - s.marks.size + (line === s.line ? .5 : 0);
@@ -12146,13 +12147,14 @@ function settleSealOwner(d, r) {
       /* A single letter with no outline and nothing around it is just that letter. */
       if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
       /* No letters, only the word kosher or a drawing, in an outline few seals have (כשר in a triangle, a crown). */
-      if (!letters && !s.all.size && line === s.line && s.said === read.said && (s.said.trim() && OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size : same && marks.size)) bare.add(o);
+      if (!letters && !s.all.size && line === s.line && (OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size : same && marks.size)) bare.add(o);
       continue;
     }
     if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
     /* A word that names someone else rules this seal out; one that is in nobody's name is a misreading. */
     const strange = [...read.all].filter(t => ![...s.all].some(w => ownerNear(w, t)));
     if (strange.length > Math.max(1, read.all.size / 4) || strange.some(t => read.tells.has(t) && owners.known.has(t) && !o.words.has(t))) continue;
+    if (other) { if (!strange.length && [...s.tells].filter(w => [...read.tells].some(t => ownerNear(w, t))).length >= Math.max(2, .75 * s.tells.size)) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
