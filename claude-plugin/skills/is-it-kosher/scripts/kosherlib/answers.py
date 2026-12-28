@@ -53,7 +53,7 @@ def package(cat, given):
     found = [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
     passover, about_it = bool(given.get("passover")), " ".join((product, kind, label))
-    first = [seals.clean(s.get("first")) for s in found]
+    first = [seals.clean(s.get("first"), cat) for s in found]
     say = cat.sentences
 
     results = []

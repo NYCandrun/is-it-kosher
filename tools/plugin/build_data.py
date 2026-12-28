@@ -206,7 +206,7 @@ def main():
         "lookalikes": lookalikes,
         "real-seals": json.loads((HERE / "real-seals.json").read_text("utf-8")),
         "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
-                  "generic": app["generic"], "genericHebrew": app["genericHebrew"],
+                  "generic": app["generic"], "genericHebrew": app["genericHebrew"], "drawings": app["drawings"],
                   "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},
         "pas-yisroel": appdata.load("kofk-pas-yisroel.json")["companies"],
         "product-answers": [] if "community" in without else appdata.load("answers.json")["answers"],

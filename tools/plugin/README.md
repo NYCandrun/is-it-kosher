@@ -10,7 +10,7 @@ python3 tools/plugin/package.py        # the files to upload, in dist/
 ```
 
 - `list-additions.json`: agencies that a source's own list shows and the web app's data had missed. It only adds. Each entry names the list, its address and what was seen on it.
-- `real-seals.txt`: how each seal is printed, read off its picture.
+- `real-seals.json`: how each seal is printed (`printedSeals` in the web app's data), read off its picture.
 - `build_data.py --without kosharot` or `--without community` leaves out that source.
 
 `extra-pictures/` holds seals the web app has no picture of: the cRc ones from askcrc.org (`extra_pictures.py`), one cut from COR's symbol card, and these, each checked by the name printed on it:

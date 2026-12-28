@@ -30,7 +30,7 @@ def split_status(text):
     return " ".join(words).strip(" -–—,;:|/"), found
 
 
-def clean(raw):
+def clean(raw, cat=None):
     """One reading of one seal in a fixed shape. Anything unexpected becomes "not sure", never a guess."""
     raw = raw if isinstance(raw, dict) else {}
     text = lambda k, n: re.sub("[\x00-\x1f\u202a-\u202e\u2066-\u2069]", " ", str(raw.get(k) or ""))[:n]
@@ -48,7 +48,8 @@ def clean(raw):
     if len(letters) > 6:                        # a whole name, not a code
         name, letters = (name + " " + text("letters", 40)).strip(), ""
     return {"letters": letters, "shape": shape if shape in SHAPES else "other",
-            "marks": list(dict.fromkeys(m if m in MARKS else "other" for m in map(str, marks) if m)),
+            "marks": list(dict.fromkeys(k for m in map(str, marks) if m for k in ([m] if m in MARKS or cat and m in cat.drawings else
+                                        cat and cat.marks_in(m) or ["other"]))),
             "star_points": star if star in (0, 5, 6) else 0 if star is None else -1,
             "name": name, "hebrew": hebrew, "beside": text("beside", 80).strip(),
             "status": " · ".join(dict.fromkeys([x for x in [text("status_words", 200).strip(), *s1, *s2] if x])),
@@ -295,10 +296,10 @@ def by_the_pictures(cat, found, same, different):
 
 def judge(cat, seal, photo, product_text):
     """One seal: what it is and what may be said about it."""
-    first = clean(seal.get("first"))
+    first = clean(seal.get("first"), cat)
     if not seal.get("second"):
         return {"state": "read-again"}
-    second = clean(seal["second"])
+    second = clean(seal["second"], cat)
     seen = " ".join([first["name"], first["hebrew"], first["status"], second["name"], second["hebrew"], second["status"]])
     found = compare_reads(cat, first, second)
     if not found["ids"]:

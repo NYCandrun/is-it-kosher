@@ -1,7 +1,7 @@
 """Asks the web app what every short letter code can mean, and writes the answers as data.
 
     python3 harvest.py        writes lookalikes.json, loose-names.json and real-seals.json next to this file
-    python3 harvest.py real   only real-seals.json, after a change in real-seals.txt
+    python3 harvest.py real   only real-seals.json, after a change in how a seal is printed
 
 For each code x enclosing shape x star points x mark, the app names one body, offers a
 choice, or knows nothing. lookalikes.json keeps, per code, the answer for each shape and
@@ -89,23 +89,19 @@ def loose_names():
 
 
 def real_seals():
-    """real-seals.txt as data. "sure": letters alone in this outline are enough for the app to name this agency."""
-    sys.path[:0] = [str(HERE.parents[1] / "claude-plugin/skills/is-it-kosher/scripts")]
-    from kosherlib.seals import clean
-    ids, rows = {ref: key for ref, key, _ in appdata.rows()}, []
-    for line in (HERE / "real-seals.txt").read_text("utf-8").splitlines():
-        if not line or line.startswith("#"):
-            continue
-        key, letters, shape, name, hebrew, mark = ([p.strip() for p in line.split("|")] + [""] * 6)[:6]
-        if key not in ids.values():
-            raise SystemExit("no such agency: " + key)
-        star = int(shape[4:]) if shape.startswith("star") else 0
-        r = clean({"letters": letters, "shape": "star" if star else shape, "star_points": star, "marks": [mark] if mark else [],
-                   "name": name, "hebrew": hebrew})
-        rows.append({"id": key, **{k: r[k] for k in ("letters", "shape", "star_points", "marks", "name", "hebrew")}})
-    app = {"circle": "circle-single-ring", "double-circle": "circle-double-wall", "map": "map-outline"}
-    forms = [dict(reading(r["letters"], "star%d" % r["star_points"] if r["star_points"] else app.get(r["shape"], r["shape"]), (r["marks"] or [""])[0]),
-                  printedText=r["name"], hebrewText=r["hebrew"]) for r in rows]
+    """How the real seals are printed (printedSeals in the app's data, read off the pictures), in the form the plugin reads a seal in.
+    "sure": letters alone in this outline are enough for the app to name this agency."""
+    ids, rows, forms = {ref: key for ref, key, _ in appdata.rows()}, [], []
+    plugin = {"circle-single-ring": "circle", "circle-double-wall": "double-circle", "map-outline": "map"}
+    for _, key, row in appdata.rows():
+        for s in row.get("printedSeals", []):
+            shape, marks = s.get("shape", "other"), s.get("marks", [])
+            rows.append({"id": key, "letters": s.get("letters", ""), "shape": plugin.get(shape, shape), "star_points": s.get("starPoints", 0),
+                         "marks": marks, "name": s.get("printed", ""), "hebrew": s.get("hebrew", "")})
+            star = "star%d" % s["starPoints"] if s.get("starPoints") else shape
+            form = reading(rows[-1]["letters"], star, marks[0] if len(marks) == 1 else "")
+            forms.append(dict(form, printedText=rows[-1]["name"], hebrewText=rows[-1]["hebrew"],
+                              marks=form["marks"] if len(marks) < 2 and MARKS.get("".join(marks), not marks) else ", ".join(marks)))
     for r, a in zip(rows, ask(forms)):
         if a["type"] in ("agency", "not") and [ids.get(c["ref"]) for c in a["cands"]] == [r["id"]]:
             r["sure"] = True

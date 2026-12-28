@@ -149,7 +149,7 @@ class Known(unittest.TestCase):
             for code in a["pictures"][:1]:
                 out = ask(dict(seal(letters="", shape="other"), picked=code))["answer"]
                 green = out["headline"].startswith("✅ Recommended")
-                self.assertEqual(green, CAT.status(CAT.by_picture[code]) == "recommended", key)
+                self.assertEqual(green, CAT.agencies[CAT.by_picture[code]]["status"] == "recommended", key)
                 self.assertFalse(green and "no ruling on record" in out["say"] + out["why"], key)
 
     def test_what_real_packages_print(self):
@@ -206,15 +206,12 @@ class Known(unittest.TestCase):
         self.assertEqual([n for a in CAT.agencies.values() for n in a["names"] if ":" in n and n.split(":")[0].isupper()], [])
 
     def test_one_seal_one_answer(self):
-        """A seal that the lists carry under two names: the same answer for both, and never a list's word left out."""
+        """An agency that the lists carry under two names answers once, and no list's word is left out."""
         he = "בהשגחת הבד״ץ חוג חתם סופר בני ברק כשר למהדרין"
         out = settle(seal(letters="", shape="circle", hebrew=he), real="chug-chasam-sofer")
         self.assertEqual(headline(out), "⚠️ Conflicting rulings — Chug Chasam Sofer")
         self.assertIn("COR", out["more"]["on_lists"])
         self.assertIn("Symbols not recommended", out["more"]["on_lists"])
-        for key, first in CAT.same_seal.items():
-            for code in CAT.agencies[key]["pictures"] + CAT.agencies[first]["pictures"]:
-                self.assertEqual(CAT.by_picture[code], first)
         self.assertEqual(headline(settle(seal(letters="KJK", shape="oval", name="Kiryas Joel Kashrus Division"))),
                          "✅ Recommended — " + CAT.agencies["kjk-kiryas-joel"]["name"])
 

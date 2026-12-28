@@ -175,7 +175,7 @@ async function main() {
       }, (process.env.ORACLE_WITHOUT || '').split(','));
       fs.writeFileSync(a, JSON.stringify(await page.evaluate(() => ({
         cards: window.__cards(), lists: window.__lists(), statuses: window.__statuses(), sentences: window.__sentences(), answers: window.__answers(),
-        generic: [...SEAL_GENERIC], genericHebrew: [...SEAL_GENERIC_HE] }))));
+        drawings: Object.fromEntries(Object.entries(OWNER_MARKS).map(([k, p]) => [k, p.source])), generic: [...SEAL_GENERIC], genericHebrew: [...SEAL_GENERIC_HE] }))));
     } else if (cmd === 'ask') {
       const readings = fs.readFileSync(a, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
       const answers = new Array(readings.length);

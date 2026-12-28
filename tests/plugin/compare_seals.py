@@ -38,7 +38,9 @@ def app_form(r):
     outline = "star%d" % r["star_points"] if r["shape"] == "star" else CAT_SHAPES[r["shape"]]
     c = seals.clean(r)
     name = "" if c["letters"] and not r["letters"] else r["name"]       # the plugin takes "MK" as letters, not as a name
-    form = harvest.reading(c["letters"], outline, r["marks"][0] if r["marks"] else "")
+    form = harvest.reading(c["letters"], outline, r["marks"][0] if r["marks"] and r["marks"][0] in harvest.MARKS else "")
+    if len(r["marks"]) > 1 or not form["marks"]:
+        form["marks"] = " ".join([", ".join(r["marks"]), form["marks"]]).strip()
     return dict(form, printedText=name, hebrewText=r["hebrew"] if name or HEBREW.search(r["hebrew"]) else "", adjacent=r["beside"])
 
 
@@ -58,7 +60,7 @@ def readings(n, seed=5):
         for b in CAT.family(code):
             letters_of.setdefault(b, []).append(code)
     for a in rows:                              # the right name around its own letters
-        for code in letters_of.get(CAT.same_seal.get(a["id"], a["id"]), [])[:2]:
+        for code in letters_of.get(a["id"], [])[:2]:
             out.append(dict(read(code, rnd.choice(SHAPES[:7]), 0, (), **text(a["names"][0])), truth=a["id"]))
     for r in out:
         if r["shape"] == "star":
@@ -73,7 +75,7 @@ def readings(n, seed=5):
             r.update(text(rnd.choice(FILLER)))
         elif how == 2:
             r.update(text(" ".join(said)))
-            if CAT.same_seal.get(a["id"], a["id"]) in CAT.family(r["letters"]):
+            if a["id"] in CAT.family(r["letters"]):
                 r["truth"] = a["id"]
         elif how == 3:                          # the name with one word missing
             said.pop(rnd.randrange(len(said)))
@@ -104,17 +106,15 @@ def readings(n, seed=5):
 
 def main():
     asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
-    ids = {ref: CAT.same_seal.get(key, key) for ref, key, _ in appdata.rows()}     # two names for one and the same seal
+    ids = {ref: key for ref, key, _ in appdata.rows()}
     app = harvest.ask([app_form(r) for r in asked])
     tally, bad, other, lost, wrong = collections.Counter(), [], [], [], {"plugin": [], "app": []}
     for r, theirs in zip(asked, app):
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
-        if "truth" in r:
-            r["truth"] = CAT.same_seal.get(r["truth"], r["truth"])
         cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
         agency = CAT.agencies[mine["ids"][0]] if mine["sure"] else {}       # without a picture, only its full name will do
-        green = mine["sure"] and CAT.status(mine["ids"][0]) in ("recommended", "limited") and bool(agency["pictures"] or mine.get("spelled"))
+        green = mine["sure"] and agency["status"] in ("recommended", "limited") and bool(agency["pictures"] or mine.get("spelled"))
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
         # "כשר לפסח" is about the product: the app then also offers its separate "OU Kitniyot" entry, but it is OU's seal.
         same = {c[0] for c in cands} - {"ou-kitniyot"} == {"orthodox-union"} == {*mine["ids"]}

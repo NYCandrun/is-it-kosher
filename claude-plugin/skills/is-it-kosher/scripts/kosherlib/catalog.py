@@ -70,6 +70,7 @@ class Catalog:
         self._files = {}
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
+        self.drawings = {k: re.compile(p) for k, p in words["drawings"].items()}
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
@@ -109,7 +110,7 @@ class Catalog:
         said = words["he"] | words["en"]
         telling = {t for t in self.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} & said
         shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
-        out, close = {"named": [], "bare": [], "partly": []}, {}
+        out, close, drawn = {"named": [], "bare": [], "partly": []}, {}, {}
         for s in self.lettering.get(r["letters"], ()) if r["letters"] else self.seals:
             theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
             if not r["letters"] and not telling & (s["telling"] | about):
@@ -122,6 +123,11 @@ class Catalog:
             loose = same or "other" in (shape, line) or not {shape, line} & DISTINCT
             here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
             most = lambda some, all_: bool(all_) and len(some) >= .75 * len(all_)
+            # The same letters with the same thing drawn (a keystone, a lighthouse): the seals with the most in common.
+            both = marks & set(s["marks"])
+            fit = 4 * len(both) - len(marks) - len(s["marks"]) + (.5 if shape == line else 0)
+            if r["letters"] and both and not telling and fit > .5 and (shape == line or {shape, line} & {"other", "none"}):
+                drawn[s["id"]] = max(fit, drawn.get(s["id"], 0))
             full = any(most(here(x), s["words"][x]) and most(set(here(x)) & s["telling"], s["words"][x] & s["telling"]) for x in ("he", "en"))
             if telling and full and loose and not extra and not strange and r["letters"] == s["letters"]:
                 kind = "named"
@@ -138,7 +144,14 @@ class Catalog:
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
         out["partly"].sort(key=close.get)
+        if drawn and not out["named"]:
+            out["bare"] = [k for k in drawn if drawn[k] == max(drawn.values())] + [k for k in out.get("sure", []) if k not in drawn]
+            out["partly"] = [k for k in out["partly"] if k not in out["bare"]]
         return out
+
+    def marks_in(self, words):
+        """The names the real seals use for what is drawn, for a drawing described in plain words."""
+        return [k for k, p in self.drawings.items() if p.search(words.lower())]
 
     def drawn(self, key, r):
         """Whether the agency's seal is ever printed in an outline like the one that was read (COR is never in a heart)."""

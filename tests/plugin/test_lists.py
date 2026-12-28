@@ -17,6 +17,11 @@ import appdata  # noqa: E402
 RAW = appdata.load("agencies.json")
 MORE = json.loads((ROOT / "tools/plugin/list-additions.json").read_text("utf-8"))
 IDS = {ref: key for ref, key, _ in appdata.rows()}
+# An agency that was entered twice stands on every list that either entry was on.
+_MAIN = {n: "%s%d" % (t, i) for t, k in (("n", "notOnCrcList"), ("a", "agencies")) for i, r in enumerate(RAW[k]) if not r.get("sameSealAs")
+         for n in (r.get("agency"), r.get("name") or r["symbol"]) if n}
+JOINED = {"%s%d" % (t, i): _MAIN[r["sameSealAs"]] for t, k in (("n", "notOnCrcList"), ("a", "agencies")) for i, r in enumerate(RAW[k])
+          if r.get("sameSealAs")}
 SOURCES = ["COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher"]
 FLAGS = {"kosharot": "kosharotRecommended", "chief2026": "chiefRabbinateImport2026", "chief2017": "chiefRabbinateImport", "ako": "akoMember"}
 
@@ -31,14 +36,14 @@ def marked(list_id, row, ref):
 
 def before(list_id):
     rows = [("a%d" % i, r) for i, r in enumerate(RAW["agencies"])] + [("n%d" % i, r) for i, r in enumerate(RAW["notOnCrcList"])]
-    return {IDS[ref] for ref, r in rows if marked(list_id, r, ref)}
+    return {IDS[JOINED.get(ref, ref)] for ref, r in rows if marked(list_id, r, ref)}
 
 
 def added(list_id):
     out = set()
     for m in MORE["marks"]:
         if m.get("approval", {}).get("source") == list_id or FLAGS.get(list_id) in m.get("set", {}):
-            out |= {IDS[ref] for ref in m["rows"]}
+            out |= {IDS[JOINED.get(ref, ref)] for ref in m["rows"]}
     first_new = len(RAW["notOnCrcList"])
     return out | {IDS["n%d" % (first_new + i)] for i, r in enumerate(MORE["new"]) if marked(list_id, r, "n")}
 
@@ -109,9 +114,7 @@ class ByName(unittest.TestCase):
                                   ("Vaad of Lancaster", "Lancaster County Kosher", "✅ Recommended")):
             first = self.ask("agency", words)["agencies"][0]
             self.assertTrue(first["headline"].startswith(head) and name in first["headline"], first["headline"])
-            self.assertTrue(first["same_seal_as"])
-        both = self.ask("agency", "Chug Chasam Sofer")["agencies"]
-        self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 2)
+            self.assertTrue(first["also_listed_as"])
 
     def test_only_agencies_with_these_letters(self):
         for letters, right in (("KJK", "KJK Kiryas Joel"), ("SHK", "SHK"), ("OU", "Orthodox Union"), ("OUD", "Orthodox Union"), ("OK", "OK Kosher"), ("KC", "KC")):
