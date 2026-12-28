@@ -153,6 +153,10 @@ def main():
         if key in loose:                        # names the app itself does not take as certain
             a["loose"] = loose[key]
         a["answer"] = {k: {x: t for x, t in v.items() if t and x != "close"} for k, v in app["answers"][ref].items()}
+        by_pick = app["sentences"]["picker-selected-recommended"]
+        if a["status"] == "recommended" and a["answer"]["picked"]["plain"] != by_pick:
+            # The app forgets the approvals of other lists once the person picks the picture. Same reason, its own words.
+            a["answer"]["picked"] = dict(a["answer"]["found"], plain=by_pick)
         if a["status"] == "no-ruling":          # the same words for every one of these; kept once
             same = json.loads(json.dumps(a.pop("answer")).replace(json.dumps(a["name"])[1:-1], "{name}"))
             if no_ruling.setdefault("answer", same) != same:

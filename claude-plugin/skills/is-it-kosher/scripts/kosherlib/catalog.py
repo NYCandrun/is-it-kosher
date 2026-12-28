@@ -206,11 +206,8 @@ class Catalog:
         return [k for k, theirs in self.words_of.items() if k != key and len(stray & theirs) >= 2] if len(stray) > 1 else []
 
     def foreign(self, key, wording):
-        """Whether at least two words beyond this agency's name belong to no name we know: maybe someone else's seal."""
-        if not hasattr(self, "_every_word"):
-            self._every_word = set().union(*self.words_of.values())
-        stray = {w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - self.words_of[key]
-        return len(stray - self._every_word) >= 2
+        """Whether at least two telling words are printed that are not in this agency's names: maybe someone else's seal."""
+        return len({w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - self.words_of[key]) >= 2
 
     def outlined(self, shape, star_points, marks):
         """Agencies that a telling outline (triangle, star, map, scroll) can stand for; None for other outlines."""

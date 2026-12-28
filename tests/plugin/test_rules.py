@@ -135,6 +135,14 @@ class Known(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(headline(settle(seal(**OU), label=label, passover=passover)).startswith("⚠️ Check needed"))
 
+    def test_a_picked_picture_says_what_the_lists_say(self):
+        for key, a in CAT.agencies.items():
+            for code in a["pictures"][:1]:
+                out = ask(dict(seal(letters="", shape="other"), picked=code))["answer"]
+                green = out["headline"].startswith("✅ Recommended")
+                self.assertEqual(green, a["status"] == "recommended", key)
+                self.assertFalse(green and "no ruling on record" in out["say"] + out["why"], key)
+
     def test_what_real_packages_print(self):
         cor = settle(seal(letters="COR", shape="oval", name="112", hebrew="כשר"))         # a plant number is no reason to ask
         self.assertEqual(headline(cor), "✅ Recommended — Kashruth Council of Canada COR")
