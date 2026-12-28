@@ -215,11 +215,23 @@ for (const s of [O, 'square', 'other']) { const r = ask(seal('K', s, '', "חי'�
 /* Russian wording: a whole recorded name is that agency, with a K beside it too. Another Russian name is not OK's. */
 for (const k of ['', 'K']) { const r = ask(seal(k, O, 'Департамент Кашрута г. Одесса')); ok(r.type === 'not' && r.names[0] === 'Департамент Кашрута г. Одесса', `Odessa in Russian is not ${r.names}`); }
 ok(ask(seal('K', O, 'КАШРУТ БЕТ ДИН УКРАИНЫ')).type === 'picker', 'a K with a Russian name around it is asked about');
-ok(ask(seal('K', O, 'КОШЕР')).names[0] === 'OK Kosher Certification', 'the Russian word for kosher changes nothing');
+for (const w of ['КОШЕР', 'КОШЕР ПАРВЕ', 'КОШЕР ПАРВЭ', 'КОШЕР МЕХАДРИН', 'КОШЕРНЫЕ ПРОДУКТЫ']) is(seal('K', O, w), 'OK Kosher Certification');   // Russian words for kosher change nothing
 ok(ask(seal('', O, 'Знак Кошер России')).type === 'picker', 'an approval still needs the picture');
 
-/* An agency with no picture on file cannot be tapped, so the answer names it. */
-for (const [w, n] of [['RABBINICAL CENTRE OF EUROPE', 'Badatz Rabbinical Centre of Europe – EK'], ['ASHER HACHUEL', 'Rabbi Asher Hachuel']]) ok(screen(seal('', O, w)).html.includes(n), `${w} is answered with its name`);
+/* An agency with no picture on file cannot be tapped, so the answer names it: when its whole name was read, and not when
+   the words are only its city, or belong to several people. An approval still needs the picture. */
+for (const [w, n] of [['BADATZ RABBINICAL CENTRE OF EUROPE', 'Badatz Rabbinical Centre of Europe – EK'], ['RABBI ASHER HACHUEL', 'Rabbi Asher Hachuel'], ['CHABAD KRAKOW', 'Chabad Kraków'], ['RABBI MOSHE DAHAN', 'Rabbi Moshe Dahan']]) ok(screen(seal('', O, w)).html.includes(n), `${w} is answered with its name`);
+for (const w of ['VAAD HARABONIM OF NEW ORLEANS', 'NEW ORLEANS KOSHER', 'VAAD HARABONIM OF WARSAW POLAND', 'VAAD HARABONIM OF SANTA FE', 'VAAD HAKASHRUS OF SOUTH CAROLINA', 'VAAD HAKASHRUS OF PALM BEACH',
+  'RABBI YITZCHOK LEVY', 'RABBI MENDY COHEN', 'CONGREGATION OR CHAIM', 'BEIS YAAKOV SYNAGOGUE', 'RABBI MOSHE KLEIN', 'RABBI AVRAHAM KATZ', 'CERTIFIED BY FERRARA RABBINATE PRODUCT OF USA', 'CERTIFIED BY RIGA RABBINATE PRODUCT OF USA'])
+  ok(ask(seal('', O, w)).type === 'picker', `${w} alone is no agency's name`);
+for (const w of ['בד"ץ קרית גת', 'קהילת נס ציונה']) ok(ask(seal('', O, '', w)).type === 'picker', `${w} alone is no agency's name`);
+
+/* The agency directory: a name in Russian letters, in any order, and words that are printed on a seal. */
+const search = q => { const box = {}; page.document = { querySelector: s => s === '#agencySearch' ? { value: q } : s === '#agencyResults' ? box : nothing(), querySelectorAll: () => [] };
+  vm.runInContext('renderAgencies()', page); return [...box.innerHTML.matchAll(/data-name="([^"]*)"/g)].map(m => m[1]); };
+for (const q of ['одесса', 'Одесса кашрут', 'Кашрута Департамент']) ok(search(q)[0] === 'Департамент Кашрута г. Одесса', `${q} finds Odessa, not ${search(q)}`);
+ok(!search('пицца').length, 'a Russian word that is in no name finds nobody');
+ok(search('Binyomin Edery').includes('KJ'), 'a name printed on a seal finds its agency');
 
 /* A picture is filed under the agency it belongs to. */
 const prints = JSON.parse(fs.readFileSync(new URL('data/seal-hashes.json', site), 'utf8')).entries;

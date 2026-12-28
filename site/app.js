@@ -12409,7 +12409,7 @@ function withoutPicture(d, r) {
   if (!c || c.kind !== 'not' || safeUrl(c.img)) return r;
   const o = sealOwners().find(y => y.x === (c.entry || notBySymbol(c.symbol)[0]));
   const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
-  const named = o && [...o.names].some(([n, how]) => how.own && read.said.includes(n));
+  const named = o && [...o.names].some(([n, how]) => how.own && read.said.includes(n) && (how.tells.size > 1 || read.tells.size === 1));   /* RABBI MENDY COHEN is not Rabbi Mendy */
   return named && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)
     ? { ...r, type: 'not' } : r;
 }
