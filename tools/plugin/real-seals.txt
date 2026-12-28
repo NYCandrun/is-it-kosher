@@ -280,3 +280,31 @@ ottawa-vaad-hakashrut | | oval | Produced under the Supervision of the Ottawa Va
 kosher-east | KE | circle | KOSHER EAST
 jay-kosher-chabad-of-guadalajara | K | other | JAY KOSHER
 blue-ribbon-kosher | CK | oval
+
+# Agencies recommended by other lists than cRc's: read off the bundled picture, the agency's own site, or kashrut.com's directory.
+louisville-vaad-hakashrut | LVH | oval | KOSHER
+korc | KORC | square
+kmd | KMD | oval | MEXICO KOSHER | ועד הכשרות של ק״ק מגן דוד ת״ו
+rabbanut-ariel | | other | | מועצה דתית אריאל
+rabbanut-afula | | other | | מועצה דתית עפולה מחוברים למסורת
+kosher-madrid | KM | square | MADRID | הראשית למדריד
+vaad-hakashrut-portugal | K | circle | COMITE KOSHER DE PORTUGAL VAAD HAKASHRUT PORTUGAL | ועד הכשרות פורטוגל | 
+vaad-hakashrut-portugal | | other | Comite de Cashrut Portugal | ועד הכשרות פורטוגל | star
+beth-din-de-marseille | | other | CONSISTOIRE ISRAELITE COMMUNAUTE JUIVE DE MARSEILLE
+ikg-wien | | circle | Israelitische Kultusgemeinde Wien RABBINAT RABBINER SCHLOMO E. HOFMEISTER | שלמה אליעזר הופמייסטער רבה דק״ק ווינא
+cig | | circle | Kosher | כשר רבנות ג׳נבה בהשגחת הרב מיכאל בן אדמון
+chile-kosher | CLK | circle | | בהשגחת ועד הכשרות שע״י ק״ק אש התורה צ׳ילה הרב אליהו תמים שליט״א
+kehilat-zion | | circle | KEHILAT ZION HONG KONG KOSHER Kashrut Supervision by Rabbi Netanel Meoded
+udvarer-rav | | circle | STRICTLY KOSHER VAAD HAKASHRUS D'UDVARY | בהשגחת הרה״ג רבי שמואל דוד קרויז שליט״א אב״ד דק״ק אודווארי
+aleph-kosher | | circle | ALEPH KOSHER | א
+kjk-kiryas-joel | KJK | oval | Kiryas Joel Kashrus Division
+k-o-a-koa | KOA | map | | | usa-map
+k-o-a-koa | KOA | map | | על שם אבי מורי הרב שלמה בן הרב מאיר אייזיקזאהן ע״ה | usa-map
+dover-tov | | other | RABBI BERACH STEINFELD DOVER TOV | ר׳ חיים ברך שטיינפעלד רב דקהילת דובר טוב
+ck-calgary-kosher-ck-calgary | CK | other | CALGARY KOSHER | ועד הכשרות דקלגרי
+adass-israel-logo | | circle | CONGREGATION ADASS ISRAEL MELBOURNE RABBI A.Z. BECK KOSHER | כשר בהשגחת הרב אברהם צבי הלוי בעק אב״ד דק״ק עדת ישראל מעלבארן יצ״ו | ribbon
+badatz-kehilot | | rosette | | בהשגחת הבד״ץ קהילות שע״י קהילות החרדים בארה״ק
+prague-rabbinate | | circle | ZIDOVSKA OBEC V PRAZE RABINAT | רבנות ק״ק פראג | star
+badatz-she-eris-yisroel | | other | | בהשגחת בד״ץ שארית ישראל מיסודו של הגרח״ש קרליץ זצוק״ל
+badatz-beit-yosef | | other | | בהשגחת בד״צ בית יוסף בנשיאות מרן הראש״ל הגאון רבי עובדיה יוסף שליט״א | crown
+badatz-chug-chatam-sofer-petach-tikva | | other | | למהדרין מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב

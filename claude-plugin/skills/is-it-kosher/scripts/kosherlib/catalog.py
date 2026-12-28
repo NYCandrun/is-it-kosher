@@ -1,6 +1,7 @@
 """The bundled agencies, and finding which of them a seal reading could be."""
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 HEBREW = re.compile("[\u0590-\u05ff]")
@@ -18,7 +19,8 @@ SAME_AS_SHAPE = {"heart": "heart", "scroll": "scroll", "globe": "globe", "star":
 
 
 def norm(s):
-    s = re.sub("[\u0591-\u05c7]", "", str(s or "").lower().replace("\u05be", " "))
+    s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "").lower()) if not "\u0300" <= c <= "\u036f")
+    s = re.sub("[\u0591-\u05c7]", "", s.replace("\u05be", " "))
     s = re.sub("[\"״׳'’`]", "", s)
     return " ".join(re.sub("[^a-z0-9\u0590-\u05ff]+", " ", s).split())
 
