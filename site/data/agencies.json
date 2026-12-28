@@ -244,6 +244,11 @@
      "letters": "KSA",
      "shape": "box",
      "printed": "KOSHER"
+    },
+    {
+     "letters": "KSA",
+     "shape": "box",
+     "hebrew": "כשר למהדרין"
     }
    ]
   },
@@ -2081,9 +2086,7 @@
     "K-COR",
     "KCOR",
     "Detroit Vaad",
-    "Mercaz",
     "מועצת הרבנות האורתודקסית של דטרויט והסביבה",
-    "Starred K",
     "Va'ad Harabonim of Greater Detroit"
    ],
    "keywords": [
@@ -2097,10 +2100,9 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "Council Of Orthodox Rabis Of Greater Detroit",
-    "Detroit Waad",
-    "Stared K"
+    "Detroit Waad"
    ],
-   "sealDescriptor": "seal letters/wording: K-COR, Mercaz; Hebrew seal wording: מועצת הרבנות האורתודקסית של דטרויט והסביבה; Council of Orthodox Rabbis of Greater Detroit, Southfield",
+   "sealDescriptor": "seal letters/wording: K-COR; Hebrew seal wording: מועצת הרבנות האורתודקסית של דטרויט והסביבה; Council of Orthodox Rabbis of Greater Detroit, Southfield",
    "torahIndexCleanedImage": "symbols/cleaned/council-of-orthodox-rabbis-of-greater-detroit.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "sourceApprovals": [
@@ -2194,7 +2196,6 @@
     "UMKosher",
     "United Mehadrin Kosher (UM Kosher)",
     "איחוד הכשרות מהדרין (UM KOSHER)",
-    "Shield K",
     "איחוד הכשרות מהדרין"
    ],
    "keywords": [
@@ -2207,8 +2208,7 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "United Mehadrine Kosher",
-    "United Mehadrine Kosher (Um Kosher)",
-    "Sield K"
+    "United Mehadrine Kosher (Um Kosher)"
    ],
    "sealDescriptor": "Oval ring seal: stylized M above a central K, U below the K (UMK stacked vertically; bottom U can merge with the oval ring at small size and read as MK). United Mehadrin Kosher, St. Paul.",
    "torahIndexCleanedImage": "symbols/cleaned/united-mehadrin-kosher.jpg",
@@ -2506,7 +2506,8 @@
    "symbolImage": "https://askcrc.org/Item_Images/0085~Vaad%20Hakashruth%20of%20Raritan%20Valley.jpg",
    "aliases": [
     "Vaad Hakashruth of Raritan Valley",
-    "Vaad Hakashrus of Raritan Valley"
+    "Vaad Hakashrus of Raritan Valley",
+    "Vaad HaRabbonim of Raritan Valley"
    ],
    "keywords": [
     "vaad hakashrus of raritan valley",
@@ -6101,8 +6102,7 @@
     "Machzikei Hadas Antwerp",
     "מחזיקי הדת אנטוורפן",
     "Israelitische Orthodoxe Gemeente Van Antwerpen \"Machsike Hadass\"",
-    "הקהילה החרדית מחזיקי הדת אנטוורפן",
-    "בית דין לקהילת מחזיקי הדת"
+    "הקהילה החרדית מחזיקי הדת אנטוורפן"
    ],
    "keywords": [
     "מחזיקי הדת אנטוורפן"
@@ -6119,8 +6119,7 @@
    "symbolImageSource": "https://askcrc.org/Item_Images/0250~Machsike%20Hadass.jpg",
    "symbolImages": [
     "symbols/variants/israelitische-orthodoxe-gemeente-machzikei-hadass-variant-1.jpg",
-    "symbols/variants/israelitische-orthodoxe-gemeente-machzikei-hadass-variant-2.jpg",
-    "symbols/variants/israelitische-orthodoxe-gemeente-machzikei-hadass-variant-3.jpg"
+    "symbols/variants/israelitische-orthodoxe-gemeente-machzikei-hadass-variant-2.jpg"
    ],
    "symbolImageNote": "Source image showed 3 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
    "torahIndexCleanedImage": "symbols/cleaned/israelitische-orthodoxe-gemeente-machzikei-hadass.jpg",
@@ -6130,10 +6129,6 @@
     {
      "letters": "AK",
      "shape": "circle-single-ring"
-    },
-    {
-     "shape": "circle-single-ring",
-     "hebrew": "בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת כשר"
     },
     {
      "letters": "",
@@ -6763,6 +6758,16 @@
      ],
      "printed": "RAV M. ROTTENBERG C.I.O.P. PARIS",
      "hebrew": "הרה״ג מ ראטטענבערג כשר"
+    },
+    {
+     "letters": "CIOP",
+     "shape": "circle-double-wall",
+     "printed": "RAV M. ROTTENBERG PARIS",
+     "hebrew": "הרה״ג מ ראטטענבערג כשר ק״ח",
+     "marks": [
+      "scroll",
+      "torah"
+     ]
     }
    ]
   },
@@ -7345,6 +7350,11 @@
      "letters": "",
      "shape": "rosette",
      "hebrew": "כשר למהדרין"
+    },
+    {
+     "letters": "",
+     "shape": "rosette",
+     "hebrew": "כשר למהדרין . בד\"צ אגודת האשכנזים כשר למהדרין הרב יצחק חזן - רב ומו\"צ הרב שלום דובער חזן - יו\"ר רומא - איטלי'"
     }
    ]
   },
@@ -7821,6 +7831,18 @@
      "letters": "UK",
      "shape": "circle-single-ring",
      "printed": "KOSHER UKRAINE"
+    },
+    {
+     "letters": "UK",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER UKRAINE a Cyrillic",
+     "hebrew": "בהשגחת הרב פנחס וישצקי אוקראינה"
+    },
+    {
+     "letters": "UK",
+     "shape": "circle-double-wall",
+     "printed": "UKRAINIAN KOSHER UKRAINIAN KASHRUTH COMMITTEE",
+     "hebrew": "ועד הכשרות אוקראינה"
     }
    ]
   },
@@ -8605,10 +8627,10 @@
   {
    "symbol": "Chug Chasam Sofer",
    "symbolDescription": "\"Chug Chasam Sofer\" name / seal",
-   "agency": "Badatz Chug Chasam Sofer (Petach Tikvah / Bnei Brak, Israel)",
+   "agency": "Badatz Chug Chasam Sofer (Bnei Brak, Israel)",
    "groupVerdict": "not-recommended",
    "groupNote": "Group (Nov 2026): not recommended as discussed there. Other communities do rely on it on some wines — ask your rabbi.",
-   "sourceUrl": "https://matzav.com/antwerp-rav-conducts-supervision-tour-of-factories-under-badatz-chug-chasam-sofer-petach-tikvah/",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5817",
    "symbolImage": "https://yoshon.b-cdn.net/wp-content/uploads/2017/02/chugchasamsofer114x96.jpg",
    "aliases": [
     "חוג חתם סופר",
@@ -8777,7 +8799,7 @@
   {
    "symbol": "K-Maor / Maor Hakashrut",
    "symbolDescription": "\"K Maor\" / Maor Hakashrut seal",
-   "agency": "Maor Hakashrut — Rabbi Levinger (Basel / Europe); also seen as Basel Kosher",
+   "agency": "Maor Hakashrut — Rabbi Levinger (Basel / Europe)",
    "groupVerdict": "not-recommended",
    "groupNote": "Group (Sep–Nov 2026): not a recommended hechsher. Group also stated Hamaor = Levinger = Basel Kosher is not recommended (Nov 2025).",
    "sourceUrl": "https://matchilim.kosharot.co.il/kosher-symbols.html",
@@ -8857,9 +8879,7 @@
    "aliases": [
     "רבנות שטרסבורג",
     "Rabbinate of Strasbourg",
-    "KS Kosher Strasbourg / Beth Din de Strasbourg",
-    "בית דין שטרסבורג",
-    "Beth Din of Strasbourg"
+    "KS Kosher Strasbourg / Beth Din de Strasbourg"
    ],
    "mergedFrom": [
     "KS (unverified, not-recommended)",
@@ -9659,6 +9679,11 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/ches-k.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sameSealAs": "Chelkas Hakashrus of Zichron Yaakov",
+   "sameSealProof": {
+    "reason": "Rabbi Gissinger's Ches K, now under Rabbi Neustadt: the cRc list shows the same seal first for one, then for the other, and both name the same congregation.",
+    "url": "https://files.anash.org/uploads/2020/03/Kosher-Agencies-CRC.pdf"
+   },
    "printedSeals": [
     {
      "letters": "",
@@ -10356,6 +10381,11 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kashrut.com/agencies/",
    "symbolImage": "https://www.kashrut.com/agencies/KKY.png",
+   "aliases": [
+    "Kentucky Kosher",
+    "KKY",
+    "ועד הכשרות לואיוויל KKY קנטקי כשר"
+   ],
    "printedSeals": [
     {
      "letters": "KKY",
@@ -10372,8 +10402,6 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://jewishlouisville.org/community/louisvilles-jewish-community/a-kosher-lifestyle/",
    "aliases": [
-    "ועד הכשרות לואיוויל KKY קנטקי כשר",
-    "Louisville Vaad / Kentucky Kosher (KKY)",
     "ועד הכשרות לואיוול"
    ],
    "torahIndexId": "5657",
@@ -10987,16 +11015,16 @@
    ]
   },
   {
-   "symbol": "Irvine Vaad Hakashrus / KCA Kosher",
+   "symbol": "Irvine Vaad Hakashrus",
    "symbolDescription": "Names only in KosherQuest California agency list; symbol shape, rabbi and current status not verified in other sources found — flag for follow-up before relying",
-   "agency": "Irvine Vaad Hakashrus and KCA Kosher, California (Irvine implied by name for the former; no city/rabbi verified)",
+   "agency": "Irvine Vaad Hakashrus, California (Irvine implied by name; no city/rabbi verified)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://kosherquest.org/kosher-symbols/",
    "aliases": [
-    "Irvine Vaad Hakashrus and KCA Kosher"
+    "Irvine Vaad HaKashrut"
    ],
-   "symbolImage": "symbols/seal-hunt-irvine-vaad-hakashrus-kca-kosher-jpg.jpg",
+   "symbolImage": "symbols/irvine-vaad-hakashrus.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 181): KosherQuest kosher-symbols gallery lists two adjacent separate tiles: \"Irvine Vaad Hakashrus\" and \"KCA Kosher\"; both tile images downloaded and visually read; crop is the two tiles side by side on white. Source: https://kosherquest.org/kosher-symbols/",
    "symbolImageNote": "Left tile: black palm-frond silhouette with white capital K in center (Irvine Vaad Hakashrus tile). Right tile: \"KCA\" in black capitals inside a thin horizontal oval, image https://kosherquest.org/uploads/2015/08/Screen-Shot-2015-08-11-at-2.08.30-PM1.png (KCA Kosher tile). Identity rests on the gallery tile labels; neither glyph carries the full agency name in-image. Queue row combines two bodies that KosherQuest lists separately; combined crop preserves both glyphs — merger may prefer splitting the row. Status/verdict unchanged; no approval inferred from seal research.",
    "printedSeals": [
@@ -12905,7 +12933,13 @@
     "European Kashrush"
    ],
    "aliases": [
-    "European Kashruth"
+    "European Kashruth",
+    "1K Kosher",
+    "European Kosher"
+   ],
+   "symbolImages": [
+    "https://www.kashrut.com/agencies/1K.png",
+    "symbols/cleaned/machzikei-hadas-brussels.jpg"
    ],
    "printedSeals": [
     {
@@ -13404,10 +13438,7 @@
     "רבנות ראשית פולין",
     "Chief Rabbinate of Poland",
     "Chief Rabbinate of Poland / Jewish Religious Community in Warsaw"
-   ],
-   "symbolImage": "symbols/seal-hunt-chief-rabbi-of-poland-jpg.jpg",
-   "symbolImageSource": "Seal hunt Dec 23 2026 (rank 210): Official Jewish Religious Community in Warsaw site header logo; its kosher page states certification supervised by Chief Rabbi Michael Schudrich. Source: https://www.jewish.waw.pl/en/kosher",
-   "symbolImageNote": "Visually read: synagogue/star emblem, \"Jewish Community of Warsaw\", Hebrew קהילה יהודית בורשה. CAVEAT: Warsaw community logo, not a proven Chief Rabbi package seal. Status unchanged unknown; no approval inferred."
+   ]
   },
   {
    "symbol": "Beth Din Tzedek of Budapest",
@@ -17264,7 +17295,12 @@
    "agency": "Chabad Thessaloniki, Thessaloniki, Greece — local supervision listed by Kosher Compass",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher-compass.com/en/agencies/"
+   "sourceUrl": "https://kosher-compass.com/en/agencies/",
+   "sameSealAs": "BK Kosher (Balkan Kosher)",
+   "sameSealProof": {
+    "reason": "Same house, same phone and same rabbi, Yoel Kaplan.",
+    "url": "https://www.kosherdelight.com/Greece_Chabad.shtml"
+   }
   },
   {
    "symbol": "Communauté Israélite de Marrakech",
@@ -17894,9 +17930,7 @@
     "Local rabbinate / religious council of Nahariya",
     "רבנות נהריה",
     "מועצה דתית נהריה"
-   ],
-   "symbolImage": "symbols/rabbanut-nahariya-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/work/regression-dec21/training/2026-12-16-9cbba7b3-772c-40cf-9f95-0a65b77b13ad.jpg) — Visual: blue shield כשר למהדרין on Cacao HaGalil white chocolate; expected-labeled Nahariya. Shield text does not name Nahariya at this resolution; identity rests on expected label, medium confidence. Picker identification only; status/verdict unchanged (unknown)."
+   ]
   },
   {
    "symbol": "Rabbanut Akko (Acre)",
@@ -21631,7 +21665,12 @@
    "sourceUrl": "https://kosher-compass.com/en/cities/krakow/",
    "aliases": [
     "Chabad Lubawicz Kraków"
-   ]
+   ],
+   "sameSealAs": "Rabbi Eliezer Gurary (Krakow)",
+   "sameSealProof": {
+    "reason": "Same rabbi and same phone in the import list.",
+    "url": "https://kosher-compass.com/en/cities/krakow/"
+   }
   },
   {
    "symbol": "Chief Rabbinate of Romania",
@@ -22972,7 +23011,12 @@
     "קהל ישראל",
     "קהל חסידים"
    ],
-   "chiefRabbinateImport2026": true
+   "chiefRabbinateImport2026": true,
+   "sameSealAs": "Komitee Kosher Wien",
+   "sameSealProof": {
+    "reason": "The seal names the rabbi of Kehal Chassidim and Kehal Yisrael in Vienna.",
+    "url": "https://kosherwien.com/wp-content/uploads/2026/06/kashrue-vin-r.png"
+   }
   },
   {
    "symbol": "MKS Mehadrin Kosher Services Yerushalayim",
@@ -23803,7 +23847,12 @@
    "agency": "HISTORICAL: Agudat Harabonim of Philadelphia, then Adas Harabonim of Philadelphia – Council of Rabbis, Philadelphia, PA — organized early 1950s, parent body of Ko Kosher Service (its kosher supervising wing); rabbis included David Novoseller",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kokosher.com/history-and-legacy/"
+   "sourceUrl": "https://kokosher.com/history-and-legacy/",
+   "sameSealAs": "Ko Kosher",
+   "sameSealProof": {
+    "reason": "Ko Kosher Service is its kosher supervising wing, by its own history.",
+    "url": "https://kokosher.com/history-and-legacy/"
+   }
   },
   {
    "symbol": "United Kosher Butchers Association",
@@ -27073,7 +27122,7 @@
   {
    "symbol": "K (Rabbi Schlesinger)",
    "symbolDescription": "Plain letter K / name wording 'Certified K kosher by Rabbi Schlesinger of Strasbourg, France' on product listing (Bakers EZ Way chocolate transfer sheets); KAJ Pesach list cited candies/chocolate 'with R' Schlesinger, Strasburg hashgocho'. Package graphic verified from own-corpus package photo: circular RABBI SCHLESINGER / K / STRASBOURG seal. THIN: sources place him in Strasbourg/Strasburg and (1989 ad) Geneva; likely same Rabbi A.Y. Schlesinger listed as Av Beth Din in existing Bureau de Certification Kosher Europeen entry — separate label-name entry because packages show his name/plain K, not the Bureau name. Identification only: named in the Israel Chief Rabbinate Import Department list (updated Tishrei 5778 / 2017) of rabbis/agencies recognized for import marketing in Israel. That listing is information for identification — it is NOT a cRc recommendation or an approval in this app, and status may have changed since 2017. Ask a rabbi before relying on it.",
-   "agency": "Rabbi Schlesinger (Avrohom Y. Schlesinger), Strasbourg, France / Geneva, Switzerland — personal hashgacha named on candy/chocolate products",
+   "agency": "Rabbi Schlesinger (Shmuel Akiva Schlesinger), Strasbourg, France — personal hashgacha named on candy/chocolate products",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.amazon.com/dp/B00VITS0OK/ref=cm_sw_r_cso_fm_mwn_dp_7A4NVBRP2TAB0W3QXSYK",
@@ -27393,10 +27442,14 @@
    ],
    "torahIndexId": "5114",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5114: Machazikei Hadas - Bruxelles / קהילת מחזיקי הדת - בריסל; head: Rabbi Menahem Hadad; Brussels 1070 Belgium. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/180e6df3.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/machzikei-hadas-brussels.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)"
+   "symbolImage": "symbols/variants/israelitische-orthodoxe-gemeente-machzikei-hadass-variant-3.jpg",
+   "printedSeals": [
+    {
+     "letters": "",
+     "shape": "circle-double-wall",
+     "hebrew": "בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת בריסל כשר"
+    }
+   ]
   },
   {
    "symbol": "Kehilla Charedit Brazil",
@@ -27484,7 +27537,8 @@
     "Rabbanut Mehadrin (Israel)",
     "Mehadrin tier of a local rabbinate in Israel",
     "Rabbanut Mehadrin"
-   ]
+   ],
+   "symbolImage": "symbols/rabbanut-nahariya-v237.jpg"
   },
   {
    "symbol": "Badatz Hidur HaKashrut (Petach Tikva)",
@@ -30234,9 +30288,7 @@
     "הרב חיים מרדכי קאהן",
     "חיים מרדכי קאהן",
     "הרב חיים מרדכי"
-   ],
-   "symbolImage": "symbols/rabbi-chaim-mordechai-kahn-v237.jpg",
-   "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/work/regression-dec21/training/2026-12-20-9a59f6da-abfd-4b61-aa02-f1c562d9afd7.jpg) — Reader Hebrew הרב חיים מרדכי קאהן on Spring River wine; 4 photos. Body/location unverified in DB; crop identifies name only. Picker identification only; status/verdict unchanged (unknown)."
+   ]
   },
   {
    "symbol": "Pinchas Avraham Katz",
@@ -30375,7 +30427,12 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kosherworld.app/places/andre-s-hungarian-bakery",
-   "catalogNote": "v237 wsD-13: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/andre-s-hungarian-bakery"
+   "catalogNote": "v237 wsD-13: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/andre-s-hungarian-bakery",
+   "sameSealAs": "Tablet-K",
+   "sameSealProof": {
+    "reason": "The state register writes this rabbi out as \"Rabbi David Saffra - Tablet K\", with the Tablet-K office.",
+    "url": "https://apps.agriculture.ny.gov/FS/kosher-establishment-registrations.html"
+   }
   },
   {
    "symbol": "Rabbi Asher Hachuel",
@@ -30384,7 +30441,12 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kosherworld.app/places/avner-s-kosher-fish-market",
-   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market"
+   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market",
+   "sameSealAs": "SBD (Sephardic Bet Din)",
+   "sameSealProof": {
+    "reason": "Same rabbi, same address and the same shop.",
+    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4882"
+   }
   },
   {
    "symbol": "Rabbi Jonathan Watman",

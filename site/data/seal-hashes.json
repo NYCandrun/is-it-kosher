@@ -747,7 +747,7 @@
   },
   {
    "id": "badatz-chug-chasam-sofer-petach-tikvah-bnei-brak-israel",
-   "name": "Badatz Chug Chasam Sofer (Petach Tikvah / Bnei Brak, Israel)",
+   "name": "Chug Chasam Sofer",
    "status": "NOT_RECOMMENDED",
    "phash": "ef69b4363073c3c7",
    "dhash": "e8ccbcecc896ccf9"
@@ -779,13 +779,6 @@
    "status": "CONFLICTING",
    "phash": "e6e799992323896e",
    "dhash": "0030b2b2b210d0d0"
-  },
-  {
-   "id": "maor-hakashrut-rabbi-levinger-basel-europe-also-seen-as-base",
-   "name": "Maor Hakashrut — Rabbi Levinger (Basel / Europe); also seen as Basel Kosher",
-   "status": "NOT_RECOMMENDED",
-   "phash": "d768289328d79397",
-   "dhash": "0000000000000000"
   },
   {
    "id": "agency-identity-not-verified-3",
@@ -2513,7 +2506,7 @@
   },
   {
    "id": "cleaned-044_ches-k__cb5f65a7",
-   "name": "CHES K",
+   "name": "Chelkas Hakashrus of Zichron Yaakov",
    "status": "HEBREW_TEMPLATE",
    "phash": "ef1350893fec91a4",
    "dhash": "b6b233dcd85c5868",
