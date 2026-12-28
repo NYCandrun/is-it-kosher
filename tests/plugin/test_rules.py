@@ -248,10 +248,13 @@ class Known(unittest.TestCase):
                              ("KASHER DE Badatz Ihud HaRabbanim LeMehadrin", "badatz-ihud-harabbanim-lemehadrin"),
                              ("BEIT JABAD URUGUAY CERTIFICADO DE KASHRUT", "beit-jabad-uruguay"), ("BETH DIN DE NICE", "beth-din-de-nice"),
                              ("CERTIFIED KOSHER BY U.S. Kosher Supervision SINCE 1957", "u-s-kosher-supervision"),
-                             ("תחת השגחת מועצה דתית ירושלים", "rabbanut-jerusalem"), ("Shomron Rabinate Mehadrin", "rabbanut-shomron-mehadrin")):
+                             ("CERTIFIED BY Orthodox Union USA", "orthodox-union"), ("Rabbinical Council of California USA", "rabbinical-council-of-california"),
+                             ("Badatz Iggud Rabbonim Kosher - Parev", "bir-badatz-iggud-rabbonim"), ("Shomron Rabinate Mehadrin", "rabbanut-shomron-mehadrin"),
+                             ("תחת השגחת מועצה דתית ירושלים", "rabbanut-jerusalem"), ("רבנות ירושלים ישראל", "rabbanut-jerusalem"),
+                             ('בד"ץ מהדרין תשפ"ד', "badatz-mehadrin")):
             found = name(wording)
             self.assertEqual((found["sure"], found["ids"]), (True, [key]), wording)
-        for wording in ("Congregation Beth Israel NY", "KOSHER UK UKRAINE", "KASHER DE OK", "KASHER DE KLBD", "Rabbanut Shomron Mehadrin", "KOSHER DE UK"):
+        for wording in ("Congregation Beth Israel NY", "BADATZ MEHADRIN DE MEXICO", "KEHILLA KOSHER UK", "KOSHER SUPERVISION USA", "KOSHER UK UKRAINE", "KASHER DE OK", "KASHER DE KLBD", "Rabbanut Shomron Mehadrin", "KOSHER DE UK"):
             self.assertFalse(name(wording)["sure"], wording)
 
     def test_russian_beside_the_letters(self):

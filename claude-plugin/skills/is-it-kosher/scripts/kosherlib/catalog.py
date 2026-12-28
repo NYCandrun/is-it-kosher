@@ -36,7 +36,9 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
 
 # Words between or beside names that never say whose seal it is; and places whose letters are no agency's letters there.
 LINKS = {"de", "del", "du", "des", "since", "est", "תחת"}
-PLACES = {"uk", "us", "usa", "ny", "nj"}
+COUNTRY = {"us", "usa", "ישראל"}
+YEAR = re.compile("(?:19|20)[0-9][0-9]|ה?תש[א-ת]{1,2}")
+PLACES = {"uk", "ny", "nj"}
 # The same as words["generic"], in Russian: kosher, mehadrin, pareve, dairy, meat, Passover, product, for.
 RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
 
@@ -255,7 +257,7 @@ class Catalog:
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic
-                and not re.fullmatch(r"(19|20)\d\d", t) and not RUSSIAN.match(t)]
+                and not YEAR.fullmatch(t) and not RUSSIAN.match(t)]
 
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
@@ -274,9 +276,13 @@ class Catalog:
         hits.sort(key=lambda h: (-len(h[0]), h[3] is None, len(h[2]), h[1], sorted(h[2]), h[3] or ()))
         found = {}
         for key in dict.fromkeys(h[1] for h in hits):
-            name, _, telling, confused = next(h for h in hits if h[1] == key)
-            alike = {w for h in hits if h[1] == key and h[0] == name for w in h[2]}     # "Rabinate" is its own spelling of Rabbinate
-            others, more = list(confused or []), sorted(words - telling - alike)
+            mine = [h for h in hits if h[1] == key]
+            first = mine[0]
+            if first[3] == ():                      # only a hint: a whole name that says as much is better
+                first = next((h for h in mine if h[3] is None and h[2] >= first[2]), first)
+            name, _, telling, confused = first
+            alike = {w for h in mine if h[0] == name for w in h[2]}     # "Rabinate" is its own spelling of Rabbinate
+            others, more = list(confused or []), sorted(words - COUNTRY - telling - alike)
             if more:                                # more is printed than this name: it may be another agency's
                 others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
                 codes = [w for w in more if w not in PLACES]
