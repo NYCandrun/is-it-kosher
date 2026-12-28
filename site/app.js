@@ -12034,7 +12034,7 @@ function detExplicitKitniyot(d) {
      not another Monsey rabbi's seal, and VAAD HAIR OF anywhere is not Montreal's.
    It never turns an unknown seal into an asserted one. */
 const OWNER_LINES = { 'circle-single-ring': 'circle', 'circle-double-wall': 'circle', square: 'box', 'map-outline': 'map', none: 'other', '': 'other' };
-const OWNER_TELLING_LINES = new Set(['triangle', 'star5', 'star6', 'heart', 'map', 'diamond', 'scroll']);
+const OWNER_TELLING_LINES = new Set(['tablet', 'triangle', 'star5', 'star6', 'heart', 'map', 'diamond', 'scroll']);
 const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscroll\b/, ribbon: /\bribbons?\b/, globe: /\bglobe\b|\bcontinents?\b/,
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
   building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
@@ -12066,6 +12066,8 @@ function ownerLine(shape, points) {
   const s = String(shape || '').toLowerCase();
   return s === 'star' ? 'star' + (Number(points) || '') : OWNER_LINES[s] || (s.includes('circle') ? 'circle' : s);
 }
+/* A Hebrew letter or two beside the K (ח, נ ב) are part of the drawing, not a word. */
+const ownerLone = t => { const he = String(t || '').replace(/[^\u05d0-\u05ea]/g, ''); return he && he.length < 3 ? (he === 'ח' ? 'ches' : 'he-' + he) : ''; };
 const ownerNear = (a, b) => a === b || (Math.min(a.length, b.length) >= (/[\u0590-\u05ff]/.test(a) ? 4 : 6) && edit1(a, b));
 let _sealOwners = null, _sealOwnersKey = '';
 function sealOwners() {
@@ -12073,7 +12075,7 @@ function sealOwners() {
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
     const o = { x, words: new Set(), every: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(), full: new Set(),
-      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
+      looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set([...(s.marks || []), ownerLone(s.hebrew)].filter(Boolean)),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
         if (own && (said.includes(' ') || /^.{2,}ko?sh?er/.test(said)) && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
@@ -12108,7 +12110,9 @@ function settleSealOwner(d, r) {
   let letters = String(d.letters || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (letters.length > 6) letters = '';                             /* a word, not a monogram */
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
-  owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText)) marks.add(m); });
+  owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
+  const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
+  if (letters === 'U' && /\b(two|double|overlapping|interlock\w+|joined) (\w+ )*u'?s?\b/.test(marksText)) letters = 'UU';
   if (marks.has('usa-map')) marks.delete('map');
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
@@ -12141,6 +12145,8 @@ function settleSealOwner(d, r) {
     if (!read.all.size) {
       /* A single letter with no outline and nothing around it is just that letter. */
       if (letters && !s.all.size && same && (line !== 'other' || letters.length > 1 || marks.size)) bare.add(o);
+      /* No letters, only the word kosher or a drawing, in an outline few seals have (כשר in a triangle, a crown). */
+      if (!letters && !s.all.size && line === s.line && s.said === read.said && (s.said.trim() && OWNER_TELLING_LINES.has(line) ? same || !s.marks.size || !marks.size : same && marks.size)) bare.add(o);
       continue;
     }
     if (line !== s.line && line !== 'other' && s.line !== 'other' && (OWNER_TELLING_LINES.has(line) || OWNER_TELLING_LINES.has(s.line))) continue;
@@ -12184,6 +12190,9 @@ function settleSealOwner(d, r) {
   if (ground === 'no' && !named.length) return { type: 'unknown', det: d, cands: [], basis: 'seal-owner' };
   if (ground === 'ask' && (!named.length || named.every(o => o === said[0]))) return pick(cands, alikes());
   if (!named.length) {
+    /* Letters alone, in another outline than on the seal of the agency they were given to, but in that of somebody else's (VH). */
+    if (sure && letters.length > 1 && !read.all.size && said[0] && said[0].looks.some(s => s.letters === letters) && !said[0].looks.some(s => s.letters === letters && s.line === line))
+      owners.filter(o => o.looks.some(s => s.letters === letters && s.line === line)).forEach(o => bare.add(o));
     const top = Math.max(...drawings.values()), alike = drawings.size ? [...drawings.keys()].filter(o => drawings.get(o) === top) : [...bare];
     /* Two to four agencies print this very seal, as far as it was read: it is probably one of these. */
     const few = alike.length > 1 && alike.length < 5 ? { oneOf: alike.map(tile) } : {};

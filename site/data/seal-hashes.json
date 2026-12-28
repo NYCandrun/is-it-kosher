@@ -635,14 +635,14 @@
   },
   {
    "id": "chabad-lubavitch-of-puerto-rico",
-   "name": "Chabad Lubavitch of Puerto Rico",
+   "name": "Caribbean Kosher",
    "status": "APPROVED_CRC",
    "phash": "ecc4963b93924ab7",
    "dhash": "185919d8e4e8c0d0"
   },
   {
    "id": "caribbean-kosher",
-   "name": "Chabad Lubavitch of Puerto Rico",
+   "name": "Caribbean Kosher",
    "status": "APPROVED_CRC",
    "phash": "b066c39999646e93",
    "dhash": "0070f0e8e8e87000"
@@ -4358,7 +4358,7 @@
   },
   {
    "id": "cleaned-253_va-ad-hakashrus-l-mehadrin-ada__3b1e9856",
-   "name": "Va'ad Hakashrus L'Mehadrin-Ada",
+   "name": "Adass Israel logo",
    "status": "HEBREW_TEMPLATE",
    "phash": "ad653d383475d264",
    "dhash": "cccc9e796984cccc",

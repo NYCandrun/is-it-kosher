@@ -4704,6 +4704,13 @@
     {
      "letters": "K",
      "shape": "other",
+     "marks": [
+      "ches"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "other",
      "hebrew": "ח",
      "marks": [
       "scroll",
@@ -7575,7 +7582,12 @@
       "tree"
      ]
     }
-   ]
+   ],
+   "sameSealAs": "Caribbean Kosher",
+   "sameSealProof": {
+    "reason": "Caribbean Kosher is the kosher division of this Chabad house: same rabbi, address and phone.",
+    "url": "https://yeahthatskosher.com/2025/02/kosher-puerto-rico-kosher-restaurant-by-omrkt-opens-in-san-juan/"
+   }
   },
   {
    "name": "Caribbean Kosher",
@@ -7614,12 +7626,7 @@
       "tree"
      ]
     }
-   ],
-   "sameSealAs": "Chabad Lubavitch of Puerto Rico",
-   "sameSealProof": {
-    "reason": "Caribbean Kosher is the kosher division of this Chabad house: same rabbi, address and phone.",
-    "url": "https://yeahthatskosher.com/2025/02/kosher-puerto-rico-kosher-restaurant-by-omrkt-opens-in-san-juan/"
-   }
+   ]
   },
   {
    "name": "Singapore Kashruth Services-Asia Kosher",
@@ -9206,7 +9213,14 @@
     "symbols/nkc-nashville.jpg",
     "symbols/variants/nkc-filled-black-circle-v237.jpg"
    ],
-   "symbolImageNote": "v237 variant: own-photo crop of filled black NKC PAREVE circle from is-it-kosher/work/pasta-test-photo.jpg. Pareve is a modifier, tile identification only. Status unchanged."
+   "symbolImageNote": "v237 variant: own-photo crop of filled black NKC PAREVE circle from is-it-kosher/work/pasta-test-photo.jpg. Pareve is a modifier, tile identification only. Status unchanged.",
+   "printedSeals": [
+    {
+     "letters": "NKC",
+     "shape": "circle-single-ring",
+     "printed": "Kosher"
+    }
+   ]
   },
   {
    "symbol": "HKC",
@@ -12211,22 +12225,10 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.jerusalemlocal.com/post/kashrut-in-israel-explained-rabbanut-mehadrin-badatz-and-what-the-certificate-means",
-   "symbolImage": "https://findmyhechsher.com/hechsheirim/jerusalem-rabbinate.png",
    "aliases": [
     "Local rabbinate / religious council of Jerusalem",
     "רבנות ירושלים",
     "מועצה דתית ירושלים"
-   ],
-   "printedSeals": [
-    {
-     "letters": "",
-     "shape": "oval",
-     "hebrew": "בהשגחת בד\"ץ - כשר למהדרין - רבנות ירושלים המועצה הדתית ירושלים בהשגחת בד\"ץ כשר למהדרין רבנות ירושלים",
-     "marks": [
-      "tower",
-      "tablets"
-     ]
-    }
    ]
   },
   {
@@ -14754,7 +14756,25 @@
    "sameSealProof": {
     "reason": "Same rabbi, address and phone, 1435 51st Street; the state register names him as its head.",
     "url": "https://agriculture.ny.gov/kosher-certifier-registrations"
-   }
+   },
+   "printedSeals": [
+    {
+     "letters": "",
+     "shape": "diamond",
+     "hebrew": "בהשגחת הרב אשר עקשטיין שליט\"א דומ\"ץ קהל מחזיקי הדת דחסידי בעלזא ארה\"ב"
+    },
+    {
+     "letters": "EKB",
+     "shape": "oval",
+     "hebrew": "בהשגחת הרב אשר עקשטיין שליט\"א דומ\"ץ קהל מחזיקי הדת דחסידי בעלזא ארה\"ב"
+    },
+    {
+     "letters": "EKB",
+     "shape": "oval",
+     "printed": "KOSHER",
+     "hebrew": "קהל מחזיקי הדת"
+    }
+   ]
   },
   {
    "symbol": "KE / Kashrut Europe",
@@ -15283,7 +15303,12 @@
    "agency": "Chabad Lubavitch of Montana, Montana (distinct from Vaad HaKashrus of Montana already in database)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosherquest.org/kosher-symbols/"
+   "sourceUrl": "https://kosherquest.org/kosher-symbols/",
+   "sameSealAs": "Vaad HaKashrus of Montana",
+   "sameSealProof": {
+    "reason": "Same seal, rabbi, address and phone; the vaad is run from that Chabad house.",
+    "url": "https://kosherquest.org/kosher-symbols/"
+   }
   },
   {
    "symbol": "Chabad Hebrew Center",
@@ -16218,7 +16243,12 @@
       "iowa"
      ]
     }
-   ]
+   ],
+   "sameSealAs": "Chai K Vaad Hakashrut (Iowa)",
+   "sameSealProof": {
+    "reason": "Same body: the seal reads chai K and IOWA.",
+    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5652"
+   }
   },
   {
    "symbol": "Agudat Israel (Argentina)",
@@ -16791,6 +16821,14 @@
      "letters": "K",
      "shape": "other",
      "hebrew": "נ ב"
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "hebrew": "נ ב",
+     "marks": [
+      "star"
+     ]
     }
    ]
   },
@@ -17009,6 +17047,10 @@
    "symbolImage": "symbols/seal-hunt-rabanut-yerushalayim-mehadrin.jpg",
    "symbolImageSource": "https://kasher.info/search.php?hech=12&city=%D7%A4%D7%A8%D7%93%D7%A1+%D7%97%D7%A0%D7%94-%D7%9B%D7%A8%D7%9B%D7%95%D7%A8",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 241: Kasher.info hechsher tile hb-13.png labelled רבנות ירושלים מהדרין on fetched page; also KosherQuest gallery tile \"Rabanut Yerushalayim Mehadrin\" and official rabanut.org.il mehadrin page. Image https://kasher.info/assets/images/hechsher/hb-13.png downloaded and visually read. Oval seal: בהשגחת בד\"ץ / כשר למהדרין / רבנות ירושלים around Tower-of-David/tablet emblem. Package/certificate seal (mehadrin tier specifically), not generic Jerusalem council logo. Verdict unknown unchanged; no approval inferred.",
+   "symbolImages": [
+    "symbols/seal-hunt-rabanut-yerushalayim-mehadrin.jpg",
+    "https://findmyhechsher.com/hechsheirim/jerusalem-rabbinate.png"
+   ],
    "printedSeals": [
     {
      "letters": "",
@@ -17518,7 +17560,7 @@
    },
    "printedSeals": [
     {
-     "letters": "",
+     "letters": "VH",
      "shape": "other",
      "hebrew": "כשר",
      "marks": [
@@ -17750,6 +17792,16 @@
      "marks": [
       "star",
       "olive",
+      "menorah",
+      "tablets"
+     ]
+    },
+    {
+     "letters": "",
+     "shape": "other",
+     "hebrew": "הרבנות הראשית המועצה הדתית חולון 'הרב קוק 7 חולון'",
+     "marks": [
+      "star",
       "menorah",
       "tablets"
      ]
@@ -20820,7 +20872,12 @@
    "agency": "Manchester Shechita Board, Manchester, England, UK — distinct from Manchester Beis Din/NWK already in database; named in 1956 Jewish Chronicle report; HISTORICAL, current status unverified",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://www.leonroth.org/_files/ugd/01b672_2484f809b5ef47a39d3ec6f64019c2ca.pdf"
+   "sourceUrl": "https://www.leonroth.org/_files/ugd/01b672_2484f809b5ef47a39d3ec6f64019c2ca.pdf",
+   "sameSealAs": "Manchester Beis Din",
+   "sameSealProof": {
+    "reason": "The Shechita Board of 1892 is the earlier name of the Manchester Beth Din's kashrus body.",
+    "url": "https://www.mbd.org.uk/thebethdin"
+   }
   },
   {
    "symbol": "Beth Din de Bordeaux",
@@ -28668,7 +28725,13 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/03dc4128.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/l-mehadrin-kashrut-a-la-sepharad-laboratory.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "SK",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "symbol": "Mekor Baruch Orthodox Kosher Supervision MBOKS",
@@ -28852,7 +28915,14 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/986d77c3.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/r-gavriel-zinner.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "NKG",
+     "shape": "circle-single-ring",
+     "hebrew": "נעשה בהשגחת הרה\"ג גבריאל צינער רב ומח\"ס \"נטעי גבריאל\" ברוקלין, נ.י"
+    }
+   ]
   },
   {
    "symbol": "R' Yidel Gruber Lishkas Hakashrus",
@@ -29816,6 +29886,11 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/va-ad-hakashrus-l-mehadrin-ada.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sameSealAs": "Adass Israel logo",
+   "sameSealProof": {
+    "reason": "Same congregation, rabbi and ribbon seal, once with L'MEHADRIN added.",
+    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5087"
+   },
    "printedSeals": [
     {
      "letters": "",
