@@ -2506,6 +2506,14 @@ export function trustedExactSeal(sym, ev) {
     return { trusted: true, agency: 'kof-k', reason: 'exact-kof-k-geometry' };
   return no('not-exact-trusted');
 }
+/* Label wording that says not for Passover: same patterns as
+   passoverWording in app.js (closed filler list, never "anything"). */
+function notForPassover(text) {
+  const t = String(text || '').replace(/[\u0591-\u05C7]/g, m => m === '\u05be' ? ' ' : '').toLowerCase().replace(/’/g, "'");
+  return /\b(?:not|no|non|never|isn't|isnt|aren't|arent|wasn't|weren't|doesn't|don't|dont|cannot|can't)(?:[\s-]+(?:longer|yet|currently|necessarily|certified|approved|endorsed|suitable|intended|meant|valid|acceptable|recommended|permitted|allowed|authorized|supervised|made|produced|kosher|for|as|a|an|the|to|be|is|on|during|in|use|used|using|eat|eaten|consume|consumed|only|all|year|round|include|includes|included|including|under|by(?:\s+the)?\s+(?:ou|o-u|ok|cor|crc|star-k|kof-k|orthodox\s+union|rabbinate|rabbi|agency)))*[\s-]+(?:passover|pesach)\b|\b(?:except(?:ing)?|excluding|excludes|other\s+than)(?:\s+(?:for|on|during|the|use))*\s+(?:passover|pesach)\b/.test(t)
+    || /(?:לא\s+כולל\s+פסח)|(?:לא|אינו|אינה|אינם|ולא|ללא|אין|בלי)\s*(?:מאושר\s*)?(?:ככשר\s+|כשר\s+)?(?:למהדרין\s+)?לפסח|(?:חוץ\s+מ|פרט\s+ל|למעט\s+[בל]?)\s*(?:חג\s+ה)?פסח|(?:^|[^א-ת])(?:[וש]?לא|אינו|אינה|אינם|אין|אסור)\s+(?:(?:כשר|מאושר|מיועד|לשימוש|להשתמש|לאכילה)\s+)*בפסח/.test(t)
+    || /\bfor year[- ]round use only\b|\byear[- ]round only\b|לימות השנה בלבד/.test(t);
+}
 export function classifySecondaryEvidence(primary, secondaries, context) {
   const ctx = context || {};
   const secs = (Array.isArray(secondaries) ? secondaries : []).filter(Boolean);
@@ -2517,18 +2525,27 @@ export function classifySecondaryEvidence(primary, secondaries, context) {
   const contradictions = [], limitations = [];
   if (/לא\s*כשר(?!\s*לפסח)|\bnot kosher\b|\bnon[- ]kosher\b/i.test(all))
     contradictions.push('explicit-not-kosher');
-  const dairy = /\b(dairy|chalav|cholov)\b|חלבי/i.test(all)
+  /* "Non-dairy", "no meat", "not pareve" are not dairy, meat or pareve
+     claims: strip them before testing (same rule as labelFacts in app.js). */
+  const claims = all
+    /* May-contain, does-not-contain, facility and allergy wording: closed word lists. */
+    .replace(/\b(?:may(?:\s+also)?\s+contain|(?:do|does)\s+not\s+contain|(?:don|doesn)['’]t\s+contain|contains\s+no|(?:made|manufactured|processed|produced|packed)(?:\s+(?:in|on|a|an|the|same|shared|our|dairy|meat|milk|using))*\s+(?:facility|equipment|plant|lines?))\b(?:[\s,]+(?:that|which|where|also|is|are|used|to|for|with|of|traces?|shared|process(?:es|ing)?|produces|handles|makes|products?|containing|other|and|or|any|milk|dairy|meat|tree|nuts?|peanuts?|eggs?|soy|wheat|fish|sesame|gluten))*/gi, ' ')
+    .replace(/\b(?:dairy|milk|meat)\s+allerg(?:y|ies|ic|ens?)\b/gi, ' ')
+    .replace(/\b(?:non|no|not|without|free\s+(?:of|from))[\s-]*(?:a\s+)?(?:(?:dairy|meat)\s+(?:or|and|nor)\s+)?(?:dairy|meat)\b|\b(?:dairy|meat)[\s-]*free\b|\bmeatless\b/gi, ' ')
+    .replace(/(?:לא|אינו|אינה)\s+(?:חלבי|בשרי)|ללא\s+(?:חלבי?|בשרי?)(?![א-ת])/g, ' ')
+    .replace(/\b(?:not|non|no)[\s-]?(?:pareve|parve|parev)\b|(?:לא|אינו|אינה)\s+(?:פרווה|פארווע)/gi, ' ');
+  const dairy = /\b(dairy|chalav|cholov)\b|חלבי/i.test(claims)
     || secs.some(x => /^(D|D-P|DP)$/i.test(String(x.adjacentText || '').trim()));
-  const meat = /\b(meat|glatt|fleishig)\b|בשרי/i.test(all)
+  const meat = /\b(meat|glatt|fleishig)\b|בשרי/i.test(claims)
     || secs.some(x => /^(MEAT|GLATT|M)$/i.test(String(x.adjacentText || '').trim()));
-  const pareveClaim = /\b(pareve|parve|parev)\b|פרווה/i.test(all);
+  const pareveClaim = /\b(pareve|parve|parev)\b|פרווה/i.test(claims);
   if (dairy && meat) contradictions.push('dairy-and-meat-designations');
   if (pareveClaim && (dairy || meat))
     contradictions.push('pareve-claim-with-dairy-or-meat');
   if (/\bmevushal\b|מבושל/i.test(all)
       && /\b(non[- ]?mevushal|not mevushal)\b|לא\s*מבושל/i.test(all))
     contradictions.push('mevushal-and-non-mevushal');
-  if (/לא\s*לפסח|\bnot for passover\b|\bnot kosher for passover\b/i.test(all)) {
+  if (notForPassover(all)) {
     if (ctx.passoverMode) contradictions.push('not-for-passover-in-passover-mode');
     else limitations.push('not-for-passover');
   }

@@ -1971,6 +1971,22 @@ function dataAsOfText() {
    becomes a Pesach verdict. Explicit כשר לפסח / Kosher for Passover
    wording confirms; kitniyot only when wording says so. */
 try { window._passoverMode = localStorage.getItem('passoverMode') === '1'; } catch (e) { window._passoverMode = false; }
+/* These agencies' own sites say a P beside their seal means Passover. */
+const P_IS_PASSOVER = ['Orthodox Union', 'OK Kosher Certification', 'Star-K Kosher Certification',
+  'KOF-K Kosher Supervision', 'Kashruth Council of Canada COR'];
+/* A P or D-P beside an identified, recommended seal of one of them. */
+function pMeansPassover(d, lt) {
+  const toks = designationTokens(d);
+  const beside = toks.has('P') || toks.has('D-P');
+  if (d._designationConflict || d.needsPicker || d._agreement === 'disagree'
+      || (d._serverDecision && d._serverDecision.recommendationStatus !== 'eligible-recommended')) return false;
+  try {
+    const r = classifySymbol(d), c = r.cands || [];
+    return r.type === 'agency' && c.length === 1 && !c[0].verdictOverride
+      && P_IS_PASSOVER.includes(c[0].name)
+      && (beside || (c[0].name === 'Orthodox Union' && /\bou-p\b/.test(lt)));
+  } catch (e) { return false; }
+}
 function passoverLineHtml() {
   if (!window._passoverMode) return '';
   const facts = (() => { try { return labelFacts(); } catch (e) { return []; } })();
@@ -1981,8 +1997,13 @@ function passoverLineHtml() {
      confirmed for this product") contains the phrase but explicitly
      does not confirm it (passover audit Dec 18). */
   const kfpFact = facts.find(f => /^Kosher for Passover/.test(f));
-  if (kfpFact)
-    return `<p class="passover-line" data-passover-line="1"><strong>Passover mode:</strong> Kosher for Passover wording read on the label${/kitniyot/i.test(kfpFact) ? ' — kitniyot noted; ask your rabbi' : ' — kitniyot status not stated; ask your rabbi if that matters'}.</p>`;
+  const det = (Array.isArray(window._detectedSymbols) ? window._detectedSymbols : [])
+    .filter(d => d && typeof d === 'object' && !Array.isArray(d));
+  const lt = stripNikud(window._labelText || '').toLowerCase();
+  const pw = passoverWording(lt);
+  const pSeal = !pw.not && !explicitKitniyotText(lt) && !explicitPareveWording(lt, det) && det.some(d => pMeansPassover(d, lt));
+  if (kfpFact || pSeal)
+    return `<p class="passover-line" data-passover-line="1"><strong>Passover mode:</strong> Kosher for Passover wording read on the label${/kitniyot/i.test(kfpFact || '') || (!kfpFact && pw.kitniyot) ? ' — kitniyot noted; ask your rabbi' : ' — kitniyot status not stated; ask your rabbi if that matters'}.</p>`;
   return '<p class="result-warning" data-passover-line="1"><strong>Passover mode:</strong> not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask a rabbi.</p>';
 }
 /* Generic line for surfaces with no label wording of their own (typed
@@ -2000,16 +2021,18 @@ function passoverGenericLineHtml() {
    Kitniyot counts only when positively stated ("no kitniyot" /
    ללא קטניות is the opposite). */
 function passoverWording(lt) {
-  const t = stripNikud(String(lt || '')).toLowerCase();
-  const notEn = /\b(not|no|non|never|isn'?t|aren'?t|wasn'?t|weren'?t|doesn'?t|don'?t|cannot|can'?t)(?:[\s-]+(?:longer|certified|approved|endorsed|suitable|intended|meant|valid|acceptable|kosher|for|as|use|only))*[\s-]+(?:passover|pesach)\b/g;
+  const t = stripNikud(String(lt || '')).toLowerCase().replace(/’/g, "'");
+  /* Closed filler list, never "anything": "No MSG, Kosher for Passover"
+     stays positive. Same patterns as notForPassover in verdict.mjs. */
+  const notEn = /\b(?:not|no|non|never|isn't|isnt|aren't|arent|wasn't|weren't|doesn't|don't|dont|cannot|can't)(?:[\s-]+(?:longer|yet|currently|necessarily|certified|approved|endorsed|suitable|intended|meant|valid|acceptable|recommended|permitted|allowed|authorized|supervised|made|produced|kosher|for|as|a|an|the|to|be|is|on|during|in|use|used|using|eat|eaten|consume|consumed|only|all|year|round|include|includes|included|including|under|by(?:\s+the)?\s+(?:ou|o-u|ok|cor|crc|star-k|kof-k|orthodox\s+union|rabbinate|rabbi|agency)))*[\s-]+(?:passover|pesach)\b|\b(?:except(?:ing)?|excluding|excludes|other\s+than)(?:\s+(?:for|on|during|the|use))*\s+(?:passover|pesach)\b/g;
   /* v174 ws3: לא כולל פסח (supervision does not include Passover,
      the common Eda line) is a negation, never a positive claim. */
-  const notHe = /(?:לא\s+כולל\s+פסח)|(?:לא|אינו|אינה|אינם|ולא|ללא|אין|בלי)\s*(?:מאושר\s*)?(?:ככשר\s+|כשר\s+)?לפסח/g;
+  const notHe = /(?:לא\s+כולל\s+פסח)|(?:לא|אינו|אינה|אינם|ולא|ללא|אין|בלי)\s*(?:מאושר\s*)?(?:ככשר\s+|כשר\s+)?(?:למהדרין\s+)?לפסח|(?:חוץ\s+מ|פרט\s+ל|למעט\s+[בל]?)\s*(?:חג\s+ה)?פסח|(?:^|[^א-ת])(?:[וש]?לא|אינו|אינה|אינם|אין|אסור)\s+(?:(?:כשר|מאושר|מיועד|לשימוש|להשתמש|לאכילה)\s+)*בפסח/g;
   const not = notEn.test(t) || notHe.test(t)
     || /\bfor year[- ]round use only\b|\byear[- ]round only\b|לימות השנה בלבד/.test(t);
   notEn.lastIndex = 0; notHe.lastIndex = 0;
   const stripped = t.replace(notEn, ' ').replace(notHe, ' ');
-  const positive = /kosher for passover|\bfor passover use\b|\bpassover use\b|כשר\s+לפסח|כולל\s+פסח|(?:kasher|kosher)\s+(?:le|li|l['’])\s*-?\s*pesach/.test(stripped);
+  const positive = /(?:kosher|\bcertified|\bsuitable)[\s-]+for[\s-]+(?:passover|pesach)|\b(?:kosher|certified)(?:[\s-]+(?:for|use|all|the|year|round|long))*,?\s+including\s+(?:passover|pesach)\b|\bfor passover use\b|\bpassover use\b|כשר\s+(?:(?:למהדרין|מהדרין|פרווה|חלבי|בשרי)\s+)*לפסח|כולל\s+פסח|(?:kasher|kosher)\s+(?:le|li|l['’])\s*-?\s*pesach/.test(stripped);
   const kitText = t.replace(/\b(?:no|without|free of|contains no|does not contain)\s+(?:added\s+)?kitniyot\b|kitniyot[- ]free|ללא\s+קטניות|בלי\s+קטניות|אין\s+(?:בו\s+|בה\s+)?קטניות/g, ' ');
   return { not, positive, kitniyot: /kitniyot|קטניות/.test(kitText) };
 }
@@ -4691,17 +4714,26 @@ function secondaryCategory127(primaryDet) {
   const contradictions = [], limitations = [];
   if (/לא\s*כשר(?!\s*לפסח)|\bnot kosher\b|\bnon[- ]kosher\b/i.test(all))
     contradictions.push('explicit-not-kosher');
-  const dairy = /\b(dairy|chalav|cholov)\b|חלבי/i.test(all)
+  /* "Non-dairy", "no meat", "not pareve" are not dairy, meat or pareve
+     claims: strip them before testing (same rule as labelFacts). */
+  const claims = all
+    /* May-contain, does-not-contain, facility and allergy wording: closed word lists. */
+    .replace(/\b(?:may(?:\s+also)?\s+contain|(?:do|does)\s+not\s+contain|(?:don|doesn)['’]t\s+contain|contains\s+no|(?:made|manufactured|processed|produced|packed)(?:\s+(?:in|on|a|an|the|same|shared|our|dairy|meat|milk|using))*\s+(?:facility|equipment|plant|lines?))\b(?:[\s,]+(?:that|which|where|also|is|are|used|to|for|with|of|traces?|shared|process(?:es|ing)?|produces|handles|makes|products?|containing|other|and|or|any|milk|dairy|meat|tree|nuts?|peanuts?|eggs?|soy|wheat|fish|sesame|gluten))*/gi, ' ')
+    .replace(/\b(?:dairy|milk|meat)\s+allerg(?:y|ies|ic|ens?)\b/gi, ' ')
+    .replace(/\b(?:non|no|not|without|free\s+(?:of|from))[\s-]*(?:a\s+)?(?:(?:dairy|meat)\s+(?:or|and|nor)\s+)?(?:dairy|meat)\b|\b(?:dairy|meat)[\s-]*free\b|\bmeatless\b/gi, ' ')
+    .replace(/(?:לא|אינו|אינה)\s+(?:חלבי|בשרי)|ללא\s+(?:חלבי?|בשרי?)(?![א-ת])/g, ' ')
+    .replace(/\b(?:not|non|no)[\s-]?(?:pareve|parve|parev)\b|(?:לא|אינו|אינה)\s+(?:פרווה|פארווע)/gi, ' ');
+  const dairy = /\b(dairy|chalav|cholov)\b|חלבי/i.test(claims)
     || det.some(x => /^(D|D-P|DP)$/i.test(String(x.adjacentText || '').trim()));
-  const meat = /\b(meat|glatt|fleishig)\b|בשרי/i.test(all)
+  const meat = /\b(meat|glatt|fleishig)\b|בשרי/i.test(claims)
     || det.some(x => /^(MEAT|GLATT|M)$/i.test(String(x.adjacentText || '').trim()));
   if (dairy && meat) contradictions.push('dairy-and-meat-designations');
-  if (/\b(pareve|parve|parev)\b|פרווה/i.test(all) && (dairy || meat))
+  if (/\b(pareve|parve|parev)\b|פרווה/i.test(claims) && (dairy || meat))
     contradictions.push('pareve-claim-with-dairy-or-meat');
   if (/\bmevushal\b|מבושל/i.test(all)
       && /\b(non[- ]?mevushal|not mevushal)\b|לא\s*מבושל/i.test(all))
     contradictions.push('mevushal-and-non-mevushal');
-  if (/לא\s*לפסח|לא\s+כולל\s+פסח|\bnot for passover\b|\bnot kosher for passover\b/i.test(all)) {
+  if (passoverWording(all).not) {
     if (window._passoverMode) contradictions.push('not-for-passover-in-passover-mode');
     else limitations.push('not-for-passover');
   }
@@ -6282,6 +6314,11 @@ function productTheme() {
   return {cls:'',label:''};
 }
 function themePill(){const t=productTheme();return t.label?`<p class="theme-pill ${t.cls}">${esc(t.label)}</p>`:'';}
+function explicitPareveWording(lt, det) {
+  return /\b(parve|pareve|parev)\b|פרווה/.test(lt)
+    || det.some(d => designationTokens(d).has('PAREVE')
+      || /\b(parve|pareve|parev)\b|פרווה/i.test([d.modifierText,d.adjacentText,d.kashrusModifier,d.name].join(' ')));
+}
 function designationCard() {
   const det = window._detectedSymbols || [];
   const lt = stripNikud(window._labelText || '').toLowerCase();
@@ -6292,9 +6329,7 @@ function designationCard() {
   // "P" token is the P of PARVE, not a Passover suffix (Machzikei Hadas
   // Edgware Dec 24: PARVE pill + "On the label: Pareve" yet SYMBOL P
   // warning showed because suppression only checked label text).
-  const explicitPareve = /\b(parve|pareve|parev)\b|פרווה/.test(lt)
-    || det.some(d => designationTokens(d).has('PAREVE')
-      || /\b(parve|pareve|parev)\b|פרווה/i.test([d.modifierText,d.adjacentText,d.kashrusModifier,d.name].join(' ')));
+  const explicitPareve = explicitPareveWording(lt, det);
   // Only a suffix actually detected beside the seal counts. Never infer one
   // from dairy/pareve words elsewhere on the label (KM + "DAIRY CHOLOV
   // YISROEL" is not "KM P" / Passover).
@@ -6375,7 +6410,22 @@ function consistencyCard() {
   const hasDstrict = det.some(d => { const t = designationTokens(d); return t.has('D') || t.has('D-P'); });
   const hasDE = det.some(d => designationTokens(d).has('DE'));
   const hasD = hasDstrict || hasDE;
-  const parevePrinted = det.some(d => designationTokens(d).has('PAREVE')) || /\b(pareve|parve|parev)\b|פרווה/.test(ing);
+  const parevePrinted = det.some(d => designationTokens(d).has('PAREVE')) || /\b(pareve|parve|parev)\b|פרווה/.test(ing.replace(/\b(not|non|no)[- ]?(pareve|parve|parev)\b|(לא|אינו|אינה)\s+פרווה/g, ' '));
+  /* A Contains statement naming milk or dairy: used only for the Pareve
+     message below, never as a dairy ingredient. */
+  const dairyAllergen = ing.replace(/\bmay contains?\b/g, ' may ').split(/\bcontains\b/).slice(1).some(part => {
+    const said = part.replace(/^[\s:]+/, '').split(/[.;\n]|\b(?:may|made|manufactured|processed|produced|packed|packaged|facility|equipment|shared)\b/)[0].slice(0, 160)
+      .replace(/\b(?:almond|oat|soy|soya|coconut|rice|cashew|hazelnut|macadamia|pea|hemp|nut|plant[- ]based|vegan|non[- ]?dairy|dairy[- ]free) milk\b/g, ' ')
+      .replace(/\b(?:non|no|not|without|free (?:of|from))[- ]?(?:milk|dairy)\b|\b(?:milk|dairy)[- ]free\b/g, ' ');
+    return !/^(?:no|zero|neither|0)\b(?!\s*%)/.test(said) && /\b(?:milk|dairy)\b/.test(said);
+  }) || [...ing.matchAll(/(?:^|[^א-ת])(לא\s+|אינו\s+|אינה\s+)?מכילה?(?![א-ת])([^.;\n]*)/g)].some(m => !m[1]
+    && /(?:^|[^א-ת])חלב(?![א-ת])/.test(m[2].split(/עלול|עשוי|יוצר/)[0]
+      .replace(/(?:ללא|בלי|לא)\s+חלב|חלב\s+(?:סויה|שקדים|קוקוס|אורז|שיבולת)/g, ' ')));
+  /* May-contain, no-milk and shared-equipment wording that ends without a
+     period is no dairy ingredient for the Pareve message either. */
+  const dairyLeft = /\b(whey|casein|lactose|buttermilk|ghee|cheese|yogurt|cream|butter|milk)\b/.test(ingClean
+    .replace(/\b(?:may contain|(?:made|manufactured|processed|produced|packed)\b[^.;\n]{0,60}\b(?:facility|equipment))\b.*?(?=[.;\n]|\bingredients?\b|\bcontains\b|$)/gm, ' ')
+    .replace(/\b(?:does not|doesn['’]t|do not) contain\b[^.;\n]*|\b(?:no|without|free of) (?:milk|dairy)\b|\bmilk[- ]free\b|\bmilk allerg(?:y|ies|ic|ens?)\b/g, ' '));
   let msgs = [];
   const hebrewOnly = det.length && det.every(d => /hebrew/i.test(String(d.name || '')) || d.hebrewRaw);
   if (dairyIng && det.length && hasDE && !hasDstrict)
@@ -6386,7 +6436,7 @@ function consistencyCard() {
     msgs.push('“Dairy-free” marketing alongside a Dairy (D) designation: the D governs for meat/dairy separation (often dairy equipment) — do not treat it as pareve.');
   if (dairyIng && /\bvegan\b/.test(ing) && hasD)
     msgs.push('“Vegan” claim alongside a Dairy (D) designation: the D governs for meat/dairy separation (often dairy equipment) — do not treat it as pareve.');
-  if (parevePrinted && dairyIng) msgs.push('“Pareve” printed alongside a dairy allergen line — ask a rabbi before relying.');
+  if (parevePrinted && ((dairyIng && dairyLeft) || dairyAllergen)) msgs.push('“Pareve” printed alongside a dairy allergen line — ask a rabbi before relying.');
   // Gate 'generally-not-required'
   const pi = window._productInfo || {};
   if (pi.hechsherRequirement === 'generally-not-required') {
@@ -7472,7 +7522,11 @@ function renderAgencies() {
   const q = window.KosherMatch
     ? window.KosherMatch.normalize($('#agencySearch').value)
     : String($('#agencySearch').value || '').toLowerCase().trim();
-  const words = q ? q.split(' ') : [];
+  /* Ordinary words never exclude an agency while another word is left. */
+  const allWords = q ? q.split(' ') : [];
+  const keyWords = allWords.filter(w => !/^(?:kosher|hechsher|symbol|seal|certification|certified|the|is|reliable)$/.test(w));
+  const words = keyWords.length ? keyWords : allWords;
+  const keyQ = words.join(' ');
   const countEl = $('#agencyCount');
   if (DATA_STATE !== 'ready' && !AGENCIES.length) {
     maybeRetryData();
@@ -7506,7 +7560,7 @@ function renderAgencies() {
       const hay = norm(e.identity);
       let score = 0;
       for (const w of words) {
-        if (norm(e.title) === q) score += 100;
+        if (norm(e.title) === q || norm(e.title) === keyQ) score += 100;
         else if (nameToks.includes(w)) score += 60;
         else if (w.length >= 4 && nameToks.some(t => t.startsWith(w))) score += 30;
         else if (w.length >= 4 && hay.includes(w)) score += 10;

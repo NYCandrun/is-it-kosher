@@ -153,10 +153,130 @@ def produce_card(data, it):
     return out
 
 
+# ---------- is it really a plain food, or not a food ----------
+
+def _any(words):
+    return re.compile(r"\b(?:" + "|".join(words.split()).replace("_", " ") + r")\b")
+
+
+# What stays plain although it holds a word from the lists below.
+_CLAIMS = _any("un(?:flavou?red|salted|sweetened|seasoned|enriched|coated) (?:no|without|zero)_(?:added_)?(?:sugar|salt|flavou?rs?|"
+               "flavou?rings?)(?:_added)? with_iod\\w+ (?:orange|apple|blueberry)_blossom "
+               "chock_full_o_nuts")
+_LESS = _any("(?:no|without|zero|low|less|reduced)_(?:added_)?(?:sugar|salt)(?:_added)? (?:sugar|salt)_(?:free|substitutes?|alternatives?) (?:bread|cake|pastry)(?=_flour)")
+_OTHER = _any(
+    # changed
+    "flavou?r(?:ed|s|ings?)? season(?:ed|ings?) sweetened sweeteners? salted candied coated enriched fortified enhanced infused glazed "
+    "smoked roasted toasted fried baked boiled steamed cooked precooked microwave(?:able)? ready canned pickled marinated stuffed filled "
+    "filling with in_(?:salt_)?water in_oil self_rising israeli? "
+    # prepared
+    "chips? crisps? crisp(?:y|ies) crackers? cookies? cakes? cupcakes? pancakes? waffles? muffins? brownies? pies? pastry pastries donuts? "
+    "doughnuts? bread breads buns? rolls? bagels? tortillas? wraps? pitas? pizza dough cereals? granola bars? snacks? mix mixes mixed salads? "
+    "dressings? sauces? soups? broth bouillon stew drinks? sodas? juices? smoothies? lattes? creamers? iced puddings? custard mustard "
+    "ketchup mayonnaise vinegar cand(?:y|ies) spreads? jams? jell(?:y|ies|o) preserves syrups? baby_food infant formula popcorn pretzels? "
+    "puffs? cakes chocolates? caramels? toffee taffy fudge marshmallows? gum gummy gummies icing frosting sprinkles pilaf burgers? patt(?:y|ies) "
+    "bowls? dinners? meals? entrees? kits? hummus falafel dips? tofu protein powdered_drink margarine shortening oils? noodles? "
+    # animal
+    "meats? beef veal lamb mutton pork hams? bacon sausages? salami pepperoni prosciutto hot_dogs? jerky venison bison steaks? brisket liver "
+    "lard tallow chickens? turkeys? ducks? goose poultry wings fish seafood tuna salmon cod tilapia halibut trout sardines? anchov(?:y|ies) "
+    "herring mackerel caviar roe eel catfish shrimps? prawns? crabs? lobsters? clams? mussels? oysters? scallops? squid calamari octopus shellfish "
+    "cheeses? cheddar mozzarella parmesan milk butter buttery cream creamy creme yogh?urts? kefir whey casein dairy ghee eggs? gelatine? "
+    "collagen "
+    # drinks
+    "vitamins? electrolytes? tonic coconut_water wines? grape beers? ale liqueurs? liquor rum vodka whiske?y brandy tequila kombucha "
+    "rose ice colas? banza "
+    # sweets named after honey or sugar
+    "bunches pops? lozenges? graham biscuits? wafers? cones? sushi_rolls? "
+    # things
+    "filters? shakers? softeners? cookers? bottles bath epsom scrub")
+# Only a problem next to a pantry food: fresh garlic is fine, garlic salt is not.
+_ADDED = _any(
+    "garlic onion celery truffle herbs? herbal lemon lime orange berry berries strawberry raspberry blueberry cherry peach mango apple apples "
+    "banana pineapple pomegranate cranberry raisins? dates? maple vanilla cinnamon hazelnut mocha chai mint peppermint ginger jasmine chil[ei] "
+    "jalapeno pumpkin squash coconut cucumber aloe birch chestnuts? snap spiced bbq barbecue")
+_NUTS = _any("nuts? almonds? peanuts? cashews? walnuts? pecans? pistachios? seeds?")
+_PASTA = _any("spinach vegg?ies? vegetables? tomato(?:es)? beets? carrots? tri_?colou?r rainbow gluten_free fresh refrigerated instant ramen oven_ready "
+              "rice corn quinoa lentils? chickpeas? beans? edamame squid_ink ravioli tortellini tortelloni manicotti gnocchi")
+_FRESH_ONLY = _any("frozen dried cut sliced diced chopped peeled cups? trays? platters? puree juice")
+
+
+def _match_plain(items, text):
+    """The listed food named here with the longest match, and the rest of the text."""
+    best = None
+    for i in items:
+        m = i.get("classifier") and i.get("pattern") and re.search(r"\b(?:" + i["pattern"] + r")\b", text)
+        if m and (not best or len(m[0]) > len(best[1][0])):
+            best = i, m
+    return (best[0], text[:best[1].start()] + " " + text[best[1].end():]) if best else (None, text)
+
+
+def is_plain(items, product, kind="", produce_items=()):
+    """Is this really a food on the plain list, and not something made from it or named after it?"""
+    if not_food(items, f"{product} {kind}"):
+        return False
+    texts = [_LESS.sub(" ", norm(t)) for t in (product, kind)]
+    found, rests = zip(*(_match_plain(items, t) for t in texts))
+    named = {i["name"]: i for i in found if i}
+    rests = [_CLAIMS.sub(" ", r) for r in rests]
+    rests[1] = re.sub(r"\b(seasonings?|sweeteners?)\b", " ", rests[1])
+    fresh = re.search(r"\b(fresh|raw|produce)\b", " ".join(texts))
+    bare = _words(re.sub(r"\b(fresh|raw|whole|organic)\b", " ", texts[0]))
+    if fresh and bare and any(bare == _words(n) for i in produce_items for n in [i["name"], *i["aka"]]):
+        return not _OTHER.search(rests[1]) and not _FRESH_ONLY.search(" ".join(texts))
+    if not named:
+        return False
+    names = " ".join(named).lower()
+    if "salmon" in names:
+        rests = [re.sub(r"\b(fish|seafood|salmon)\b", " ", r) for r in rests]
+    if "eggs in shell" in names:
+        rests[1] = re.sub(r"\beggs?\b", " ", rests[1])
+    if re.search(r"coffee|buckwheat", names):
+        rests = [re.sub(r"\broasted\b", " ", r) for r in rests]
+    rest = " | ".join(rests)
+    if _OTHER.search(rest):
+        return False
+    if any(i["category"].startswith("Fresh") for i in named.values()):
+        return not _FRESH_ONLY.search(rest) and not (_NUTS.search(rest) and "pumpkin" in names)
+    if "pasta" in names and _PASTA.search(" | ".join(texts)):
+        return False
+    if re.search(r"\b(honey|sugar|salt|molasses)\b|\bin\s*$", rests[0]):  # honey oats, olives in water
+        return False
+    return not _ADDED.search(rest) and ("nuts" in names or not _NUTS.search(rest))
+
+
+_MOUTH = _any(
+    "mouth_?wash tooth_?paste dental_floss lip_balm lip_gloss lip_?stick chapstick (?:multi)?vitamins? supplements? medicine medication softgels? "
+    "cough_(?:drops?|syrup|medicine) throat_lozenges? breath_(?:mints?|spray|strips?) chewing_gum (?:dog|cat|pet)_food")
+_NON_FOOD = _any(
+    "conditioner shampoo hair_(?:care|dye|colou?r|gel|mousse|spray|oil|mask|treatment) body_wash shower_gel soap lotion moisturi[sz]er sunscreen "
+    "sunblock deodorant antiperspirant perfume cologne make_?up mascara eyeliner eye_shadow nail_polish shaving_(?:cream|gel|foam) after_?shave "
+    "face_(?:wash|cleanser|cream) facial_cleanser skin_?care cosmetics? personal_care hygiene baby_wipes wet_wipes diapers? nappies tampons? "
+    "sanitary_(?:pads?|napkins?) cotton_(?:balls?|swabs?|pads?) haircare beauty "
+    "detergent dishwashing dishwasher_(?:pods?|tablets?) fabric_softener bleach disinfectant "
+    "(?:all_purpose|surface|glass|floor|bathroom|kitchen|household|toilet)_cleaner toilet_(?:bowl|paper) cleaning_products? household "
+    "paper_towels? facial_tissue (?:trash|garbage)_bags? alumini?um_foil plastic_wrap parchment_paper wax_paper candles? batteries light_bulbs? "
+    "cat_litter air_freshener insecticide pesticide hand_saniti[sz]er rubbing_alcohol hydrogen_peroxide "
+    "cetyl_alcohol stearyl_alcohol cetearyl_alcohol dimethicone sodium_laureth_sulfate sodium_lauryl_sulfate cocamidopropyl_betaine "
+    "phenoxyethanol methylchloroisothiazolinone methylisothiazolinone behentrimonium amodimethicone polyquaternium")
+# Foods that hold one of those words.
+_STILL_FOOD = _any("american_beauty dough_conditioners? vitamin(?:_[a-e]\\d*)*_(?:whole_)?(?:milk|water)")
+
+
+def not_food(items, text):
+    """"non-food", "mouth" (not a food, but it goes in the mouth or is swallowed; also pet food) or ""."""
+    t = _STILL_FOOD.sub(" ", norm(text))
+    listed = any(not i.get("classifier") and i["category"].startswith("Kitchen") and re.search(r"\b(?:" + i["pattern"] + r")\b", t)
+                 for i in items)
+    if _MOUTH.search(re.sub(r"\bdental floss\b", " ", t) if listed else t):
+        return "mouth"
+    return "non-food" if listed or _NON_FOOD.search(t) else ""
+
+
 # ---------- E-numbers ----------
 
 _CODE = re.compile(r"\b(?:INS[\s-]?|E[\s-]?)(\d{3,4})([A-F])?\b", re.A)
 _BARE = re.compile(r"\b(\d{3,4})([A-F])?\b", re.A)
+_FDC = re.compile(r"\bF?D\s*(?:&|and)\s*C\b", re.I | re.A)  # synthetic dyes; none is in the guide
 
 
 def e_code(q):
@@ -186,17 +306,25 @@ def e_numbers(items, q):
         if len(hits) > 1 or words:
             found = [i for h in hits for i in e_numbers(items, h)] + (e_numbers(items, rest.lower()) if words else [])
             return list({i["code"]: i for i in found}.values())
-    code = e_code(raw)
+    code = e_code(raw) or (e_code(hits[0]) if hits else "")
     if code:
         return [i for i in items if i["code"].startswith(code) and re.fullmatch(r"[a-f]?", i["code"][len(code):])]
     frag = re.sub(r"[\s-]", "", re.sub(r"^INS[\s-]*", "", raw.upper()))
     if re.fullmatch(r"E?\d{1,2}", frag, re.A):
         return [i for i in items if i["code"].startswith("E" + re.sub("^E", "", frag))]
-    words = [w for w in re.split(r"[^a-z0-9]+", raw.lower()) if len(w) > 2 and w not in ("the", "and", "for", "kosher")]
+    if _FDC.search(raw):
+        return []
+    # A word with a digit is a dye or type number: "red 40" is not "natural red 4".
+    words = [w for w in re.split(r"[^a-z0-9]+", raw.lower())
+             if re.search(r"\d", w) or len(w) > 2 and w not in ("the", "and", "for", "kosher")]
     if not words:
         return []
-    return [i for i in items if all(any(t.startswith(w) for t in re.split(
-        r"[^a-z0-9]+", (i["code"] + " " + i["name"] + " " + (i.get("aliases") or "")).lower()) if t) for w in words)]
+
+    def has(i, w):
+        own = re.split(r"[^a-z0-9]+", (i["code"] + " " + i["name"] + " " + (i.get("aliases") or "")).lower())
+        return w in own if re.search(r"\d", w) else any(t.startswith(w) for t in own)
+
+    return [i for i in items if all(has(i, w) for w in words)]
 
 
 def e_missing(items, q):

@@ -17,6 +17,7 @@ _SEAL_WORDING = re.compile(
     r"\bkosher\b|כשר", re.I)
 _ADDED = re.compile(r"\b(enriched|fortified|flavou?red|seasoned|with added)\b", re.I)
 _NOT_SAID = re.compile(r"\b(?:no|not|non|never|without|free of|may contain|(?:notes?|hints?|aromas?) of)\b[^.;·\n]*", re.I)
+_NO_KITNIYOT = re.compile(r"\b(?:no|non|without|free of|not contain)[ -](?:added )?kitniyot|kitniyot[- ]free|(?:ללא|בלי|אין|לא מכיל)\s+(?:חשש\s+|בו\s+|בה\s+)?קטניות", re.I)
 MOUTH = ("This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
          "Ask a rabbi (especially for Pesach) before relying on it without certification.")
 
@@ -59,7 +60,7 @@ def passover_line(text, seal_known, letter=False):
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", text, re.I)
+            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", _NO_KITNIYOT.sub(" ", text), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")

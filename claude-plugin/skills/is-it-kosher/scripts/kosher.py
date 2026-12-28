@@ -64,7 +64,7 @@ ASKING = set("""is are does do can i trust eat reliable reliably good accepted a
     certifier symbol symbols logo seal hechsher heksher hechser hashgacha mark sign stamp agency label what whats who which about tell me
     pareve parve parev dairy meat האם סמל הסמל חותמת החותמת אמין מוכר מומלץ מה מי זה פרווה חלבי בשרי""".split())
 SMALL = set("a an the this that of in on by with for from and or it to של על את עם".split())
-KOSHER = set("kosher kasher koscher casher cacher כשר כשרה כשרות הכשר ההכשר הכשרות".split())
+KOSHER = set("kosher certification kasher koscher casher cacher כשר כשרה כשרות הכשר ההכשר הכשרות".split())
 
 
 def asked(cat, words):
@@ -73,26 +73,31 @@ def asked(cat, words):
         letters = q.replace(" ", "").upper()
         exact = [k for k, x in cat.agencies.items() if q and any(norm(n) == q for n in x["names"])]
         part = [k for k, x in cat.agencies.items() if len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in x["names"])]
-        return exact, [*exact, *cat.named(q), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
+        named = cat.named(q)                        # its order changes from run to run, so take the catalog's
+        return exact, [*exact, *(k for k in cat.agencies if k in named), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
 
-    def without(q, drop):
-        left = [w for w in q.split() if w not in drop]
+    def ends(q):
+        left = q.split()
         while left and left[0] in SMALL:
             left.pop(0)
         while left and left[-1] in SMALL:
             left.pop()
         return " ".join(left)
 
+    without = lambda q, drop: " ".join(w for w in q.split() if w not in drop)
     q = norm(words)
-    exact, full = look(q)
-    if exact:
-        return list(dict.fromkeys(full))
     shape = re.sub(r"\b(?:circled? ([ku])|([ku]) (?:in )?(?:an? |the )?circled?)\b", lambda m: "circled " + (m[1] or m[2]), q)
     shape = re.sub(r"\bk (?:in )?(?:an? |the )?triangle\b", "triangle k", shape)
     name = without(shape, ASKING)
-    exact, found = look(name)                       # "is Earth Kosher reliable" asks for Earth Kosher, not for Earth
-    bare = [] if exact else look(without(name, KOSHER))[1]
-    return list(dict.fromkeys(bare + found + full))
+    one_less = re.sub(r" (\S+)$", lambda m: "" if m[1] in KOSHER else m[0], ends(name))
+    out = []
+    # Shorter and shorter, up to an exact name: "is Earth Kosher reliable" asks for Earth Kosher, not for Earth.
+    for left in dict.fromkeys((q, shape, name, ends(name), one_less, ends(without(name, KOSHER)))):
+        exact, found = look(left)
+        out = found + out
+        if exact:
+            break
+    return list(dict.fromkeys(out))
 
 
 def agency(cat, a):

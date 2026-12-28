@@ -184,7 +184,7 @@
         return out;
       }
     }
-    var code = normCode(raw);
+    var code = normCode(raw) || (codeHits && codeHits.length ? normCode(codeHits[0]) : '');
     if (code) {
       var exact = ITEMS.filter(function (i) { return i.code === code; });
       /* Exact code plus its letter variants (E470 -> E470/E470a/E470b;
@@ -205,8 +205,12 @@
       var prefix = 'E' + frag.replace(/^E/, '');
       return ITEMS.filter(function (i) { return i.code.indexOf(prefix) === 0; });
     }
+    /* FD&C dyes are synthetic; none is in the guide. */
+    if (/\bF?D\s*(?:&|and)\s*C\b/i.test(raw)) return [];
+    /* A word with a digit is a dye or type number and must match whole:
+       "red 40" is not "natural red 4". */
     var words = raw.toLowerCase().split(/[^a-z0-9]+/).filter(function (w) {
-      return w.length > 2 && ['the','and','for','kosher','is','it'].indexOf(w) < 0;
+      return /\d/.test(w) || w.length > 2 && ['the','and','for','kosher','is','it'].indexOf(w) < 0;
     });
     if (!words.length) return [];
     /* Token-prefix, not substring: partial typing still works
@@ -219,7 +223,7 @@
       var toks = (i.code + ' ' + i.name + ' ' + (i.aliases || ''))
         .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
       return words.every(function (w) {
-        return toks.some(function (tok) { return tok.indexOf(w) === 0; });
+        return toks.some(function (tok) { return /\d/.test(w) ? tok === w : tok.indexOf(w) === 0; });
       });
     });
   }
