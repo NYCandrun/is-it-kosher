@@ -100,15 +100,17 @@ def readings(n, seed=5):
 
 def main():
     asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
-    ids = {ref: key for ref, key, _ in appdata.rows()}
+    ids = {ref: CAT.same_seal.get(key, key) for ref, key, _ in appdata.rows()}     # two names for one and the same seal
     app = harvest.ask([app_form(r) for r in asked])
     tally, bad, other, lost, wrong = collections.Counter(), [], [], [], {"plugin": [], "app": []}
     for r, theirs in zip(asked, app):
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
+        if "truth" in r:
+            r["truth"] = CAT.same_seal.get(r["truth"], r["truth"])
         cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
         agency = CAT.agencies[mine["ids"][0]] if mine["sure"] else {}       # without a picture, only its full name will do
-        green = agency.get("status") in ("recommended", "limited") and bool(agency["pictures"] or mine.get("spelled"))
+        green = mine["sure"] and CAT.status(mine["ids"][0]) in ("recommended", "limited") and bool(agency["pictures"] or mine.get("spelled"))
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
         # "כשר לפסח" is about the product: the app then also offers its separate "OU Kitniyot" entry, but it is OU's seal.
         same = {c[0] for c in cands} - {"ou-kitniyot"} == {"orthodox-union"} == {*mine["ids"]}

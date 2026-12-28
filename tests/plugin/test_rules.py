@@ -17,7 +17,7 @@ from kosherlib import answers, drinks, seals  # noqa: E402
 from kosherlib.catalog import MARKS, SHAPES, Catalog  # noqa: E402
 
 CAT = Catalog()
-PHOTO = {"width": 3000, "height": 4000, "quality": "good"}
+PHOTO = {"quality": "good"}
 
 
 def seal(second=None, **first):
@@ -269,7 +269,7 @@ class NeverBreak(unittest.TestCase):
             if rnd.random() < .05:
                 s["picked"] = rnd.choice(own + ["none"])
             found.append(s)
-        return {"photo": rnd.choice([PHOTO, PHOTO, {"width": 300, "height": 300, "quality": "good"}, {}, None]), "seals": found,
+        return {"photo": rnd.choice([PHOTO, PHOTO, {"quality": "poor"}, {}, None]), "seals": found,
                 "product": rnd.choice(["Cookies", "Bagged romaine lettuce", "Date spread", "Wine", "ממרח תמרים"]),
                 "label": rnd.choice(["", "", "", "Pareve", "Dairy", "Not kosher", "Contains kitniyot", "Not for Passover", "Meat Dairy"]),
                 "passover": rnd.random() < .2, "needs_symbol": rnd.choice(["yes", "usually-not", "not-food", ""])}

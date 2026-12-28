@@ -6,7 +6,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 
 ```json
 {
-  "photo": {"width": 3024, "height": 4032, "quality": "good"},
+  "photo": {"quality": "good"},
   "view": "package",
   "product": "Honey wheat pretzels",
   "product_type": "snack",
@@ -16,7 +16,6 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
   "searched": true,
   "seals": [
     {
-      "box": [61.5, 12.0, 66.0, 15.4],
       "first":  {"letters": "U", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "", "beside": "D", "status_words": "", "registered": false},
       "second": {"letters": "U", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "", "beside": "D", "status_words": "", "registered": false}
     }
@@ -26,7 +25,6 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 
 **About the photo**
 
-- `width`, `height`: the whole photo in pixels. `crop` prints them.
 - `quality`: `good`; `fair` when small parts of the seal are hard to read; `poor` when it is blurred, dark or under glare.
 - `product`, `product_type`: a few words of your own choice.
 - `view`: `package`, or `close-up` when the photo shows little more than one symbol.
@@ -37,7 +35,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 
 **About each seal**
 
-- `box`: left, top, right, bottom in percent of the photo, tight around the emblem. The program measures the seal by it: one that is less than 48 pixels across is too small to be sure of, however clear it looks, and the answer asks for a closer photo.
+- A seal may be as small as it likes, so long as you can read it. If it is too small or blurred for that, leave its letters empty. The answer then asks for a closer photo.
 - `letters`: every letter of the emblem, left to right, in capitals: `U`, `K`, `MK`, `CRC`. Not the `D` or `P` beside it. A whole name is not letters.
 - `shape`: the outline around the letters. One of `none`, `circle`, `double-circle`, `square`, `box`, `oval`, `triangle`, `star`, `diamond`, `hexagon`, `shield`, `heart`, `scroll`, `tablet`, `rosette`, `globe`, `map`, `other`.
 - `star_points`: count them: `5` or `6`. `-1` if you cannot. `0` for other shapes.

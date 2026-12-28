@@ -155,7 +155,7 @@ def package(cat, given):
     if maybe or narrow:
         return {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in sorted(maybe + narrow)],
                 "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same letters, same "
-                      "outline, same wording and layout. Similar is not the same. Put every code you looked at in \"same\" or "
+                      "outline, same wording and layout. Similar is not the same, and if you cannot tell, it is \"different\". Put every code you looked at in \"same\" or "
                       "\"different\" for that seal and run this again."}
 
     drink = drinks.requirement({"text": product + " " + kind}) if product or kind else None

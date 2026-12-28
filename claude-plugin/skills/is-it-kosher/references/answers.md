@@ -10,7 +10,7 @@
 5. `source`, small. Or "Also on:" and `also_on`: a list the symbol is on that does not change the answer. It is never the reason for a "Not recommended".
 6. `close`.
 
-`why` and `more` are for the person who asks why, or who asks about the agency. If `why` says that the symbol is too small in the photo, always give it. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with a "Not recommended" or "Check needed" answer even if nobody asks.
+`why` and `more` are for the person who asks why, or who asks about the agency. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with a "Not recommended" or "Check needed" answer even if nobody asks.
 
 If the person writes in another language, translate faithfully and add nothing.
 

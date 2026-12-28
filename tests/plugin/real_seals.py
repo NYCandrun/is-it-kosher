@@ -32,7 +32,7 @@ def result(key, r):
     ours = {key} | C.CAT.twins(key)             # two agencies can print the very same seal
     own = [c for k in ours for c in C.CAT.agencies[k]["pictures"]]
     seal = {"first": r, "second": dict(r)}
-    photo = {"width": 2000, "height": 2000, "quality": "good"}
+    photo = {"quality": "good"}
     for _ in range(3):
         j = seals.judge(C.CAT, seal, photo, "crackers")
         if j["state"] in ("look", "narrow"):
