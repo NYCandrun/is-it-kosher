@@ -50,7 +50,11 @@ CAT_SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "
 def readings(n, seed=5):
     rnd = random.Random(seed)
     rows = [dict(a, names=[*a["names"], *a.get("loose", {})] or [a["name"]]) for a in CAT.agencies.values()]
-    codes, called = list(CAT.lookalikes), {norm(n) for a in rows for n in [a["name"], *a["names"]]}
+    codes, called = list(CAT.lookalikes), collections.defaultdict(set)
+    for a in rows:
+        for name in [a["name"], *a["names"]]:
+            called[norm(name)].add(a["id"])
+    nobody_else = lambda words, a: called.get(norm(" ".join(words)), {a["id"]}) == {a["id"]}
     text = lambda s: {"hebrew": s} if HEBREW.search(s) else {"name": s}
     out = [dict(read(shape=rnd.choice(["circle", "other"]), **text(s)), truth=a["id"]) for a in rows for s in a["names"][:5]]
     letters_of = {}
@@ -76,15 +80,17 @@ def readings(n, seed=5):
             if a["id"] in CAT.family(r["letters"]):
                 r["truth"] = a["id"]
         elif how == 3:                          # the name with one word missing
-            said.pop(rnd.randrange(len(said)))
+            gone = said.pop(rnd.randrange(len(said)))
             r.update(text(" ".join(said)), letters="")
+            if CAT.telling(norm(" ".join(said))) and not CAT.telling(norm(gone)) and nobody_else(said, a):
+                r["truth"] = a["id"]            # without "Vaad" it is still the same name
         elif how == 4:                          # one wrong letter
             i = rnd.randrange(len(said))
             w = said[i]
             j = rnd.randrange(len(w))
             said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
             r.update(text(" ".join(said)), letters="")
-            if norm(" ".join(said)) not in called and len(w) > 1:   # still nobody else's name
+            if nobody_else(said, a) and len(w) > 1:
                 r["truth"] = a["id"]
         elif how == 5:                          # the name with other wording around it
             around = rnd.choice(FILLER), rnd.choice(FILLER)

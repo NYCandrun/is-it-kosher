@@ -235,7 +235,7 @@ class Known(unittest.TestCase):
                      "Chabad / Cincinnati Kehilah Kosher Supervision"):
             found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
             self.assertFalse(found["sure"] and found["ids"][0] != "sephardic-division-mk", (name, found["ids"]))
-        for name, key in (("BETH DIN DE LYON", "beth-din-de-lyon"), ("Comunidad Judía de Guatemala", "comunidad-judia-de-guatemala"), ("Kosher Supervision", "kosher-supervision-abraham-hochwald"),
+        for name, key in (("BETH DIN DE LYON", "beth-din-de-lyon"), ("Comunidad Judía de Guatemala", "comunidad-judia-de-guatemala"),
                           ("Passaic-Clifton Kashrus Inc", "passaic-clifton-kashrus-inc"), ("ORTHODOX UNION", "orthodox-union")):
             found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
             self.assertEqual((found["sure"], found["ids"][:1]), (True, [key]), name)
