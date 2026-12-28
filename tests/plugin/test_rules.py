@@ -274,7 +274,7 @@ class Known(unittest.TestCase):
         he = "בהשגחת הבד״ץ חוג חתם סופר בני ברק כשר למהדרין"
         out = settle(seal(letters="", shape="circle", hebrew=he), real="chug-chasam-sofer")
         self.assertEqual(headline(out), "⚠️ Conflicting rulings — Chug Chasam Sofer")
-        self.assertIn("COR", out["more"]["on_lists"])
+        self.assertIn("COR (as Badatz Chatam Sofer Bnei Brak)", out["more"]["on_lists"])
         self.assertIn("Symbols not recommended", out["more"]["on_lists"])
         self.assertIn("Badatz Chatam Sofer Bnei Brak", out["more"]["also_listed_as"])
         self.assertEqual(headline(settle(seal(letters="KJK", shape="oval", name="Kiryas Joel Kashrus Division"))),
