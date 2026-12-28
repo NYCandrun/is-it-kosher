@@ -240,6 +240,20 @@ class Known(unittest.TestCase):
             found = seals.identify(CAT, seals.clean(dict(shape="circle", name=name)))
             self.assertEqual((found["sure"], found["ids"][:1]), (True, [key]), name)
 
+    def test_words_beside_a_whole_name(self):
+        """A place, a year or a small word beside a whole name casts no doubt on it. A place beside a name that many could have does."""
+        name = lambda w: seals.identify(CAT, seals.clean(dict(shape="circle", **({"name": w} if w.isascii() else {"hebrew": w}))))
+        for wording, key in (("NWK North West Kosher UK", "nwk-north-west-kosher"), ("Kentucky Kosher International UK", "kentucky-kosher-international"),
+                             ("SUPERVISION DE MAAYAN CHAI", "maayan-chai"), ("SUPERVISION DE RABBI YOEL ANTEBI", "rabbi-yoel-antebi"),
+                             ("KASHER DE Badatz Ihud HaRabbanim LeMehadrin", "badatz-ihud-harabbanim-lemehadrin"),
+                             ("BEIT JABAD URUGUAY CERTIFICADO DE KASHRUT", "beit-jabad-uruguay"), ("BETH DIN DE NICE", "beth-din-de-nice"),
+                             ("CERTIFIED KOSHER BY U.S. Kosher Supervision SINCE 1957", "u-s-kosher-supervision"),
+                             ("תחת השגחת מועצה דתית ירושלים", "rabbanut-jerusalem"), ("Shomron Rabinate Mehadrin", "rabbanut-shomron-mehadrin")):
+            found = name(wording)
+            self.assertEqual((found["sure"], found["ids"]), (True, [key]), wording)
+        for wording in ("Congregation Beth Israel NY", "KOSHER UK UKRAINE", "KASHER DE OK", "KASHER DE KLBD", "Rabbanut Shomron Mehadrin", "KOSHER DE UK"):
+            self.assertFalse(name(wording)["sure"], wording)
+
     def test_the_same_answer_every_time(self):
         """Python orders its sets differently in every run. The answers must not change with it."""
         code = ("import sys, json, zlib; sys.path.insert(0, %r)\nfrom kosherlib import seals\nfrom kosherlib.catalog import Catalog\nC = Catalog()\n"

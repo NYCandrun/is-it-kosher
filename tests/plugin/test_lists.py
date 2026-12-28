@@ -137,8 +137,7 @@ class ByName(unittest.TestCase):
         for key, first in AGAIN.items():
             self.assertNotIn(key, CAT.agencies)
             self.assertIn(names[key], CAT.agencies[first]["also"])
-            if norm(names[key]):                # one is only in Russian, which nothing here reads
-                self.assertIn(first, kosher.asked(CAT, names[key]), names[key])
+            self.assertIn(first, kosher.asked(CAT, names[key]), names[key])
 
     def test_unproven_repeats_stay_apart(self):
         """Pairs the app joins though no page says so outright, and pairs that are two agencies: each keeps its own answer."""
@@ -156,6 +155,20 @@ class ByName(unittest.TestCase):
         for key in ("ches-kosher", "ches-k"):
             self.assertIn(key, found)
             self.assertIn("ches k", {norm(n) for n in [*CAT.agencies[key]["names"], *CAT.agencies[key].get("loose", {})]}, key)
+
+    def test_the_agency_asked_for_comes_first(self):
+        """Its whole name is in the question: another agency with some of the same words comes after it."""
+        for name, key in (("Kosher Certified South Africa", "kcsa"), ("CHES K", "ches-k"), ("KC", "kc"), ("MK", "mk"), ("KCS", "kcs"),
+                          ("Garelik Kosher Certification Agency", "gk-garelik-kosher"), ("Certified Kosher C-K", "certified-kosher-c-k"),
+                          ("The Diamond - K", "diamond-k"), ("Kosher Certification Service", "kosher-certification-service"), ("OU", "orthodox-union")):
+            for words in ("%s", "is %s reliable", "what is the %s symbol"):
+                self.assertEqual(kosher.asked(CAT, words % name)[:1], [key], words % name)
+
+    def test_a_name_in_russian(self):
+        for words, name in (("Департамент Кашрута г. Одесса", "Одесса"), ("одесса кашрут", "Одесса"), ("is Знак Кошер России reliable", "Chief Rabbinate of Russia")):
+            found = self.ask("agency", words)["agencies"]
+            self.assertTrue(len(found) == 1 and name in found[0]["headline"], (words, found))
+        self.assertEqual(self.ask("agency", "пицца")["found"], 0)
 
     def test_part_of_a_second_name_is_enough(self):
         for words, right in (("Fresno", "Central California Kosher"), ("Vaad of Philadelphia", "Philadelphia"), ("Kehillos Chareidim Lakewood", "Kashrus Council of Lakewood"),

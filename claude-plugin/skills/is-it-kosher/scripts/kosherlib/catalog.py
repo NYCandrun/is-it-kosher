@@ -272,7 +272,8 @@ class Catalog:
         found = {}
         for key in dict.fromkeys(h[1] for h in hits):
             name, _, telling, confused = next(h for h in hits if h[1] == key)
-            others, more = list(confused or []), sorted(words - telling)
+            alike = {w for h in hits if h[1] == key and h[0] == name for w in h[2]}     # "Rabinate" is its own spelling of Rabbinate
+            others, more = list(confused or []), sorted(words - telling - alike)
             if more:                                # more is printed than this name: it may be another agency's
                 others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
                 codes = [w for w in more if w not in PLACES]

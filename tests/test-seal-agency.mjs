@@ -216,7 +216,7 @@ for (const s of [O, 'square', 'other']) { const r = ask(seal('K', s, '', "חי'�
 for (const k of ['', 'K']) { const r = ask(seal(k, O, 'Департамент Кашрута г. Одесса')); ok(r.type === 'not' && r.names[0] === 'Департамент Кашрута г. Одесса', `Odessa in Russian is not ${r.names}`); }
 ok(ask(seal('K', O, 'КАШРУТ БЕТ ДИН УКРАИНЫ')).type === 'picker', 'a K with a Russian name around it is asked about');
 for (const w of ['КОШЕР', 'КОШЕР ПАРВЕ', 'КОШЕР ПАРВЭ', 'КОШЕР МЕХАДРИН', 'КОШЕРНЫЕ ПРОДУКТЫ']) is(seal('K', O, w), 'OK Kosher Certification');   // Russian words for kosher change nothing
-ok(ask(seal('', O, 'Знак Кошер России')).type === 'picker', 'an approval still needs the picture');
+for (const w of ['Знак Кошер России', 'FERRARA RABBINATE', 'RIGA RABBINATE']) ok(ask(seal('', O, w)).type === 'picker', `${w}: an approval still needs the picture`);
 
 /* An agency with no picture on file cannot be tapped, so the answer names it: when its whole name was read, and not when
    the words are only its city, or belong to several people. An approval still needs the picture. */
