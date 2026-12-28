@@ -12396,10 +12396,10 @@ function settleSealOwner(d, r) {
    seal, reading that agency's name does not rule the other one out: both are shown, each with its own ruling. */
 function withUnidentified(d, r) {
   const owners = sealOwners(), of = c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0]));
-  const said = (r.cands || []).map(of).filter(o => o && !o.x.name), read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
-  const same = (u, o) => u.looks.some(s => s.letters.length > 1 && o.looks.some(t => t.letters === s.letters
-    && (t.line === s.line || [...o.names.keys()].some(n => s.said.includes(n)))
-    && ![...read.tells].some(w => t.tells.has(w) && !s.tells.has(w))));
+  const said = (r.cands || []).map(of).filter(o => o && !o.x.name);
+  const same = (u, o) => u.looks.some(s => { const theirs = s.letters.length > 1 ? o.looks.filter(t => t.letters === s.letters) : [];
+    return theirs.length && (s.tells.size ? theirs.some(t => t.tells.size === s.tells.size && [...t.tells].every(w => s.tells.has(w))) || [...o.names.keys()].some(n => s.said.includes(n))
+      : theirs.every(t => !t.all.size) && theirs.some(t => t.line === s.line)); });
   const more = owners.filter(u => /^Agency identity not verified/.test(u.x.agency || '') && !said.includes(u) && said.some(o => same(u, o)));
   return more.length ? { ...r, type: 'picker', oneOf: undefined, cands: dedupeCands([...r.cands, ...more.map(u => candNot(u.x))]) } : r;
 }
@@ -12409,7 +12409,8 @@ function withoutPicture(d, r) {
   if (!c || c.kind !== 'not' || safeUrl(c.img)) return r;
   const o = sealOwners().find(y => y.x === (c.entry || notBySymbol(c.symbol)[0]));
   const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
-  return o && read.tells.size > 1 && [...read.tells].every(t => o.words.has(t)) && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)
+  const named = o && ((read.tells.size > 1 && [...read.tells].every(t => o.words.has(t))) || [...o.names].some(([n, how]) => how.own && read.said.includes(n)));
+  return named && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)
     ? { ...r, type: 'not' } : r;
 }
 function classifySymbol(d) {
