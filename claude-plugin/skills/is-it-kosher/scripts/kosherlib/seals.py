@@ -284,7 +284,7 @@ def judge(cat, seal, photo, product_text):
         return out if clear else {"state": "no-picture", "id": key}
     if not all(c in same + different for c in others) or not any(c in same for c in own) and not all(c in different for c in own):
         return {"state": "look", "id": key, "pictures": own + others}
-    if set(same) & set(own) and not set(same) & (set(others) | set(different)):
+    if set(same) & set(own) and not set(same) - set(agency["pictures"]) and not set(same) & set(different):
         return out
-    ids = [key] + [cat.by_picture[c] for c in others]
+    ids = [key] + [cat.by_picture[c] for c in [*others, *same]]
     return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}

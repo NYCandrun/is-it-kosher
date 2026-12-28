@@ -92,24 +92,31 @@ def lists(cat, a):
     if len(hits) != 1:
         return {"lists": [about_it(x) for x in hits or every], "note": "The lists are not equal, and most are partial. "
                 "Not being on a list does not mean that a symbol is not reliable."}
-    x, found = hits[0], []
-    for key, scope in sorted(x["who"].items(), key=lambda i: cat.agencies[i[0]]["name"].lower()):
-        b = cat.agencies[key]
-        if a.find and not (key in cat.named(a.find) or key in cat.family(norm(a.find).replace(" ", "").upper())
-                           or any((" " + norm(a.find)) in (" " + norm(n)) for n in [b["name"], *b["names"]])):
-            continue
-        also = [n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"])]
-        plain = b["status"] == "recommended" or "status" in x
-        found.append((key, b["name"] + (" (%s)" % scope if scope else "") + ("" if plain else " — here: " + answers.ALSO[b["status"]].replace("also ", ""))
-                      + ("; also on: " + ", ".join(also) if also else "")))
+    x = hits[0]
+
+    def line(key):
+        b, scope = cat.agencies[key], x["who"].get(key)
+        on = "; ".join(n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"]))
+        if scope is None:
+            return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.")
+        return b["name"] + (" (%s)" % scope if scope else "") + (". Also on: " + on if on else "")
+
+    by_name = lambda keys: sorted(keys, key=lambda k: cat.agencies[k]["name"].lower())
+    found, others = by_name(x["who"]), []
+    if a.find:
+        wanted = [k for k, b in cat.agencies.items() if k in cat.named(a.find) or k in cat.family(norm(a.find).replace(" ", "").upper())
+                  or any((" " + norm(a.find)) in (" " + norm(n)) for n in [b["name"], *b["names"]])]
+        found, others = by_name(k for k in wanted if k in x["who"]), by_name(k for k in wanted if k not in x["who"])
     out = dict(about_it(x), **({"find": a.find} if a.find else {}))
     if len(found) > 250:
         return dict(out, note="Too many to show at once. Add --find with a name or letters.")
-    out["who"] = [text for _, text in found]
-    if a.find and not found:
-        out["note"] = "Not on this list. That does not mean that the symbol is not reliable."
+    out["who"] = [line(k) for k in found]
+    if others:
+        out["not_on_this_list"] = [line(k) for k in others[:12]]
+    if a.find and not wanted:
+        out["note"] = "No agency with this name or these letters is in any of the lists."
     if a.out:
-        shown = [(cat.agencies[k]["pictures"][0], cat.agencies[k]["name"]) for k, _ in found if cat.agencies[k]["pictures"]]
+        shown = [(cat.agencies[k]["pictures"][0], cat.agencies[k]["name"]) for k in found if cat.agencies[k]["pictures"]]
         pages = [shown[i:i + 24] for i in range(0, len(shown), 24)]
         out["sheets"] = [crop.sheet(cat, [c for c, _ in page], a.out, "list-%d.png" % n, False, [t for _, t in page])
                          for n, page in enumerate(pages, 1)]

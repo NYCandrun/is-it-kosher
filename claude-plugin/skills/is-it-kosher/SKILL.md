@@ -1,6 +1,6 @@
 ---
 name: is-it-kosher
-description: Checks kosher symbols (hechsherim) on food packages from a photo, and answers from bundled lists. Use it when someone shares a photo of a package, label, bottle or symbol and asks whether it is kosher, reliable or recommended; asks what a hechsher or kosher symbol is or whose it is (OU, OK, Star-K, KOF-K, cRc, triangle K, plain K, a Hebrew badatz seal); or asks about kosher alcohol, Slurpee flavors, foods that need no symbol, checking vegetables for insects, E-numbers, or Pas Yisroel. The answer comes from the lists, never from memory.
+description: Checks kosher symbols (hechsherim) on food packages from a photo, and answers from bundled lists. Use it when someone shares a photo of a package, label, bottle or symbol and asks whether it is kosher, reliable or recommended; asks what a hechsher or kosher symbol is, whose it is, or which lists it is on (OU, OK, Star-K, KOF-K, cRc, triangle K, plain K, a Hebrew badatz seal); or asks about kosher alcohol, Slurpee flavors, foods that need no symbol, checking vegetables for insects, E-numbers, or Pas Yisroel. The answer comes from the lists, never from memory.
 ---
 
 # Is It Kosher
@@ -44,6 +44,7 @@ Read `references/answers.md` before the first answer. In short:
 - Add nothing of your own about an agency, a rabbi or a ruling, good or bad. If the person wants to know more, show what `more` holds, in its own words.
 - A symbol that is not recommended, or not found, does not make the food not kosher. Never say that it does.
 - Do not turn "Check needed" into a yes or a no.
+- Lists differ in weight. Name the lists the symbol is on (`on_lists` under `more`). Asked about one list it is not on, say that and name the ones it is on.
 
 ## Other questions
 
@@ -51,7 +52,8 @@ Read `references/food-lists.md` for these.
 
 | The person asks about | Command |
 |---|---|
-| an agency or a symbol, without a photo | `agency WORDS` |
+| an agency or a symbol, without a photo, or which lists it is on | `agency WORDS` |
+| the lists, and who is on one of them (cRc, COR, Kosharot, …) | `list`, `list cRc`, `list COR --find "Star-K"` |
 | wine, beer, whisky, liqueur | `drink --brand B --version V` |
 | Slurpee flavors | `slurpee --brand B --version V` |
 | whether a plain food needs a symbol | `plain WORDS` |

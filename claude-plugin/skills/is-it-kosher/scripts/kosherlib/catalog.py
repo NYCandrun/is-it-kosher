@@ -86,10 +86,12 @@ class Catalog:
             yield dict(x, who=x.get("who") or {k: "" for k, a in self.agencies.items() if a["status"] in x["status"]})
 
     def lists_of(self, key):
-        """The approving lists an agency is on, and those it is not on. Lists differ in weight, so each is named."""
+        """The lists an agency is on, and those it is not on. Lists differ in weight, so each is named."""
         on, off = [], []
         for x in self.load("lists"):
-            if "who" in x:
+            if "status" in x:
+                on += [x["short"]] if self.agencies[key]["status"] in x["status"] and x["id"] != "unknown" else []
+            else:
                 scope = x["who"].get(key)
                 (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
         return {"on_lists": on, "not_on_lists": off}
