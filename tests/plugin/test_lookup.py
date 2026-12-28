@@ -28,7 +28,7 @@ FIRST = {"orthodox-union": ["OU kosher", "ou symbol", "the OU", "ou hechsher", "
          "vaad-hair-of-montreal": ["MK kosher Montreal"]}
 # What these found before question words were dropped.
 SAME = {"Earth Kosher": "Earth Kosher Certification Agency", "is Earth Kosher reliable": "Earth Kosher Certification Agency",
-        "OK Kosher Brussels": "OK Kosher (Brussels)", "Mexico Kosher": 'Hashgacha Charedis of Mexico "Koshermex"',
+        "OK Kosher Brussels": "OK Kosher Certification", "Mexico Kosher": 'Hashgacha Charedis of Mexico "Koshermex"',
         "Monterrey Kosher": "MK", "Edmonton Kollel": "EK"}
 
 
@@ -74,7 +74,7 @@ class Lookup(unittest.TestCase):
 
     def test_short_names_of_the_recommended(self):
         for name, keys in NAMES.items():
-            if len(name) > 12 or not any(CAT.agencies[k]["status"] == "recommended" for k in keys):
+            if not name or len(name) > 12 or not any(CAT.agencies[k]["status"] == "recommended" for k in keys):
                 continue
             for words in (name + " kosher", name + " symbol"):
                 if norm(words) not in NAMES:

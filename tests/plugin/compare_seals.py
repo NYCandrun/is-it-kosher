@@ -109,7 +109,6 @@ def main():
     tally, bad, other, lost, wrong = collections.Counter(), [], [], [], {"plugin": [], "app": []}
     for r, theirs in zip(asked, app):
         mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
-        if "truth" in r:
         cands = [(ids.get(c["ref"], c["ref"]), c["green"]) for c in theirs.get("cands", [])]
         app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
         agency = CAT.agencies[mine["ids"][0]] if mine["sure"] else {}       # without a picture, only its full name will do

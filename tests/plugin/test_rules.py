@@ -196,11 +196,11 @@ class Known(unittest.TestCase):
                 (dict(letters="U", shape="oval"), "orthodox-union", "✅ Recommended — Orthodox Union"),        # on a curved bottle
                 (dict(letters="K", shape="rosette", marks=["ribbon"]), "blue-ribbon-kosher", "✅ Recommended — Blue Ribbon Kosher"),
                 (dict(letters="K", shape="rosette", marks=["ribbon"]), "rabbi-yechiel-babad-tartikover-rav",
-                 "✅ Recommended — Rabbi Yechiel Babad (Tartikover Rav)"),
-                (dict(letters="SHK", shape="circle"), "shk", "⚠️ Conflicting rulings — SHK")):
+                 "✅ Recommended — Rabbi Yechiel Babad (Tartikover Rav)")):
             with self.subTest(real):
                 self.assertEqual(ask(seal(**reading))["next"], "compare")
                 self.assertEqual(headline(settle(seal(**reading), real=real)), expected)
+        self.assertEqual(headline(ask(seal(letters="SHK", shape="circle"))), "⚠️ Conflicting rulings — SHK")       # one agency, with one answer
         for reading in (dict(letters="MK", shape="circle"), dict(letters="U", shape="oval")):
             self.assertEqual(settle(seal(**reading), real="nobody")["next"], "ask")
             both = seal(**reading)
