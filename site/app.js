@@ -12068,7 +12068,7 @@ function sealOwners() {
       looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
     const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
-        if (own && said.includes(' ') && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
+        if (own && (said.includes(' ') || /^.{2,}ko?sh?er/.test(said)) && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
         return true; }).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
       .map(n => n.replace(/^(unverified|disputed)[^:]*:/i, '').trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
         const w = ownerWords(n);
@@ -12154,7 +12154,7 @@ function settleSealOwner(d, r) {
 
   /* Is there more to go by than a city and the kind of body? "ask": only partly; "no": nothing on this seal is the agency's own. */
   const grounds = o => {
-    if (!o || worded.has(o) || !read.all.size || (o.looks.length && o.looks.every(s => !s.all.size))) return 'yes';
+    if (!o || worded.has(o) || !read.all.size || (letters && (letters !== 'K' || !read.tells.size) && o.looks.length && o.looks.every(s => !s.all.size))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
     const mine = [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))), foreign = read.tells.size - mine.length;
     const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));
