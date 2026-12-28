@@ -173,7 +173,7 @@ def covers(agency, product_text, seal_text):
 
 
 MILK = "“Pareve” printed alongside a dairy allergen line — ask a rabbi before relying."
-# tools/plugin/label_rules.py copies these patterns into the web app: all lower case, no look-behind, no letter ranges.
+# These patterns are all lower case, with no look-behind and no letter ranges, so that they also work in JavaScript.
 _REST = r"(?:(?!\b(?:contains?|contient|allergens?|allergenes?|ingredients?|ingr|רכיבים|אלרגנים|מכיל)\b)[^.;·)])*"      # to the end of the sentence
 _FOOD = (r"(?:dairy|meat|milk|whey|casein(?:ate)?|lactose|cheese|cream|butter|eggs?|(?:tree )?nuts?|peanuts?|soy|gluten|wheat|fish|"
          r"sesame|sugar|animal)(?: (?:products?|ingredients?|powder|solids|proteins?|derivatives))?")
