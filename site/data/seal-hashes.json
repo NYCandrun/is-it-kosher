@@ -3170,7 +3170,7 @@
   },
   {
    "id": "cleaned-120_kosher-de-uruguay-al-mundo__4f198eb4",
-   "name": "Uruguay Kosher",
+   "name": "Kosher de Uruguay al Mundo (AUO)",
    "status": "HEBREW_TEMPLATE",
    "phash": "bf9c905ac847c5e4",
    "dhash": "c0c0b0a48eb4b0f0",
@@ -3340,15 +3340,6 @@
    "source": "torahindex-cleaned"
   },
   {
-   "id": "cleaned-139_masbia-lchol-chay__48f656bb",
-   "name": "Hamasbia",
-   "status": "HEBREW_TEMPLATE",
-   "phash": "853d5ad6a58b9835",
-   "dhash": "43090c0d095b1a24",
-   "hebrew": "משביע לכל חי",
-   "source": "torahindex-cleaned"
-  },
-  {
    "id": "cleaned-140_mehadrin-kashrus__b20ffea9",
    "name": "Mehadrin Kashrus (Marmorstein)",
    "status": "HEBREW_TEMPLATE",
@@ -3386,7 +3377,7 @@
   },
   {
    "id": "cleaned-144_merco-kosher-mk__6725fd1e",
-   "name": "MK",
+   "name": "Merco Kosher MK",
    "status": "HEBREW_TEMPLATE",
    "phash": "e79790487e2d23d2",
    "dhash": "b072b1b8f878f858",
@@ -3431,7 +3422,7 @@
   },
   {
    "id": "cleaned-149_mishmeres-hakashrus__3acb57ba",
-   "name": "MKL — Mishmeres HaKashrus",
+   "name": "Mishmeres Hakashrus (Monsey)",
    "status": "HEBREW_TEMPLATE",
    "phash": "e5b4e84107639e67",
    "dhash": "78e8da9135da7478",
@@ -4169,7 +4160,7 @@
   },
   {
    "id": "cleaned-231_the-phoenix-vaad-hakashruth__befbaed3",
-   "name": "Phoenix Vaad Hakashruth (1959)",
+   "name": "K-Aleph",
    "status": "HEBREW_TEMPLATE",
    "phash": "bfd8663358c65151",
    "dhash": "919187c6e7b79199",
@@ -4286,7 +4277,7 @@
   },
   {
    "id": "cleaned-244_universal-kashrus-uk__b716e31f",
-   "name": "UK Kosher Argentina",
+   "name": "Universal Kashrus (\"UK\")",
    "status": "HEBREW_TEMPLATE",
    "phash": "aea556437d313352",
    "dhash": "2b2a28282c2aaa9a",

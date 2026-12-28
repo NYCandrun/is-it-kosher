@@ -4386,19 +4386,15 @@
    "symbolImage": "symbols/vaad-hakashrus-of-charleston.jpg",
    "aliases": [
     "KCC",
-    "Charleston Kosher",
+    "Kosher Commission of Charleston",
     "Vaad Hakashruth of Charleston",
     "ועד הכשרות דטשארלסטאן"
-   ],
-   "keywords": [
-    "charleston kosher"
    ],
    "sealKeys": [
     "Vaad Hakashrut Of Charleston",
     "Waad Hakashrus Of Charleston",
     "Vaad Hakashrus Of Harleston",
     "Kc",
-    "Harleston Kosher",
     "Waad Hakashruth Of Charleston",
     "Vaad Hakashruth Of Harleston",
     "Vaad Hakashrush Of Charleston"
@@ -6066,7 +6062,8 @@
     "Adath Yereim Paris",
     "Adas Yereim Paris",
     "Office du Kosher",
-    "Igoud H'aredi Paris"
+    "Igoud H'aredi Paris",
+    "עדת יראים פאריז"
    ],
    "keywords": [
     "adas yereim paris",
@@ -6109,13 +6106,8 @@
    "phone": "33-15-301-2644",
    "symbolImage": "https://askcrc.org/Item_Images/0664~Rabbinate%20Kehal%20Yereim%20Paris.jpg",
    "aliases": [
-    "Adas Yereim Paris",
-    "עדת יראים פאריז",
     "הרבנות קהל יראים פאריס (פריז) - קיפ",
     "הרבנות קהל יראים פאריס"
-   ],
-   "keywords": [
-    "עדת יראים פאריז"
    ],
    "torahIndexId": "5216",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5216: Rabbinate Kehal Yereim Paris / הרבנות קהל יראים פאריס (פריז) - קיפ; head: Rabbi Its'hak Katz; Paris 75004 France. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
@@ -6124,7 +6116,7 @@
    "sealKeys": [
     "Rabinate Kehal Yereim Paris"
    ],
-   "sealDescriptor": "Hebrew seal wording: עדת יראים פאריז / הרבנות קהל יראים פאריס (פריז) - קיפ; Rabbinate Kehal Yereim Paris, 13 Rue Pave",
+   "sealDescriptor": "Hebrew seal wording: הרבנות קהל יראים פאריס (פריז) - קיפ; Rabbinate Kehal Yereim Paris, 13 Rue Pave",
    "torahIndexCleanedImage": "symbols/cleaned/rabbinate-kehal-yereim-paris.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "printedSeals": [
@@ -7763,7 +7755,9 @@
    "aliases": [
     "רבנות שטרסבורג",
     "Rabbinate of Strasbourg",
-    "KS Kosher Strasbourg / Beth Din de Strasbourg"
+    "KS Kosher Strasbourg / Beth Din de Strasbourg",
+    "בית דין שטרסבורג",
+    "Beth Din of Strasbourg"
    ],
    "mergedFrom": [
     "KS (unverified, not-recommended)",
@@ -9306,10 +9300,19 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kosherphoenix.org/about-us",
    "aliases": [
-    "Greater Phoenix Vaad Hakashrus/Hakashruth"
+    "Greater Phoenix Vaad Hakashrus/Hakashruth",
+    "The Phoenix Vaad Hakashruth",
+    "ועד הכשרות - פיניקס, אריזונה",
+    "ועד הכשרות - פיניקס"
    ],
    "symbolImage": "symbols/k-aleph-phoenix.jpg",
-   "symbolImageSource": "https://www.kosherphoenix.org/about-us (official agency seal image retrieved Dec 21, 2026; https://static.wixstatic.com/media/6d5c32_0a5148ae04d1478caaf71d7cddb22d4a~mv2.png)"
+   "symbolImageSource": "https://www.kosherphoenix.org/about-us (official agency seal image retrieved Dec 21, 2026; https://static.wixstatic.com/media/6d5c32_0a5148ae04d1478caaf71d7cddb22d4a~mv2.png)",
+   "torahIndexId": "5568",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5568: The Phoenix Vaad Hakashruth / ועד הכשרות - פיניקס, אריזונה; head: Rabbi David Rebibo; Phoenix 85012 Arizona. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/befbaed3.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/phoenix-vaad-hakashruth-1959.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
   },
   {
    "symbol": "Arizona K",
@@ -9604,8 +9607,6 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://chiligrin.com/wp-content/uploads/2025/10/CK-PAREVE-ingles-1.pdf",
    "aliases": [
-    "Merco Kosher MK",
-    "מרקו כשר MK",
     "Supreme Rabbinate of the Orthodox Community of Monterrey, Mexico",
     "הרבנות הראשית של הקהילה האורתודוקסית מונטרי - מקסיקו",
     "Monterrey Kosher",
@@ -9614,14 +9615,10 @@
    ],
    "torahIndexId": "5488",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5488: Supreme Rabbinate of the Orthodox Community of Monterrey, Mexico / הרבנות הראשית של הקהילה האורתודוקסית מונטרי - מקסיקו; head: R' Moshe Kaiman; Monterrey 64620 Mexico. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/6725fd1e.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "Supreme Rabinate Of The Orthodox Comunity Of Monterey, Mexico",
     "Monterey Kosher"
    ],
-   "torahIndexCleanedImage": "symbols/cleaned/mk.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-mk-monterrey-kosher.jpg",
    "symbolImageSource": "https://shop.sinaidelibakery.com/supervisiones-kosher",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 755: Sinai guide alt Sello kosher Monterrey Kosher: blue circle, large M and K, osher in K, כשר above, not MK Montreal; Monterrey Kosher certificates (Chiligrin 2025-26) name Lic. R' Z. L. Libersohn and registered MK symbol, Benito Juarez 1102 Monterrey. Blue circle MK with כשר/osher. Rejected MK Montreal circled MK and KMD. Status/verdict unchanged (unknown); no approval inferred from finding an image. v246 own-photo variant Dec 24 2026: Tia Ofilia granola (Cabo) black circle MK with kosher in K / PAREVE, Certificado Kosher below; pareve is modifier. This is Monterrey Kosher, NOT Maguen David (KMD) and NOT Montreal MK. Status unchanged unknown/Check.",
@@ -9635,11 +9632,6 @@
      "shape": "circle-single-ring",
      "printed": "MKosher",
      "hebrew": "כשר"
-    },
-    {
-     "letters": "MK",
-     "shape": "globe",
-     "printed": "Merco Kosher"
     }
    ]
   },
@@ -11634,16 +11626,8 @@
    "sourceUrl": "https://kosherwherever.com/kosher/uruguay/montevideo/",
    "aliases": [
     "Comunidad Israelita del Uruguay",
-    "הקהילה היהודית - אורוגוואי",
-    "Kosher de Uruguay al Mundo",
-    "כשרות אורוגוואי"
+    "הקהילה היהודית - אורוגוואי"
    ],
-   "torahIndexId": "5550",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5550: Kosher de Uruguay al Mundo / כשרות אורוגוואי; head: Rabbi Yosef Libersohn; Montevideo 11200 Uruguay. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/4f198eb4.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/uruguay-kosher.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "symbolImage": "symbols/seal-hunt-uruguay-kosher.jpg",
    "symbolImageSource": "https://kehila.org.uy/kasher/certificacion/",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 852: Official Uruguay Kosher / Kehila site logo.svg (embedded raster extracted and visually read); site states its sello is Uruguay's recognized kosher certification mark, under Gran Rabinato, Rabbi Aarón Gulman. Circular blue seal reads URUGUAY KOSHER around stylized green/white K-star, Hebrew הרבנות הראשית של אורוגוואי below. Rejected lookalike: U-K Kosher Latinoamérica (different body). Status/verdict unchanged (unknown); no approval inferred."
@@ -12948,8 +12932,6 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://kosherquest.org/kosher-symbols/",
    "aliases": [
-    "רבנות סנט פטרבורג",
-    "Rabbinate of St. Petersburg",
     "Rabbi Pevzner seal"
    ],
    "symbolImage": "symbols/seal-hunt-rabbi-pevzner-jpg.jpg",
@@ -13168,7 +13150,9 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://matchilim.kosharot.co.il/kosher-symbols.html",
    "aliases": [
-    "רבנות סנט פעטערבורג"
+    "רבנות סנט פעטערבורג",
+    "רבנות סנט פטרבורג",
+    "Rabbinate of St. Petersburg"
    ],
    "chiefRabbinateImport2026": true
   },
@@ -19362,13 +19346,7 @@
    "aliases": [
     "Mishmeres Hakashrus",
     "משמרת הכשרות"
-   ],
-   "torahIndexId": "4974",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4974: Mishmeres Hakashrus / משמרת הכשרות; head: Rabbi Yechiel Steinmetz Shlit\"a; Monsey 10952 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/3acb57ba.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/mkl-mishmeres-hakashrus.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   ]
   },
   {
    "symbol": "Bais Din Tzedek of Agudath Israel — Moetzes HaKashrus",
@@ -20393,16 +20371,8 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.hamasbia.com/en/about-hamasbia/",
    "aliases": [
-    "Masbia Lchol Chay",
-    "משביע לכל חי",
     "Hamasbia Aviation Meals Industries"
-   ],
-   "torahIndexId": "7976",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #7976: Masbia Lchol Chay / משביע לכל חי; head: birnhack zalmen; Jerusalem isreal. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/48f656bb.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/hamasbia.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)"
+   ]
   },
   {
    "symbol": "Schalom / LSK",
@@ -22178,18 +22148,8 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://leisahwoldoff.com/2011/12/09/kashering-arizona/",
    "aliases": [
-    "The Phoenix Vaad Hakashruth",
-    "ועד הכשרות - פיניקס, אריזונה",
-    "Phoenix Vaad Hakashruth",
-    "ועד הכשרות - פיניקס",
-    "אריזונה"
-   ],
-   "torahIndexId": "5568",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5568: The Phoenix Vaad Hakashruth / ועד הכשרות - פיניקס, אריזונה; head: Rabbi David Rebibo; Phoenix 85012 Arizona. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/befbaed3.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/phoenix-vaad-hakashruth-1959.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+    "Phoenix Vaad Hakashruth"
+   ]
   },
   {
    "symbol": "Community Vaad Hakashruth of Greater Miami",
@@ -22888,17 +22848,8 @@
    "sourceUrl": "https://www.gov.il/BlobFolder/reports/pirsum_yevu3/he/%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%A8%D7%91%D7%A0%D7%99%D7%9D%20%D7%A0%D7%95%D7%AA%D7%A0%D7%99%20%D7%9B%D7%A9%D7%A8%D7%95%D7%AA%20%D7%94%D7%9E%D7%95%D7%9B%D7%A8%D7%99%D7%9D%20%D7%A2_0.pdf",
    "aliases": [
     "ועד הכשרות UK ארגנטינה",
-    "UK Kosher Argentina",
-    "Universal Kashrus (\"UK\")",
-    "כשרות יוניברסל (\"UK\")",
-    "כשרות יוניברסל"
-   ],
-   "torahIndexId": "5714",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5714: Universal Kashrus (\"UK\") / כשרות יוניברסל (\"UK\"); head: Rabbi Shmuel Rapoport; Atlantic City 8401 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/b716e31f.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/uk-kosher-argentina.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+    "UK Kosher Argentina"
+   ]
   },
   {
    "symbol": "Chai K Vaad Hakashrut (Iowa)",
@@ -25181,7 +25132,19 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://koshertravelinfo.com/listings/hymans-kosher-meals/",
-   "catalogNote": "v237 wsD-09: catalogued unknown/Check from sourced listing (confidence medium); existence/listing is not approval, no green inference. Source: https://koshertravelinfo.com/listings/hymans-kosher-meals/"
+   "catalogNote": "v237 wsD-09: catalogued unknown/Check from sourced listing (confidence medium); existence/listing is not approval, no green inference. Source: https://koshertravelinfo.com/listings/hymans-kosher-meals/",
+   "aliases": [
+    "Charleston Kosher",
+    "Charleston Kosher Chabad",
+    "Chabad Charleston Kosher"
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "circle-double-wall",
+     "printed": "Charleston Kosher Chabad"
+    }
+   ]
   },
   {
    "symbol": "Chabad of Memphis (Rabbi Levi Klein)",
@@ -25868,6 +25831,107 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/0e1ce00f.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/royal-caribbean-fresh-kosher-weberman.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+  },
+  {
+   "symbol": "Universal Kashrus (\"UK\")",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (כשרות יוניברסל (\"UK\")); exact graphic shown in TorahIndex listing image",
+   "agency": "Universal Kashrus (\"UK\") — Atlantic City 08401 New Jersey; head: Rabbi Shmuel Rapoport",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5714",
+   "aliases": [
+    "Universal Kashrus",
+    "כשרות יוניברסל (\"UK\")",
+    "כשרות יוניברסל"
+   ],
+   "printedSeals": [
+    {
+     "letters": "UK",
+     "shape": "other"
+    }
+   ],
+   "torahIndexId": "5714",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5714: Universal Kashrus (\"UK\") / כשרות יוניברסל (\"UK\"); head: Rabbi Shmuel Rapoport; Atlantic City 8401 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/b716e31f.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/uk-kosher-argentina.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+  },
+  {
+   "symbol": "Mishmeres Hakashrus (Monsey)",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (משמרת הכשרות); exact graphic shown in TorahIndex listing image",
+   "agency": "Mishmeres Hakashrus — Monsey 10952 New York; head: Rabbi Yechiel Steinmetz, with Rabbi Meshulam Natan Spiegel",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4974",
+   "aliases": [
+    "Mishmeres Hakashrus",
+    "משמרת הכשרות"
+   ],
+   "printedSeals": [
+    {
+     "letters": "",
+     "shape": "oval",
+     "hebrew": "בהשגחת משמרת הכשרות יחיאל שטיינמעץ משולם נתן שפיגל"
+    }
+   ],
+   "torahIndexId": "4974",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4974: Mishmeres Hakashrus / משמרת הכשרות; head: Rabbi Yechiel Steinmetz Shlit\"a; Monsey 10952 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/3acb57ba.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/mkl-mishmeres-hakashrus.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+  },
+  {
+   "symbol": "Merco Kosher MK",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (מרקו כשר MK); exact graphic shown in TorahIndex listing image",
+   "agency": "Merco Kosher MK — Buenos Aires, Argentina; head: Rabbi Eli Meir Lieberson",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5083",
+   "aliases": [
+    "Merco Kosher",
+    "מרקו כשר MK"
+   ],
+   "torahIndexId": 5083,
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5083: Merco Kosher MK / מרקו כשר MK; head: Rabbi Eli Meir Lieberson; Buenos Aires Argentina. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/6725fd1e.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/mk.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "MK",
+     "shape": "globe",
+     "printed": "Merco Kosher"
+    }
+   ]
+  },
+  {
+   "symbol": "Kosher de Uruguay al Mundo (AUO)",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (כשרות אורוגוואי); exact graphic shown in TorahIndex listing image",
+   "agency": "Kosher de Uruguay al Mundo (AUO) — Montevideo 11200 Uruguay; Samuel Steinberg; head: Rabbi Yosef Libersohn",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5550",
+   "aliases": [
+    "AUO",
+    "Kosher de Uruguay al Mundo",
+    "כשרות אורוגוואי"
+   ],
+   "printedSeals": [
+    {
+     "letters": "AUO",
+     "shape": "map-outline",
+     "printed": "KOSHER"
+    }
+   ],
+   "torahIndexId": "5550",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5550: Kosher de Uruguay al Mundo / כשרות אורוגוואי; head: Rabbi Yosef Libersohn; Montevideo 11200 Uruguay. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/4f198eb4.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/uruguay-kosher.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
   }
  ]
