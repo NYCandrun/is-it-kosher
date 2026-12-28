@@ -18,7 +18,7 @@ sys.path[:0] = [str(ROOT / "claude-plugin/skills/is-it-kosher/scripts"), str(ROO
 import appdata  # noqa: E402
 import harvest  # noqa: E402
 from kosherlib import seals  # noqa: E402
-from kosherlib.catalog import HEBREW, Catalog  # noqa: E402
+from kosherlib.catalog import HEBREW, Catalog, norm  # noqa: E402
 
 CAT = Catalog()
 SHAPES = ["none", "circle", "double-circle", "square", "box", "oval", "triangle", "star", "diamond", "hexagon", "shield",
@@ -84,19 +84,21 @@ def readings(n, seed=5):
             j = rnd.randrange(len(w))
             said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
             r.update(text(" ".join(said)), letters="")
+            if len(CAT.telling(norm(" ".join(said)))) > 1 or len(w) > 6:    # still nobody else's name
+                r["truth"] = a["id"]
         elif how == 5:                          # the name with other wording around it
             around = rnd.choice(FILLER), rnd.choice(FILLER)
             whole = " ".join(said) in CAT.agencies[a["id"]]["names"] and not any(CAT.named(f) for f in around)
             r.update(text(" ".join([around[0]] + said + [around[1]])), letters="")
             if whole:                           # beside another rabbi's name it says nothing about whose seal it is
-                r["truth"] = a["id"]
+                r["truth"], r["wrapped"] = a["id"], True
         elif how == 6:                          # two names on one seal
             b = rnd.choice(rows)
             r.update(text(" ".join(said + b["names"][0].split())), letters="")
         out.append(r)
     for r in out:                               # "KA" is only letters, and "OU Kitniyot" is OU's seal with a product word
-        c = seals.clean(r)
-        if c["status"] or c["letters"] != r["letters"]:
+        c, wrapped = seals.clean(r), r.pop("wrapped", False)            # "kosher for Passover" beside a name changes nobody
+        if c["status"] and not wrapped or c["letters"] != r["letters"]:
             r.pop("truth", None)
     rnd.shuffle(out)
     return out[:max(n, 0)] if n < len(out) else out
