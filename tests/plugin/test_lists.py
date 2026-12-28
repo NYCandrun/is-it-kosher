@@ -95,5 +95,26 @@ class Lists(unittest.TestCase):
         self.assertTrue(any(x.startswith("Kosharot") for x in ou["not_on_lists"]))
 
 
+class ByName(unittest.TestCase):
+    def ask(self, *words):
+        run = subprocess.run([sys.executable, "-B", str(SKILL / "scripts/kosher.py"), *words], capture_output=True, text=True, check=True)
+        return json.loads(run.stdout)
+
+    def test_a_second_name_gets_the_same_answer(self):
+        for words, name, head in (("Leizerowski", "Keystone-K Philadelphia", "✅ Recommended"), ("VKR", "Rochester", "✅ Recommended"),
+                                  ("Vaad of Lancaster", "Lancaster County Kosher", "✅ Recommended")):
+            first = self.ask("agency", words)["agencies"][0]
+            self.assertTrue(first["headline"].startswith(head) and name in first["headline"], first["headline"])
+            self.assertTrue(first["same_seal_as"])
+        both = self.ask("agency", "Chug Chasam Sofer")["agencies"]
+        self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 2)
+
+    def test_only_agencies_with_these_letters(self):
+        for letters, right in (("KJK", "KJK Kiryas Joel"), ("SHK", "SHK"), ("OU", "Orthodox Union"), ("OUD", "Orthodox Union"), ("OK", "OK Kosher"), ("KC", "KC")):
+            heads = [a["headline"] for a in self.ask("agency", letters)["agencies"]]
+            self.assertTrue(any(right in h for h in heads), heads)
+            self.assertFalse(any("Peru" in h for h in heads), heads)
+
+
 if __name__ == "__main__":
     unittest.main()

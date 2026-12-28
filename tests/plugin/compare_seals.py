@@ -58,7 +58,7 @@ def readings(n, seed=5):
         for b in CAT.family(code):
             letters_of.setdefault(b, []).append(code)
     for a in rows:                              # the right name around its own letters
-        for code in letters_of.get(a["id"], [])[:2]:
+        for code in letters_of.get(CAT.same_seal.get(a["id"], a["id"]), [])[:2]:
             out.append(dict(read(code, rnd.choice(SHAPES[:7]), 0, (), **text(a["names"][0])), truth=a["id"]))
     for r in out:
         if r["shape"] == "star":
@@ -73,7 +73,7 @@ def readings(n, seed=5):
             r.update(text(rnd.choice(FILLER)))
         elif how == 2:
             r.update(text(" ".join(said)))
-            if a["id"] in CAT.family(r["letters"]):
+            if CAT.same_seal.get(a["id"], a["id"]) in CAT.family(r["letters"]):
                 r["truth"] = a["id"]
         elif how == 3:                          # the name with one word missing
             said.pop(rnd.randrange(len(said)))

@@ -170,6 +170,13 @@ class Catalog:
         for x in self.load("lists"):
             yield dict(x, who=x.get("who") or {k: "" for k, a in self.agencies.items() if a["status"] in x["status"]})
 
+    def other_name(self, key):
+        """(the entry that speaks for this seal, its other names). Two rulings that disagree both stay in view."""
+        if self.agencies[key].get("disputed"):
+            return key, [self.agencies[self.agencies[key]["disputed"]]["name"]]
+        first = self.same_seal.get(key, key)
+        return first, [self.agencies[k]["name"] for k, f in self.same_seal.items() if f == first]
+
     def status(self, key):
         """The ruling on an agency's seal. Two names for one seal can carry rulings that disagree."""
         return "conflicting" if self.agencies[key].get("disputed") else self.agencies[key]["status"]
@@ -249,6 +256,20 @@ class Catalog:
             if shared >= 2:
                 scored.append((-shared, len(mine), key))
         return [key for *_, key in sorted(scored)[:limit]]
+
+    def carriers(self, code):
+        """The agencies whose name, seal or description holds these letters, for a question without a photo."""
+        for end in ("", "DE", "D", "P", "M"):       # "OUD" is the OU with a D beside it
+            base = code[:len(code) - len(end)] if code.endswith(end) else ""
+            if end and len(base) < 2:
+                continue
+            real = {self.same_seal.get(r["id"], r["id"]) for r in self.load("real-seals") if r["letters"] == base}
+            said = {self.same_seal.get(k, k) for k, a in self.agencies.items() if any(
+                base in s.replace("-", "").replace(".", "") or base in s.upper().split() for s in [a["name"], *a["names"], a["card"].get("symbol", "")])}
+            hits = [k for k in self.family(base) if k in real | said]
+            if hits:
+                return hits
+        return self.family(code)
 
     def family(self, code):
         """Every agency the letters can stand for, in any shape, the most usual first."""

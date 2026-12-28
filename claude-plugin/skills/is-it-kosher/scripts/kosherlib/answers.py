@@ -121,7 +121,8 @@ def package(cat, given):
         result = {"next": "answer", "answer": out}
         if key:
             a = cat.agencies[key]
-            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key))
+            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
+                                  **({"same_seal_as": cat.other_name(key)[1]} if cat.other_name(key)[1] else {}))
         return result
 
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
