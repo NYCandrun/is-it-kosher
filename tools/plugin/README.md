@@ -10,7 +10,6 @@ python3 tools/plugin/package.py        # the files to upload, in dist/
 ```
 
 - `list-additions.json`: agencies that a source's own list shows and the web app's data had missed. It only adds. Each entry names the list, its address and what was seen on it.
-- `list-corrections.json`: marks that the web app's data put on the wrong agency, because two agencies share the same letters.
 - `real-seals.txt`: how each seal is printed, read off its picture.
 - `build_data.py --without kosharot` or `--without community` leaves out that source.
 

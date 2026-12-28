@@ -69,7 +69,7 @@ vaad-hoeir-of-st-louis | OVK | oval
 vaad-hoeir-of-st-louis | V | circle | | כשר
 vaad-hakashrus-of-montana | K | diamond | Vaad HaKashrus of Montana
 kashrus-council-of-lakewood-nj | KCL | oval | KEHILLOS CHAREIDIM LAKEWOOD & CENTRAL JERSEY
-kashrus-council-of-lakewood-nj | LK | circle | LAKEWOOD KASHRUS ORGANIZATION
+lakewood-kashrus-organization-lko | LK | circle | LAKEWOOD KASHRUS ORGANIZATION
 kashrus-council-of-lakewood-nj | | oval | | ועד הכשרות קהילות חרדים ליקוואוד וסענטרל דזשערזי
 jersey-shore-orthodox-rabbinate-jsor | JSOR | box | JERSEY SHORE ORTHODOX RABBINATE KOSHER
 jersey-shore-orthodox-rabbinate-jsor | JSOR | star6 | | | map
@@ -113,7 +113,7 @@ new-square-beth-din-of-kashrus | NSKC | diamond | | בהשגחת בד״ץ סקו
 new-square-beth-din-of-kashrus | | diamond | | בהשגחת בד״ץ סקווירא לעניני כשרות
 khal-adath-jeshurun-breuer-s | KAJ | box
 khal-adath-jeshurun-breuer-s | | circle | | בהשגחת בד״ץ דקהל עדת ישורון וואשינגטאן הייטס נ.י.
-rochester-kehillah-kosher-rkk | VKR | oval
+vkr | VKR | oval
 rochester-kehillah-kosher-rkk | RKK | circle | Rochester Kehillah Kosher
 cincinnati-vaad-hoier-cincinnati-central-kosher | CK | circle | CINCINNATI KOSHER
 cleveland-kosher | | square | CLEVELAND KOSHER | | crown
@@ -122,8 +122,8 @@ oregon-kosher | K | map
 oregon-kosher | K | circle | Oregon Kosher Certified | | map
 lancaster-county-kosher | KPA | other | KosherPA.com Local Service National Reputation
 keystone-k-philadelphia | K | other
-keystone-k-philadelphia | KORS | circle | KOSHER ORTHODOX SUPERVISION
-keystone-k-philadelphia | K | circle | KOSHER ORTHODOX SUPERVISION
+rabbi-yitzchok-m-leizerowski | KORS | circle | KOSHER ORTHODOX SUPERVISION
+rabbi-yitzchok-m-leizerowski | K | circle | KOSHER ORTHODOX SUPERVISION
 rhode-island-kosher | RI | circle | | כשר
 vaad-hakashrus-of-charleston | KCC | circle | Kosher Commission of Charleston South Carolina | ועד הכשרות דטשארלסטאן
 dallas-kosher-vaad-hakashrus-of-dallas | DK | none
@@ -207,7 +207,7 @@ rabbi-yitzchok-lebovitz-k-hal-yeriem | | circle | | בהשגחת הרב ר׳ י�
 vaad-harabbonim-hachareidis-kashrus-cleveland-oh | | circle | | הרב יצחק יהודה בלום שליט״א הרב שמואל שפיץ שליט״א וועד הרבנים החרדית המיוחד לעניני כשרות ד׳קליוולאנד
 rabbi-yosef-feigelstock | | circle | | בהשגחת הרב יוסף יצחק פייגעלשטאק שליט״א
 israelitische-orthodoxe-gemeente-machzikei-hadass | AK | circle
-israelitische-orthodoxe-gemeente-machzikei-hadass | | circle | | בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת כשר
+machzikei-hadas-brussels | | circle | | בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת בריסל כשר
 machzichei-hadass-communities-manchester | | box | MEHADRIN MACHZIKEI HADASS MANCHESTER | מהדרין כשר
 office-du-kosher-adath-yereim-igoud-h-aredi | FK | other
 office-du-kosher-adath-yereim-igoud-h-aredi | | other | ADATH-YEREIM | עדת יראים | scroll
@@ -223,7 +223,7 @@ rabbinat-agudas-achim-zurich | | circle | RABBINAT AGUDAS ACHIM ZURICH Unter Auf
 rcoc | K | other | | | leaf
 rcoc | K | circle | | | leaf
 mk | MK | circle | MKosher | כשר
-mk | MK | globe | Merco Kosher
+merco-kosher-mk | MK | globe | Merco Kosher
 top-k | K | other | | | stripes
 rome-rabbinate | | circle | KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME | בהשגחת בד״צ דק״ק רומא יע״א
 milan-rabbinate | K | other | | | crown
@@ -279,7 +279,7 @@ kashruth-council-of-canada-cor | COR | circle
 ottawa-vaad-hakashrut | | oval | Produced under the Supervision of the Ottawa Vaad HaKashrut
 kosher-east | KE | circle | KOSHER EAST
 jay-kosher-chabad-of-guadalajara | K | other | JAY KOSHER
-blue-ribbon-kosher | CK | oval
+coordinated-kosher-supervision | CK | oval
 
 # Agencies recommended by other lists than cRc's: read off the bundled picture, the agency's own site, or kashrut.com's directory.
 louisville-vaad-hakashrut | LVH | oval | KOSHER

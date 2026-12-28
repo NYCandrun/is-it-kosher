@@ -192,14 +192,14 @@
       .map(m => stripTags(m[1])).filter(Boolean);
     let verdict = sectionHead('picker-card')
       || (hasPickerSection ? 'Which symbol matches yours?' : '')
-      || heads.find(h => /which symbol matches/i.test(h))
+      || heads.find(h => /which symbol matches|probably one of these|is this your symbol/i.test(h))
       || sectionHead('verdict')
       || heads.find(h => /^(✅ Recommended(?:\s+[—–-]\s|\s+\(|\s+hechsher\b|$)|❌ (No reliable hechsher|No hechsher|Not recommended|Requires a reliable)|⚠️ Check needed|ℹ️ (Usually no hechsher|Not a food))/.test(h))
       || heads.find(h => /photo not (?:scanned|checked)/i.test(h))
       || (/photo reader unavailable/i.test(text) ? 'Photo reader unavailable — try this photo again' : '')
       || '⚠️ Check needed — see the full result';
     let kind = 'check';
-    if (/which symbol matches/i.test(verdict)) kind = 'picker';
+    if (/which symbol matches|probably one of these|is this your symbol/i.test(verdict)) kind = 'picker';
     else if (/^✅ Recommended(?:\s+[—–-]\s|\s+\(|\s+hechsher\b|$)/.test(verdict)) kind = 'recommended';
     else if (/^❌/.test(verdict)) kind = 'not-recommended';
     else if (/^ℹ️ Not a food/.test(verdict)) kind = 'non-food';

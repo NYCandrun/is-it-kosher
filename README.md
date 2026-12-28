@@ -3,7 +3,7 @@
 Tells you whose kosher symbol (hechsher) is on a package and what the published lists say about it. This repo holds two versions that share the same data:
 
 - **The web app** (v249), live at https://is-it-kosher.netlify.app. It is an installable site that scans a photo of a package.
-- **The Claude plugin** (v0.2.3), which does the same inside Claude. The lists come with it, so it needs no API key and no website.
+- **The Claude plugin** (v0.2.4), which does the same inside Claude. The lists come with it, so it needs no API key and no website.
 
 In both, the AI reads the symbol, and code and the lists decide the answer. A symbol that cannot be settled comes back as "Check needed", never as a yes. Accuracy is still being proven, so for a final ruling, ask your rabbi.
 
@@ -15,7 +15,7 @@ In both, the AI reads the symbol, and code and the lists decide the answer. A sy
 | `claude-plugin/` | The Claude plugin: the skill, its lists and seal pictures, and a second-reader agent |
 | `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin from this repo |
 | `tools/plugin/` | Builds the plugin's data from the web app's, and packages it |
-| `tests/` | `test-v249.mjs` for the web app, `plugin/` for the plugin |
+| `tests/` | `test-v249.mjs` and `test-seal-agency.mjs` for the web app, `plugin/` for the plugin |
 | `docs/` | Design notes for the web app, from December 2026; some counts in them are out of date |
 | `is-it-kosher-skill-pack.zip` | An earlier pack of prompts and data for ChatGPT, Gemini and other assistants. `tools/plugin/` does not build it |
 | `SHARING-NOTES.md` | Where the data came from and what limits sharing it |
@@ -43,7 +43,7 @@ See [`claude-plugin/README.md`](claude-plugin/README.md) for claude.ai and the C
 ## Web app
 
 - **Photo scan:** finds the seals on a package, separates wording such as pareve, dairy, meat and Passover, and answers Recommended, Check needed or Not recommended. It shows your symbol beside the one on file. When it is unsure, it asks you to pick from pictures, without naming the agencies.
-- **Agency directory:** 132 agencies on the cRc list and 1,325 others.
+- **Agency directory:** 132 agencies on the cRc list and 1,334 others.
 - **Other lists:** alcohol, Slurpee, foods that need no hechsher, produce checking, E-numbers, and about 4,900 kosher establishments.
 - **Barcode lookup:** built, but switched off.
 
@@ -80,6 +80,7 @@ Run these from the repo root:
 
 ```
 node tests/test-v249.mjs                                      # web app
+node tests/test-seal-agency.mjs                               # web app: each seal goes to its own agency
 for t in tests/plugin/test_*.py; do python3 "$t"; done        # plugin
 ```
 

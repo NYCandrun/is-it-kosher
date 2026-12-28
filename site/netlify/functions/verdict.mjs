@@ -1545,7 +1545,7 @@ export function deriveScanOut(out, opts) {
           /* v177 ws2 mirror: flag block(s) is Kof-K geometry
              (singular missed before); enclosed shape still
              pickers in the branch below. */
-          const strong = /kof[- ]?k|trapezoid|offset flag|banner flag|flag blocks?\b|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter shin/i.test(t);
+          const strong = /kof[- ]?k|trapezoid|offset flag|banner flag|flag blocks?\b|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter (?:shin|k[ao]f)/i.test(t);
           const weak = /stylized box outline|rounded box outline|box outline|stylized outline|barrel outline|flanking blocks/i.test(t);
           const chometz = /\bchometz\b|\bk\s*ometz\b|חמץ/i.test(t);
           /* CHOMETZ alone only counts on a plain/box K: a circled K is
@@ -2500,7 +2500,7 @@ export function trustedExactSeal(sym, ev) {
       && !shape.includes('circle'))
     return { trusted: true, agency: 'star-k', reason: 'exact-star-k-geometry' };
   if (key === 'name:kof-k' && /^(K|KOFK)$/.test(letters)
-      && /kof[- ]?k|trapezoid|offset flag|banner flag|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter shin|stylized box outline|rounded box outline/i.test(text)
+      && /kof[- ]?k|trapezoid|offset flag|banner flag|hebrew letter shaped|stylized hebrew letter|shin[- ]shaped|hebrew letter (?:shin|k[ao]f)|stylized box outline|rounded box outline/i.test(text)
       && !/circle|square|oval|triangle|star|diamond/.test(shape)
       && !Number(sym.starPoints))
     return { trusted: true, agency: 'kof-k', reason: 'exact-kof-k-geometry' };
