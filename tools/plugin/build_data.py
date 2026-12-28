@@ -1,0 +1,181 @@
+"""Builds the plugin's data and pictures from the web app.
+
+    python3 tools/plugin/build_data.py [--without kosharot] [--without community]
+
+Reads site/, lookalikes.json (from harvest.py) and extra-pictures/. Writes data/ and seals/ in the
+skill folder. Never edit those by hand. What people read about an agency is the app's own card
+text, word for word; the stored notes behind the cards are left out.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import appdata
+from extra_pictures import shrink
+
+HERE = Path(__file__).resolve().parent
+SKILL = appdata.ROOT / "claude-plugin/skills/is-it-kosher"
+STATUSES = {"recommended": "recommended", "not-recommended": "not-recommended", "conflicting": "conflicting",
+            "one-product": "one-product", "limited": "limited", "unknown": "no-ruling"}
+DRINK_FILES = ["alcohol", "alcohol-stark", "slurpee", "slurpee-stark", "slurpee-cor"]
+
+
+def basis(ref, row):
+    """Why the app can say Recommended for this agency (ports of its own rules in site/app.js)."""
+    ruling, label = row.get("groupVerdict"), str(row.get("goodLabel") or "").lower()
+    if ref[0] == "a":
+        return ["crc"]
+    if ruling in ("not-recommended", "conflicting"):
+        return []
+    out = []
+    if ruling == "unknown" and (row.get("sourceApprovals") or row.get("chiefRabbinateImport") is True
+                                or row.get("chiefRabbinateImport2026") is True):
+        out.append("source")
+    if ruling == "recommended" and "(general)" in label:
+        out.append("ruling")
+    if ruling == "recommended" and "(wine)" in label:
+        out.append("wine-rule")
+    if row.get("kosharotRecommended") is True:
+        scope = row.get("kosharotScope")
+        if scope in ("beef-pesach", "beef-pesach-import"):
+            out.append("meat-rule")
+        elif scope in ("blanket", "mehadrin"):
+            out.append("kosharot-" + scope)
+    return out
+
+
+def names(row):
+    """Every wording the seal may carry, as the app's own index lists them (sealIndex in site/app.js)."""
+    out = [row.get("name") or row.get("symbol")]
+    if row.get("symbol"):
+        out.append(re.sub(r"\s*\(.*\)$", "", row["symbol"]))
+    if row.get("agency"):
+        out.append(re.split(r"\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(", row["agency"])[0])
+    out += (row.get("aliases") or []) + (row.get("keywords") or []) + (row.get("sealKeys") or [])
+    out += [part.strip() for n in out for part in str(n).split("/") if "/" in str(n)]
+    return list(dict.fromkeys(str(n) for n in out if n))
+
+
+def picture(job):
+    code, src = job
+    data = Path(src).read_bytes()
+    return code, data if src.endswith(".webp") and "extra-pictures" in src else shrink(data)
+
+
+def app_export(without):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp, "export.json")
+        subprocess.run(["node", str(HERE / "app_oracle.mjs"), "export", str(out)], check=True,
+                       env=dict(os.environ, ORACLE_WITHOUT=",".join(without)))
+        return json.loads(out.read_text("utf-8"))
+
+
+def private_text(bundle, shown):
+    """Text that must not be published: anything that did not come from the app's own screens."""
+    bad = []
+    rules = {"phone number": r"(?<!\d)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)|\+\d{2,3}[ -]\d[\d -]{6,}",
+             "email address": r"[\w.+-]+@[\w-]+\.\w+", "street address": r"\b\d{1,5} [A-Z][a-z]+ (?:Street|St|Avenue|Ave|Road|Rd|Blvd)\b",
+             "private chat": r"whats ?app|said in the group|our group", "raw note": r"\bGroup(?: \([A-Z][a-z]{2}|:)"}
+
+    def walk(x, where):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, where + "/" + str(k))
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, "%s/%d" % (where, i))
+        elif isinstance(x, str) and x not in shown and not x.startswith("http"):
+            for what, rx in rules.items():
+                m = re.search(rx, x, re.I if what == "private chat" else 0)
+                if m:
+                    bad.append("%s: %s in %r" % (where, what, x[max(0, m.start() - 30):m.end() + 30]))
+
+    walk(bundle, "")
+    return bad
+
+
+def main():
+    args = argparse.ArgumentParser()
+    args.add_argument("--without", action="append", default=[], choices=["kosharot", "community"])
+    without = args.parse_args().without
+    app = app_export(without)
+    meta, lookalikes = appdata.load("agencies.json")["meta"], json.loads((HERE / "lookalikes.json").read_text("utf-8"))
+    agencies, jobs, used, no_ruling = [], [], set(), {}
+    for ref, key, row in appdata.rows():
+        if "kosharot" in without:
+            row = {k: v for k, v in row.items() if not k.startswith("kosharot")}
+        if "community" in without and row.get("groupNote", "").startswith("Group"):
+            row = dict(row, groupVerdict="unknown", goodLabel="")
+        pics = [str(appdata.SITE / p) for p in appdata.pictures(row)]
+        if not pics and (HERE / "extra-pictures" / (key + ".webp")).is_file():
+            pics = [str(HERE / "extra-pictures" / (key + ".webp"))]
+        codes = []
+        for i, src in enumerate(pics[:4]):
+            code = hashlib.sha1(("%s %d" % (key, i)).encode()).hexdigest()[:6]
+            if code in used:
+                raise SystemExit("two pictures share the code " + code)
+            used.add(code)
+            codes.append(code)
+            jobs.append((code, src))
+        a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
+             "basis": basis(ref, row), "names": names(row), "pictures": codes, "card": app["cards"][ref]}
+        a["answer"] = {k: {x: t for x, t in v.items() if t and x != "close"} for k, v in app["answers"][ref].items()}
+        if a["status"] == "no-ruling":          # the same words for every one of these; kept once
+            same = json.loads(json.dumps(a.pop("answer")).replace(json.dumps(a["name"])[1:-1], "{name}"))
+            if no_ruling.setdefault("answer", same) != same:
+                raise SystemExit("the app words its answer differently for " + key)
+        if row.get("kosharotLimits") and any(b.startswith("kosharot") for b in a["basis"]):
+            a["limits"] = row["kosharotLimits"]
+        if ref[0] == "a":
+            # Some city fields begin with a street address; the place is enough.
+            place = ", ".join(x for x in (row["city"], row["region"], row["country"]) if x)
+            a["place"] = ", ".join(x for x in place.split(", ") if not re.match(r"\d+ ", x))
+        link = row.get("sourceUrl") or (row.get("kosharotSourceUrl") if row.get("kosharotRecommended") is True else "")
+        if link:
+            a["link"] = link
+        agencies.append(a)
+    data = {
+        "agencies": {"crcChecked": meta["retrieved"], "crcUrl": meta["sourceUrl"], "agencies": agencies},
+        "lookalikes": lookalikes,
+        "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
+                  "generic": app["generic"], "genericHebrew": app["genericHebrew"],
+                  "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},
+        "pas-yisroel": appdata.load("kofk-pas-yisroel.json")["companies"],
+        "product-answers": [] if "community" in without else appdata.load("answers.json")["answers"],
+        "other-marks": [{k: m.get(k) for k in ("symbol", "description", "meaning", "organization", "sourceUrl") if m.get(k)}
+                        for m in appdata.load("non-hechsher-symbols.json")],
+    }
+    for f in DRINK_FILES:
+        data[f] = {k: v for k, v in appdata.load(f + ".json").items() if k != "auditNote"}
+    lists = json.loads(subprocess.run(["node", str(HERE / "export_lists.mjs"), str(appdata.SITE)], capture_output=True,
+                                      text=True, check=True).stdout)
+    data.update({"plain-foods": lists["plain"], "produce": lists["produce"], "e-numbers": lists["enumbers"]})
+
+    shown = {t for c in app["cards"].values() for v in c.values() for t in (v if isinstance(v, list) else [v])}
+    shown |= {t for a in app["answers"].values() for v in a.values() for t in v.values()}
+    bad = private_text({k: v for k, v in data.items() if k not in ("other-marks", *DRINK_FILES)}, shown)
+    if bad:
+        raise SystemExit("not written: private text found\n  " + "\n  ".join(bad[:20]))
+    for folder in ("data", "seals"):
+        shutil.rmtree(SKILL / folder, ignore_errors=True)
+        (SKILL / folder).mkdir(parents=True)
+    for name, value in data.items():
+        (SKILL / "data" / (name + ".json")).write_text(
+            json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+    with ProcessPoolExecutor(4) as pool:
+        for code, blob in pool.map(picture, jobs, chunksize=20):
+            (SKILL / "seals" / (code + ".webp")).write_bytes(blob)
+    size = {f: sum(p.stat().st_size for p in (SKILL / f).iterdir()) / 1e6 for f in ("data", "seals")}
+    count = {s: sum(a["status"] == s for a in agencies) for s in STATUSES.values()}
+    print("%d agencies %s, %d pictures; data %.1f MB, pictures %.1f MB" % (len(agencies), count, len(jobs), size["data"], size["seals"]))
+
+
+if __name__ == "__main__":
+    main()

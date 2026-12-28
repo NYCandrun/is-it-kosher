@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Is It Kosher: the lists and the decisions. Python's standard library only, no network.
+
+  seal FILE              what was read on a package (JSON) -> the next step, or the answer
+  crop PHOTO --out DIR   enlarged pieces: --box left,top,right,bottom (percent, repeatable) or --tiles 3
+  picture CODE...        where a seal picture is on this disk
+  agency WORDS           an agency by name or letters
+  drink WORDS            alcohol: --brand B --version V --type beer|wine|spirits --symbol S --passover
+  slurpee WORDS          Slurpee flavors: --brand B --version V --sign (a handwritten or generic sign)
+  plain WORDS            does this kind of food usually need a symbol?
+  produce WORDS          checking fruit and vegetables for insects
+  enumber CODES          E-numbers
+  pas-yisroel PRODUCT    the Kof-K Pas Yisroel list: --maker M (only for a package with the Kof-K seal)
+  product WORDS          past answers about exact products
+  mark WORDS             logos that are not kosher symbols
+  about                  every list, its date, and what has run out
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from kosherlib import answers, crop, dates, drinks, foods  # noqa: E402
+from kosherlib.catalog import Catalog, norm  # noqa: E402
+
+LIQUOR, SLURPEE = ("alcohol", "alcohol-stark"), ("slurpee", "slurpee-stark", "slurpee-cor")
+E_STATUS = {"not-kosher": "Not kosher", "needs-certification": "Needs certification", "problematic": "Problematic",
+            "questionable": "Questionable", "permitted-note": "Permitted per source — see conflict note"}
+NOT_LISTED = "Not on this list. That does not mean it is not kosher."
+
+
+def seal(cat, a):
+    try:
+        given = json.loads(sys.stdin.read() if a.file == "-" else Path(a.file).read_text("utf-8"))
+    except (OSError, ValueError) as e:
+        return {"error": "The readings could not be read as JSON: %s" % e}
+    if not isinstance(given, dict):
+        return {"error": "The readings must be one JSON object."}
+    out = answers.package(cat, given)
+    return pictures_in(cat, out)
+
+
+def pictures_in(cat, out):
+    """Gives each picture code its place on this disk."""
+    for part in [out.get("more") or {}, *out.get("seals", [])]:
+        if isinstance(part, dict) and "pictures" in part:
+            part["pictures"] = [{"code": c, "file": str(cat.folder / "seals" / (c + ".webp"))} for c in part["pictures"]]
+    return out
+
+
+def agency(cat, a):
+    q = norm(a.words)
+    letters = q.replace(" ", "").upper()
+    exact = [x for x in cat.agencies.values() if q and any(norm(n) == q for n in x["names"])]
+    rest = [cat.agencies[k] for k in (cat.family(letters) if len(letters) <= 6 else [])]
+    named = [cat.agencies[k] for k in cat.named(a.words)]
+    part = [x for x in cat.agencies.values() if q and len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in x["names"])]
+    ids = list(dict.fromkeys(x["id"] for x in exact + named + rest + part))
+    if not ids:
+        ids = cat.resembling(a.words)
+    out = []
+    for k in ids[:8]:
+        x = cat.agencies[k]
+        out.append({"headline": answers.words_for(cat, k, x["status"], True)["head"], "card": x["card"], "pictures": x["pictures"],
+                    **{f: x[f] for f in ("place", "link") if x.get(f)}})
+    res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
+    if len(ids) > 1:
+        res["note"] = "Several agencies fit. The same letters can belong to different agencies, so look at the seal itself."
+    if not ids:
+        res["note"] = NOT_LISTED
+    return res
+
+
+def drink(cat, a, files=LIQUOR):
+    entries = [e for f in files for e in drinks.expand(cat.load(f))]
+    q = {"brand": a.brand or ("" if a.version else a.words), "version": a.version or "", "type": getattr(a, "type", "") or "",
+         "symbolSeen": getattr(a, "symbol", "") or "", "passover": getattr(a, "passover", False), "today": a.today,
+         "genericSign": getattr(a, "sign", False)}
+    m = drinks.match(entries, q)
+    sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in m.get("matches", [])))
+    rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
+             "listed_by": v["listedBy"], **({"certified_by": v["certifiedBy"]} if v["certifiedBy"] else {}),
+             **({"dairy": True} if v["dairy"] else {}), **({"note": v["note"]} if v["note"] else {})} for v in m.get("matches", [])]
+    out = {"headline": m["headline"], "say": m["detail"], "rows": rows, "sources": sources}
+    need = drinks.requirement(dict(q, text=a.words)) if files is LIQUOR else None
+    if need:
+        out["this_kind_of_drink"] = {k: need[k] for k in ("headline", "detail")}
+    return out
+
+
+def plain(cat, a):
+    data = cat.load("plain-foods")
+    hits = foods.plain(data["items"], a.words)
+    return {"items": [{k: h[k] for k in ("name", "category", "conditions", "sources") if h.get(k)} for h in hits[:6]],
+            "sources": data["sources"], **({} if hits else {"note": "Not on the list of foods that usually need no symbol, so look "
+                                           "for a reliable symbol on the package."})}
+
+
+def produce(cat, a):
+    data = cat.load("produce")
+    hits = foods.produce(data["items"], a.words)
+    return {"items": [foods.produce_card(data, h) for h in hits[:4]], "israel": data["israelNote"],
+            **({} if hits else {"note": NOT_LISTED})}
+
+
+def enumber(cat, a):
+    data = cat.load("e-numbers")
+    hits, missing = foods.e_numbers(data["items"], a.words), foods.e_missing(data["items"], a.words)
+    hits = [dict(h, statuses=[dict(s, status=E_STATUS[s["status"]]) for s in h["statuses"]]) for h in hits[:12]]
+    return {"items": hits, "not_in_the_guide": missing, "sources": data["sources"],
+            **({} if hits else {"note": NOT_LISTED})}
+
+
+def pas_yisroel(cat, a):
+    return {"say": foods.pas_yisroel(cat.load("pas-yisroel"), a.words, a.maker or "")
+            or "This company is not on the Kof-K Pas Yisroel list."}
+
+
+def product(cat, a):
+    rows = foods.lookup(cat.load("product-answers"), a.words, ("product", "agency", "category", "note"))
+    return {"answers": rows, "note": "Past answers about exact products. They never replace the symbol on the package: check the "
+            "exact brand and version." if rows else NOT_LISTED}
+
+
+def mark(cat, a):
+    rows = foods.lookup(cat.load("other-marks"), a.words, ("symbol", "description", "meaning", "organization"))
+    return {"marks": rows, "note": "None of these is a kosher symbol." if rows else NOT_LISTED}
+
+
+def picture(cat, a):
+    return {"pictures": [{"code": c, "file": str(cat.folder / "seals" / (c + ".webp"))} for c in a.codes if c in cat.by_picture]}
+
+
+def about(cat, a):
+    lists = []
+    for f in LIQUOR + SLURPEE:
+        d = cat.load(f)
+        until = d.get("accurateUntil")
+        lists.append({"list": "%s %s" % (d["sourceOrg"], "Slurpee list" if f in SLURPEE else "liquor list"), "rows": d["count"],
+                      "copied": d["extractedAt"][:10], "link": d["sourceUrl"],
+                      **({"accurate_until": until, "run_out": dates.expired(until, a.today)} if until else {}),
+                      **({"updated": d["listUpdated"]} if d.get("listUpdated") else {}),
+                      **({"note": d["dateNote"]} if d.get("dateNote") else {})})
+    count = {}
+    for x in cat.agencies.values():
+        count[x["status"]] = count.get(x["status"], 0) + 1
+    return {"agencies": {"by_status": count, "cRc_list_checked": cat.info["crcChecked"], "link": cat.info["crcUrl"]},
+            "drink_lists": lists, "good_to_know": cat.caveats}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--today", default=None, help="another date, YYYY-MM-DD")
+    sub = p.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
+
+    def add(name, fn, words=True):
+        s = sub.add_parser(name)
+        s.set_defaults(run=fn)
+        if words:
+            s.add_argument("words", nargs="*" if name in ("drink", "slurpee") else "+")
+        return s
+
+    add("seal", seal, False).add_argument("file")
+    s = add("crop", None, False)
+    s.add_argument("photo")
+    s.add_argument("--out", required=True)
+    s.add_argument("--box", action="append", default=[])
+    s.add_argument("--tiles", type=int, default=0, choices=range(0, 6))
+    add("picture", picture, False).add_argument("codes", nargs="+")
+    add("agency", agency)
+    s = add("drink", drink)
+    for flag in ("--brand", "--version", "--type", "--symbol"):
+        s.add_argument(flag)
+    s.add_argument("--passover", action="store_true")
+    s = add("slurpee", lambda c, a: drink(c, a, SLURPEE))
+    s.add_argument("--brand")
+    s.add_argument("--version")
+    s.add_argument("--sign", action="store_true")
+    for name, fn in (("plain", plain), ("produce", produce), ("enumber", enumber), ("product", product), ("mark", mark)):
+        add(name, fn)
+    add("pas-yisroel", pas_yisroel).add_argument("--maker")
+    add("about", about, False)
+    a = p.parse_args()
+    a.today = a.today or dates.today()
+    if isinstance(getattr(a, "words", None), list):
+        a.words = " ".join(a.words)
+    if a.cmd == "crop":
+        try:
+            boxes = [[float(v) for v in b.split(",")] for b in a.box]
+            if any(len(b) != 4 for b in boxes):
+                raise ValueError("a box needs four numbers")
+            out = crop.run(a.photo, a.out, boxes, a.tiles)
+        except (OSError, ValueError) as e:
+            out = {"error": str(e)}
+    else:
+        out = a.run(Catalog(), a)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return 1 if "error" in out else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

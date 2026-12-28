@@ -9,3 +9,6 @@ source/
 work/
 *.zip
 .DS_Store
+__pycache__/
+*.skill
+dist/

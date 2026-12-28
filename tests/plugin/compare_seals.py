@@ -1,0 +1,117 @@
+"""Seal readings through the app and the plugin. The plugin may be more careful than the app, never less.
+
+    python3 tests/plugin/compare_seals.py [readings, default 9000]
+"""
+import collections
+import json
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(ROOT / "claude-plugin/skills/is-it-kosher/scripts"), str(ROOT / "tools/plugin")]
+import appdata  # noqa: E402
+import harvest  # noqa: E402
+from kosherlib import seals  # noqa: E402
+from kosherlib.catalog import HEBREW, Catalog  # noqa: E402
+
+CAT = Catalog()
+SHAPES = ["none", "circle", "double-circle", "square", "box", "oval", "triangle", "star", "diamond", "hexagon", "shield",
+          "heart", "scroll", "tablet", "rosette", "globe", "map"]
+MARKS = [m for m in harvest.MARKS if m]
+FILLER = ["KOSHER", "PAREVE", "DAIRY", "CERTIFIED", "SUPERVISION", "CERTIFICADO KOSHER", "MEXICO KOSHER", "SUNSHINE FARMS",
+          "D", "KOSHER FOR PASSOVER", "RABBI", "CHALAV YISRAEL", "EST 1969", "SAN DIEGO", "LONDON BETH DIN", "כשר", "פרווה",
+          "בהשגחת", "בד״ץ", "כשר לפסח", "הרבנות הראשית לישראל", "ירושלים", "העדה החרדית", "חתם סופר", "בני ברק", "הרב לנדא"]
+
+
+def read(letters="", shape="other", star=0, marks=(), name="", hebrew="", beside=""):
+    return {"letters": letters, "shape": shape, "star_points": star, "marks": list(marks), "name": name, "hebrew": hebrew,
+            "beside": beside}
+
+
+def app_form(r):
+    outline = "star%d" % r["star_points"] if r["shape"] == "star" else CAT_SHAPES[r["shape"]]
+    form = harvest.reading(r["letters"], outline, r["marks"][0] if r["marks"] else "")
+    return dict(form, printedText=r["name"], hebrewText=r["hebrew"], adjacent=r["beside"])
+
+
+CAT_SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "circle-double-wall", "map": "map-outline",
+              **{s: s for s in ("square", "box", "oval", "triangle", "diamond", "hexagon", "shield", "heart", "scroll", "tablet",
+                                "rosette", "globe", "other")}}
+
+
+def readings(n):
+    rnd = random.Random(5)
+    rows = list(CAT.agencies.values())
+    codes = list(CAT.lookalikes)
+    text = lambda s: {"hebrew": s} if HEBREW.search(s) else {"name": s}
+    out = [read(shape=rnd.choice(["circle", "other"]), **text(s)) for a in rows for s in a["names"][:5]]
+    letters_of = {}
+    for code in codes:
+        for b in CAT.family(code):
+            letters_of.setdefault(b, []).append(code)
+    for a in rows:                              # the right name around its own letters
+        for code in letters_of.get(a["id"], [])[:2]:
+            out.append(read(code, rnd.choice(SHAPES[:7]), 0, (), **text(a["names"][0])))
+    for r in out:
+        if r["shape"] == "star":
+            r["star_points"] = 5
+    while len(out) < n:
+        shape = rnd.choice(SHAPES)
+        a, how = rnd.choice(rows), rnd.randrange(7)
+        r = read(rnd.choice(codes), shape, rnd.choice([5, 6]) if shape == "star" else 0,
+                 [rnd.choice(MARKS)] if rnd.random() < .3 else [])
+        said = rnd.choice(a["names"][:4]).split()
+        if how == 1:
+            r.update(text(rnd.choice(FILLER)))
+        elif how == 2:
+            r.update(text(" ".join(said)))
+        elif how == 3:                          # the name with one word missing
+            said.pop(rnd.randrange(len(said)))
+            r.update(text(" ".join(said)), letters="")
+        elif how == 4:                          # one wrong letter
+            i = rnd.randrange(len(said))
+            w = said[i]
+            j = rnd.randrange(len(w))
+            said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
+            r.update(text(" ".join(said)), letters="")
+        elif how == 5:                          # the name with other wording around it
+            r.update(text(" ".join([rnd.choice(FILLER)] + said + [rnd.choice(FILLER)])), letters="")
+        elif how == 6:                          # two names on one seal
+            b = rnd.choice(rows)
+            r.update(text(" ".join(said + b["names"][0].split())), letters="")
+        out.append(r)
+    rnd.shuffle(out)
+    return out[:max(n, 0)] if n < len(out) else out
+
+
+def main():
+    asked = readings(int(sys.argv[1]) if len(sys.argv) > 1 else 9000)
+    ids = {ref: key for ref, key, _ in appdata.rows()}
+    app = harvest.ask([app_form(r) for r in asked])
+    tally, bad, other = collections.Counter(), [], []
+    for r, theirs in zip(asked, app):
+        mine = seals.compare_reads(CAT, seals.clean(r), seals.clean(r))
+        cands = [(ids[c["ref"]], c["green"]) for c in theirs.get("cands", [])]
+        app_sure = theirs["type"] in ("agency", "not") and len(cands) == 1
+        green = mine["sure"] and CAT.agencies[mine["ids"][0]]["status"] in ("recommended", "limited")
+        line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
+        if green and not (app_sure and cands[0][0] == mine["ids"][0]):
+            bad.append(line)
+        if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
+            other.append(line)
+        what = "sure" if mine["sure"] else "choose" if mine["ids"] else "unknown"
+        tally["plugin %s, app %s" % (what, theirs["type"] if theirs["type"] in ("picker", "unknown") else "sure")] += 1
+    print(len(asked), "readings"), [print("  %5d  %s" % (n, k)) for k, n in tally.most_common()]
+    print(len(bad), "where the plugin could say Recommended and the app would not")
+    print(len(other), "where the plugin is sure of an agency that is not recommended and the app is not")
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    if out:
+        out.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in bad + ["---"] + other), "utf-8")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

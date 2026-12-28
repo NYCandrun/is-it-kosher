@@ -1,0 +1,282 @@
+"""From what was read on a package to an answer. Claude reads; every decision is made here."""
+import re
+
+from .catalog import HEBREW, MARKS, SHAPES, fold, norm
+
+# Product-status wording is not part of a seal (splitSealModifierText in the app's verdict.mjs).
+STATUS_WORDS = [re.compile(p, re.I) for p in (
+    r"not\s+(?:kosher\s+)?for\s+(?:passover|pesach)", r"kosher\s+for\s+(?:passover|pesach)", r"kosher\s+l'?pesach",
+    r"\bfor\s+(?:passover|pesach)\b", r"\b(?:passover|pesach)\b", r"\bnot\s+mevushal\b", r"\bmevushal\b",
+    r"\b(?:cholov|chalav|chalev)\s+(?:yisroel|yisrael)\b", r"\b(?:pas|pat)[\s-]+(?:yisroel|yisrael)\b",
+    r"\bbishul\s+(?:yisroel|yisrael)\b", r"\b(?:pareve|parve|parev)\b", r"\bdairy(?:\s+equipment)?\b",
+    r"\bglatt(?:\s+kosher)?\b", r"\bmeat\b", r"\bchometz\b", r"\bkitniyot\b", r"\byoshon\b",
+    r"לא\s+כולל\s+פסח", r"אינו\s+(?:כשר\s+)?לפסח", r"לא\s+כשר\s+לפסח", r"לא\s+לפסח", r"כשר\s+לפסח", "לפסח",
+    r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
+    r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
+    r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
+SMALLEST = 48       # pixels across the seal in the photo, the app's own limit
+
+
+def split_status(text):
+    """(the seal's own wording, product-status wording found in it)"""
+    text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
+    for rx in STATUS_WORDS:
+        text = rx.sub(lambda m: found.append(m[0].strip()) or " ", text)
+    words = text.split()
+    if len(words) > 1:
+        keep = [w for w in words if not re.fullmatch("P|D|DE|DP|D-P|M", w, re.I)]
+        if keep:
+            found += [w.upper() for w in words if w not in keep]
+            words = keep
+    return " ".join(words).strip(" -–—,;:|/"), found
+
+
+def clean(raw):
+    """One reading of one seal in a fixed shape. Anything unexpected becomes "not sure", never a guess."""
+    raw = raw if isinstance(raw, dict) else {}
+    text = lambda k, n: re.sub("[\x00-\x1f\u202a-\u202e\u2066-\u2069]", " ", str(raw.get(k) or ""))[:n]
+    name, s1 = split_status(text("name", 300))
+    hebrew, s2 = split_status(text("hebrew", 300))
+    shape = str(raw.get("shape") or "other").lower()
+    marks = raw.get("marks") or []
+    marks = [marks] if isinstance(marks, str) else marks if isinstance(marks, list) else ["other"]
+    star = raw.get("star_points", 0)
+    letters = re.sub("[^A-Z]", "", text("letters", 40).upper())
+    if len(letters) > 6:                        # a whole name, not a code
+        name, letters = (name + " " + text("letters", 40)).strip(), ""
+    return {"letters": letters, "shape": shape if shape in SHAPES else "other",
+            "marks": list(dict.fromkeys(m if m in MARKS else "other" for m in map(str, marks) if m)),
+            "star_points": star if star in (0, 5, 6) else 0 if star is None else -1,
+            "name": name, "hebrew": hebrew, "beside": text("beside", 80).strip(),
+            "status": " · ".join(dict.fromkeys([x for x in [text("status_words", 200).strip(), *s1, *s2] if x])),
+            "registered": bool(raw.get("registered"))}
+
+
+def identify(cat, r):
+    """Which agencies this one reading can be: sure, ids, and whether the full name was printed."""
+    wording = (r["name"] + " " + r["hebrew"]).strip()
+    named = cat.named(wording)
+    sure, lettered = cat.lettered(r["letters"], r["shape"], r["star_points"], r["marks"]) if r["letters"] else (False, [])
+    if r["registered"] or (r["hebrew"] and r["letters"] in ("K", "U") and "circle" in r["shape"]):
+        sure = False                            # ® is not a seal; a circled K or U has no Hebrew in it
+    out = {"sure": False, "ids": [], "full_name": False, "by": ""}
+    if len(named) == 1:
+        key, size = next(iter(named.items()))
+        family = cat.family(r["letters"]) if r["letters"] else []
+        fits = (not r["letters"] or key in family or fold(r["letters"].lower()) in cat.words_of[key]
+                or any(re.sub("[^A-Z]", "", n.upper()) == r["letters"] for n in cat.agencies[key]["names"]))
+        outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
+        clash = [b for b in lettered if b != key] if key not in lettered else []
+        rivals = cat.rivals(key, wording)
+        if fits and not clash and not rivals and (outline is None or key in outline):
+            out.update(sure=True, ids=[key], full_name=size >= 10, by="name")
+        else:
+            out.update(ids=list(dict.fromkeys([key] + clash + rivals)), by="name")
+    elif named:
+        both = [b for b in named if b in lettered]
+        out.update(ids=both + [b for b in named if b not in both], by="name", sure=len(both) == 1 and sure)
+        if out["sure"]:
+            out["ids"] = both
+    elif lettered:
+        # Letters alone, but the seal also names someone we do not know: not sure.
+        stray = [t for t in cat.telling(norm(r["name"])) if len(t) >= 3 and t != fold(r["letters"].lower())
+                 and not all(t in cat.words_of[b] for b in lettered)]
+        out.update(sure=sure and not stray, ids=lettered, by="letters")
+    else:
+        out.update(ids=cat.resembling(wording), by="resembles")
+    return out
+
+
+def hebrew_seal(r):
+    he, la = len(HEBREW.findall(r["hebrew"] + r["name"])), len(re.findall("[A-Za-z]", r["name"] + r["letters"]))
+    return (he >= 4 and he >= la and r["letters"] not in ("U", "OU", "OK")) or (he >= 2 and not r["letters"] and not la)
+
+
+def same_wording(a, b):
+    a, b = ({fold(t) for t in norm(r["hebrew"] or r["name"]).split()} for r in (a, b))
+    return bool(a) and (a == b or len([t for t in a & b if len(t) >= 3]) >= 2)
+
+
+def compare_reads(cat, first, second):
+    """One agency only when both readings are sure of the same one."""
+    a, b = identify(cat, first), identify(cat, second)
+    ids = [x for x in a["ids"] if x in b["ids"]] + [x for x in a["ids"] + b["ids"] if x not in a["ids"] or x not in b["ids"]]
+    out = {"sure": False, "ids": list(dict.fromkeys(ids)), "full_name": False, "agree": False}
+    if a["sure"] and b["sure"] and a["ids"] == b["ids"]:
+        out["agree"] = not (hebrew_seal(first) or hebrew_seal(second)) or same_wording(first, second)
+        out["sure"] = out["agree"]
+        out["full_name"] = a["full_name"] and b["full_name"]
+    return out
+
+
+def covers(agency, product_text, seal_text):
+    """Does the recommendation cover this product? (kosharotApplies and generallyRecommended in the app)"""
+    basis = agency["basis"]
+    if any(not b.startswith("kosharot") for b in basis):
+        return True
+    limits, text = agency.get("limits", []), product_text + " " + seal_text
+    if "leafy-greens" in limits and re.search(
+            "leafy|lettuce|spinach|kale|arugula|herb mix|salad greens|ירק עלים|חסה|תרד|כוסברה|פטרוזיליה|שמיר", text, re.I):
+        return False
+    if "date-spreads" in limits and re.search("date spread|date paste|silan|ממרח תמרים|סילאן", text, re.I):
+        return False
+    if "kosharot-blanket" in basis:
+        return True
+    return "kosharot-mehadrin" in basis and bool(
+        re.search("mehadrin", agency["name"], re.I) or re.search("מהדרין|mehadrin", text, re.I))
+
+
+def conflicts(label, seals, passover):
+    """Wording on the package that contradicts itself (classifySecondaryEvidence in the app)."""
+    text = " · ".join([label] + [x for r in seals for x in (r["beside"], r["status"], r["name"], r["hebrew"]) if x])
+    beside = {r["beside"].strip().upper() for r in seals}
+    has = lambda rx: bool(re.search(rx, text, re.I))
+    dairy = has(r"\b(dairy|chalav|cholov)\b|חלבי") or bool(beside & {"D", "D-P", "DP"})
+    meat = has(r"\b(meat|glatt|fleishig)\b|בשרי") or bool(beside & {"MEAT", "GLATT", "M"})
+    pareve = has(r"\b(pareve|parve|parev)\b|פרווה")
+    out, notes = [], []
+    if has(r"לא\s*כשר(?!\s*לפסח)|\bnot kosher\b(?! for)|\bnon[- ]kosher\b"):
+        out.append("the package says it is not kosher")
+    if dairy and meat:
+        out.append("the package is marked both dairy and meat")
+    if pareve and (dairy or meat):
+        out.append("the package is marked pareve and also %s" % ("dairy" if dairy else "meat"))
+    if has(r"\bmevushal\b|מבושל") and has(r"\b(non[- ]?mevushal|not mevushal)\b|לא\s*מבושל"):
+        out.append("the package says both mevushal and not mevushal")
+    if passover_words(text)["not"]:
+        (out if passover else notes).append("the package says it is not for Passover")
+    if has(r"\b(?:cholov|chalav|chalev)[\s-]+stam\b"):
+        notes.append("the package says cholov stam")
+    return out, notes
+
+
+def kitniyot(text):
+    if re.search(r"ללא\s+קטניות|בלי\s+קטניות|אין\s+(?:בו\s+|בה\s+)?קטניות|ללא\s+חשש\s+קטניות", text) \
+            and not re.search(r"לאוכלי\s+קטניות|מכיל(?:ה)?\s+קטניות", text):
+        return False
+    return bool(re.search(r"לאוכלי\s+קטני(?:ו)?ת|מכיל(?:ה)?\s+קטניות", text)
+                or re.search(r"\bfor kitniyot eaters\b|\bkitniyot eaters only\b|\bcontains kitniyot\b", text, re.I))
+
+
+_NOT_EN = re.compile(r"\b(not|no|non|never|isn'?t|aren'?t|wasn'?t|weren'?t|doesn'?t|don'?t|cannot|can'?t)(?:[\s-]+(?:longer|"
+                     r"certified|approved|endorsed|suitable|intended|meant|valid|acceptable|kosher|for|as|use|only))*[\s-]+"
+                     r"(?:passover|pesach)\b", re.I)
+_NOT_HE = re.compile(r"(?:לא\s+כולל\s+פסח)|(?:לא|אינו|אינה|אינם|ולא|ללא|אין|בלי)\s*(?:מאושר\s*)?(?:ככשר\s+|כשר\s+)?לפסח")
+
+
+def passover_words(text):
+    """Whether the wording says for Passover, or not. A negated phrase never counts as a yes."""
+    text = re.sub("[\u0591-\u05c7]", "", text)
+    no = bool(_NOT_EN.search(text) or _NOT_HE.search(text) or re.search(
+        r"\bfor year[- ]round use only\b|\byear[- ]round only\b|לימות השנה בלבד", text, re.I))
+    rest = _NOT_HE.sub(" ", _NOT_EN.sub(" ", text))
+    yes = bool(re.search(r"kosher for passover|\bfor passover use\b|\bpassover use\b|כשר\s+לפסח|כולל\s+פסח|"
+                         r"(?:kasher|kosher)\s+(?:le|li|l['’])\s*-?\s*pesach", rest, re.I))
+    return {"not": no, "yes": yes}
+
+
+_NOTE_SKIP = set("""the and with without kosher certified organic natural flavor flavors flavoured flavored product food frozen
+    fresh traditional style brand new all for from in of a an by s""".split())
+
+
+def _note_words(text):
+    words = re.sub("[^a-z0-9\u0590-\u05ff ]", " ", str(text or "").lower()).split()
+    return {w[:-1] if len(w) > 3 and re.fullmatch("[a-z]+s", w) else w for w in words if len(w) >= 3 and w not in _NOTE_SKIP}
+
+
+def product_note(notes, product, label):
+    """A past "not recommended" answer about exactly this product (productNoteConflict in the app)."""
+    want, hay = _note_words(product), _note_words(product + " " + label)
+    best, most = None, 0
+    for n in notes if len(want) >= 2 else []:
+        have = _note_words(n["product"])
+        if n["verdict"] != "not-recommended" or len(have) < 2:
+            continue
+        both, seen = len(want & have), len(have & hay) / len(have)
+        if ((both >= 3 and both / len(want) >= .75 and seen >= .5) or (both >= 2 and both == len(want) and seen >= .75)) \
+                and both > most:
+            best, most = n, both
+    return best
+
+
+def size_of(seal, photo):
+    """Pixels across the seal in the photo; None when the photo's size is not known."""
+    box, w, h = seal.get("box"), photo.get("width"), photo.get("height")
+    if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
+        return None
+    left, top, right, bottom = box
+    across, down = abs(right - left) / 100, abs(bottom - top) / 100
+    if not across or not down or max(across, down) > 1:
+        return None
+    if isinstance(w, (int, float)) and isinstance(h, (int, float)) and w > 0 and h > 0:
+        return min(across * w, down * h)
+    return SMALLEST if min(across, down) >= .08 else 0     # size unknown: only a seal that fills a good part of it
+
+
+def options(cat, ids, same=()):
+    """Pictures for the person to choose from, at most eight, the ones that looked the same first."""
+    out = []
+    for key in ids:
+        codes = cat.agencies[key]["pictures"]
+        if codes:
+            out.append(next((c for c in codes if c in same), codes[0]))
+    out.sort(key=lambda c: c not in same)
+    return out[:8]
+
+
+def look_beside(cat, key, first):
+    """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for."""
+    own = cat.agencies[key]["pictures"]
+    near = [b for b in cat.family(first["letters"]) if b != key] if first["letters"] else []
+    if not near:
+        near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
+    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"]][:5]
+    return own, others
+
+
+def judge(cat, seal, photo, product_text):
+    """One seal: what it is and what may be said about it."""
+    first = clean(seal.get("first"))
+    if not seal.get("second"):
+        return {"state": "read-again"}
+    second = clean(seal["second"])
+    seen = " ".join([first["name"], first["hebrew"], first["status"], second["name"], second["hebrew"], second["status"]])
+    found = compare_reads(cat, first, second)
+    if not found["ids"]:
+        read = first["letters"] or first["name"] or first["hebrew"]
+        return {"state": "unknown", "read": " ".join(x for x in (first["letters"], first["name"], first["hebrew"]) if x)
+                if read else ""}
+    same = [c for c in seal.get("same") or [] if c in cat.by_picture]
+    different = [c for c in seal.get("different") or [] if c in cat.by_picture]
+    if not found["sure"]:
+        return {"state": "choose", "ids": found["ids"], "same": same}
+    key = found["ids"][0]
+    agency = cat.agencies[key]
+    status = agency["status"]
+    if status == "limited" and covers(agency, product_text, seen):
+        status = "recommended"
+    if status == "recommended" and not covers(agency, product_text, seen):
+        status = "limited"
+    out = {"state": "found", "id": key, "status": status}
+    if status != "recommended" and key != "plain-k" and any(c in different for c in agency["pictures"]) \
+            and not any(c in same for c in agency["pictures"]):
+        return {"state": "choose", "ids": found["ids"], "same": same}
+    if status != "recommended":
+        return out
+    size = size_of(seal, photo)
+    if size is None or size < SMALLEST:
+        return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
+    poor = str(photo.get("quality") or "poor") not in ("good", "fair")
+    if found["full_name"] and not poor and not (hebrew_seal(first) or hebrew_seal(second)) and not (same or different):
+        return out
+    own, others = look_beside(cat, key, first)
+    if not own:
+        return {"state": "no-picture", "id": key}
+    if not all(c in same + different for c in own[:1] + others) and not any(c in same for c in own if c not in different):
+        return {"state": "look", "id": key, "pictures": own + others}
+    if not all(c in same + different for c in others):
+        return {"state": "look", "id": key, "pictures": own + others}
+    if any(c in same for c in own) and not any(c in same for c in others):
+        return out
+    ids = [key] + [cat.by_picture[c] for c in others]
+    return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}

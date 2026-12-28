@@ -1,0 +1,170 @@
+"""The bundled agencies, and finding which of them a seal reading could be."""
+import json
+import re
+from pathlib import Path
+
+HEBREW = re.compile("[\u0590-\u05ff]")
+FINALS = str.maketrans("ךםןףץ", "כמנפצ")
+SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "circle-double-wall", "square": "square",
+          "box": "box", "oval": "oval", "triangle": "triangle", "star": "star", "diamond": "diamond",
+          "hexagon": "hexagon", "shield": "shield", "heart": "heart", "scroll": "scroll", "tablet": "tablet",
+          "rosette": "rosette", "globe": "globe", "map": "map-outline", "other": "other"}
+MARKS = ["hebrew-ring", "flag-blocks", "hebrew-letter-shape", "dots", "gallows-stroke", "crown", "heart", "scroll",
+         "ribbon", "globe", "usa-map", "peru-map", "map", "leaf", "wheat", "grapes", "stem", "stripes", "wax-edge",
+         "menorah", "building", "palm", "star", "other"]
+# A mark that only repeats the outline adds nothing.
+SAME_AS_SHAPE = {"heart": "heart", "scroll": "scroll", "globe": "globe", "star": "star", "map": "map-outline",
+                 "wax-edge": "rosette"}
+
+
+def norm(s):
+    s = re.sub("[\u0591-\u05c7]", "", str(s or "").lower().replace("\u05be", " "))
+    s = re.sub("[\"״׳'’`]", "", s)
+    return " ".join(re.sub("[^a-z0-9\u0590-\u05ff]+", " ", s).split())
+
+
+def fold(t):
+    """One spelling for the usual ways of writing the same word (Yosef/Yossef, הרבנות/רבנות)."""
+    if HEBREW.search(t):
+        if len(t) >= 4 and t.startswith("ה"):
+            t = t[1:]
+        return re.sub(r"(.)\1+", r"\1", t.translate(FINALS))
+    for a, b in (("ch", "h"), ("kh", "h"), ("tz", "ts"), ("sh", "s"), ("ph", "f"), ("y", "i")):
+        t = t.replace(a, b)
+    return re.sub("h$", "", re.sub(r"([bcdfgklmnprstz])\1+", r"\1", t))
+
+
+def near(a, b):
+    """The same word but for one letter."""
+    if a == b:
+        return True
+    if min(len(a), len(b)) < (4 if HEBREW.search(a) else 6) or abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    return a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
+
+
+class Catalog:
+    def __init__(self, folder=None):
+        self.folder = Path(folder or Path(__file__).resolve().parents[2])
+        self._files = {}
+        info, words = self.load("agencies"), self.load("words")
+        self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
+        self.agencies = {a["id"]: a for a in info["agencies"]}
+        self.generic = set(words["generic"]) | set(words["genericHebrew"])
+        self.lookalikes = self.load("lookalikes")
+        self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
+        self.phrases, self.words_of = {}, {}
+        for a in info["agencies"]:
+            mine = self.words_of[a["id"]] = set()
+            for name in a["names"]:
+                n = norm(name)
+                telling = self.telling(n)
+                mine.update(telling)
+                if telling and (" " in n or len(telling[0]) >= 6):
+                    folded = " ".join(fold(t) for t in n.split())
+                    self.phrases.setdefault(telling[0], set()).add((folded, a["id"], len(n) if " " in n else 0))
+
+    def load(self, name):
+        if name not in self._files:
+            self._files[name] = json.loads((self.folder / "data" / (name + ".json")).read_text("utf-8"))
+        return self._files[name]
+
+    def telling(self, normed):
+        """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
+        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic]
+
+    def named(self, wording):
+        """{agency id: length of its longest name printed in the wording}. Exact names only."""
+        n = norm(wording)
+        if n in ("חתם סופר", "chatam sofer", "chasam sofer"):
+            return {}
+        folded = " %s " % " ".join(fold(t) for t in n.split())
+        hits = {(p, key, size) for t in set(self.telling(n)) for p, key, size in self.phrases.get(t, ())
+                if " %s " % p in folded}
+        # A name inside another agency's longer printed name does not count.
+        hits = [h for h in hits if not any(o[1] != h[1] and o[0] != h[0] and " %s " % h[0] in " %s " % o[0] for o in hits)]
+        found = {}
+        for _, key, size in hits:
+            found[key] = max(size, found.get(key, 0))
+        # "The Chief Rabbinate of Israel" beside a named badatz is its approval line, not the certifier.
+        if len(found) > 1:
+            found.pop("chief-rabbinate-of-israel", None)
+        return found
+
+    def rivals(self, key, wording):
+        """Other agencies the printed wording also points to: it shares the name's only telling words, or adds theirs."""
+        words, mine = set(self.telling(norm(wording))), self.words_of[key]
+        told, stray = words & mine, words - mine
+        out = []
+        for other, theirs in self.words_of.items():
+            if other != key and ((told and told <= theirs and (len(told) == 1 or not stray)) or len(stray & theirs) >= 2):
+                out.append(other)
+        return out
+
+    def outlined(self, shape, star_points, marks):
+        """Agencies some letters can stand for in a telling outline (triangle, star, map); None for other outlines."""
+        cell = {"triangle": "triangle", "star": "star%s" % star_points}.get(shape)
+        maps = [m for m in marks if m in ("usa-map", "peru-map")]
+        if not cell and not maps:
+            return None
+        ids = set()
+        for table in self.lookalikes.values():
+            for part in ([table[cell]] if cell in table else []) + [
+                    c.get("marks", {}).get(m, {"bodies": []}) for m in maps for c in table.values()]:
+                ids.update(part["bodies"])
+        return ids
+
+    def resembling(self, wording, limit=8):
+        """Agencies sharing at least two telling words with the wording, allowing one wrong letter in each."""
+        words = set(self.telling(norm(wording)))
+        if len(words) < 2:
+            return []
+        scored = []
+        for key, mine in self.words_of.items():
+            shared = sum(1 for w in words if w in mine or any(near(w, m) for m in mine))
+            if shared >= 2:
+                scored.append((-shared, len(mine), key))
+        return [key for *_, key in sorted(scored)[:limit]]
+
+    def family(self, code):
+        """Every agency the letters can stand for, in any shape, the most usual first."""
+        count = {}
+        for cell in self.lookalikes.get(code, {}).values():
+            for part in [cell, *cell.get("marks", {}).values()]:
+                for b in part["bodies"]:
+                    count[b] = count.get(b, 0) + 1
+        return sorted(count, key=lambda b: -count[b])
+
+    def lettered(self, code, shape, star_points, marks):
+        """(certain, agency ids) for the letters inside an outline with marks."""
+        table = self.lookalikes.get(code)
+        if not table:
+            return False, []
+        shape = SHAPES.get(shape, "other")
+        sure = True
+        if shape == "star":
+            cells = [table["star%s" % star_points]] if star_points in (5, 6) else [table["star5"], table["star6"]]
+        else:
+            cells = [table["none" if shape == "other" else shape]]
+            sure = shape != "other" and star_points in (0, None)
+        sure = sure and len(cells) == 1
+        ids = []
+        marks = [m for m in marks if SAME_AS_SHAPE.get(m) != shape]
+        for cell in cells:
+            seen = []
+            for m in marks:
+                changed = cell.get("marks", {}).get(m)
+                if changed:
+                    seen.append(changed)
+                elif not cell.get("marksChecked") or m not in MARKS or m == "other":
+                    sure = False
+            parts = seen or [cell]
+            if len({tuple(p["bodies"]) for p in parts}) > 1:
+                sure = False
+            sure = sure and all(p["sure"] for p in parts)
+            ids += [b for p in parts for b in p["bodies"]]
+        ids = list(dict.fromkeys(ids))
+        return sure and len(ids) == 1, ids
