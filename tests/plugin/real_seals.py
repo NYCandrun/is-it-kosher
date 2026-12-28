@@ -28,13 +28,14 @@ def parse():
 
 def result(key, r):
     """How this real seal comes out when the two readings agree and the pictures are judged correctly."""
+    key = C.CAT.same_seal.get(key, key)
     ours = {key} | C.CAT.twins(key)             # two agencies can print the very same seal
     own = [c for k in ours for c in C.CAT.agencies[k]["pictures"]]
-    seal = {"box": [40, 40, 60, 60], "first": r, "second": dict(r)}
+    seal = {"first": r, "second": dict(r)}
     photo = {"width": 2000, "height": 2000, "quality": "good"}
     for _ in range(3):
         j = seals.judge(C.CAT, seal, photo, "crackers")
-        if j["state"] == "look":
+        if j["state"] in ("look", "narrow"):
             seal["same"] = [c for c in j["pictures"] if c in own]
             seal["different"] = [c for c in j["pictures"] if c not in own]
         else:

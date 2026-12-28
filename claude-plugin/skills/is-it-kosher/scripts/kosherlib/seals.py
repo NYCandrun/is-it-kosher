@@ -14,7 +14,6 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
     r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
     r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
-SMALLEST = 48       # pixels across the seal in the photo
 
 
 def split_status(text):
@@ -57,15 +56,21 @@ def clean(raw):
 
 
 def identify(cat, r):
-    """Which agencies this one reading can be, and whether it is sure of one: by the names on record, then by how the
-    real seals are printed. "beside" holds the real seals it could be mistaken for."""
-    out, real = by_name(cat, r), cat.printed(r)
+    """Which agencies this one reading can be, and whether it is sure of one. "fits" holds those whose real seal is printed so."""
+    real = cat.printed(r)
+    fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
+    return dict(who_it_is(cat, r, real), fits=list(dict.fromkeys(fits)))
+
+
+def who_it_is(cat, r, real):
+    """By the names on record, then by how the real seals are printed. "beside": real seals it could be mistaken for."""
+    out = by_name(cat, r)
     union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))
     if r["registered"]:
         return dict(out, sure=False, beside=[])
     named = [k for i, k in enumerate(real["named"]) if not cat.twins(k) & set(real["named"][:i])]
     telling = {t for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()}
-    rivals = [k for k in (cat.family(r["letters"]) if r["letters"] else cat.agencies)
+    rivals = [k for k in (cat.family(r["letters"]) if r["letters"] else cat.words_of)
               if named and k != named[0] and k not in cat.twins(named[0]) and telling <= cat.words_of[k]]
     exact = lambda k: len(telling & (cat.words_of[k] | {w for s in cat.seals if s["id"] == k for w in s["telling"]}))
     rivals += [k for k in out["ids"] if named and k != named[0] and exact(k) >= exact(named[0]) and k not in cat.twins(named[0])]
@@ -139,6 +144,7 @@ def compare_reads(cat, first, second):
         hebrew = hebrew_seal(first) or hebrew_seal(second)
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
+    out["fits"] = [k for k in a["fits"] if k in b["fits"]]
     for k in ("beside", "bare"):
         out[k] = [x for x in dict.fromkeys([*a.get(k, []), *b.get(k, [])]) if x not in out["ids"]]
     return out
@@ -238,20 +244,6 @@ def product_note(notes, product, label):
     return best
 
 
-def size_of(seal, photo):
-    """Pixels across the seal in the photo; None when the photo's size is not known."""
-    box, w, h = seal.get("box"), photo.get("width"), photo.get("height")
-    if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
-        return None
-    left, top, right, bottom = box
-    if not (0 <= left < right <= 100 and 0 <= top < bottom <= 100):
-        return None
-    across, down = (right - left) / 100, (bottom - top) / 100
-    if isinstance(w, (int, float)) and isinstance(h, (int, float)) and w > 0 and h > 0:
-        return min(across * w, down * h)
-    return SMALLEST if min(across, down) >= .25 else 0     # size unknown: only a close-up will do
-
-
 def options(cat, ids, same=()):
     """Pictures for the person to choose from, at most eight, the ones that looked the same first."""
     out = []
@@ -270,12 +262,25 @@ def look_beside(cat, key, first, real=()):
     if not near:
         near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
     twins = cat.twins(key)
-    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"] and b not in twins][:6]
+    others = [c for b in near if b not in twins for c in cat.agencies[b]["pictures"][:3 if b in real else 1]][:8]
     return own, others
 
 
 def known_codes(cat, given):
     return [c for c in given if isinstance(c, str) and c in cat.by_picture] if isinstance(given, list) else []
+
+
+def by_the_pictures(cat, found, same, different):
+    """(the agency, pictures still to look at) when the letters fit several: the one whose picture alone is the same."""
+    if not found["fits"]:
+        return None, []
+    ids = [k for k in found["fits"] if k in found["ids"]] + [k for k in found["ids"] if k not in found["fits"]]
+    shown = [c for k in ids[:8] for c in cat.agencies[k]["pictures"][:3 if k in found["fits"] else 1]][:12]
+    if not all(c in same + different for c in shown):
+        return None, shown
+    hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
+    one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
+    return (hits[0] if one else None), []
 
 
 def judge(cat, seal, photo, product_text):
@@ -291,22 +296,35 @@ def judge(cat, seal, photo, product_text):
         return {"state": "unknown", "read": " ".join(x for x in (first["letters"], first["name"], first["hebrew"]) if x)
                 if read else ""}
     same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
-    if not found["sure"]:
-        return {"state": "choose", "ids": found["ids"], "same": same}
     key = found["ids"][0]
-    agency = cat.agencies[key]
-    status = agency["status"]
-    if status == "limited" and covers(agency, product_text, seen):
-        status = "recommended"
-    if status == "recommended" and not covers(agency, product_text, seen):
-        status = "limited"
-    out = {"state": "found", "id": key, "status": status}
-    also = [cat.by_picture[c] for c in same if cat.by_picture[c] != key]
-    if status != "recommended" and found["bare"]:
+
+    def is_it(k):
+        status = cat.status(k)
+        if status in ("recommended", "limited"):
+            status = "recommended" if covers(cat.agencies[k], product_text, seen) else "limited"
+        return {"state": "found", "id": k, "status": status}
+
+    if not found["sure"]:
+        key, look = by_the_pictures(cat, found, same, different)
+        if look:
+            return {"state": "narrow", "pictures": look}
+        return is_it(key) if key else {"state": "choose", "ids": found["ids"], "same": same}
+    out, agency = is_it(key), cat.agencies[key]
+    status = out["status"]
+    also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
+    rivals = found["bare"] + [b for b in found["beside"] if len(first["letters"]) > 1 and b in found["fits"]
+                              and cat.status(b) == "recommended"]
+    # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
+    theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
+        and agency["pictures"] and all(c in different for c in agency["pictures"][:3]) and not set(same) & set(different) else None
+    rivals = [cat.agencies[b]["pictures"][0] for b in rivals if cat.agencies[b]["pictures"]][:5]
+    if status != "recommended" and rivals:
         # Real seals look like this one too: "not recommended" only after holding their pictures against it.
-        shown = [cat.agencies[b]["pictures"][0] for b in found["bare"] if cat.agencies[b]["pictures"]][:5]
+        shown = rivals
         if not all(c in same + different for c in shown):
             return {"state": "look", "id": key, "pictures": agency["pictures"][:3] + shown}
+        if theirs:
+            return is_it(theirs)
         if any(c not in different for c in shown):
             return {"state": "choose", "ids": list(dict.fromkeys(also + [key])), "same": same}
     if status != "recommended" and key != "plain-k" and any(c in different for c in agency["pictures"]) \
@@ -314,9 +332,6 @@ def judge(cat, seal, photo, product_text):
         return {"state": "choose", "ids": found["ids"], "same": same}
     if status != "recommended":
         return out
-    size = size_of(seal, photo)
-    if size is None or size < SMALLEST:
-        return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
     # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
     own, others = look_beside(cat, key, first, found["bare"] + found["beside"][:3])
     if not own:                                 # nothing to compare with: both readings must hold its full name
@@ -326,5 +341,7 @@ def judge(cat, seal, photo, product_text):
         return {"state": "look", "id": key, "pictures": own + others}
     if set(same) & set(own) and all(k in cat.twins(key) for k in also) and not set(same) & set(different):
         return out
+    if theirs:
+        return is_it(theirs)
     ids = [*also, key, *found["beside"], *(cat.by_picture[c] for c in others)]
     return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}

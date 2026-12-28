@@ -18,26 +18,27 @@ from kosherlib.catalog import MARKS, SHAPES, Catalog  # noqa: E402
 
 CAT = Catalog()
 PHOTO = {"width": 3000, "height": 4000, "quality": "good"}
-BOX = [40, 40, 50, 48]
 
 
 def seal(second=None, **first):
-    return {"first": first, "second": dict(first) if second is None else second, "box": BOX}
+    return {"first": first, "second": dict(first) if second is None else second}
 
 
 def ask(*found, **more):
     return answers.package(CAT, {"photo": PHOTO, "product": "Crackers", "seals": list(found), **more})
 
 
-def settle(*found, **more):
-    """Runs the steps the way Claude does, with every picture of the right agency judged the same."""
+def settle(*found, real=None, **more):
+    """Runs the steps the way Claude does. "real" is the agency whose seal is on the package: only its pictures are the same.
+    Without it, the seal is taken to be the one agency the reading is sure of; when several fit, none of them."""
     out = ask(*found, **more)
     for _ in range(3):
         if out["next"] != "compare":
             break
         for step in out["seals"]:
             s = found[step["seal"] - 1]
-            key = CAT.by_picture[step["pictures"][0]]
+            one = seals.judge(CAT, s, PHOTO, "")["state"] == "look"
+            key = real or (CAT.by_picture[step["pictures"][0]] if one else None)
             s["same"] = [c for c in step["pictures"] if CAT.by_picture[c] == key]
             s["different"] = [c for c in step["pictures"] if CAT.by_picture[c] != key]
         out = ask(*found, **more)
@@ -80,7 +81,7 @@ class Known(unittest.TestCase):
                 self.assertEqual(headline(settle(seal(**reading))), expected)
 
     def test_steps(self):
-        s = {"first": OU, "box": BOX}
+        s = {"first": OU}
         self.assertEqual(ask(s)["next"], "read-again")
         s["second"] = OU
         out = ask(s)
@@ -148,7 +149,7 @@ class Known(unittest.TestCase):
             for code in a["pictures"][:1]:
                 out = ask(dict(seal(letters="", shape="other"), picked=code))["answer"]
                 green = out["headline"].startswith("✅ Recommended")
-                self.assertEqual(green, a["status"] == "recommended", key)
+                self.assertEqual(green, CAT.status(CAT.by_picture[code]) == "recommended", key)
                 self.assertFalse(green and "no ruling on record" in out["say"] + out["why"], key)
 
     def test_what_real_packages_print(self):
@@ -156,13 +157,46 @@ class Known(unittest.TestCase):
         self.assertEqual(headline(cor), "✅ Recommended — Kashruth Council of Canada COR")
         dairy = settle(seal(letters="K", shape="circle", beside="D"))
         self.assertEqual((headline(dairy), dairy["answer"]["on_the_label"]), ("✅ Recommended — OK Kosher Certification", "D"))
-        tiny = settle(dict(seal(**OU), box=[50, 50, 50.5, 50.5]))
-        self.assertEqual(headline(tiny), "⚠️ Check needed")
-        self.assertIn("too small", tiny["answer"]["why"])
         weak = settle(seal(letters="K", shape="triangle"))["answer"]                      # on an import list, and not recommended
         self.assertTrue(weak["headline"].startswith("❌ Not recommended — Triangle K"))
         self.assertNotIn("source", weak)
         self.assertIn("Chief Rabbinate import list", weak["also_on"])
+
+    def test_the_pictures_before_the_person(self):
+        """Letters that fit several seals: hold their pictures against the photo, and ask only if that does not settle it."""
+        for reading, real, expected in (
+                (dict(letters="MK", shape="circle"), "vaad-hair-of-montreal", "✅ Recommended — Vaad Hair of Montreal"),
+                (dict(letters="K", shape="scroll"), "vaad-hakashrus-of-denver", "✅ Recommended — Vaad Hakashrus of Denver"),
+                (dict(letters="U", shape="oval"), "orthodox-union", "✅ Recommended — Orthodox Union"),        # on a curved bottle
+                (dict(letters="K", shape="rosette", marks=["ribbon"]), "blue-ribbon-kosher", "✅ Recommended — Blue Ribbon Kosher"),
+                (dict(letters="K", shape="rosette", marks=["ribbon"]), "rabbi-yechiel-babad-tartikover-rav",
+                 "✅ Recommended — Rabbi Yechiel Babad (Tartikover Rav)"),
+                (dict(letters="SHK", shape="circle"), "shk", "⚠️ Conflicting rulings — SHK")):
+            with self.subTest(real):
+                self.assertEqual(ask(seal(**reading))["next"], "compare")
+                self.assertEqual(headline(settle(seal(**reading), real=real)), expected)
+        for reading in (dict(letters="MK", shape="circle"), dict(letters="U", shape="oval")):
+            self.assertEqual(settle(seal(**reading), real="nobody")["next"], "ask")
+            both = seal(**reading)
+            shown = ask(both)["seals"][0]["pictures"]
+            self.assertEqual(ask(dict(both, same=shown, different=[shown[0]]))["next"], "ask")
+        shown = ask(seal(letters="MK", shape="circle"))["seals"][0]["pictures"]
+        self.assertEqual(ask(dict(seal(letters="MK", shape="circle"), same=shown))["next"], "ask")       # several "the same": nothing settled
+        for odd in (dict(letters="U", shape="circle", registered=True), dict(letters="K", shape="circle", hebrew="הרב כהן")):
+            self.assertEqual(ask(seal(**odd))["next"], "ask")
+
+    def test_one_seal_one_answer(self):
+        """A seal that the lists carry under two names: the same answer for both, and never a list's word left out."""
+        he = "בהשגחת הבד״ץ חוג חתם סופר בני ברק כשר למהדרין"
+        out = settle(seal(letters="", shape="circle", hebrew=he), real="chug-chasam-sofer")
+        self.assertEqual(headline(out), "⚠️ Conflicting rulings — Chug Chasam Sofer")
+        self.assertIn("COR", out["more"]["on_lists"])
+        self.assertIn("Symbols not recommended", out["more"]["on_lists"])
+        for key, first in CAT.same_seal.items():
+            for code in CAT.agencies[key]["pictures"] + CAT.agencies[first]["pictures"]:
+                self.assertEqual(CAT.by_picture[code], first)
+        self.assertEqual(headline(settle(seal(letters="KJK", shape="oval", name="Kiryas Joel Kashrus Division"))),
+                         "✅ Recommended — " + CAT.agencies["kjk-kiryas-joel"]["name"])
 
     def test_ou_kitniyot(self):
         label = "OU Kitniyot: Acceptable for those who consume kitniyot on Passover"
@@ -193,8 +227,8 @@ class Known(unittest.TestCase):
             with self.subTest(product=product, **more):
                 self.assertNotIn("Usually", headline(ask(product=product, **{**need, **more})))
 
-    def test_every_agency_answers_as_in_the_app(self):
-        starts = {"recommended": "✅ Recommended", "not-recommended": "❌ Not recommended", "conflicting": "❌ Not recommended",
+    def test_every_agency_answers_by_its_ruling(self):
+        starts = {"recommended": "✅ Recommended", "not-recommended": "❌ Not recommended", "conflicting": "⚠️ Conflicting rulings",
                   "one-product": "⚠️ Check needed", "limited": "⚠️ Check needed", "no-ruling": "⚠️ Check needed"}
         for key, a in CAT.agencies.items():
             self.assertTrue(answers.words_for(CAT, key, a["status"])["head"].startswith(starts[a["status"]]), key)
@@ -225,11 +259,11 @@ class NeverBreak(unittest.TestCase):
         found = []
         for _ in range(rnd.choice([1, 1, 1, 2, 3])):
             first = self.reading(rnd)
-            s = {"first": first, "second": dict(first) if rnd.random() < .8 else self.reading(rnd) if rnd.random() < .7 else None,
-                 "box": rnd.choice([BOX, BOX, [40, 40, 41, 41], None, [90, 0, 10, 5], "x"])}
-            ids = seals.identify(CAT, seals.clean(first))["ids"][:1]
-            own = [c for k in ids for c in CAT.agencies[k]["pictures"]]
-            near = [c for k in ids for c in seals.look_beside(CAT, k, seals.clean(first))[1]]
+            s = {"first": first, "second": dict(first) if rnd.random() < .8 else self.reading(rnd) if rnd.random() < .7 else None}
+            known = seals.identify(CAT, seals.clean(first))
+            own = [c for k in known["ids"][:1] for c in CAT.agencies[k]["pictures"]]
+            near = [c for k in known["ids"][:1] for c in seals.look_beside(CAT, k, seals.clean(first), known.get("bare", []) + known["beside"][:3])[1]]
+            near += [c for k in known["ids"][1:9] + known["fits"] for c in CAT.agencies[k]["pictures"][:3] if c not in own + near]
             s["same"] = own if rnd.random() < .8 else rnd.sample(self.pictures, 2)
             s["different"] = near if rnd.random() < .85 else near[1:]
             if rnd.random() < .05:
@@ -267,14 +301,15 @@ class NeverBreak(unittest.TestCase):
                 if not s["second"]:
                     self.fail("answered from one reading")
                 a, b = (seals.identify(CAT, seals.clean(s[k])) for k in ("first", "second"))
-                if not (a["sure"] and b["sure"] and a["ids"] == b["ids"]):
-                    continue
-                agency = CAT.agencies[a["ids"][0]]
+                if a["sure"] and b["sure"] and a["ids"] == b["ids"]:
+                    agency = CAT.agencies[a["ids"][0]]
+                else:                           # several fit: one picture alone is the same, and both readings fit that seal
+                    hits = {CAT.by_picture[c] for c in s["same"]} & set(a["fits"]) & set(b["fits"])
+                    agency = CAT.agencies[min(hits)] if hits else {"pictures": [], "status": ""}
                 spelled = not agency["pictures"] and a.get("spelled") and b.get("spelled")
                 matched = spelled or set(s["same"]) & set(agency["pictures"]) and not set(s["same"]) - set(agency["pictures"])
-                big = s["box"] == BOX and p["photo"] == PHOTO
                 fits = agency["status"] in ("recommended", "limited") and seals.covers(agency, text, "")
-                good += bool(matched and big and fits)
+                good += bool(matched and fits and not s["first"].get("registered"))
             self.assertGreater(good, 0, json.dumps([out['answer'], p], ensure_ascii=False))
         return green
 
@@ -282,7 +317,7 @@ class NeverBreak(unittest.TestCase):
         rnd = random.Random(4)
         junk = [None, 0, -1, "", "x", [], {}, [None], {"a": 1}, True, "✅ Recommended", "U" * 5000, [[[]]], 1e308]
         for _ in range(4000):
-            s = {k: rnd.choice(junk) for k in ("first", "second", "box", "same", "different", "picked")}
+            s = {k: rnd.choice(junk) for k in ("first", "second", "same", "different", "picked")}
             if rnd.random() < .5:
                 s["first"] = {k: rnd.choice(junk) for k in ("letters", "shape", "marks", "star_points", "name", "hebrew", "beside")}
                 s["second"] = {k: rnd.choice(junk) for k in ("letters", "shape", "marks", "star_points", "name", "hebrew", "beside")}

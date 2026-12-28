@@ -73,19 +73,22 @@ class Catalog:
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
-        self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
+        # Some seals are listed under two names. The first name answers for the seal.
+        self.same_seal = {a["id"]: a["same_seal"] for a in info["agencies"] if "same_seal" in a}
+        self.by_picture = {code: self.same_seal.get(a["id"], a["id"]) for a in info["agencies"] for code in a["pictures"]}
         self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
         for a in info["agencies"]:
-            mine = self.words_of[a["id"]] = set()
+            key = self.same_seal.get(a["id"], a["id"])
+            mine = self.words_of.setdefault(key, set())
             loose = a.get("loose", {})
             for name in a["names"] + list(loose):
                 n = norm(name)
                 telling = self.telling(n)
                 mine.update(telling)
                 if telling == [n] and 3 <= len(n) <= 5 and not HEBREW.search(n):
-                    self.codes.setdefault(n, []).append(a["id"])
+                    self.codes.setdefault(n, []).append(key)
                 folded = " ".join(fold(t) for t in n.split())
-                entry = (folded, a["id"], frozenset(telling), tuple(loose[name]) if name in loose else None)
+                entry = (folded, key, frozenset(telling), tuple(self.same_seal.get(k, k) for k in loose[name]) if name in loose else None)
                 if telling and (" " in n or len(telling[0]) >= 6):
                     self.phrases.setdefault(telling[0], []).append(entry)
                 elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
@@ -167,14 +170,18 @@ class Catalog:
         for x in self.load("lists"):
             yield dict(x, who=x.get("who") or {k: "" for k, a in self.agencies.items() if a["status"] in x["status"]})
 
+    def status(self, key):
+        """The ruling on an agency's seal. Two names for one seal can carry rulings that disagree."""
+        return "conflicting" if self.agencies[key].get("disputed") else self.agencies[key]["status"]
+
     def lists_of(self, key):
         """The lists an agency is on, and those it is not on. Lists differ in weight, so each is named."""
-        on, off = [], []
+        on, off, keys = [], [], [k for k in (key, self.agencies[key].get("disputed")) if k]
         for x in self.load("lists"):
             if "status" in x:
-                on += [x["short"]] if self.agencies[key]["status"] in x["status"] and x["id"] != "unknown" else []
+                on += [x["short"]] if x["id"] != "unknown" and any(self.agencies[k]["status"] in x["status"] for k in keys) else []
             else:
-                scope = x["who"].get(key)
+                scope = next((x["who"][k] for k in keys if k in x["who"]), None)
                 (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
         return {"on_lists": on, "not_on_lists": off}
 

@@ -24,6 +24,8 @@ def words_for(cat, key, status, picked=False):
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
+    if status == "conflicting" and "disputed" in texts:
+        return texts["disputed"]
     if picked:
         if status == "limited" and agency["status"] == "recommended":       # outside what the listing covers
             return dict(texts["beyond"], plain=cat.sentences["picker-selected-check"])
@@ -60,7 +62,7 @@ def package(cat, given):
         if s.get("picked"):
             key = cat.by_picture.get(str(s["picked"]))
             if key:
-                status = cat.agencies[key]["status"]
+                status = cat.status(key)
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
                     status = "limited"
                 results.append({"state": "picked", "id": key, "status": status})
@@ -86,6 +88,7 @@ def package(cat, given):
     wording = " · ".join([label] + [x for r in first for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x])
     green = [r for r in results if is_green(r)]
     maybe = [i for i, r in enumerate(results) if r["state"] == "look"]
+    narrow = [i for i, r in enumerate(results) if r["state"] == "narrow"]
     clash, notes = seals.conflicts(label, first, passover)
     named = [r for r in results if r["state"] in ("found", "picked")]
     choose = [i for i, r in enumerate(results) if r["state"] == "choose"]
@@ -149,8 +152,8 @@ def package(cat, given):
         out = answer(w["head"], text, w.get("source", ""), r["id"])
         out["answer"]["why"] = w["why"]
         return out
-    if maybe:
-        return {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in maybe],
+    if maybe or narrow:
+        return {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in sorted(maybe + narrow)],
                 "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same letters, same "
                       "outline, same wording and layout. Similar is not the same. Put every code you looked at in \"same\" or "
                       "\"different\" for that seal and run this again."}
@@ -199,11 +202,6 @@ def package(cat, given):
         if r["state"] == "no-picture":
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           "We have no picture of this symbol to compare with yours. Ask a rabbi before relying on it.", key=r["id"])
-    small = [r for r in results if r["state"] == "retake"]
-    if small:
-        out = answer("⚠️ Check needed", say["check-unreadable"])
-        out["answer"]["why"] = small[0]["why"]
-        return out
     read = [r["read"] for r in results if r.get("read")]
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"]), read=read)
