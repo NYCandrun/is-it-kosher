@@ -12153,6 +12153,7 @@ function settleSealOwner(d, r) {
   const most = list => { const long = list.filter(w => w.length > 2), theirs = long.length ? long : list;   /* NJ says little beside METROWEST */
     const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
     return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
+  const bodies = new Set(read.plain.trim().split(' ').filter(t => OWNER_BODY.test(t) || OWNER_COMMON.test(t)).map(ownerFold));
   for (const o of owners) for (const s of o.looks) {
     const other = s.letters !== letters;                            /* letters read otherwise: then only the seal's own words can tell */
     if (other && !(read.tells.size > 1 && s.tells.size > 1)) continue;
@@ -12182,7 +12183,7 @@ function settleSealOwner(d, r) {
     if ((letters.length > 1 || (letters && OWNER_TELLING_LINES.has(line))) && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
     if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); const n = own.filter(w => [...read.tells].some(t => ownerNear(w, t))).length; return n > 2 && n >= .75 * own.length; })) worded.add(o); continue; }
     /* One telling word on the whole seal (PHILADELPHIA, L.A.): with another name or another kind of body beside it, it is somebody else's. */
-    const alone = s.tells.size === 1 && strange.some(t => read.tells.has(t) || OWNER_BODY.test(t) || OWNER_COMMON.test(t));
+    const alone = s.tells.size === 1 && strange.some(t => read.tells.has(t) || bodies.has(t));
     if (!alone && [true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       /* MONSEY N.Y. is all that some seals say in English, their name being in Hebrew: that town has other rabbis too. */

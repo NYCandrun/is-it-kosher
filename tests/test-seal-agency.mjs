@@ -104,7 +104,7 @@ asks(seal('K', 'shield'), 'Metropolitan Kashruth Council of Michigan');
 asks(seal('OKS', 'other'), 'Orthodox Kashruth Supervision Services (OKS)');
 asks(seal('NSK', 'square'), 'Nova Scotia Kosher (NSK)', 'New Square Beth Din of Kashrus');
 asks(seal('', 'oval', '', 'משמרת הכשרות דק"ק לונדון הרב עקיבא אשר פדווא'), 'MKL — Mishmeres HaKashrus');
-only(seal('', O, '', 'הלל וויינבערגער מאונט קיסקא'), 'Rabbi H. Weinberger');
+is(seal('', O, '', 'הלל וויינבערגער מאונט קיסקא'), 'Rabbi H. Weinberger');
 is(seal('', O, '', 'איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר'), 'Kehilla Kosher Heart K Igud Hakashrus of Los Angeles');
 asks(seal('K', O, '', '', 'palm tree'), 'Caribbean Kosher', 'KoLA');
 is(seal('K', O, 'CARIBBEAN KOSHER', '', 'palm tree'), 'Caribbean Kosher');
@@ -117,6 +117,9 @@ asks(seal('', O, 'MONSEY KOSHER'), 'Badatz of Kehilat Eitz Chaim of Monsey', 'Ba
 
 // a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
 const green = new Set(agencies.map(nameOf));
+for (const [k, w] of [['K', 'LA JOLLA KOSHER'], ['', 'GEORGIA KOSHER'], ['', 'RABBINICAL COUNCIL OF WISCONSIN'], ['K', 'VAAD HARABONIM OF PHILADELPHIA']]) {
+  const got = ask(seal(k, O, w)); ok(got.type === 'unknown' || got.type === 'picker', `${w} is not ${got.names}`);
+}
 const places = ['Memphis', 'Boise', 'Tulsa', 'Reno', 'Albany', 'Trenton', 'Nashua', 'Spokane', 'Geneva', 'Leipzig'];
 for (const c of places) for (const w of ['VAAD HAIR OF *', 'VAAD HARABONIM OF *', 'VAAD HAKASHRUS OF *', 'BETH DIN OF *', 'CHABAD OF *', '* KOSHER', '*'])
   for (const k of ['', 'K']) {
