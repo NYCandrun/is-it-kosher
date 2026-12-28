@@ -170,6 +170,7 @@ def main():
     data = {
         "agencies": {"crcChecked": meta["retrieved"], "crcUrl": meta["sourceUrl"], "agencies": agencies},
         "lookalikes": lookalikes,
+        "real-seals": json.loads((HERE / "real-seals.json").read_text("utf-8")),
         "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
                   "generic": app["generic"], "genericHebrew": app["genericHebrew"],
                   "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},

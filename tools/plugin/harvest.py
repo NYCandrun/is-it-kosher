@@ -1,6 +1,7 @@
 """Asks the web app what every short letter code can mean, and writes the answers as data.
 
-    python3 harvest.py        writes lookalikes.json next to this file
+    python3 harvest.py        writes lookalikes.json, loose-names.json and real-seals.json next to this file
+    python3 harvest.py real   only real-seals.json, after a change in real-seals.txt
 
 For each code x enclosing shape x star points x mark, the app names one body, offers a
 choice, or knows nothing. lookalikes.json keeps, per code, the answer for each shape and
@@ -87,6 +88,31 @@ def loose_names():
     print("%d names asked, %d not certain" % (len(asked) // 2, sum(map(len, out.values()))))
 
 
+def real_seals():
+    """real-seals.txt as data. "sure": letters alone in this outline are enough for the app to name this agency."""
+    sys.path[:0] = [str(HERE.parents[1] / "claude-plugin/skills/is-it-kosher/scripts")]
+    from kosherlib.seals import clean
+    ids, rows = {ref: key for ref, key, _ in appdata.rows()}, []
+    for line in (HERE / "real-seals.txt").read_text("utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, letters, shape, name, hebrew, mark = ([p.strip() for p in line.split("|")] + [""] * 6)[:6]
+        if key not in ids.values():
+            raise SystemExit("no such agency: " + key)
+        star = int(shape[4:]) if shape.startswith("star") else 0
+        r = clean({"letters": letters, "shape": "star" if star else shape, "star_points": star, "marks": [mark] if mark else [],
+                   "name": name, "hebrew": hebrew})
+        rows.append({"id": key, **{k: r[k] for k in ("letters", "shape", "star_points", "marks", "name", "hebrew")}})
+    app = {"circle": "circle-single-ring", "double-circle": "circle-double-wall", "map": "map-outline"}
+    forms = [dict(reading(r["letters"], "star%d" % r["star_points"] if r["star_points"] else app.get(r["shape"], r["shape"]), (r["marks"] or [""])[0]),
+                  printedText=r["name"], hebrewText=r["hebrew"]) for r in rows]
+    for r, a in zip(rows, ask(forms)):
+        if a["type"] in ("agency", "not") and [ids.get(c["ref"]) for c in a["cands"]] == [r["id"]]:
+            r["sure"] = True
+    (HERE / "real-seals.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n", "utf-8")
+    print("%d real seals, %d certain in the app" % (len(rows), sum("sure" in r for r in rows)))
+
+
 def main():
     ids = {ref: key for ref, key, _ in appdata.rows()}
     all_codes, table, unmapped = codes(), {}, set()
@@ -129,6 +155,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["names"]:
+    what = sys.argv[1:]
+    if not what:
         main()
-    loose_names()
+    if what != ["real"]:
+        loose_names()
+    real_seals()

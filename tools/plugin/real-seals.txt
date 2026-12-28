@@ -211,7 +211,7 @@ israelitische-orthodoxe-gemeente-machzikei-hadass | | circle | | בהשגחת ה
 machzichei-hadass-communities-manchester | | box | MEHADRIN MACHZIKEI HADASS MANCHESTER | מהדרין כשר
 office-du-kosher-adath-yereim-igoud-h-aredi | FK | other
 office-du-kosher-adath-yereim-igoud-h-aredi | | other | ADATH-YEREIM | עדת יראים | scroll
-beit-midrash-gavoha-halacha-agricultural-sett | | other | | כשרות למהדרין הגר״י אפרתי שליט״א
+beit-midrash-gavoha-halacha-agricultural-sett | | other | | כשרות למהדרין בראשות הגר״י אפרתי שליט״א שע״י מרכז החקלאות ע״פ התורה
 rabbi-moshe-seckbach | SK | circle
 shevet-ahim-comunidad-hebrea-de-panama | K | none | | כשר | crown
 chabad-lubavitch-of-puerto-rico | | none | CHABAD OF PUERTO RICO The Rohr Jewish Center Serving the Caribbean | | palm
@@ -254,3 +254,28 @@ chief-rabbinate-chalak-red-sticker | | box | | חלק באישור הרבנות 
 crc-chicago-rabbinical-council | CRC | triangle | KOSHER DAIRY
 ok-kosher-certification | K | circle | KOSHER
 triangle-k | K | triangle
+# Other printed forms of the same agencies, read off COR's and Dallas Kosher's own symbol cards and kashrut.com at full size.
+beit-midrash-gavoha-halacha-agricultural-sett | | other | | כשרות למהדרין הגר״י אפרתי שליט״א
+kashrut-lemehadrin-efrati | | other | | כשרות למהדרין הגר״י אפרתי שליט״א
+florida-k-kashrus-service | | circle | UNDER THE SUPERVISION OF Rabbi Sholom B. Dubov ORLANDO ORTHODOX RABBINATE Kosher | הרב שלום דובער דובאוו כשר
+florida-k-kashrus-service | K | circle | UNDER STRICT ORTHODOX SUPERVISION OF RABBI SHOLOM B. DUBOV
+florida-k-kashrus-service | K | circle | UNDER STRICT ORTHODOX SUPERVISION OF THE FLORIDA K KOSHER | | map
+prague-rabbinate | | circle | | אפרים סידון הרב הראשי הרבנות הראשית ק״ק פראג | building
+diamond-k | K | diamond
+rabbi-sholom-tzvi-adler-toronto | | oval | | נעשה תחת השגחת מהדרין טאראנטא הרב שלום צבי אדלער שליט״א
+rabbi-yehoshua-katz | | oval | | נעשה תחת השגחת אבד״ק מאגרוב הרה״ג רבי יהושע כ״ץ שליט״א
+bka | | oval | | כשר בהשגחת הרב מ.א. איליאוויטש שליט״א אב״ד דקהלת החרדים ס. פאולו בראזיל
+rabbi-nuchem-efraim-teitelbaum-volover-rav | VK | rosette | VOLOVE KASHRUS
+new-square-beth-din-of-kashrus | | diamond | | בהשגחת בית דין לעניני כשרות דשיכון סקווירא יע״א
+rabbi-binyamin-gruber | | circle | RABBI BINYUMIN GRUBER | בנימין הלוי גרובער
+rabbi-yechiel-babad-tartikover-rav | | circle | UNDER SUPERVISION OF RABBI YECHIEL BABAD TARTIKOVER RAV
+khal-adath-jeshurun-breuer-s | KAJ | circle | | בהשגחת בד״ץ דקהל עדת ישורון
+rabbinical-council-of-california | | circle | VAAD HAKASHRUT RABBINICAL COUNCIL OF CALIFORNIA | ועד הכשרות ועד הרבנים דקליפארניא
+lancaster-county-kosher | K | map | Lancaster County Kosher
+kosher-australia-pty-inc-melbourne-kosher | K | circle | KOSHER AUSTRALIA PTY. LTD. WWW.KOSHER.ORG.AU | | map
+kosher-australia-pty-inc-melbourne-kosher | MK | circle | MELBOURNE KASHRUT AUSTRALIA
+kashruth-council-of-canada-cor | COR | circle
+ottawa-vaad-hakashrut | | oval | Produced under the Supervision of the Ottawa Vaad HaKashrut
+kosher-east | KE | circle | KOSHER EAST
+jay-kosher-chabad-of-guadalajara | K | other | JAY KOSHER
+blue-ribbon-kosher | CK | oval

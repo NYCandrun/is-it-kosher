@@ -57,7 +57,26 @@ def clean(raw):
 
 
 def identify(cat, r):
-    """Which agencies this one reading can be, and whether it is sure of one."""
+    """Which agencies this one reading can be, and whether it is sure of one: by the names on record, then by how the
+    real seals are printed. "beside" holds the real seals it could be mistaken for."""
+    out, real = by_name(cat, r), cat.printed(r)
+    union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))
+    if r["registered"]:
+        return dict(out, sure=False, beside=[])
+    named = [k for i, k in enumerate(real["named"]) if not cat.twins(k) & set(real["named"][:i])]
+    if len(named) == 1:                         # the wording of one real seal
+        beside = [k for k in union(out["ids"], real["bare"], real["partly"]) if k != named[0] and k not in cat.twins(named[0])]
+        return {"sure": True, "ids": named, "beside": beside, "spelled": out.get("spelled") and out["ids"] == named}
+    if not out["sure"] and not named and len(real["bare"]) == 1 and real.get("sure") == real["bare"]:
+        return {"sure": True, "ids": real["bare"], "beside": [k for k in union(out["ids"], real["partly"]) if k != real["bare"][0]]}
+    if out["sure"]:
+        return dict(out, beside=[k for k in union(real["bare"], real["partly"]) if k not in out["ids"]], bare=[
+            k for k in real["bare"] if k not in out["ids"]])
+    return dict(out, ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 else []), beside=[])
+
+
+def by_name(cat, r):
+    """The same from the recorded names and look-alike letters alone."""
     wording = (r["name"] + " " + r["hebrew"]).strip()
     named = cat.named(wording)
     sure, lettered = cat.lettered(r["letters"], r["shape"], r["star_points"], r["marks"]) if r["letters"] else (False, [])
@@ -86,9 +105,10 @@ def identify(cat, r):
         out.update(ids=union(both, named))
     elif lettered:
         # Letters alone, but the seal also names someone we do not know: not sure.
-        stray = [t for t in cat.telling(norm(wording)) if len(t) >= 3 and t != fold(r["letters"].lower())
+        telling = [t for t in cat.telling(norm(wording)) if not t.isdigit() and t not in ("laitier", "lacteo")]
+        stray = [t for t in telling if len(t) >= 3 and t != fold(r["letters"].lower())
                  and not all(t in cat.words_of[b] for b in lettered)]
-        odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
+        odd = r["shape"] in ("triangle", "star") and telling and len(r["letters"]) > 1
         out.update(sure=sure and not stray and not odd, ids=lettered)
     else:
         out.update(ids=cat.resembling(wording))
@@ -114,6 +134,8 @@ def compare_reads(cat, first, second):
         hebrew = hebrew_seal(first) or hebrew_seal(second)
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
+    for k in ("beside", "bare"):
+        out[k] = [x for x in dict.fromkeys([*a.get(k, []), *b.get(k, [])]) if x not in out["ids"]]
     return out
 
 
@@ -232,13 +254,14 @@ def options(cat, ids, same=()):
     return out[:8]
 
 
-def look_beside(cat, key, first):
-    """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for."""
+def look_beside(cat, key, first, real=()):
+    """Pictures to hold against the photo: the match, and the seals it is most easily mistaken for (real ones first)."""
     own = cat.agencies[key]["pictures"][:3]
-    near = [b for b in cat.family(first["letters"]) if b != key] if first["letters"] else []
+    near = [b for b in dict.fromkeys([*real, *(cat.family(first["letters"]) if first["letters"] else [])]) if b != key]
     if not near:
         near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
-    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"]][:5]
+    twins = cat.twins(key)
+    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"] and b not in twins][:5]
     return own, others
 
 
@@ -269,6 +292,14 @@ def judge(cat, seal, photo, product_text):
     if status == "recommended" and not covers(agency, product_text, seen):
         status = "limited"
     out = {"state": "found", "id": key, "status": status}
+    also = [cat.by_picture[c] for c in same if cat.by_picture[c] != key]
+    if status != "recommended" and found["bare"]:
+        # Real seals look like this one too: "not recommended" only after holding their pictures against it.
+        shown = [cat.agencies[b]["pictures"][0] for b in found["bare"] if cat.agencies[b]["pictures"]][:5]
+        if not all(c in same + different for c in shown):
+            return {"state": "look", "id": key, "pictures": agency["pictures"][:3] + shown}
+        if any(c not in different for c in shown):
+            return {"state": "choose", "ids": list(dict.fromkeys(also + [key])), "same": same}
     if status != "recommended" and key != "plain-k" and any(c in different for c in agency["pictures"]) \
             and not any(c in same for c in agency["pictures"]):
         return {"state": "choose", "ids": found["ids"], "same": same}
@@ -278,13 +309,13 @@ def judge(cat, seal, photo, product_text):
     if size is None or size < SMALLEST:
         return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
     # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
-    own, others = look_beside(cat, key, first)
+    own, others = look_beside(cat, key, first, found["bare"])
     if not own:                                 # nothing to compare with: both readings must hold its full name
         clear = found.get("spelled") and str(photo.get("quality")) in ("good", "fair")
         return out if clear else {"state": "no-picture", "id": key}
     if not all(c in same + different for c in others) or not any(c in same for c in own) and not all(c in different for c in own):
         return {"state": "look", "id": key, "pictures": own + others}
-    if set(same) & set(own) and not set(same) - set(agency["pictures"]) and not set(same) & set(different):
+    if set(same) & set(own) and all(k in cat.twins(key) for k in also) and not set(same) & set(different):
         return out
-    ids = [key] + [cat.by_picture[c] for c in [*others, *same]]
+    ids = [*also, key, *found["beside"], *(cat.by_picture[c] for c in others)]
     return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}

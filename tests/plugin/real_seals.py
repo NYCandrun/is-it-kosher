@@ -28,7 +28,8 @@ def parse():
 
 def result(key, r):
     """How this real seal comes out when the two readings agree and the pictures are judged correctly."""
-    own = C.CAT.agencies[key]["pictures"]
+    ours = {key} | C.CAT.twins(key)             # two agencies can print the very same seal
+    own = [c for k in ours for c in C.CAT.agencies[k]["pictures"]]
     seal = {"box": [40, 40, 60, 60], "first": r, "second": dict(r)}
     photo = {"width": 2000, "height": 2000, "quality": "good"}
     for _ in range(3):
@@ -39,7 +40,7 @@ def result(key, r):
         else:
             break
     if j["state"] == "found":
-        return ("ok " if j["id"] == key else "WRONG ") + j["status"]
+        return ("ok " if j["id"] in ours else "WRONG ") + j["status"]
     if j["state"] == "choose":
         shown = seals.options(C.CAT, j["ids"], j.get("same", ()))
         return "asks, shown" if set(shown) & set(own) else "asks, NOT shown"

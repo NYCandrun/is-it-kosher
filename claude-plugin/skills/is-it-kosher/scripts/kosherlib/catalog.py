@@ -48,6 +48,17 @@ def near(a, b):
     return a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
 
 
+# Outlines that look alike in print; the ones in DISTINCT are part of what the seal is.
+CLASS = {"double-circle": "circle", "square": "box"}
+DISTINCT = {"triangle", "star5", "star6", "heart", "map", "diamond", "scroll"}
+
+
+def outline(r):
+    if r["shape"] == "star":
+        return "star%s" % r["star_points"]
+    return CLASS.get(r["shape"], r["shape"])
+
+
 class Catalog:
     def __init__(self, folder=None):
         self.folder = Path(folder or Path(__file__).resolve().parents[2])
@@ -74,6 +85,56 @@ class Catalog:
                     self.phrases.setdefault(telling[0], []).append(entry)
                 elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
                     self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
+
+        self.seals = []
+        for s in self.load("real-seals"):
+            words = self.wording(s)
+            self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
+
+    @staticmethod
+    def wording(r):
+        """The folded words printed on a seal, by script. Bare numbers are plant or product codes."""
+        words = {fold(t) for t in norm(r["name"] + " " + r["hebrew"]).split() if len(t) > 1 and not t.isdigit()}
+        return {"he": {w for w in words if HEBREW.search(w)}, "en": {w for w in words if not HEBREW.search(w)}}
+
+    def printed(self, r):
+        """Real seals this reading fits: {"named": by their wording, "bare": by letters, outline and marks, "partly": the rest}."""
+        words = self.wording(r)
+        said = words["he"] | words["en"]
+        telling = {t for t in self.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} & said
+        shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
+        out = {"named": [], "bare": [], "partly": []}
+        for s in self.seals:
+            if r["letters"] != s["letters"] and (r["letters"] or not telling):
+                continue
+            theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
+            if any(t not in theirs and t not in about and not any(near(t, w) for w in theirs) for t in telling):
+                continue                        # it names something this seal does not
+            line, extra = outline(s), marks - set(s["marks"])
+            same = shape == line or {shape, line} == {"none", "other"} and len(r["letters"]) != 1
+            loose = same or "other" in (shape, line) or not {shape, line} & DISTINCT
+            here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
+            full = any(s["words"][x] and len(here(x)) >= .6 * len(s["words"][x]) and set(here(x)) & s["telling"] for x in ("he", "en"))
+            if telling and full and loose and not extra:
+                kind = "named"
+            elif not telling and not s["telling"] and same and marks == set(s["marks"]):
+                kind = "bare"
+            elif loose:
+                kind = "partly"
+            else:
+                continue
+            if s["id"] not in out[kind]:
+                out[kind].append(s["id"])
+            if kind == "bare" and s.get("sure"):
+                out.setdefault("sure", []).append(s["id"])
+        return out
+
+    def twins(self, key):
+        """Agencies whose printed seal has the very same wording as this one's."""
+        text = lambda s: (s["letters"], s["name"], s["hebrew"])
+        mine = {text(s) for s in self.seals if s["id"] == key and s["telling"]}
+        return {s["id"] for s in self.seals if s["id"] != key and text(s) in mine
+                and self.agencies[s["id"]]["status"] == self.agencies[key]["status"]}
 
     def load(self, name):
         if name not in self._files:
