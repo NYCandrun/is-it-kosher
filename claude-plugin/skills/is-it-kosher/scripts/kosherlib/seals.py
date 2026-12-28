@@ -73,7 +73,7 @@ def identify(cat, r):
         beside = [k for k in union(out["ids"], real["bare"], real["partly"]) if k != named[0] and k not in cat.twins(named[0])]
         return {"sure": True, "ids": named, "beside": beside, "spelled": out.get("spelled") and out["ids"] == named}
     if not out["sure"] and not named and len(real["bare"]) == 1 and real.get("sure") == real["bare"]:
-        return {"sure": True, "ids": real["bare"], "beside": [k for k in union(out["ids"], real["partly"]) if k != real["bare"][0]]}
+        return {"sure": True, "ids": real["bare"], "beside": [k for k in union(real["partly"], out["ids"]) if k != real["bare"][0]]}
     if out["sure"] and named in ([], out["ids"]):
         return dict(out, beside=[k for k in union(real["bare"], real["partly"]) if k not in out["ids"]], bare=[
             k for k in real["bare"] if k not in out["ids"]])
@@ -266,7 +266,7 @@ def look_beside(cat, key, first, real=()):
     if not near:
         near = [b for b in cat.resembling(" ".join(cat.agencies[key]["names"][:3]), 6) if b != key]
     twins = cat.twins(key)
-    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"] and b not in twins][:5]
+    others = [cat.agencies[b]["pictures"][0] for b in near if cat.agencies[b]["pictures"] and b not in twins][:6]
     return own, others
 
 
@@ -314,7 +314,7 @@ def judge(cat, seal, photo, product_text):
     if size is None or size < SMALLEST:
         return {"state": "retake", "id": key, "why": "The symbol is too small in this photo to be sure."}
     # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
-    own, others = look_beside(cat, key, first, found["bare"])
+    own, others = look_beside(cat, key, first, found["bare"] + found["beside"][:3])
     if not own:                                 # nothing to compare with: both readings must hold its full name
         clear = found.get("spelled") and str(photo.get("quality")) in ("good", "fair")
         return out if clear else {"state": "no-picture", "id": key}

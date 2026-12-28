@@ -104,7 +104,7 @@ class Catalog:
         said = words["he"] | words["en"]
         telling = {t for t in self.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} & said
         shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
-        out = {"named": [], "bare": [], "partly": []}
+        out, close = {"named": [], "bare": [], "partly": []}, {}
         for s in self.seals:
             theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
             if r["letters"] and r["letters"] != s["letters"] or not r["letters"] and not telling & (s["telling"] | about):
@@ -128,8 +128,11 @@ class Catalog:
                 continue
             if s["id"] not in out[kind]:
                 out[kind].append(s["id"])
+            if kind == "partly":                # the nearest first: the same words, then the same outline
+                close[s["id"]] = min(close.get(s["id"], (9,)), (bool(said) != bool(theirs) or said != theirs and not telling, shape != line))
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
+        out["partly"].sort(key=close.get)
         return out
 
     def twins(self, key):
