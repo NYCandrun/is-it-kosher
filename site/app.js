@@ -11992,7 +11992,7 @@ const OWNER_TELLING_LINES = new Set(['triangle', 'star5', 'star6', 'heart', 'map
 const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscroll\b/, ribbon: /\bribbons?\b/, globe: /\bglobe\b|\bcontinents?\b/,
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
   building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
-  'hebrew-letter-shape': /\bhebrew letter (outline|shape)\b/ };
+  'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b/ };
 /* A remark about a seal, or a place alone, is not an agency's name. */
 const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
 /* Words that are in many agencies' names tell none of them apart. */
@@ -12072,8 +12072,9 @@ function settleSealOwner(d, r) {
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
   /* Agencies whose real seal has this wording (one letter may be misread), or these letters and no wording. */
-  const worded = new Set(), bare = new Set(), hebrew = /[\u0590-\u05ff]/;
-  const most = theirs => theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length >= .75 * theirs.length;
+  const worded = new Set(), partly = new Set(), bare = new Set(), hebrew = /[\u0590-\u05ff]/;
+  const most = theirs => { const n = theirs.filter(w => [...read.all].some(t => ownerNear(w, t))).length;
+    return n >= .75 * theirs.length || (n > 1 && n === theirs.length - 1); };
   for (const o of owners) for (const s of o.looks) {
     if (s.letters !== letters) continue;
     const same = line === s.line && marks.size === s.marks.size && [...marks].every(m => s.marks.has(m));
@@ -12090,6 +12091,7 @@ function settleSealOwner(d, r) {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
     })) worded.add(o.first);
+    else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o.first);
   }
   if (/\bk[ao]f\b|כ/.test(marksText)) bare.forEach(o => { if (o.x.name === 'Ches Kosher') bare.delete(o); });   /* KOF-K's letter, not a ches */
 
@@ -12097,6 +12099,8 @@ function settleSealOwner(d, r) {
   if (!named.length) {
     const others = [...bare].filter(o => !said.includes(o));
     if (others.length) return sure && bare.has(said[0]) ? pick(cands, others.map(tile)) : pick(others.map(tile), cands);
+    /* All of it stands on another agency's longer seal: part of the wording may be missing here. */
+    if (partly.size && partly.size <= 4 && !said.some(o => partly.has(o))) return pick([...partly].map(tile), cands);
     /* One word of a name (WAGSHAL) is a hint: worth a tile, never an answer. "Not recommended" by the letter's outline alone yields to it. */
     const hinted = sure && r.type === 'agency' ? [] : [...new Set(owners.filter(o => [...read.tells].some(t => o.hints.has(t))).map(o => o.first))].filter(o => !said.includes(o));
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
@@ -12222,6 +12226,11 @@ function classifySymbolRaw(d) {
   if (/מטה יהודה/.test(heAll) && /רבנות|מועצה דתית|מחלקת דת/.test(heAll)) {
     const r = heNot(/מהדרין/.test(heAll)
       ? 'Rabbanut Mateh Yehuda Mehadrin' : 'Rabbanut Mateh Yehuda');
+    if (r) return r;
+  }
+  if (/(^| )ה?(רבנות|מועצה דתית) ירושלים/.test(heAll)) {
+    const r = heNot(/מהודרת/.test(heAll) ? 'Rabbanut Yerushalayim Mehuderet (מהודרת)'
+      : /מהדרין/.test(heAll) ? 'Rabanut Yerushalayim Mehadrin' : 'Rabbanut Jerusalem');
     if (r) return r;
   }
   if (/צפון הגליל/.test(heAll) && /רבנות|מועצה דתית/.test(heAll)) {
