@@ -15740,7 +15740,7 @@ function buildScanResult(matches, symbolHits) {
   if (unsure) {
     const consistency = consistencyCard(), redFlags = redFlagCard();
     return { unsure, cands: decision.cands, badSymbolNote: false,
-             html: oneScanResponse(pickerHtml(decision.cands, { oneSeal: decision.classified && decision.classified.length === 1 }) + uploadedSymbolHtml({ wholeOnly: true })
+             html: oneScanResponse(pickerHtml(decision.cands, { oneOf: decision.classified && decision.classified.length === 1 && decision.classified[0].type === 'picker' ? decision.classified[0].cands : [] }) + uploadedSymbolHtml({ wholeOnly: true })
                    + deepButtonHtml(decision) + step2PanelHtml(decision, false)
                    /* pickerHtml already carries tap/crop CTA — it was
                       duplicated here (two identical button sets). */
@@ -16228,11 +16228,12 @@ window.togglePickerVariants = function (btn) {
     window._pickerTelemetry.variantExpansions =
       (window._pickerTelemetry.variantExpansions || 0) + 1;
 };
-/* One seal that could be either of two agencies (or three): both are named,
-   each with its own answer and information, instead of pictures alone. */
+/* A seal that points to two agencies (or three): both are named, each with its
+   own answer and information, instead of pictures alone. Symbols added only
+   for comparison, such as Plain K, stay below as other similar symbols. */
 function probablyOneOf(cands) {
   const few = new Map();
-  for (const c of cands.flatMap(c => [c, ...(c._merged || [])])) {
+  for (const c of cands || []) {
     const r = resolvePickerCandidate(c);
     if (!r) return [];
     if (!few.has(r)) few.set(r, c);
@@ -16264,7 +16265,7 @@ function pickerHtml(cands, opts) {
     _seenVariantBody.add(k); return true;
   });
   const _allCands = expandPickerCands(_deduped);
-  const _few = opts && opts.oneSeal ? probablyOneOf(_allCands) : [];
+  const _few = probablyOneOf(opts && opts.oneOf);
   /* Seals-only picker (Dec 20 cRc oval screenshot): a candidate with
      no seal image rendered as a blind "No image on file" tile the
      user cannot match against their package — three of five tiles
@@ -16306,6 +16307,9 @@ function pickerHtml(cands, opts) {
       .sort((x, y) => ((x.c.variant || 1) - (y.c.variant || 1)) || (x.i - y.i))
       .map(x => x.c);
   });
+  const _tileOf = x => _bodies.find(b => b.tiles.some(t => [t, ...(t._merged || [])].some(c => pickerBodyKey(c) === pickerBodyKey(x.c))));
+  const _fewTiles = [...new Set(_few.map(_tileOf))].filter(Boolean);
+  if (_fewTiles.length) _bodies.splice(0, _bodies.length, ..._fewTiles, ..._bodies.filter(b => !_fewTiles.includes(b)));
   cands = _bodies.flatMap(b => b.tiles);
   const _indexOf = new Map(cands.map((c, i) => [c, i]));
   const _collapsedIdx = new Set();
@@ -16386,13 +16390,12 @@ function pickerHtml(cands, opts) {
     `<div class="picker-grid">${bodies.map(b => _bodyHtml(b, _optionOf.get(b))).join('')}</div>`;
   const _closestBodies = _bodies.filter(b => b.closest);
   const _otherBodies = _bodies.filter(b => !b.closest);
-  const _tileOf = x => _bodies.find(b => b.tiles.some(t => [t, ...(t._merged || [])].some(c => pickerBodyKey(c) === pickerBodyKey(x.c))));
-  const _shown = new Set();
-  const _grid = _few.length ? _few.map(x => {
-    const b = _tileOf(x), again = _shown.has(b);
-    _shown.add(b);
-    return oneOfHtml(x, b && (again ? '<p class="hint">Same picture as above</p>' : _bodyHtml(b, _optionOf.get(b))));
-  }).join('')
+  const _others = _few.length ? _bodies.filter(b => !_fewTiles.includes(b)) : [];
+  const _grid = _few.length ? _few.map((x, i) => {
+    const b = _tileOf(x);
+    return oneOfHtml(x, b && (_few.slice(0, i).some(y => _tileOf(y) === b)
+      ? '<p class="hint">Same picture as above</p>' : _bodyHtml(b, _optionOf.get(b))));
+  }).join('') + (_others.length ? '<p class="picker-group-label">Other similar symbols — check these too if none above matches exactly</p>' + _gridFor(_others) : '')
     : (_splitAt > 0 && _closestBodies.length && _otherBodies.length)
     ? '<p class="picker-group-label">Closest matches to your symbol</p>'
       + _gridFor(_closestBodies)
