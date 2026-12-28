@@ -212,7 +212,8 @@ class Catalog:
         if by:
             text = "Recommended by: " + ", ".join(by) + "." + (" Also %s." % recognized if imports else "")
         elif imports:
-            text = "R" + recognized[1:] + ". That import list is the only approval here; no other list in this plugin recommends it."
+            text = "R" + recognized[1:] + ". That import list is the only approval here; no other list in this plugin recommends it. " \
+                   "Some rabbinic authorities do not rely on this list."
         else:
             return {}
         return {"recommended_by": text, **({"ask_link": "Do you want a link directly to the list%s?" % ("s" if len(links) > 1 else ""),

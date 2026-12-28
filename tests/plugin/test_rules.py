@@ -165,7 +165,9 @@ class Known(unittest.TestCase):
                 for k in on - {"ako", "group", "chief2026", "chief2017"}:
                     self.assertIn(names[k]["short"], by, key)
                 self.assertNotIn("AKO", by)
-                self.assertEqual("only approval" in by, not on - {"ako", "chief2026", "chief2017"}, key)
+                only_import = not on - {"ako", "chief2026", "chief2017"}
+                self.assertEqual("only approval" in by, only_import, key)
+                self.assertEqual(by.endswith("Some rabbinic authorities do not rely on this list."), only_import, key)
                 self.assertEqual("ask_link" in out, bool(out.get("list_links")), key)
                 self.assertEqual("ask_link" in out, bool(on - {"ako", "group", "Kansas City Vaad"}), key)
                 for x in out.get("list_links", []):
