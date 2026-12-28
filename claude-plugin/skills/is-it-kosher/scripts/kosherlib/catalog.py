@@ -89,10 +89,11 @@ class Catalog:
                 elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
                     self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
-        self.seals = []
+        self.seals, self.lettering, self._twins = [], {}, {}
         for s in self.load("real-seals"):
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
+            self.lettering.setdefault(s["letters"], []).append(self.seals[-1])
 
     @staticmethod
     def wording(r):
@@ -107,9 +108,9 @@ class Catalog:
         telling = {t for t in self.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} & said
         shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
         out, close = {"named": [], "bare": [], "partly": []}, {}
-        for s in self.seals:
+        for s in self.lettering.get(r["letters"], ()) if r["letters"] else self.seals:
             theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
-            if r["letters"] and r["letters"] != s["letters"] or not r["letters"] and not telling & (s["telling"] | about):
+            if not r["letters"] and not telling & (s["telling"] | about):
                 continue
             strange = {t for t in said if t not in theirs and t not in PLAIN and not any(near(t, w) for w in theirs)}
             if strange & telling - about:
@@ -139,10 +140,12 @@ class Catalog:
 
     def twins(self, key):
         """Agencies whose printed seal has the very same wording as this one's."""
-        text = lambda s: (s["letters"], s["name"], s["hebrew"])
-        mine = {text(s) for s in self.seals if s["id"] == key and s["telling"]}
-        return {s["id"] for s in self.seals if s["id"] != key and text(s) in mine
-                and self.agencies[s["id"]]["status"] == self.agencies[key]["status"]}
+        if key not in self._twins:
+            text = lambda s: (s["letters"], s["name"], s["hebrew"])
+            mine = {text(s) for s in self.seals if s["id"] == key and s["telling"]}
+            self._twins[key] = {s["id"] for s in self.seals if s["id"] != key and text(s) in mine
+                                and self.agencies[s["id"]]["status"] == self.agencies[key]["status"]}
+        return self._twins[key]
 
     def load(self, name):
         if name not in self._files:

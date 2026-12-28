@@ -122,7 +122,7 @@ def package(cat, given):
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
     if green or maybe:
         them = green or [results[i] for i in maybe]
-        if seals.kitniyot(wording):
+        if seals.kitniyot(wording, passover):
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says לאוכלי קטניות / מכיל קטניות (for kitniyot eaters / contains kitniyot), and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "

@@ -185,7 +185,11 @@ def conflicts(label, seals, passover):
     return out, notes
 
 
-def kitniyot(text):
+def kitniyot(text, passover=False):
+    """Whether the label says that this is for people who eat kitniyot."""
+    # The OU prints "OU Kitniyot: Acceptable for those who consume kitniyot on Passover". It matters only then.
+    if passover and re.search(r"\bO\.?U\.?[\s-]*kitniyo[ts]\b|(?<!not )\b(?:consume|eat|use)\s+kitniyo[ts]\b", text, re.I):
+        return True
     if re.search(r"ללא\s+קטניות|בלי\s+קטניות|אין\s+(?:בו\s+|בה\s+)?קטניות|ללא\s+חשש\s+קטניות", text) \
             and not re.search(r"לאוכלי\s+קטניות|מכיל(?:ה)?\s+קטניות", text):
         return False

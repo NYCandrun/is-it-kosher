@@ -135,6 +135,14 @@ class Known(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(headline(settle(seal(**OU), label=label, passover=passover)).startswith("⚠️ Check needed"))
 
+    def test_ou_kitniyot(self):
+        label = "OU Kitniyot: Acceptable for those who consume kitniyot on Passover"
+        self.assertEqual(headline(settle(seal(**OU), label=label, passover=True)), "⚠️ Check needed — kitniyot wording on the label")
+        self.assertEqual(headline(settle(seal(**OU), label=label)), "✅ Recommended — Orthodox Union")
+        out = settle(seal(**OU), label="OU-P Kosher for Passover", passover=True)
+        self.assertEqual(headline(out), "✅ Recommended — Orthodox Union")
+        self.assertIn("Kosher for Passover wording read on the label", out["answer"]["passover"])
+
     def test_scope(self):
         within = "✅ Recommended"
         for key, product, expected in (("rabbanut-tzfat", "Cookies", "⚠️"), ("rabbanut-tzfat", "Cookies מהדרין", within)):
