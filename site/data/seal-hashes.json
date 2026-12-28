@@ -2999,7 +2999,7 @@
   },
   {
    "id": "cleaned-099_kashrut-lemehadrin__ef55b94a",
-   "name": "Iahadut HaTora / Kashrut LeMehadrin",
+   "name": "Kashrut LeMehadrin (Efrati)",
    "status": "HEBREW_TEMPLATE",
    "phash": "b33baea6e04130bd",
    "dhash": "f0b6ac33735396d0",
@@ -3287,7 +3287,7 @@
   },
   {
    "id": "cleaned-133_lakewood-kashruth-organization__25bc9b5a",
-   "name": "Kashrus Council of Lakewood,NJ",
+   "name": "Lakewood Kashrus Organization (LKO)",
    "status": "HEBREW_TEMPLATE",
    "phash": "aab0e519865699ed",
    "dhash": "f0f8d49292c4f0d0",
@@ -3503,7 +3503,7 @@
   },
   {
    "id": "cleaned-157_nova-scotia-kosher__42eac764",
-   "name": "HK (Halifax Kosher)",
+   "name": "Nova Scotia Kosher (NSK)",
    "status": "HEBREW_TEMPLATE",
    "phash": "80c22d2fd376ccd5",
    "dhash": "b06c4b2a370d8183",
@@ -3566,7 +3566,7 @@
   },
   {
    "id": "cleaned-164_orthodox-kashruth-supervision-services__81169d6e",
-   "name": "Kashruth Supervision Service",
+   "name": "Orthodox Kashruth Supervision Services (OKS)",
    "status": "HEBREW_TEMPLATE",
    "phash": "b212ed17e1cba8e1",
    "dhash": "b95a5272735baa24",
@@ -3638,7 +3638,7 @@
   },
   {
    "id": "cleaned-172_quality-kosher-supervisory-service__21bd4cc8",
-   "name": "Quality Kosher Supervision",
+   "name": "Quality Kosher Supervisory Service",
    "status": "HEBREW_TEMPLATE",
    "phash": "e659fc2cc03133d3",
    "dhash": "e89e333392d4f030",
@@ -3854,7 +3854,7 @@
   },
   {
    "id": "cleaned-196_rabbi-meir-weberman__0e1ce00f",
-   "name": "Royal Caribbean Fresh Kosher (Weberman)",
+   "name": "Rabbi Meir Weberman",
    "status": "HEBREW_TEMPLATE",
    "phash": "d5990ad22b226fc7",
    "dhash": "17079761331f330e",
@@ -4439,7 +4439,7 @@
   },
   {
    "id": "cleaned-261_vaad-hakashrus-of-lancaster__a134e3ce",
-   "name": "Lancaster County Kosher",
+   "name": "Vaad of Lancaster",
    "status": "HEBREW_TEMPLATE",
    "phash": "9f9e91282d6d7059",
    "dhash": "83838e888caa2525",
@@ -4511,7 +4511,7 @@
   },
   {
    "id": "cleaned-269_vaad-hakashrut-of-rochester__34faa302",
-   "name": "Rochester Kehillah Kosher RKK",
+   "name": "VKR",
    "status": "HEBREW_TEMPLATE",
    "phash": "bbb3ee4c31932492",
    "dhash": "f08e356555498ee8",
@@ -4556,7 +4556,7 @@
   },
   {
    "id": "cleaned-274_vaad-hakashruth-of-philadelphia__f70c1473",
-   "name": "Keystone-K Philadelphia",
+   "name": "Rabbi Yitzchok M. Leizerowski",
    "status": "HEBREW_TEMPLATE",
    "phash": "bbe4ac26314fe06a",
    "dhash": "f0cc4633338e8ce4",
@@ -5143,7 +5143,7 @@
   },
   {
    "id": "hk-halifax-kosher-trim-v178",
-   "name": "HK (Halifax Kosher)",
+   "name": "Nova Scotia Kosher (NSK)",
    "status": "HEBREW_TEMPLATE",
    "image": "symbols/cleaned/hk-halifax-kosher.jpg",
    "phash": "abc03d2dd2f2c495",

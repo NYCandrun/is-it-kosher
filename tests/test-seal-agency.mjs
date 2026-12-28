@@ -53,6 +53,27 @@ asks(seal('K', 'other', '', '', 'under a solid Hebrew letter ches with two legs'
 asks(seal('KDM', 'oval', 'KOSHER DAIRY MIAMI'), 'Miami Kosher (non-cholov Yisroel division)', 'Kosher Miami Dade Vaad');
 asks(seal('', O, 'RABBI SOLOVEICHIK'), 'KS — Soloveichik Rabbinic Supervision', 'Organization of Orthodox Kashruth Supervision');
 
+// two bodies in one city are two agencies, whatever their names share
+is(seal('VKR', 'oval'), 'VKR');
+is(seal('RKK', O, 'ROCHESTER KEHILLAH KOSHER'), 'Rochester Kehillah Kosher RKK');
+is(seal('', O, 'VAAD HAKASHRUS OF ROCHESTER'), 'VKR');
+is(seal('', O, 'VAAD HAKASHRUS OF LANCASTER'), 'Vaad of Lancaster');
+is(seal('K', O, 'KOSHER ORTHODOX SUPERVISION'), 'Rabbi Yitzchok M. Leizerowski');
+is(seal('LK', O, 'LAKEWOOD KASHRUS ORGANIZATION'), 'Lakewood Kashrus Organization (LKO)');
+
+// a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
+const green = new Set(agencies.map(nameOf));
+const places = ['Memphis', 'Boise', 'Tulsa', 'Reno', 'Albany', 'Trenton', 'Nashua', 'Spokane', 'Geneva', 'Leipzig'];
+for (const c of places) for (const w of ['VAAD HAIR OF *', 'VAAD HARABONIM OF *', 'VAAD HAKASHRUS OF *', 'BETH DIN OF *', 'CHABAD OF *', '* KOSHER', '*'])
+  for (const k of ['', 'K']) {
+    const wording = w.replace('*', c.toUpperCase()), got = ask(seal(k, O, wording));
+    const own = got.names.length === 1 && [...agencies, ...notOnCrcList].some(r => nameOf(r) === got.names[0] && JSON.stringify(r).toLowerCase().includes(c.toLowerCase()));
+    ok(got.type === 'unknown' || got.type === 'picker' || own, `${k || 'no letter'}, ${wording} is not ${got.names}`);
+  }
+for (const [k, w] of [['', 'CHABAD OF MONSEY'], ['', 'BETH DIN OF FAR ROCKAWAY'], ['', 'VAAD HARABONIM OF MONSEY'], ['K', 'BROOKLYN'], ['K', 'JERUSALEM'], ['', 'RABBINATE OF ANTWERP']]) {
+  const got = ask(seal(k, O, w)); ok(!(got.names.length === 1 && green.has(got.names[0]) && got.type === 'agency'), `${w} is not ${got.names}`);
+}
+
 // no agency's real seal is given to another one
 for (const r of [...agencies, ...notOnCrcList]) for (const s of r.printedSeals || []) {
   const got = ask(seal(s.letters || '', s.shape, s.printed, s.hebrew, (s.marks || []).join(', '), s.starPoints || 0));

@@ -2137,31 +2137,22 @@
     "KCL",
     "Kashrus Council of Lakewood, NJ",
     "ועד הכשרות של לייקווד ניו ג'רסי",
-    "Lakewood Kashruth Organization",
-    "ארגון הכשרות לייקווד",
     "Kashruth Council of Lakewood,NJ"
    ],
    "keywords": [
     "kcl lakewood"
    ],
-   "torahIndexId": "5705",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5705: Lakewood Kashruth Organization / ארגון הכשרות לייקווד; head: Rabbi Yosef Tesler; Lakewood 08701 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/25bc9b5a.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "Kashrut Council Of Lakewood,Nj",
-    "Lakewood Kashrush Organization",
     "Kashrush Council Of Lakewood,Nj"
    ],
-   "sealDescriptor": "seal letters/wording: KCL; Hebrew seal wording: ועד הכשרות של לייקווד ניו ג'רסי / ארגון הכשרות לייקווד; Kashrus Council of Lakewood,NJ, Brook",
+   "sealDescriptor": "seal letters/wording: KCL; Hebrew seal wording: ועד הכשרות של לייקווד ניו ג'רסי; Kashrus Council of Lakewood,NJ, Brook",
    "symbolImageSource": "https://askcrc.org/Item_Images/0073~KCL%20Lakewood.jpg",
    "symbolImages": [
     "symbols/variants/kashrus-council-of-lakewood-nj-variant-1.jpg",
     "symbols/variants/kashrus-council-of-lakewood-nj-variant-2.jpg"
    ],
    "symbolImageNote": "Source image showed 2 seal variants together; cropped into individual variants — matching any one variant matches this agency.",
-   "torahIndexCleanedImage": "symbols/cleaned/kashrus-council-of-lakewood-nj.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
    "sourceApprovals": [
     {
      "source": "Seattle Vaad",
@@ -2176,11 +2167,6 @@
      "letters": "KCL",
      "shape": "oval",
      "printed": "KEHILLOS CHAREIDIM LAKEWOOD & CENTRAL JERSEY"
-    },
-    {
-     "letters": "LK",
-     "shape": "circle-single-ring",
-     "printed": "LAKEWOOD KASHRUS ORGANIZATION"
     },
     {
      "shape": "oval",
@@ -4012,33 +3998,19 @@
    "phone": "(585) 271-5690",
    "symbolImage": "https://askcrc.org/Item_Images/1120~Rochester%20Kehillah%20Kosher%20RKK.jpg",
    "aliases": [
-    "RKK",
-    "Vaad Hakashrut of Rochester",
-    "ועד הכשרות של רוצ'סטר"
+    "RKK"
    ],
    "keywords": [
     "rkk",
     "rochester kehillah"
    ],
-   "torahIndexId": "5013",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5013: Vaad Hakashrut of Rochester / ועד הכשרות של רוצ'סטר; head: Rabbi Shaya Kilimnick; Rochester 14620 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/34faa302.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "Rochester Kehilah Kosher Rk",
     "Rochester Kehilah Kosher Rkk",
-    "Rk",
-    "Waad Hakashrut Of Rochester",
-    "Vaad Hakashrus Of Rochester"
+    "Rk"
    ],
-   "sealDescriptor": "seal letters/wording: RKK; Hebrew seal wording: ועד הכשרות של רוצ'סטר; Rochester Kehillah Kosher RKK, Rochester",
-   "torahIndexCleanedImage": "symbols/cleaned/rochester-kehillah-kosher-rkk.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sealDescriptor": "seal letters/wording: RKK; Rochester Kehillah Kosher RKK, Rochester",
    "printedSeals": [
-    {
-     "letters": "VKR",
-     "shape": "oval"
-    },
     {
      "letters": "RKK",
      "shape": "circle-single-ring",
@@ -4315,26 +4287,10 @@
    "country": "USA",
    "phone": "717-723-8783",
    "symbolImage": "https://askcrc.org/Item_Images/0920~Lancaster%20Kosher.jpg",
-   "aliases": [
-    "Vaad Hakashrus of Lancaster",
-    "ועד הכשרות של לנקסטר"
-   ],
    "keywords": [
-    "lancaster county kosher",
-    "vaad hakashrus of lancaster",
-    "ועד הכשרות של לנקסטר"
+    "lancaster county kosher"
    ],
-   "torahIndexId": "5046",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5046: Vaad Hakashrus of Lancaster / ועד הכשרות של לנקסטר; head: Rabbi Shaya Sackett; Lancaster 17603 Pennsylvania. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/a134e3ce.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "sealKeys": [
-    "Waad Hakashrus Of Lancaster",
-    "Vaad Hakashrut Of Lancaster"
-   ],
-   "sealDescriptor": "Hebrew seal wording: ועד הכשרות של לנקסטר; Lancaster County Kosher, Lancaster",
-   "torahIndexCleanedImage": "symbols/cleaned/lancaster-county-kosher.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)",
+   "sealDescriptor": "Lancaster County Kosher, Lancaster",
    "printedSeals": [
     {
      "letters": "KPA",
@@ -4360,29 +4316,19 @@
     "Philadelphia Community Kashrus",
     "Keystone K",
     "Keystone-K",
-    "Vaad Hakashruth of Philadelphia",
-    "ועד הכשרות של פילדלפיה",
     "Community Kashrus of Greater Philadelphia",
     "קהילת הכשרות של פילידלפיה והמחוז"
    ],
    "keywords": [
     "keystone k"
    ],
-   "torahIndexId": "5037",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5037: Vaad Hakashruth of Philadelphia / ועד הכשרות של פילדלפיה; head: Rabbi Yitchok M. Leizerowski; Philadelphia 19111 Pennsylvania. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/f70c1473.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "sealKeys": [
     "Philadelphia Community Kashrut",
     "Philadelphia Comunity Kashrus",
-    "Vaad Hakashrush Of Philadelphia",
-    "Waad Hakashruth Of Philadelphia",
     "Community Kashrut Of Greater Philadelphia",
     "Comunity Kashrus Of Greater Philadelphia"
    ],
-   "sealDescriptor": "seal letters/wording: Keystone-K; Hebrew seal wording: ועד הכשרות של פילדלפיה / קהילת הכשרות של פילידלפיה והמחוז; Keystone-K Philadelphia, Wynnewood",
-   "torahIndexCleanedImage": "symbols/cleaned/keystone-k-philadelphia.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sealDescriptor": "seal letters/wording: Keystone-K; Hebrew seal wording: קהילת הכשרות של פילידלפיה והמחוז; Keystone-K Philadelphia, Wynnewood",
    "sourceApprovals": [
     {
      "source": "Seattle Vaad",
@@ -4397,16 +4343,6 @@
     {
      "letters": "K",
      "shape": "other"
-    },
-    {
-     "letters": "KORS",
-     "shape": "circle-single-ring",
-     "printed": "KOSHER ORTHODOX SUPERVISION"
-    },
-    {
-     "letters": "K",
-     "shape": "circle-single-ring",
-     "printed": "KOSHER ORTHODOX SUPERVISION"
     }
    ]
   },
@@ -8606,7 +8542,29 @@
    "symbolImage": "symbols/seal-hunt-vaad-of-lancaster-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 175): KosherQuest kosher-symbols page, image alt 'Vaad of Lancaster'. Queue identity: Congregation Degel Israel, Lancaster, PA, Rabbi Shaya Sackett. Source: https://kosherquest.org/kosher-symbols/",
    "symbolImageNote": "Image read visually: black horse-and-buggy (Amish buggy, Lancaster) silhouette with a small mark in the buggy window. Tiny/low-res source (88x70). Distinct from 'Lancaster County Kosher' (KPA/KosherPA.com) on the same KosherQuest page — that image was rejected as a different body. Note current Lancaster kosher take-out may be under other supervision in newer guides; this is the historical/local vaad mark as catalogued. Verdict unchanged (unknown); no approval inferred.",
-   "sameSealAs": "Lancaster County Kosher"
+   "torahIndexId": "5046",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5046: Vaad Hakashrus of Lancaster / ועד הכשרות של לנקסטר; head: Rabbi Shaya Sackett; Lancaster 17603 Pennsylvania. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/a134e3ce.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/lancaster-county-kosher.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)",
+   "aliases": [
+    "Vaad Hakashrus of Lancaster",
+    "ועד הכשרות של לנקסטר"
+   ],
+   "sealKeys": [
+    "Waad Hakashrus Of Lancaster",
+    "Vaad Hakashrut Of Lancaster"
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "horse-and-buggy"
+     ]
+    }
+   ]
   },
   {
    "symbol": "Rabbi Yitzchok M. Leizerowski",
@@ -8618,7 +8576,32 @@
    "symbolImage": "symbols/seal-hunt-rabbi-yitzchok-m-leizerowski.jpg",
    "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 550: KosherQuest gallery image labelled Rabbi Yitzchok M. Leizerowski (Philadelphia per queue). Boxed K inside ring reading KOSHER / ORTHODOX / SUPERVISION (partially legible at 72px). Name not on seal; identity rests on gallery label/filename. Status/verdict unchanged (unknown); no approval inferred from finding an image.",
-   "sameSealAs": "Keystone-K Philadelphia"
+   "torahIndexId": "5037",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5037: Vaad Hakashruth of Philadelphia / ועד הכשרות של פילדלפיה; head: Rabbi Yitchok M. Leizerowski; Philadelphia 19111 Pennsylvania. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/f70c1473.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/keystone-k-philadelphia.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "aliases": [
+    "Vaad Hakashruth of Philadelphia",
+    "ועד הכשרות של פילדלפיה"
+   ],
+   "sealKeys": [
+    "Vaad Hakashrush Of Philadelphia",
+    "Waad Hakashruth Of Philadelphia"
+   ],
+   "printedSeals": [
+    {
+     "letters": "KORS",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ORTHODOX SUPERVISION"
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "printed": "KOSHER ORTHODOX SUPERVISION"
+    }
+   ]
   },
   {
    "symbol": "Vaad Hakashruth of Wilmington",
@@ -8990,16 +8973,8 @@
    "sourceUrl": "https://www.kashrut.com/agencies/",
    "symbolImage": "https://www.kashrut.com/agencies/QC.png",
    "aliases": [
-    "קווליטי כשר",
-    "Quality Kosher Supervisory Service",
-    "קואליטי כשר שירותי פיקוח"
-   ],
-   "torahIndexId": "5708",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5708: Quality Kosher Supervisory Service / קואליטי כשר שירותי פיקוח; head: Rabbi Isaiah Hertzberg; Teaneck 7666 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/21bd4cc8.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/quality-kosher-supervision.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+    "קווליטי כשר"
+   ]
   },
   {
    "symbol": "Michigan Kosher Supervisors",
@@ -12824,18 +12799,36 @@
   },
   {
    "symbol": "VKR",
-   "symbolDescription": "Logo/seal shown in KosherQuest kosher-symbol gallery under this name; exact graphic not text-described in source",
-   "agency": "Letters VKR — KosherQuest gallery, New York section; agency expansion not stated in gallery",
+   "symbolDescription": "Oval seal reading VKR, with a large K",
+   "agency": "Vaad Hakashrut of Rochester (VKR), Rochester, NY — Rabbi Shaya Kilimnick — older listing; current status not verified",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://kosherquest.org/kosher-symbols/",
    "aliases": [
-    "Letters VKR"
+    "Vaad Hakashrut of Rochester",
+    "ועד הכשרות של רוצ'סטר",
+    "Letters VKR",
+    "Vaad Hakashrus of Rochester"
    ],
    "symbolImage": "symbols/seal-hunt-vkr-jpg.jpg",
    "symbolImageSource": "Seal hunt Dec 23 2026 (rank 145): KosherQuest gallery, alt='VKR'; downloaded and visually read. Source: https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Oval seal containing exactly vKR (lowercase v, capital K, capital R). Expansion unresolved. A low-authority AI-content site claiming Vaad Hakashrus of Richmond (VKR) was rejected as unverified; do not expand the name from it.",
-   "sameSealAs": "Rochester Kehillah Kosher RKK"
+   "symbolImageNote": "Oval seal containing exactly vKR (lowercase v, capital K, capital R). The same seal stands in TorahIndex listing #5013, Vaad Hakashrut of Rochester. Not the seal of Rochester Kehillah Kosher (RKK), a separate agency in the same city.",
+   "torahIndexId": "5013",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5013: Vaad Hakashrut of Rochester / ועד הכשרות של רוצ'סטר; head: Rabbi Shaya Kilimnick; Rochester 14620 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/34faa302.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/rochester-kehillah-kosher-rkk.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sealKeys": [
+    "Waad Hakashrut Of Rochester",
+    "Vaad Hakashrus Of Rochester"
+   ],
+   "printedSeals": [
+    {
+     "letters": "VKR",
+     "shape": "oval"
+    }
+   ]
   },
   {
    "symbol": "Yetev Lev D'Satmar",
@@ -14252,16 +14245,8 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "http://origin.library.constantcontact.com/download/get/file/1104263747211-519/Beth_El_kashrut.pdf",
    "aliases": [
-    "שירות פיקוח כשרות",
-    "Orthodox Kashruth Supervision Services",
-    "שירותי פיקוח כשרות האורתודוקסי"
-   ],
-   "torahIndexId": "4921",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4921: Orthodox Kashruth Supervision Services / שירותי פיקוח כשרות האורתודוקסי; head: Rabbi Harry Cohen; New York 10024 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/81169d6e.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/kashruth-supervision-service.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+    "שירות פיקוח כשרות"
+   ]
   },
   {
    "symbol": "Orthodox Vaad of Philadelphia",
@@ -20251,17 +20236,9 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.ackotravel.com/",
    "aliases": [
-    "Rabbi Meir Weberman",
-    "הרב מאיר ווברמן",
     "Rabbi Dovid Weberman",
     "Royal Caribbean Fresh Kosher"
-   ],
-   "torahIndexId": "4904",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4904: Rabbi Meir Weberman / הרב מאיר ווברמן; head: Rabbi Meir Weberman Shlit\"a; Brooklyn 11211 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/0e1ce00f.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/royal-caribbean-fresh-kosher-weberman.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   ]
   },
   {
    "symbol": "SKO",
@@ -21643,16 +21620,8 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://thebethisrael.com/info/kosher/",
    "aliases": [
-    "Nova Scotia Kosher",
-    "נובה סקוטיה כשר",
     "Halifax Kosher"
-   ],
-   "torahIndexId": "5138",
-   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5138: Nova Scotia Kosher / נובה סקוטיה כשר; head: Rabbi Irwin Mendleson; Toronto, Ontario Canada. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "torahIndexImage": "http://www.torahindex.com/sites/__photos/42eac764.jpg",
-   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
-   "torahIndexCleanedImage": "symbols/cleaned/hk-halifax-kosher.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)"
+   ]
   },
   {
    "symbol": "Chatam Sofer BB",
@@ -25792,6 +25761,114 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://chabadoncampus.org/directory/?school=142",
    "catalogNote": "v237 wsE-40: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://chabadoncampus.org/directory/?school=142"
+  },
+  {
+   "symbol": "Lakewood Kashrus Organization (LKO)",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (ארגון הכשרות לייקווד); exact graphic shown in TorahIndex listing image",
+   "agency": "Lakewood Kashrus Organization — Lakewood 08701 New Jersey; head: Rabbi Yosef Tesler",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5705",
+   "aliases": [
+    "Lakewood Kashrus Organization",
+    "LKO",
+    "Lakewood Kashruth Organization",
+    "ארגון הכשרות לייקווד"
+   ],
+   "torahIndexId": "5705",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5705: Lakewood Kashruth Organization / ארגון הכשרות לייקווד; head: Rabbi Yosef Tesler; Lakewood 08701 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/25bc9b5a.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/kashrus-council-of-lakewood-nj.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "sealKeys": [
+    "Lakewood Kashrush Organization"
+   ],
+   "printedSeals": [
+    {
+     "letters": "LK",
+     "shape": "circle-single-ring",
+     "printed": "LAKEWOOD KASHRUS ORGANIZATION"
+    }
+   ]
+  },
+  {
+   "symbol": "Orthodox Kashruth Supervision Services (OKS)",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (שירותי פיקוח כשרות האורתודוקסי); exact graphic shown in TorahIndex listing image",
+   "agency": "Orthodox Kashruth Supervision Services — New York 10024 New York; head: Rabbi Harry Cohen",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4921",
+   "aliases": [
+    "OKS",
+    "Orthodox Kashruth Supervision Services",
+    "שירותי פיקוח כשרות האורתודוקסי"
+   ],
+   "torahIndexId": "4921",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4921: Orthodox Kashruth Supervision Services / שירותי פיקוח כשרות האורתודוקסי; head: Rabbi Harry Cohen; New York 10024 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/81169d6e.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/kashruth-supervision-service.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+  },
+  {
+   "symbol": "Nova Scotia Kosher (NSK)",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (נובה סקוטיה כשר); exact graphic shown in TorahIndex listing image",
+   "agency": "Nova Scotia Kosher — Toronto, Ontario Canada; head: Rabbi Irwin Mendleson",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5138",
+   "aliases": [
+    "Nova Scotia Kosher",
+    "NSK",
+    "נובה סקוטיה כשר"
+   ],
+   "printedSeals": [
+    {
+     "letters": "NSK",
+     "shape": "box"
+    }
+   ],
+   "torahIndexId": "5138",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5138: Nova Scotia Kosher / נובה סקוטיה כשר; head: Rabbi Irwin Mendleson; Toronto, Ontario Canada. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/42eac764.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/hk-halifax-kosher.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only (faint watermark may remain)"
+  },
+  {
+   "symbol": "Quality Kosher Supervisory Service",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (קואליטי כשר שירותי פיקוח); exact graphic shown in TorahIndex listing image",
+   "agency": "Quality Kosher Supervisory Service — Teaneck 07666 New Jersey; head: Rabbi Isaiah Hertzberg",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5708",
+   "aliases": [
+    "קואליטי כשר שירותי פיקוח"
+   ],
+   "torahIndexId": "5708",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5708: Quality Kosher Supervisory Service / קואליטי כשר שירותי פיקוח; head: Rabbi Isaiah Hertzberg; Teaneck 7666 New Jersey. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/21bd4cc8.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/quality-kosher-supervision.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+  },
+  {
+   "symbol": "Rabbi Meir Weberman",
+   "symbolDescription": "Seal/name as listed in TorahIndex kashrut index (הרב מאיר ווברמן); exact graphic shown in TorahIndex listing image",
+   "agency": "Rabbi Meir Weberman — Brooklyn 11211 New York",
+   "groupVerdict": "unknown",
+   "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
+   "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4904",
+   "aliases": [
+    "הרב מאיר ווברמן"
+   ],
+   "torahIndexId": "4904",
+   "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #4904: Rabbi Meir Weberman / הרב מאיר ווברמן; head: Rabbi Meir Weberman Shlit\"a; Brooklyn 11211 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
+   "torahIndexImage": "http://www.torahindex.com/sites/__photos/0e1ce00f.jpg",
+   "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
+   "torahIndexCleanedImage": "symbols/cleaned/royal-caribbean-fresh-kosher-weberman.jpg",
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
   }
  ]
 }
