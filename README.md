@@ -43,7 +43,7 @@ See [`claude-plugin/README.md`](claude-plugin/README.md) for claude.ai and the C
 ## Web app
 
 - **Photo scan:** finds the seals on a package, separates wording such as pareve, dairy, meat and Passover, and answers Recommended, Check needed or Not recommended. It shows your symbol beside the one on file. When a seal fits two to four agencies equally, it shows the information for each. Otherwise, when it is unsure, it asks you to tap the picture that matches, and names the agency after that.
-- **Agency directory:** 1,369 agencies. The data file has 1,466 entries, 132 from the cRc list and 1,334 others; 97 of them repeat another agency and are shown with it.
+- **Agency directory:** 1,372 agencies. The data file has 1,466 entries, 132 from the cRc list and 1,334 others; 94 of them repeat another agency and are shown with it.
 - **Other lists:** alcohol, Slurpee, foods that need no hechsher, produce checking, E-numbers, and about 4,900 kosher establishments.
 - **Barcode lookup:** finds the product in Open Food Facts. A newer lookup through `barcode.mjs` is built, but switched off.
 
