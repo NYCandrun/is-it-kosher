@@ -45,7 +45,8 @@ def added(list_id):
 
 
 def corrected(list_id):
-    return {IDS[ref] for m in WRONG["marks"] if m["mark"] == FLAGS.get(list_id) for ref in m["rows"]}
+    return {IDS[ref] for m in WRONG["marks"] if list_id in (m.get("source"), next((k for k, v in FLAGS.items() if v == m.get("mark")), None))
+            for ref in m["rows"]}
 
 
 def run(*words):
@@ -63,13 +64,22 @@ class Lists(unittest.TestCase):
             self.assertEqual(now - before(k), added(k), k + ": additions")
             self.assertFalse(before(k) & added(k), k + ": marked twice")
 
-    def test_only_the_two_mistaken_marks_are_gone(self):
-        self.assertEqual(sum((list(m["rows"]) for m in WRONG["marks"]), []), ["n139", "n146"])
+    def test_only_the_mistaken_marks_are_gone(self):
+        self.assertEqual(sum((list(m["rows"]) for m in WRONG["marks"]), []), ["n139", "n146", "n138", "a19", "a9"])
         said = {w: run("agency", w)["agencies"][0] for w in ("Edmonton Kollel", "Monterrey Kosher", "European Kashruth", "Vaad Hair of Montreal")}
         for w, a in said.items():
             real = w in ("European Kashruth", "Vaad Hair of Montreal")
             self.assertEqual("Chief Rabbinate of Israel import list, 2017" in a["on_lists"], real, w)
             self.assertEqual("✅ Recommended" in a["headline"], real, w)
+
+    def test_cor_is_who_the_card_shows(self):
+        """The card's CK, AK and Diamond K belong to Los Angeles, Ajdut and Massachusetts, not to others with those letters."""
+        for w, on_card, good in (("Calgary Kosher", False, False), ("Vaad Hakashrus of Atlanta", False, True),
+                                 ("Diamond-K Industrial Division of the ORB", False, True), ("Kehilla Kosher", True, True),
+                                 ("Ajdut Kosher", True, True), ("Diamond K Lubavitch", True, True)):
+            a = run("agency", w)["agencies"][0]
+            self.assertEqual("COR" in a["on_lists"], on_card, (w, a["headline"]))
+            self.assertEqual("✅ Recommended" in a["headline"], good, (w, a["headline"]))
 
     def test_every_addition_says_where_it_was_seen(self):
         for m in MORE["marks"]:
