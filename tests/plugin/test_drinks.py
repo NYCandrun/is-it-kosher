@@ -43,6 +43,20 @@ def approves(e, seen):
     return said and (bool(seen) or not e.get("symbolRequired"))
 
 
+class Flavors(unittest.TestCase):
+    def test_a_slurpee_flavor_alone_is_found(self):
+        """"Cherry", with no brand: the brands that have it, and never a plain yes that one of them does not share."""
+        every = rows(kosher.SLURPEE)
+        for f in sorted({e["version"] for e in every if e["version"]}):
+            for said in (f, f + " slurpee"):
+                out = kosher.drink(CAT, argparse.Namespace(brand="", version="", words=said, symbol="", today=TODAY), kosher.SLURPEE)
+                self.assertTrue(out["rows"], said)
+                if out["headline"].lower().startswith(YES):
+                    self.assertTrue(all(r["headline"].lower().startswith(YES) for r in out["rows"]), said)
+        out = kosher.drink(CAT, argparse.Namespace(brand="", version="", words="Zebra", symbol="", today=TODAY), kosher.SLURPEE)
+        self.assertEqual((out["headline"], out["rows"]), ("Check needed", []))
+
+
 class Rows(unittest.TestCase):
     def check(self, files):
         every, same = rows(files), {}
