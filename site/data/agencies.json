@@ -14067,7 +14067,7 @@
   },
   {
    "symbol": "SKA (Sephardi Kashrut Authority)",
-   "symbolDescription": "Letters SKA (SKA-D dairy, SKA IB in some listings), or full name spelled out. NOTE: identifies the previously unverified SKA in notOnCrcList",
+   "symbolDescription": "Letters SKA (SKA-D dairy, SKA IB in some listings), or full name spelled out.",
    "agency": "Sephardi Kashrut Authority (SKA), London, England, UK — Rosh Va'ad Hakashrut Dayan Yossi David; Director Rabbi David Neifeld; under Sephardi Beth Din / S&P Sephardi Community",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
@@ -26590,7 +26590,7 @@
   },
   {
    "symbol": "HK (Halifax Kosher)",
-   "symbolDescription": "Letters HK, listed among Canadian hashgachot as 'HK: Halifax Kosher'; exact graphic not described in source. POSSIBLE DUPLICATE of Vaad Ha'ir of Halifax already in research files — check before adding",
+   "symbolDescription": "Letters HK, listed among Canadian hashgachot as 'HK: Halifax Kosher'; exact graphic not described in source.",
    "agency": "Halifax Kosher (HK), Halifax, Nova Scotia, Canada — Rabbi Yakov Kerzner, Beth Israel; supervises Stone Hearth Bakery breads/rolls/bagels (pareve, pat palter). Source page is old — current status unverified",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
@@ -27509,7 +27509,7 @@
   {
    "symbol": "Miami Dade Kosher (MDK Kosher)",
    "symbolDescription": "Agency name as named by certified bakery; exact graphic not described in source",
-   "agency": "Miami Dade Kosher (MDK Kosher), Miami, FL, under Rabbi Manish Spitz — certifies baked goods (e.g. Zak the Baker). Distinct from Kosher Miami / Vaad HaKashrus of Miami-Dade (KM/KDM, already in database); Rabbi Spitz's personal hechsher is also already in database separately",
+   "agency": "Miami Dade Kosher (MDK Kosher), Miami, FL, under Rabbi Manish Spitz — certifies baked goods (e.g. Zak the Baker). Distinct from Kosher Miami / Vaad HaKashrus of Miami-Dade (KM/KDM, already in database)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://zakthebaker.com/faq/?amp",
@@ -28171,7 +28171,7 @@
   },
   {
    "symbol": "Machzikei Hadas Brussels",
-   "symbolDescription": "Name/seal wording 'מחזיקי הדת בריסל' (Machzikei Hadas Brussels, Belgium); exact package graphic not described in the source. Relationship to CIOB Brussels already in the database is unverified — kept as its own named listing. Identification only: named in the Israel Chief Rabbinate Import Department list (updated Tishrei 5778 / 2017) of rabbis/agencies recognized for import marketing in Israel. That listing is information for identification — it is NOT a cRc recommendation or an approval in this app, and status may have changed since 2017. Ask a rabbi before relying on it.",
+   "symbolDescription": "Name/seal wording 'מחזיקי הדת בריסל' (Machzikei Hadas Brussels, Belgium); exact package graphic not described in the source. Identification only: named in the Israel Chief Rabbinate Import Department list (updated Tishrei 5778 / 2017) of rabbis/agencies recognized for import marketing in Israel. That listing is information for identification — it is NOT a cRc recommendation or an approval in this app, and status may have changed since 2017. Ask a rabbi before relying on it.",
    "agency": "Machzikei Hadas Brussels, Belgium — Rabbi Binyamin Serfaty (as listed in the 2017 Import Department list)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it. Identification only from the gov.il import list; not an approval.",
@@ -31354,7 +31354,7 @@
   {
    "symbol": "Rabbi Meir Kozlovsky (Chabad of Tbilisi)",
    "symbolDescription": "Exact package graphic not described in source; name/supervision as given in agency field. Letters not sourced — do not invent. Identification only; not a recommendation.",
-   "agency": "Rabbi Meir Kozlovsky (Chabad of Tbilisi) — Tbilisi, Georgia. Mendi's mehadrin restaurant under his hashgacha per official Chabad Tbilisi site. Distinct from Israel Kozlovsky Mumbai in DB; Chabad Tbilisi itself may be in DB under other name - check merge.",
+   "agency": "Rabbi Meir Kozlovsky (Chabad of Tbilisi) — Tbilisi, Georgia. Mendi's mehadrin restaurant under his hashgacha per official Chabad Tbilisi site. Distinct from Israel Kozlovsky Mumbai in DB",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://chabadtbilisi.ge/en/food/254/",

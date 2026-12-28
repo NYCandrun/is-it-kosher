@@ -7532,7 +7532,7 @@ function allAgencyEntries() {
     ruling: 'NOT on cRc list · ' + (GROUP_VERDICT[n.groupVerdict] || 'No ruling yet — ask'),
     ...agencySealImage(n),
     identity: [n.symbol, n.agency, n.symbolDescription,
-      (n.aliases || []).join(' ')].join(' ') }));
+      (n.aliases || []).join(' '), (n.printedSeals || []).map(s => s.printed || '').join(' ')].join(' ') }));
   return [...crc, ...not];
 }
 window.showNotOnByIndex = idx => {
@@ -7561,7 +7561,9 @@ function renderAgencies() {
   /* Ordinary words never exclude an agency while another word is left. */
   const allWords = q ? q.split(' ') : [];
   const keyWords = allWords.filter(w => !/^(?:kosher|hechsher|heksher|symbol|logo|seal|certification|certified|the|is|a|an|are|what|who|about|reliable|good|recommended|dairy|pareve|parve|d|de|p|כשר|הכשר)$/.test(w));
-  const words = keyWords.length ? keyWords : allWords;
+  /* A name in letters that are left out above (Russian, Georgian) is looked up as it was typed. */
+  const typed = q ? '' : String($('#agencySearch').value || '').toLowerCase().trim();
+  const words = keyWords.length ? keyWords : allWords.length ? allWords : /\p{L}/u.test(typed) ? [typed] : [];
   const keyQ = words.join(' ');
   const countEl = $('#agencyCount');
   if (DATA_STATE !== 'ready' && !AGENCIES.length) {
@@ -7596,7 +7598,8 @@ function renderAgencies() {
       const hay = norm(e.identity);
       let score = 0;
       for (const w of words) {
-        if (norm(e.title) === q || norm(e.title) === keyQ) score += 100;
+        if (typed) { if (e.identity.toLowerCase().includes(typed)) score += 10; else return null; }
+        else if (norm(e.title) === q || norm(e.title) === keyQ) score += 100;
         else if (nameToks.includes(w)) score += 60;
         else if (w.length >= 4 && nameToks.some(t => t.startsWith(w))) score += 30;
         else if (w.length >= 4 && hay.includes(w)) score += 10;
@@ -7705,8 +7708,9 @@ function validNonHechsherPayload(d) {
    agency. The second entry says so in sameSealAs, with the reason and the page
    it was checked on in sameSealProof. Here its names, seals and list marks go
    to the first entry and only that one is kept, so search, the galleries and a
-   scan all show the agency once, with every list it is on. JOINED leads from the
-   name of an entry that is gone to the one that stayed. */
+   scan all show the agency once, with every list it is on. A warning in the second
+   entry, or a limit on an approval that only it has, goes along with it. JOINED leads
+   from the name of an entry that is gone to the one that stayed. */
 const JOINED = new Map();
 function joinDoubles(d) {
   const all = [...d.agencies, ...d.notOnCrcList], gone = new Set();
@@ -7719,6 +7723,12 @@ function joinDoubles(d) {
     if (!first) continue;
     gone.add(x); JOINED.set((x.name || x.symbol).toUpperCase(), first);
     if (/^Agency identity not verified/.test(first.agency || '') && x.agency) first.agency = x.agency;
+    else if (first.agency && x.agency) {
+      const [, ...said] = x.agency.split(/\s+—\s+/), brings = f => (f(x) || []).length > (f(first) || []).length;
+      const more = entryAlertText(x) && !entryAlertText(first) ? [said.join(' — ')]
+        : brings(sourceApprovalsOf) || (chiefApproved(x) && !chiefApproved(first)) ? said.join('; ').split(/;\s+/).filter(t => /\bonly\b/i.test(t)) : [];
+      if (more.join('')) first.agency += '; ' + more.join('; ');
+    }
     /* A cRc agency's card is titled with its first alias: with none, that stays its own name. */
     const own = first.name && !(first.aliases || []).length ? [first.name] : first.aliases || [];
     first.aliases = [...new Set([...own, ...names(x).filter(n => n !== (first.name || first.symbol))])];
@@ -8065,7 +8075,7 @@ function renderGallery(keepDetail) {
         : (n.groupVerdict === 'not-recommended' || n.groupVerdict === 'conflicting'))
       .map(([n, i]) => ({ title: n.symbol, sub: n.symbol, img: entrySealImg(n), fallbacks: entrySealImgs(n), variants: (n.symbolImages && n.symbolImages.length ? n.symbolImages : n.torahIndexImages), note: entrySealProvenance(n),
         kind: 'notOn', idx: i,
-        label: n.symbol + (n.groupVerdict === 'conflicting' ? ' — conflicting rulings' : ' — not recommended'),
+        label: n.symbol + ({ conflicting: ' — conflicting rulings', unknown: ' — no ruling yet' }[n.groupVerdict] || ' — not recommended'),
         identity: [n.symbol, n.agency, (n.aliases || []).join(' ')].join(' ') }));
   } else {
     if (!NON_HECHSHER.length) {
@@ -12205,9 +12215,15 @@ function settleSealOwner(d, r) {
   const read = ownerWords([word, d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
   /* DAIRY or MEHADRIN is set apart from the seal's wording, but can be part of a name (KOSHER DAIRY MIAMI). */
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
-  /* Russian wording is not compared below. A name found by it is asked about. */
-  if (!letters && !read.plain.trim() && /[\u0400-\u04ff]{3}/.test(String(d.sealPrintedText ?? d.printedAgencyText ?? '')))
-    return r.type === 'agency' || r.type === 'not' ? { ...r, type: 'picker' } : r;
+  /* Russian wording is not compared below. Only a whole recorded name is that agency, and an approval still needs the picture confirmed.
+     Beside a K, any other Russian name can be somebody else's. */
+  const russian = t => (String(t || '').toLowerCase().match(/[\u0400-\u04ff]+/g) || []).filter(w => !/^(ка?ошер|кашер|пар(е|э)?ве|молочн|мясн|песах|на$|для$)/.test(w)).join(' ');
+  const inRussian = russian(d.sealPrintedText ?? d.printedAgencyText);
+  if (inRussian.length > 2 && !read.plain.trim() && /^K?$/.test(letters)) {
+    const o = owners.find(({ x }) => [x.name || x.symbol, ...(x.aliases || [])].some(n => russian(n) === inRussian)), t = o && (o.x.name ? candAgency(o.x) : candNot(o.x));
+    if (o && !o.x.name && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)) return { type: 'not', det: d, cands: [t], basis: 'seal-owner' };
+    return o || r.type === 'agency' || r.type === 'not' ? { ...r, type: 'picker', cands: dedupeCands([t, ...(r.cands || [])].filter(Boolean)) } : r;
+  }
   const line = ownerLine(d.shape || d.enclosingShape, d.starPoints);
   const marks = new Set(Object.keys(OWNER_MARKS).filter(m => OWNER_MARKS[m].test(marksText) && m !== line && !(m === 'star' && line.startsWith('star'))));
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
@@ -12237,7 +12253,7 @@ function settleSealOwner(d, r) {
   hits.forEach(h => { if (!best.has(h.o) || h.n.length > best.get(h.o).n.length) best.set(h.o, h); });
   /* All that is printed is one agency's own short name (K-ALEPH). */
   const exactly = owners.filter(o => o.full.has(read.said.trim())), itself = exactly.length === 1 && read.tells.size > 0;
-  if (itself && !best.has(exactly[0])) best.set(exactly[0], { o: exactly[0], n: read.said, own: true, exact: true, tells: read.tells, all: read.all });
+  if (read.tells.size) exactly.forEach(o => { if (!best.has(o)) best.set(o, { o, n: read.said, own: true, exact: true, tells: read.tells, all: read.all }); });
   /* The chief rabbinate beside a named body is its approval line, not the certifier. */
   if (best.size > 1) [...best.keys()].filter(o => /chief rabbinate of israel/i.test(o.x.name || o.x.symbol)).forEach(o => best.delete(o));
 
@@ -12344,7 +12360,9 @@ function settleSealOwner(d, r) {
     if (hinted.length && hinted.length <= 4 && !spoken) return pick(hinted.map(tile), cands);
     /* A certifying body, or, beside a bare K, any name at all (TULSA): many agencies put their own name around a K. */
     const other = t => (OWNER_BODY.test(t) || (letters === 'K' && t.length > 2 && t !== 'fish' && read.tells.has(ownerFold(t)))) && !said[0].words.has(ownerFold(t));
-    return wordless && read.plain.trim().split(' ').some(other) ? pick(cands) : r;
+    if (wordless && read.plain.trim().split(' ').some(other)) return pick(cands);
+    /* Letters in an outline that was not made out: everybody whose real seal has them. */
+    return r.type === 'picker' && letters.length > 1 && line === 'other' && !read.tells.size ? pick(cands, owners.filter(bears).map(tile)) : r;
   }
   const whole = o => best.has(o) && [read.said, full.said].includes(best.get(o).n);   /* its name is all that is printed */
   if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]) || whole(said[0]))) {
@@ -12374,10 +12392,30 @@ function settleSealOwner(d, r) {
   if (doubt || others.length || !fits || !drawn) return pick(tile(it), others.map(tile), cands);
   return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
 }
+/* A mark whose agency nobody has identified (KJ, KR, SKA) is known by its seal alone. When a named agency prints the same
+   seal, reading that agency's name does not rule the other one out: both are shown, each with its own ruling. */
+function withUnidentified(d, r) {
+  const owners = sealOwners(), of = c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0]));
+  const said = (r.cands || []).map(of).filter(o => o && !o.x.name), read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
+  const same = (u, o) => u.looks.some(s => s.letters.length > 1 && o.looks.some(t => t.letters === s.letters
+    && (t.line === s.line || [...o.names.keys()].some(n => s.said.includes(n)))
+    && ![...read.tells].some(w => t.tells.has(w) && !s.tells.has(w))));
+  const more = owners.filter(u => /^Agency identity not verified/.test(u.x.agency || '') && !said.includes(u) && said.some(o => same(u, o)));
+  return more.length ? { ...r, type: 'picker', oneOf: undefined, cands: dedupeCands([...r.cands, ...more.map(u => candNot(u.x))]) } : r;
+}
+/* One agency without a picture on file cannot be tapped. When what was read is its name and it has no approval, the answer names it. */
+function withoutPicture(d, r) {
+  const c = r.type === 'picker' && (r.cands || []).length === 1 && r.cands[0];
+  if (!c || c.kind !== 'not' || safeUrl(c.img)) return r;
+  const o = sealOwners().find(y => y.x === (c.entry || notBySymbol(c.symbol)[0]));
+  const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
+  return o && read.tells.size > 1 && [...read.tells].every(t => o.words.has(t)) && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)
+    ? { ...r, type: 'not' } : r;
+}
 function classifySymbol(d) {
   let r = classifySymbolRaw(d);
   if (r && r.type === 'not' && r.cands && r.cands.length && r.cands.every(c => c && c.kind === 'agency')) r = { ...r, type: 'agency' };
-  if (r && d && typeof d === 'object' && !Array.isArray(d)) r = settleSealOwner(d, r);
+  if (r && d && typeof d === 'object' && !Array.isArray(d)) r = withoutPicture(d, withUnidentified(d, settleSealOwner(d, r)));
   /* P4/v180 not-recommended evidence bar: see
      notRecommendedEvidence -- dated citation + distinctive
      wording/geometry/key letter + no contradicting name, else
