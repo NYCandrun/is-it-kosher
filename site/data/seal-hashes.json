@@ -4887,8 +4887,8 @@
    "name": "Machon L'Kashrus Rabbi Unger",
    "status": "UNKNOWN_CHECK",
    "image": "symbols/machon-ungar-new-square-cor-card.jpg",
-   "phash": "fa7a5e858169989c",
-   "dhash": "c6d2d2643878d9d1",
+   "phash": "fa5aa15896699867",
+   "dhash": "66d6d4d4d26e6470",
    "source": "existing local seal photo; hash computed v177 ws4 with bicubic replication of app.js canvas algorithm (70/97 image-backed templates reproduce exactly); candidate retrieval only, no verdict change"
   },
   {

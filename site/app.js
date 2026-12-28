@@ -7563,7 +7563,7 @@ function renderAgencies() {
   const keyWords = allWords.filter(w => !/^(?:kosher|hechsher|heksher|symbol|logo|seal|certification|certified|the|is|a|an|are|what|who|about|reliable|good|recommended|dairy|pareve|parve|d|de|p|כשר|הכשר)$/.test(w));
   /* A name in letters that are left out above (Russian, Georgian) is looked up as it was typed. */
   const typed = q ? '' : String($('#agencySearch').value || '').toLowerCase().trim();
-  const words = keyWords.length ? keyWords : allWords.length ? allWords : /\p{L}/u.test(typed) ? [typed] : [];
+  const words = keyWords.length ? keyWords : allWords.length ? allWords : typed.match(/[\p{L}\p{M}\p{N}]+/gu) || [];
   const keyQ = words.join(' ');
   const countEl = $('#agencyCount');
   if (DATA_STATE !== 'ready' && !AGENCIES.length) {
@@ -7598,7 +7598,7 @@ function renderAgencies() {
       const hay = norm(e.identity);
       let score = 0;
       for (const w of words) {
-        if (typed) { if (e.identity.toLowerCase().includes(typed)) score += 10; else return null; }
+        if (typed) { if (e.identity.toLowerCase().includes(w)) score += 10; else return null; }
         else if (norm(e.title) === q || norm(e.title) === keyQ) score += 100;
         else if (nameToks.includes(w)) score += 60;
         else if (w.length >= 4 && nameToks.some(t => t.startsWith(w))) score += 30;
@@ -12217,7 +12217,7 @@ function settleSealOwner(d, r) {
   const full = ownerWords([d.printedAgencyText, d.hebrewRaw].filter(Boolean).join(' '));
   /* Russian wording is not compared below. Only a whole recorded name is that agency, and an approval still needs the picture confirmed.
      Beside a K, any other Russian name can be somebody else's. */
-  const russian = t => (String(t || '').toLowerCase().match(/[\u0400-\u04ff]+/g) || []).filter(w => !/^(ка?ошер|кашер|пар(е|э)?ве|молочн|мясн|песах|на$|для$)/.test(w)).join(' ');
+  const russian = t => (String(t || '').toLowerCase().match(/[\u0400-\u04ff]+/g) || []).filter(w => !/^(ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)/.test(w)).join(' ');
   const inRussian = russian(d.sealPrintedText ?? d.printedAgencyText);
   if (inRussian.length > 2 && !read.plain.trim() && /^K?$/.test(letters)) {
     const o = owners.find(({ x }) => [x.name || x.symbol, ...(x.aliases || [])].some(n => russian(n) === inRussian)), t = o && (o.x.name ? candAgency(o.x) : candNot(o.x));
@@ -12403,13 +12403,13 @@ function withUnidentified(d, r) {
   const more = owners.filter(u => /^Agency identity not verified/.test(u.x.agency || '') && !said.includes(u) && said.some(o => same(u, o)));
   return more.length ? { ...r, type: 'picker', oneOf: undefined, cands: dedupeCands([...r.cands, ...more.map(u => candNot(u.x))]) } : r;
 }
-/* One agency without a picture on file cannot be tapped. When what was read is its name and it has no approval, the answer names it. */
+/* One agency without a picture on file cannot be tapped. When its whole name was read and it has no approval, the answer names it. */
 function withoutPicture(d, r) {
   const c = r.type === 'picker' && (r.cands || []).length === 1 && r.cands[0];
   if (!c || c.kind !== 'not' || safeUrl(c.img)) return r;
   const o = sealOwners().find(y => y.x === (c.entry || notBySymbol(c.symbol)[0]));
   const read = ownerWords([d.sealPrintedText ?? d.printedAgencyText, d.sealHebrewText ?? d.hebrewRaw].filter(Boolean).join(' '));
-  const named = o && ((read.tells.size > 1 && [...read.tells].every(t => o.words.has(t))) || [...o.names].some(([n, how]) => how.own && read.said.includes(n)));
+  const named = o && [...o.names].some(([n, how]) => how.own && read.said.includes(n));
   return named && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x)
     ? { ...r, type: 'not' } : r;
 }

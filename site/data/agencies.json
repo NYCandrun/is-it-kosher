@@ -14799,7 +14799,7 @@
   },
   {
    "symbol": "KJ",
-   "symbolDescription": "Letters KJ for Kosher Japan; graphic form not described in source text. NOTE: may identify the previously unverified KJ in notOnCrcList (seen on sake)",
+   "symbolDescription": "Letters KJ for Kosher Japan; graphic form not described in source text.",
    "agency": "Kosher Japan K.K. (Kosher Japan Co., Ltd.), Tokyo, Japan — Chief Supervisor Rabbi Binyomin Y. Edery, founded 1999",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
@@ -16143,10 +16143,9 @@
      "letters": "",
      "shape": "circle-double-wall",
      "printed": "RABBI M UNGAR NEW SQUARE N.Y",
-     "hebrew": "ניו סקווירא נ.י בהשגחת בד\"ץ מהדרין בהשגחת הרב מרדכי אונגאר",
+     "hebrew": "בהשגחת הרב מרדכי אונגאר ניו סקווירא נ.י",
      "marks": [
-      "leaf",
-      "dome"
+      "building"
      ]
     }
    ]
@@ -22320,12 +22319,7 @@
    "sourceUrl": "https://kosher-compass.com/en/cities/krakow/",
    "aliases": [
     "Chabad Lubawicz Kraków"
-   ],
-   "sameSealAs": "Rabbi Eliezer Gurary (Krakow)",
-   "sameSealProof": {
-    "reason": "Same rabbi and same phone in the import list.",
-    "url": "https://kosher-compass.com/en/cities/krakow/"
-   }
+   ]
   },
   {
    "symbol": "Chief Rabbinate of Romania",
@@ -24393,11 +24387,6 @@
    "symbolImage": "symbols/seal-hunt-405-sefer-torah-kasher.jpg",
    "symbolImageSource": "https://israel613.org/KosherSymbols.pdf",
    "symbolImageNote": "Seal hunt Dec 23 2026 rank 405: Vaad HaRabanim of Greater Seattle 2003 List of Common Acceptable Kosher Symbols, p.5 Torah-scroll symbol with Hebrew kasher printed beside caption The \"Sefer Torah-Kasher\" The Va'ad Harabbonim of Flatbush, Rabbi Eli Skaist. Status/verdict unchanged (unknown); no approval inferred from finding an image. Nothing published.",
-   "sameSealAs": "Vaad Harabanim of Flatbush",
-   "sameSealProof": {
-    "reason": "Same name and same phone; the scroll is the older symbol of the vaad.",
-    "url": "https://israel613.org/KosherSymbols.pdf"
-   },
    "printedSeals": [
     {
      "letters": "",
@@ -24768,7 +24757,7 @@
   },
   {
    "symbol": "KR (kR Kosher)",
-   "symbolDescription": "Letters KR (site styles it \"kR kosher\") logo; exact graphic not text-described in source. NOTE: a \"KR\" mark already exists in the database as unverified/not-recommended, and a separate Russian KR also exists — identity of any given KR package mark must be checked, not assumed",
+   "symbolDescription": "Letters KR (site styles it \"kR kosher\") logo; exact graphic not text-described in source.",
    "agency": "KR Kosher Certification — Rabbi Yisroel Newman, Rabbinic Administrator; agency location not stated on its about page (do not infer from board members)",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
@@ -30173,12 +30162,7 @@
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5517: Rabbi Moshe Dahan / הרב משה בן דהאן - הרב הראשי של מדריד; head: not listed; Madrid 28010 Spain. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
    "torahIndexCity": "Madrid 28010",
    "torahIndexCountryState": "Spain",
-   "torahIndexCategories": "Europe-Spain",
-   "sameSealAs": "Kosher Madrid",
-   "sameSealProof": {
-    "reason": "Rabbi Moshe Bendahan of Madrid; same address as Kosher Madrid.",
-    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5232"
-   }
+   "torahIndexCategories": "Europe-Spain"
   },
   {
    "symbol": "Rabbi Moshe Nourollah - MKN",
