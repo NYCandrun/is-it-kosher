@@ -113,6 +113,9 @@ def renamed(x, again):
 ALONE = [("in this app", "here"), ("paraphrased in app;", "paraphrased;")]
 
 
+DEAD_LINKS = {"Kansas City Vaad"}      # the page is gone (checked 2026-12-28), so the link is not offered to people
+
+
 def the_lists(app, ids):
     """Every list the app draws on: its own words about it, and who is on it. The rest follow from each agency's status."""
     words, seen = app["lists"]["words"], {x["organization"].split(" ")[0]: x for x in appdata.load("recommended-lists.json")}
@@ -125,6 +128,13 @@ def the_lists(app, ids):
     order = ["crc", "group", "kosharot", "COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher", "chief2026", "chief2017", "ako"]
     who = {k: {ids[ref]: on[k] for ref, on in app["lists"]["on"].items() if k in on} for k in order}
     out = [dict(words[k], id=k, short=short.get(k, k), **({"link": links[k]} if k in links else {}), who=who[k]) for k in order if who[k]]
+    # Kosharot keeps its lists on separate pages, so each agency has the page it is on.
+    pages = {ids[ref]: row["kosharotSourceUrl"] for ref, _, row in appdata.rows() if row.get("kosharotSourceUrl")}
+    for x in out:
+        if x["id"] == "kosharot":
+            x["links"] = {key: pages[key] for key in x["who"] if key in pages}
+        if x["id"] in DEAD_LINKS:
+            x["link_gone"] = True
     for k, statuses in (("not-recommended", ["not-recommended", "conflicting"]), ("unknown", ["no-ruling"])):
         out.append(dict(words[k], id=k, short=words[k]["name"], status=statuses))
     return out

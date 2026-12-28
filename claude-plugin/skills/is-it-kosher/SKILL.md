@@ -40,7 +40,8 @@ If a photo cannot be opened as a file, read it as you see it. Ask for a close-up
 
 Read `references/answers.md` before the first answer. In short:
 
-- Give `headline`, then `say`, **word for word**. Then the label line and `source` if there are any, and `close` last.
+- Give `headline`, then `say`, **word for word**. Then `recommended_by`, the label line and `source` if there are any, and `close`.
+- **Say who recommends it.** With every "Recommended", give `recommended_by` word for word. Then end with the question in `ask_link`. Give the links in `list_links` only when the person says yes, and only those links, each with its list's name.
 - Add nothing of your own about an agency, a rabbi or a ruling, good or bad. If the person wants to know more, show what `more` holds, in its own words.
 - A symbol that is not recommended, or not found, does not make the food not kosher. Never say that it does.
 - Do not turn "Check needed" into a yes or a no.

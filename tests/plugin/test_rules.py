@@ -152,6 +152,30 @@ class Known(unittest.TestCase):
                 self.assertEqual(green, CAT.status(CAT.by_picture[code]) == "recommended", key)
                 self.assertFalse(green and "no ruling on record" in out["say"] + out["why"], key)
 
+    def test_a_recommended_answer_says_who_recommends_it(self):
+        names = {x["id"]: x for x in CAT.load("lists")}
+        for key, a in CAT.agencies.items():
+            for code in a["pictures"][:1]:
+                key = CAT.by_picture[code]
+                out = ask(dict(seal(letters="", shape="other"), picked=code))["answer"]
+                if not out["headline"].startswith("✅"):
+                    self.assertFalse({"recommended_by", "ask_link", "list_links"} & set(out), key)
+                    continue
+                by, on = out["recommended_by"], {k for k, x in names.items() if key in x.get("who", ())}
+                for k in on - {"ako", "group", "chief2026", "chief2017"}:
+                    self.assertIn(names[k]["short"], by, key)
+                self.assertNotIn("AKO", by)
+                self.assertEqual("only approval" in by, not on - {"ako", "chief2026", "chief2017"}, key)
+                self.assertEqual("ask_link" in out, bool(out.get("list_links")), key)
+                self.assertEqual("ask_link" in out, bool(on - {"ako", "group", "Kansas City Vaad"}), key)
+                for x in out.get("list_links", []):
+                    self.assertTrue(x["link"].startswith("http") and "hbha.edu" not in x["link"], x)
+
+    def test_an_import_list_is_called_what_it_is(self):
+        kmd = CAT.recommended_by("kmd")
+        self.assertTrue(kmd["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel."), kmd)
+        self.assertEqual((kmd["ask_link"], len(kmd["list_links"])), ("Do you want a link directly to the list?", 1))
+
     def test_what_real_packages_print(self):
         cor = settle(seal(letters="COR", shape="oval", name="112", hebrew="כשר"))         # a plant number is no reason to ask
         self.assertEqual(headline(cor), "✅ Recommended — Kashruth Council of Canada COR")

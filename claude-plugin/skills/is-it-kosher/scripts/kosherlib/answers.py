@@ -117,7 +117,12 @@ def package(cat, given):
             out["source"] = source
         if passover:
             out["passover"] = passover_line(wording, bool(named))
+        by = cat.recommended_by(key) if key and head.startswith("✅") else {}
+        if by:
+            out["recommended_by"] = by["recommended_by"]
         out["close"] = cat.load("words")["close"]
+        if "ask_link" in by:
+            out["ask_link"], out["list_links"] = by["ask_link"], by["list_links"]
         result = {"next": "answer", "answer": out}
         if key:
             a = cat.agencies[key]

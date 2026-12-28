@@ -10,6 +10,6 @@ Give each list's own words, its source and its date. If a command finds nothing,
 - **`pas-yisroel`**: only for a package that carries the KOF-K seal.
 - **`product`**: earlier answers about one exact product, with their dates. They never change what the symbol on the package says.
 - **`mark`**: what a logo that is not a kosher symbol means.
-- **`agency`**: shows an agency's card and pictures. When several agencies fit the same letters, show the pictures and let the person compare. This is no answer about a package: that needs the photo.
+- **`agency`**: shows an agency's card and pictures. If it is recommended, give `recommended_by`, and end with the question in `ask_link`. When several agencies fit the same letters, show the pictures and let the person compare. This is no answer about a package: that needs the photo.
 - **`list`**: alone, it shows every list with its date and what it says about itself. With a name, it shows who is on that list, and which other lists each agency is on. `--find` looks for one agency; `--out DIR` makes sheets of the list's seals to show the person. Say which list it is, its date and its own words about its scope. When the agency is not on the list asked about, say so **and** name every list it is on, or that it is on none. The lists are not equal: an import list is not the same kind of recommendation as cRc's or Kosharot's, and AKO membership is no approval.
 - **`about`**: every list, when it was copied, and whether it has run out. A list that has run out answers "Check needed" by itself.

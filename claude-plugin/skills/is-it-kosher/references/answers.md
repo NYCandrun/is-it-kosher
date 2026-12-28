@@ -5,10 +5,12 @@
 1. `headline`, in bold, with its symbol.
 2. `say`, word for word.
    When it says "the one shown here", show the agency's picture under it: the first of `pictures` in `more`.
-3. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat, `P` Passover. Then `note`, if there is one.
-4. `passover`, if there is one, after "Passover:".
-5. `source`, small. Or "Also on:" and `also_on`: a list the symbol is on that does not change the answer. It is never the reason for a "Not recommended".
-6. `close`.
+3. `recommended_by`, if there is one, word for word: who recommends the symbol. When it says that an import list is the only approval, never leave that out.
+4. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat, `P` Passover. Then `note`, if there is one.
+5. `passover`, if there is one, after "Passover:".
+6. `source`, small. Or "Also on:" and `also_on`: a list the symbol is on that does not change the answer. It is never the reason for a "Not recommended".
+7. `close`.
+8. `ask_link`, if there is one, as the last line. If the person says yes, give every link in `list_links` with the name of its list. Do not give the links before they ask, and never a link from memory. Without `ask_link` there is no list to link to, so do not offer one.
 
 `why` and `more` are for the person who asks why, or who asks about the agency. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with a "Not recommended" or "Check needed" answer even if nobody asks.
 

@@ -21,6 +21,7 @@ Attach a photo and ask, for example: "Is this kosher symbol good?", "Whose hechs
 
 - One package in each photo, close enough to read the symbol. A second photo of just the symbol helps.
 - When two symbols look alike, Claude shows you pictures and asks which one is yours.
+- A "Recommended" answer says who recommends the symbol. Claude then asks if you want a link directly to the list.
 - "Check needed" means that the lists do not settle it.
 - Some lists carry an end date. After it, their answers become "Check needed" until the list is updated. Ask "How old are the lists?" to see the dates.
 

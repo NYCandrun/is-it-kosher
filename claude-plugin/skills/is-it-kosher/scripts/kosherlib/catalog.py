@@ -192,6 +192,32 @@ class Catalog:
                 (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
         return {"on_lists": on, "not_on_lists": off}
 
+    def recommended_by(self, key):
+        """Who stands behind a "Recommended", in words, and the direct links to their lists.
+        Membership is no approval, and an import list is named as what it is."""
+        by, imports, links = [], False, []
+        for x in self.load("lists"):
+            if "who" not in x or key not in x["who"] or x["id"] == "ako":
+                continue
+            if x["id"] == "group":
+                by.append("a ruling on record (there is no public list)")
+            elif x["id"].startswith("chief"):
+                imports = True
+            else:
+                by.append(x["short"] + (" (%s)" % x["who"][key] if x["who"][key] else ""))
+            link = x.get("links", {}).get(key) or x.get("link")
+            if link and not x.get("link_gone"):
+                links.append({"list": x["short"], "link": link})
+        recognized = "recognized for import by the Chief Rabbinate of Israel"
+        if by:
+            text = "Recommended by: " + ", ".join(by) + "." + (" Also %s." % recognized if imports else "")
+        elif imports:
+            text = "R" + recognized[1:] + ". That import list is the only approval here; no other list in this plugin recommends it."
+        else:
+            return {}
+        return {"recommended_by": text, **({"ask_link": "Do you want a link directly to the list%s?" % ("s" if len(links) > 1 else ""),
+                                            "list_links": links} if links else {})}
+
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic]

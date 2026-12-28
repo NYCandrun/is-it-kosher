@@ -72,7 +72,8 @@ def agency(cat, a):
     out = []
     for k in ids[:8]:
         x, also = cat.agencies[k], cat.other_name(k)[1]
-        out.append({"headline": answers.words_for(cat, k, cat.status(k), True)["head"], **cat.lists_of(k),
+        by = cat.recommended_by(k) if cat.status(k) == "recommended" else {}
+        out.append({"headline": answers.words_for(cat, k, cat.status(k), True)["head"], **by, **cat.lists_of(k),
                     **({"same_seal_as": also} if also else {}), "card": x["card"],
                     "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)}})
     res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
