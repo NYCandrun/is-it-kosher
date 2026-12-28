@@ -65,6 +65,10 @@ def rows(text):
 
 
 IS_PLAIN = rows("""
+    Goya Black Beans | dry black beans
+    Goya Pinto Beans | dried pinto beans
+    Tilda | basmati rice
+    Mahatma | white jasmine rice
     Morton iodized salt | iodized salt
     Table salt
     Domino pure cane sugar | cane sugar
@@ -125,6 +129,9 @@ IS_PLAIN = rows("""
     Barilla Spaghetti | spaghetti
 """)
 NOT_PLAIN = rows("""
+    Goya Black Beans | black beans
+    Goya Black Beans | canned black beans
+    Near East | rice pilaf
     Raw pork chops
     Frozen shrimp
     Cheddar cheese

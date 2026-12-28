@@ -184,15 +184,15 @@ _OTHER = _any(
     "collagen "
     # drinks
     "vitamins? electrolytes? tonic coconut_water wines? grape beers? ale liqueurs? liquor rum vodka whiske?y brandy tequila kombucha "
-    "colas? banza halva teriyaki dill lox nova poke marinade energy gels? chews? hot lavender propolis brittle loaf seaweed nori "
+    "colas? halva teriyaki dill lox nova poke marinade energy gels? chews? hot lavender propolis brittle loaf seaweed nori "
     "grapefruit pamplemousse tangerine watermelon blackberry passionfruit guava kiwi pear lychee blackcurrant razzberry hibiscus bergamot limon limoncello "
-    "limonata bellini punch cactus hydration vitaminwater earl_grey lady_grey constant_comment genmaicha souchong mochi miso mirin boba bubble_tea "
-    "cappuccino frappuccino snickerdoodle butterscotch tiramisu kahlua grog mushrooms? alfredo carbonara bolognese primavera hoops saffron risotto "
-    "pila[uv] spanish dirty yellow_rice thins vanillin monk_fruit blend trail tamari soy cajun ranch smokehouse refried overnight barista flakes "
-    "crunch tabbouleh kimchi tart dipped tempura panko diastatic malted bourbon grill gravy canola mayo msg umami tajin maid smacks babies "
-    "bunches gingerbread 3_in_1 instant_oatmeal "
-    "sriracha wasabi rosemary thyme basil turmeric matcha cool_ranch sorbet sherbet daddy glaze curry masala makhani dal vodka "
-    "squares cup to_go clasico season_all seasons tender_quick old_bay kettle sticks lick lozenges "
+    "limonata bellini punch hydration earl_grey lady_grey genmaicha souchong mochi miso mirin boba bubble_tea "
+    "cappuccino frappuccino snickerdoodle butterscotch tiramisu grog mushrooms? alfredo carbonara bolognese primavera saffron risotto "
+    "pila[uv] yellow_rice monk_fruit blend tamari soy cajun ranch smokehouse refried flakes "
+    "crunch tabbouleh kimchi tart dipped tempura panko diastatic malted bourbon grill gravy canola mayo msg umami tajin "
+    "bunches gingerbread instant_oatmeal "
+    "sriracha wasabi rosemary thyme basil turmeric matcha sorbet sherbet glaze curry masala makhani dal vodka "
+    "kettle sticks lick lozenges "
     # sweets named after honey or sugar
     "bunches pops? lozenges? graham biscuits? wafers? cones? sushi_rolls? "
     # things
@@ -243,6 +243,9 @@ def _drop(item, text):
 def _plain_name(items, text):
     """The listed food this names, when nothing else is said but harmless words."""
     text = re.sub(r"\bno (?:added )?(?:salt|sugar)(?: added)?\b", " ", norm(text))
+    # The list names no kinds: "dry black beans" are dried beans, "jasmine rice" is white rice.
+    text = re.sub(r"\b(?:dry|dried|raw) (?:(?:black|white|red|pinto|kidney|navy|lima|mung|fava|adzuki|cannellini|great northern) )+beans\b", "dried beans", text)
+    text = re.sub(r"\b(?:white )?(?:basmati|jasmine) rice\b", "white rice", text)
     if _LESS.sub("", re.sub(r"\b(?:bread|cake|pastry) flour\b", "flour", text)) != re.sub(r"\b(?:bread|cake|pastry) flour\b", "flour", text):
         return None
     item = _match_plain(items, text)[0]
@@ -296,7 +299,7 @@ _NON_FOOD = _any(
     "face_(?:wash|cleanser|cream) facial_cleanser skin_?care cosmetics? personal_care hygiene baby_wipes wet_wipes diapers? nappies tampons? "
     "sanitary_(?:pads?|napkins?) cotton_(?:balls?|swabs?|pads?) haircare beauty "
     "detergent dishwashing dishwasher_(?:pods?|tablets?) fabric_softener bleach disinfectant "
-    "(?:all_purpose|surface|glass|floor|bathroom|kitchen|household|toilet)_cleaner toilet_(?:bowl|paper) cleaning_products? household "
+    "(?:all_purpose|surface|glass|floor|bathroom|kitchen|household|toilet)_cleaner toilet_(?:bowl|paper) cleaning_products? household_products? "
     "paper_towels? facial_tissue (?:trash|garbage)_bags? alumini?um_foil plastic_wrap parchment_paper wax_paper candles? batteries light_bulbs? "
     "cat_litter air_freshener insecticide pesticide hand_saniti[sz]er rubbing_alcohol hydrogen_peroxide "
     "cetyl_alcohol stearyl_alcohol cetearyl_alcohol dimethicone sodium_laureth_sulfate sodium_lauryl_sulfate cocamidopropyl_betaine "

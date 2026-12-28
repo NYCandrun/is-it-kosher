@@ -379,7 +379,7 @@
     if (!text) return null;
     // Foods / non-drinks that merely mention alcohol are not drinks:
     // their requirement comes from the food rules, not this engine.
-    if (/\b(root beer|vodka sauce|wine vinegar|beer batter|beer bread|whisky cake|whiskey cake|wine gums?|cooking spray)\b/.test(text))
+    if (/\b(root beer|vodka sauce|alla vodka|a la vodka|vodka pasta|wine vinegar|beer batter|beer bread|whisky cake|whiskey cake|wine gums?|cooking spray)\b/.test(text))
       return null;
     /* Flavor lexicon (expanded drink-fuzz Dec 19: peanut-butter
        bourbon, cotton-candy/pickle/cake vodka etc. previously read as

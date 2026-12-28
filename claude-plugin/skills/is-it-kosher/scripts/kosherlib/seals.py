@@ -192,7 +192,7 @@ NO_EVIDENCE = (
     r"\b(?:stir|mix|add|pour|whisk|blend|combine|dissolve)\b[^.;·,]{0,40}?\b" + _MILKY + r"\b",
     r"\bnon[ -]*(?:dairy|meat)\b", r"\bdairy (?:and|&) \w+[ -]free\b",
     r"\b(?:dairy|milk|lactose|casein|whey|cheese|cream|butter|meat)[ -]*(?:free\b|less\b)",
-    r"\b(?:contains? no|(?:not|n't) contain(?:ing)?|without|free of|free from):?(?: (?:any|added|real|a))* " + _FOODS,
+    r"\b(?:contains? no|(?:not|[a-z]+n't) contain(?:ing)?|without|free of|free from):?(?: (?:any|added|real|a))* " + _FOODS,
     r"\b(?:no|not)(?: (?:any|added|real|a|containing))* " + _FOOD + r"\b(?: (?:or|and|nor) " + _FOOD + r"\b)*",
     r"\b(?:ללא|לא|אינו|אינה|נטול|נטולת|בלי|אין)(?: (?:מכיל|מכילה|תוספת|בו|בה))* " + _FOOD_HE + "(?:(?:, ?| )" + _FOOD_HE + ")*",
     r"\b(?:sans|pas de) (?:lait|lactose|produits laitiers)\b|\blaits? (?:de |d')?(?:coco|soja|soya|riz|avoine|amandes?|cajou)\b|"

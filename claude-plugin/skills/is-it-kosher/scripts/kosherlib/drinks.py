@@ -290,7 +290,7 @@ def requirement(q):
     """Does this kind of drink need a symbol at all? None when the text names no kind of drink."""
     text = norm(q.get("text") or " ".join(x for x in (q.get("brand"), q.get("version"), q.get("flavor"),
                                                      q.get("type")) if x))
-    if not text or _has("root beer|vodka sauce|wine vinegar|beer batter|beer bread|whisky cake|whiskey cake|"
+    if not text or _has("root beer|vodka sauce|alla vodka|a la vodka|vodka pasta|wine vinegar|beer batter|beer bread|whisky cake|whiskey cake|"
                         "wine gums?|cooking spray", text):
         return None
     flavored = (any(t in _FLAVORS or (len(t) >= 5 and any(len(w) >= 5 and one_edit(t, w) for w in FLAVOR_WORDS))

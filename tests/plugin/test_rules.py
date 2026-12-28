@@ -280,9 +280,14 @@ class Known(unittest.TestCase):
                      "Chocolate", "Macaroni and cheese", "Wine", "Coconut water"):
             self.assertEqual(said(food, "usually-not"), "❌ No hechsher found on this photo", food)
             self.assertEqual(said(food, "not-food"), "⚠️ Check needed", food)
-        for food in ("Morton iodized salt", "Domino pure cane sugar", "Barilla spaghetti", "Long grain white rice"):
-            self.assertEqual(said(food, "usually-not"), "ℹ️ Usually no hechsher needed", food)
-        self.assertEqual(said("Barilla spaghetti", "usually-not", label="Enriched macaroni product"), "❌ No hechsher found on this photo")
+        for food, kind in (("Morton Iodized Salt", "iodized salt"), ("Domino", "pure cane sugar"), ("Barilla", "spaghetti"),
+                           ("Long grain white rice", "")):
+            self.assertEqual(said(food, "usually-not", product_type=kind), "ℹ️ Usually no hechsher needed", food)
+        self.assertEqual(said("Barilla", "usually-not", product_type="spaghetti", label="Enriched macaroni product"),
+                         "❌ No hechsher found on this photo")
+        for food, kind in (("Penne Alla Vodka", "penne"), ("Penne Alla Vodka", ""), ("Brown Sugar Bourbon Glaze", "glaze"), ("Oreo", "cookies"),
+                           ("Honey Halva", "halva"), ("Some brand", "salt lick")):
+            self.assertEqual(said(food, "usually-not", product_type=kind), "❌ No hechsher found on this photo", food)
         self.assertTrue(said("Dish soap", "not-food").startswith("ℹ️ Not a food"))
         out = ask(product="Vitamin C gummies", needs_symbol="not-food", searched=True)["answer"]
         self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.NOT_EXEMPT["mouth"]))
@@ -296,7 +301,9 @@ class Known(unittest.TestCase):
                 ("Vodka", "Contains: milk", False), ("Vodka", "100% neutral spirits distilled from grain", True),
                 ("Vodka", "Not made from grapes", True), ("Vodka", "With natural flavors", False), ("Vodka", "Gluten free. Contains no milk", True),
                 ("Scotch whisky", "Finished in sherry casks", False), ("Scotch whisky", "Aged in new oak barrels", True),
-                ("Bourbon", "Notes of vanilla and honey", True)):
+                ("Bourbon", "Notes of vanilla and honey", True), ("Scotch whisky", "Aged 12 years. Colour: caramel", True),
+                ("Scotch whisky", "Pedro Ximénez casks", False), ("Scotch whisky", "Marsala finish", False),
+                ("Scotch whisky", "Matured in wine casks", False)):
             for need in ("yes", "usually-not"):
                 got = headline(ask(product=product, label=label, needs_symbol=need, searched=True))
                 self.assertEqual(got == "ℹ️ Usually no hechsher needed", none_needed, (product, label, got))
