@@ -114,7 +114,7 @@ def by_name(cat, r):
         stray = [t for t in telling if len(t) >= 3 and t != fold(r["letters"].lower())
                  and not all(t in cat.words_of[b] for b in lettered)]
         odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
-        out.update(sure=sure and not stray and not odd, ids=lettered)
+        out.update(sure=sure and not stray and not odd and cat.drawn(lettered[0], r), ids=lettered)
     else:
         out.update(ids=cat.resembling(wording))
     return out

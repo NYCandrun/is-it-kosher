@@ -91,7 +91,7 @@ class Catalog:
                 elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
                     self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
-        self.seals, self.lettering, self._twins = [], {}, {}
+        self.seals, self.lettering, self._twins, self._lines = [], {}, {}, {}
         for s in self.load("real-seals"):
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
@@ -139,6 +139,14 @@ class Catalog:
                 out.setdefault("sure", []).append(s["id"])
         out["partly"].sort(key=close.get)
         return out
+
+    def drawn(self, key, r):
+        """Whether the agency's seal is ever printed in an outline like the one that was read (COR is never in a heart)."""
+        if key not in self._lines:
+            self._lines[key] = {(s["letters"], outline(s)) for s in self.seals if s["id"] == key and s["letters"]}
+        lines, shape = self._lines[key], outline(r)
+        lines = {o for letters, o in lines if letters == r["letters"]} or {o for _, o in lines}
+        return not lines or any(shape == o or "other" in (shape, o) or not {shape, o} & DISTINCT for o in lines)
 
     def twins(self, key):
         """Agencies whose printed seal has the very same wording as this one's."""

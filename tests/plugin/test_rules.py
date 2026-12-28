@@ -135,6 +135,14 @@ class Known(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(headline(settle(seal(**OU), label=label, passover=passover)).startswith("⚠️ Check needed"))
 
+    def test_the_outline_must_be_the_real_one(self):
+        for letters, right, wrong in (("COR", "oval", ("heart", "triangle", "star", "scroll")), ("KSA", "box", ("heart", "triangle")),
+                                      ("OU", "circle", ("triangle", "heart")), ("KF", "hexagon", ("star", "triangle"))):
+            self.assertTrue(settle(seal(letters=letters, shape=right))["next"] == "answer", letters)
+            for shape in wrong:
+                points = {"star_points": 5} if shape == "star" else {}
+                self.assertEqual(settle(seal(letters=letters, shape=shape, **points))["next"], "ask", (letters, shape))
+
     def test_a_picked_picture_says_what_the_lists_say(self):
         for key, a in CAT.agencies.items():
             for code in a["pictures"][:1]:
