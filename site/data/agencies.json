@@ -357,6 +357,11 @@
     {
      "letters": "CK",
      "shape": "other"
+    },
+    {
+     "letters": "",
+     "shape": "circle-single-ring",
+     "hebrew": "איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר"
     }
    ]
   },
@@ -5894,6 +5899,11 @@
      "marks": [
       "flame"
      ]
+    },
+    {
+     "letters": "",
+     "shape": "circle-single-ring",
+     "hebrew": "הרב יוסף יצחק פייגעלשטאק רב מו\"ץ בק\"ק בוענאס איירעס"
     }
    ]
   },
@@ -7878,6 +7888,15 @@
      "letters": "BD",
      "shape": "diamond",
      "printed": "FS UC"
+    },
+    {
+     "letters": "",
+     "shape": "circle-single-ring",
+     "marks": [
+      "star"
+     ],
+     "printed": "BETH DIN OF SOUTH AFRICA",
+     "hebrew": "בד\"צ דמדינת דרום אפריקה"
     }
    ]
   },
@@ -11447,6 +11466,13 @@
      "marks": [
       "alef"
      ]
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "alef"
+     ]
     }
    ]
   },
@@ -11884,6 +11910,20 @@
      "marks": [
       "flame",
       "alef"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "figure-1"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "circle-single-ring",
+     "marks": [
+      "figure-1"
      ]
     }
    ]
@@ -13362,6 +13402,20 @@
      "letters": "EK",
      "shape": "other",
      "printed": "EUROPEAN KOSHER"
+    },
+    {
+     "letters": "K",
+     "shape": "square",
+     "marks": [
+      "figure-1"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "figure-1"
+     ]
     }
    ]
   },
@@ -14368,6 +14422,12 @@
      "letters": "BKA",
      "shape": "circle-double-wall",
      "printed": "KOSHER PARVE"
+    },
+    {
+     "letters": "",
+     "shape": "square",
+     "printed": "KOSHER PARVE Rabbi M.A. Iliovits",
+     "hebrew": "כשר פארווע"
     }
    ]
   },
@@ -14514,6 +14574,11 @@
      "letters": "CLK",
      "shape": "circle-single-ring",
      "hebrew": "בהשגחת ועד הכשרות שע״י ק״ק אש התורה צ׳ילה הרב אליהו תמים שליט״א"
+    },
+    {
+     "letters": "",
+     "shape": "other",
+     "printed": "ChileKosher VAAD HARABANIM AISH"
     }
    ]
   },
@@ -18038,7 +18103,17 @@
    "agency": "Sepharadic Rabbinical Council of America, Brooklyn, NY — Rabbi Hananiah Elbaz — historical listing in older Beth El chart; current status not verified",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "http://origin.library.constantcontact.com/download/get/file/1104263747211-519/Beth_El_kashrut.pdf"
+   "sourceUrl": "http://origin.library.constantcontact.com/download/get/file/1104263747211-519/Beth_El_kashrut.pdf",
+   "printedSeals": [
+    {
+     "letters": "SK",
+     "shape": "circle-single-ring"
+    },
+    {
+     "letters": "KS",
+     "shape": "circle-single-ring"
+    }
+   ]
   },
   {
    "symbol": "Menora K",
@@ -21587,6 +21662,22 @@
      "agency": "Maayan Chai, Brussels, Belgium",
      "symbolDescription": "Name/seal as listed by Israeli Chief Rabbinate import list (מעין חי בריסל); exact graphic not described in source",
      "sourceUrl": "https://matchilim.kosharot.co.il/kosher-symbols.html"
+    }
+   ],
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "square",
+     "marks": [
+      "figure-1"
+     ]
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "figure-1"
+     ]
     }
    ]
   },
@@ -27982,14 +28073,13 @@
    ],
    "torahIndexId": "5016",
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5016: Rabbi Hilllel Weinberger / הרב הלל וויינבערגער; head: Rabbi Hilllel Weinberger; Mount Kisco 10549 New York. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
-   "symbolImage": "symbols/rabbi-h-weinberger-v237.jpg",
+   "symbolImage": "symbols/rabbi-h-weinberger.jpg",
    "symbolImageNote": "v237: Own-corpus photo crop (is-it-kosher/work/regression-dec21/training/2026-12-20-8ad0b97f-b7de-40f6-9fbd-5be8659bbee3.jpg) — Visual: two Hebrew circular seals + OU-P on Weinstock wine; expected-labeled Weinberger, 9 photos. Left seal is Weinberger per label; crop both seals to avoid confusion with adjacent Kehilla-type seal. Picker identification only; status/verdict unchanged (unknown).",
    "printedSeals": [
     {
      "letters": "",
      "shape": "circle-single-ring",
-     "hebrew": "הלל וויינבערגער מאונט קיסקא, נ.י אבד\"ק סערדאהעלי דיין ומו\"צ דק\"ק ניטרא. איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר",
-     "printed": "LEFT: RIGHT:"
+     "hebrew": "הלל וויינבערגער מאונט קיסקא, נ.י אבד\"ק סערדאהעלי דיין ומו\"צ דק\"ק ניטרא"
     }
    ]
   },
@@ -29499,6 +29589,13 @@
      "letters": "K",
      "shape": "box",
      "printed": "RABBI YEHUDA KRAVITZ and the Hebrew"
+    },
+    {
+     "letters": "K",
+     "shape": "box",
+     "marks": [
+      "figure-1"
+     ]
     }
    ]
   },
@@ -29550,6 +29647,10 @@
    "printedSeals": [
     {
      "letters": "SK",
+     "shape": "circle-single-ring"
+    },
+    {
+     "letters": "KS",
      "shape": "circle-single-ring"
     }
    ]
@@ -29998,7 +30099,16 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/76bb4593.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/rabbi-benjamin-weinbach-plaza-torah-center.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "figure-1"
+     ]
+    }
+   ]
   },
   {
    "symbol": "Rabbi Chaim Y. Kenig",
@@ -30068,7 +30178,22 @@
    "torahIndexImage": "http://www.torahindex.com/sites/__photos/3af17e4a.jpg",
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/rabbi-dovid-katz-kahal-bais-dovid-of-flatbush.jpg",
-   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only"
+   "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
+   "printedSeals": [
+    {
+     "letters": "K",
+     "shape": "star",
+     "starPoints": 6
+    },
+    {
+     "letters": "K",
+     "shape": "other",
+     "marks": [
+      "crown"
+     ],
+     "hebrew": "כשר"
+    }
+   ]
   },
   {
    "symbol": "Rabbi Mordechai Halevi Gross",

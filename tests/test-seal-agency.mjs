@@ -96,6 +96,25 @@ is(seal('MK', O, 'MONTERREY KOSHER'), 'MK');
 is(seal('AUO', 'map-outline', 'KOSHER'), 'Kosher de Uruguay al Mundo (AUO)');
 is(seal('K', O, 'URUGUAY KOSHER'), 'Uruguay Kosher');
 
+// the same letters, or nearly the same name, in another place are another agency's
+is(seal('', 'circle-double-wall', '', 'בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת בריסל כשר'), 'Machzikei Hadas Brussels');
+is(seal('KKY', 'oval', 'KOSHER'), 'Kentucky Kosher International');
+is(seal('LVH', 'oval', 'KOSHER'), 'Louisville Vaad Hakashrut');
+asks(seal('K', 'shield'), 'Metropolitan Kashruth Council of Michigan');
+asks(seal('OKS', 'other'), 'Orthodox Kashruth Supervision Services (OKS)');
+asks(seal('NSK', 'square'), 'Nova Scotia Kosher (NSK)', 'New Square Beth Din of Kashrus');
+is(seal('', 'oval', '', 'משמרת הכשרות דק"ק לונדון הרב עקיבא אשר פדווא'), 'MKL — Mishmeres HaKashrus');
+is(seal('', O, '', 'הלל וויינבערגער מאונט קיסקא'), 'Rabbi H. Weinberger');
+is(seal('', O, '', 'איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר'), 'Kehilla Kosher Heart K Igud Hakashrus of Los Angeles');
+asks(seal('K', O, '', '', 'palm tree'), 'Caribbean Kosher', 'KoLA');
+is(seal('K', O, 'CARIBBEAN KOSHER', '', 'palm tree'), 'Caribbean Kosher');
+asks(seal('K', 'other', '', '', 'palm tree'), 'Irvine Vaad Hakashrus', 'Palm-K');
+asks(seal('K', 'square', '', 'א'), 'KN', 'K-Aleph');
+asks(seal('SK', O), 'Sepharadic Rabbinical Council of America', "L'mehadrin Kashrut A La Sepharad Laboratory");
+asks(seal('1K', 'square'), 'EK', 'Maayan Chai');
+asks(seal('1K', 'other'), 'Rabbi Benjamin Weinbach - Plaza Torah Center', '1K');
+asks(seal('', O, 'MONSEY KOSHER'), 'Badatz of Kehilat Eitz Chaim of Monsey', 'Badatz Harav Sholom Rokeach');
+
 // a city, or being the vaad, rabbinate or Chabad of one, names no agency: nothing here may come back as one
 const green = new Set(agencies.map(nameOf));
 const places = ['Memphis', 'Boise', 'Tulsa', 'Reno', 'Albany', 'Trenton', 'Nashua', 'Spokane', 'Geneva', 'Leipzig'];

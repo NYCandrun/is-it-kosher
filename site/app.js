@@ -12037,7 +12037,7 @@ const OWNER_LINES = { 'circle-single-ring': 'circle', 'circle-double-wall': 'cir
 const OWNER_TELLING_LINES = new Set(['tablet', 'triangle', 'star5', 'star6', 'heart', 'map', 'diamond', 'scroll']);
 const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscroll\b/, ribbon: /\bribbons?\b/, globe: /\bglobe\b|\bcontinents?\b/,
   'usa-map': /\b(united states|usa)\b/, map: /\bmap\b|\bstate (outline|shape)\b|\boutline of (the )?(state|country)\b/, leaf: /\b(leaf|leaves)\b/,
-  building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, alef: /\bale(f|ph)\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
+  'figure-1': /\b(figure|digit|number|numeral)[ -](1|one)\b|\b1 ?k\b|\bk ?1\b/, building: /\b(building|tower|house|roof)\b/, palm: /\bpalm\b/, alef: /\bale(f|ph)\b/, star: /\bstar\b/, stripes: /\bstripes?\b/,
   'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/ };
 /* Anything else drawn on a seal (a lighthouse, a keystone, a peach) is known by the plain word for it in printedSeals. */
 /* Words for a certifying body. OU, OK and Triangle K print none of them. */
@@ -12101,6 +12101,8 @@ function sealOwners() {
   owners.drawn = [...new Set(owners.flatMap(o => o.looks.flatMap(s => [...s.marks])))].filter(m => !OWNER_MARKS[m])
     .map(m => [m, new RegExp('\\b' + m.replace(/[^a-z0-9]+/g, '[ -]') + '(e?s)?\\b')]);
   owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
+  const many = new Map(); owners.forEach(o => o.every.forEach(w => many.set(w, (many.get(w) || 0) + 1)));
+  owners.shared = new Set([...many].filter(([, n]) => n > 3).map(([w]) => w));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
 }
@@ -12118,6 +12120,8 @@ function settleSealOwner(d, r) {
   owners.drawn.forEach(([m, rx]) => { if (rx.test(marksText) && m.replace(/s$/, '') !== line) marks.add(m); });
   const lone = ownerLone([d.sealHebrewText ?? d.hebrewRaw].join('')); if (lone) marks.add(lone);
   if (letters === 'U' && /\b(two|double|overlapping|interlock\w+|joined) (\w+ )*u'?s?\b/.test(marksText)) letters = 'UU';
+  /* 1K and K1 are marks of their own, not a plain K. */
+  if (letters === 'K' && [d.letters, d.sealPrintedText ?? d.printedAgencyText].some(t => /^\W*(1\W?K|K\W?1)\W*$/i.test(String(t || '')))) marks.add('figure-1');
   ownerMarks(marks, letters);
 
   const cands = r.cands || [], sure = (r.type === 'agency' || r.type === 'not') && cands.length === 1;
@@ -12173,6 +12177,8 @@ function settleSealOwner(d, r) {
     if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); const n = own.filter(w => [...read.tells].some(t => ownerNear(w, t))).length; return n > 2 && n >= .75 * own.length; })) worded.add(o); continue; }
     if ([true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
+      /* MONSEY N.Y. is all that some seals say in English, their name being in Hebrew: that town has other rabbis too. */
+      if (tells.length && tells.length < s.tells.size && tells.every(w => owners.shared.has(w))) return false;
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
     })) worded.add(o);
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o);
