@@ -185,6 +185,16 @@ class Known(unittest.TestCase):
         for odd in (dict(letters="U", shape="circle", registered=True), dict(letters="K", shape="circle", hebrew="הרב כהן")):
             self.assertEqual(ask(seal(**odd))["next"], "ask")
 
+    def test_a_word_is_not_a_name(self):
+        """A remark in the source data is no name at all, and a place or an ordinary word alone never settles anything."""
+        for word in ("Warning", "WARNING", "Independent", "Private", "Local", "Company", "Industrial", "Rabbanut", "Monsey", "Manchester",
+                     "Gateshead", "Menora", "Emet", "Vaad Hakashruth", "Rabbi Jason", "מקסיקו", "קופנהגן", "אריזונה", "מהודרת", "קהילות"):
+            r = {"letters": "", "shape": "other", "name": word if word.isascii() else "", "hebrew": "" if word.isascii() else word}
+            self.assertFalse(seals.identify(CAT, seals.clean(r))["sure"], word)
+            out = settle(seal(**r), real="nobody")
+            self.assertTrue(out["next"] == "ask" or headline(out).startswith("⚠️ Check needed"), (word, out))
+        self.assertEqual([n for a in CAT.agencies.values() for n in a["names"] if ":" in n and n.split(":")[0].isupper()], [])
+
     def test_one_seal_one_answer(self):
         """A seal that the lists carry under two names: the same answer for both, and never a list's word left out."""
         he = "בהשגחת הבד״ץ חוג חתם סופר בני ברק כשר למהדרין"

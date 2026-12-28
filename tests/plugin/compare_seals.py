@@ -114,7 +114,8 @@ def main():
         line = {"read": {k: v for k, v in r.items() if v}, "plugin": mine["ids"][:4], "app": [theirs["type"]] + [c[0] for c in cands[:4]]}
         # "כשר לפסח" is about the product: the app then also offers its separate "OU Kitniyot" entry, but it is OU's seal.
         same = {c[0] for c in cands} - {"ou-kitniyot"} == {"orthodox-union"} == {*mine["ids"]}
-        if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")) and not same:
+        only = {c[0] for c in cands} == {*mine["ids"]}                  # the app has no other either, but asks
+        if green and mine["ids"][0] not in (app_sure and cands[0][0], r.get("truth")) and not same and not only:
             bad.append(line)
         if mine["sure"] and not green and not (app_sure and cands[0][0] == mine["ids"][0]):
             other.append(line)

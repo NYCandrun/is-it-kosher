@@ -51,6 +51,17 @@ def basis(ref, row):
     return out
 
 
+# "WARNING/UNAUTHORIZED USE: Rabbi ..." is a remark in front of a name. What is left without a name is no name.
+REMARK = re.compile(r"^(?:[A-Z][A-Z/ ]{3,}|(?i:warning|defunct|current status unverified)[^:]*):\s*")
+NO_NAME = re.compile(r"(?:UNVERIFIED[A-Z/ ]*|INDEPENDENT|PRIVATE|LOCAL|WARNING|company|defunct rival authority)", re.I)
+
+# A place or an ordinary word. Alone it is no more than a hint, and the picture has to settle it.
+HINTS = set("""rabbanut emet menora masorti elad megillot consistoire cochin boquete hillside kostanay palolem langerhuize industrial
+    charedim 'charedim' mehudar aleph belz gateshead manchester monsey kehillos kehilos mercaz debracin haker schalom fresko regal
+    hidurim eckstein kaufman borenstein מהודרת מקסיקו אריזונה קופנהגן קהילות נייטרא הידורים אדג'וור אדושווער אדזשווער עדושווער
+    עדזשווער עדזשוער""".split()) | {"rabbi jason", "rabi jason"}
+
+
 def names(row):
     """Every wording the seal may carry, as the app's own index lists them (sealIndex in site/app.js)."""
     out = [row.get("name") or row.get("symbol")]
@@ -59,10 +70,11 @@ def names(row):
     if row.get("agency"):
         out.append(re.split(r"\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(", row["agency"])[0])
     out += (row.get("aliases") or []) + (row.get("keywords") or []) + (row.get("sealKeys") or [])
-    out += [part.strip() for n in out for part in str(n).split("/") if "/" in str(n)]
+    out = [REMARK.sub("", str(n)) for n in out if n and not re.match(r"HISTORICAL|MERGED|THIN\b", str(n))]
+    out += [part.strip() for n in out for part in n.split("/") if "/" in n]
     # Some rows are named by a remark about the seal, not by words printed on it.
-    remark = re.compile(r"\blogo\b|^(HISTORICAL|MERGED)\b|not verified|\bseen on\b|\bcrop\b", re.I)
-    return [n for n in dict.fromkeys(str(n) for n in out if n) if not remark.search(n)]
+    remark = re.compile(r"\blogo\b|^(HISTORICAL|MERGED)\b|not verified|not identified|\bseen on\b|\bcrop\b", re.I)
+    return [n for n in dict.fromkeys(out) if n and not remark.search(n) and not NO_NAME.fullmatch(n)]
 
 
 def one_answer_per_seal(agencies):
@@ -182,7 +194,11 @@ def main():
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
              "basis": basis(ref, row), "names": [n for n in names(row) if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
         if key in loose:                        # names the app itself does not take as certain
-            a["loose"] = loose[key]
+            a["loose"] = dict(loose[key])
+        hints = [n for n in a["names"] if n.lower() in HINTS]
+        if hints:
+            a["names"] = [n for n in a["names"] if n not in hints]
+            a.setdefault("loose", {}).update({n: [] for n in hints})
         a["answer"] = {k: {x: t for x, t in v.items() if t and x != "close"} for k, v in app["answers"][ref].items()}
         by_pick = app["sentences"]["picker-selected-recommended"]
         if a["status"] == "recommended" and a["answer"]["picked"]["plain"] != by_pick:
