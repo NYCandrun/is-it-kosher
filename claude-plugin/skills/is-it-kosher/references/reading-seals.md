@@ -1,6 +1,6 @@
 # Reading a seal
 
-Copy what is printed. Do not name an agency, complete a word from memory or guess a letter. What you cannot read stays empty.
+Copy what is printed. Do not name an agency, complete a word from memory or guess a letter. What you cannot read stays empty; if there is writing you cannot read, set `quality` to `fair` or `poor`.
 
 ## The form
 
@@ -27,28 +27,30 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 **About the photo**
 
 - `width`, `height`: the whole photo in pixels. `crop` prints them.
-- `quality`: `good`, `fair` or `poor` (blurred, dark, glare over the seal).
+- `quality`: `good`; `fair` when small parts of the seal are hard to read; `poor` when it is blurred, dark or under glare.
+- `product`, `product_type`: a few words of your own choice.
 - `view`: `package`, or `close-up` when the photo shows little more than one symbol.
 - `searched`: `true` once you have looked at every enlarged piece.
 - `label`: other wording that matters, as printed, in English and Hebrew: supervision lines, dairy, meat, pareve, Passover, mevushal, cholov Yisroel, pas Yisroel, where it was made. Leave out the marketing.
-- `needs_symbol`: `not-food` for things nobody eats. `usually-not` only for a plain, unflavored food of one ingredient, or raw pasta of flour and water. Otherwise `yes`; `unknown` when unsure. Wine and grape products are always `yes`.
+- `needs_symbol`: `not-food` for things nobody eats. `usually-not` only for a plain, unflavored food of one ingredient, or raw pasta of flour and water, and only if the command `plain FOOD` lists it. Otherwise `yes`; `unknown` when unsure. Wine and grape products are always `yes`.
 - `passover`: `true` when the person asks about Passover.
 
 **About each seal**
 
-- `box`: left, top, right, bottom in percent of the photo, tight around the emblem.
+- `box`: left, top, right, bottom in percent of the photo, tight around the emblem. The program measures the seal by it: one that is less than 48 pixels across is too small to be sure of, however clear it looks, and the answer asks for a closer photo.
 - `letters`: every letter of the emblem, left to right, in capitals: `U`, `K`, `MK`, `CRC`. Not the `D` or `P` beside it. A whole name is not letters.
 - `shape`: the outline around the letters. One of `none`, `circle`, `double-circle`, `square`, `box`, `oval`, `triangle`, `star`, `diamond`, `hexagon`, `shield`, `heart`, `scroll`, `tablet`, `rosette`, `globe`, `map`, `other`.
 - `star_points`: count them: `5` or `6`. `-1` if you cannot. `0` for other shapes.
-- `marks`: extra parts of the emblem. From: `hebrew-ring`, `flag-blocks`, `hebrew-letter-shape`, `dots`, `gallows-stroke`, `crown`, `heart`, `scroll`, `ribbon`, `globe`, `usa-map`, `peru-map`, `map`, `leaf`, `wheat`, `grapes`, `stem`, `stripes`, `wax-edge`, `menorah`, `building`, `palm`, `star`, `other`. Put `other` for anything that is not on this list.
-- `name`: English or other Latin-letter words in the emblem. `hebrew`: Hebrew words in the emblem.
+- `marks`: extra parts of the emblem. From: `hebrew-ring`, `flag-blocks`, `hebrew-letter-shape`, `dots`, `gallows-stroke`, `crown`, `heart`, `scroll`, `ribbon`, `globe`, `usa-map`, `peru-map`, `map`, `leaf`, `wheat`, `grapes`, `stem`, `stripes`, `wax-edge`, `menorah`, `building`, `palm`, `star`, `other`. Put `other` for a drawing that is not on this list; never for a number, or for writing you cannot read.
+- `name`: English or other Latin-letter words in the emblem, and any number in it, such as the plant number `112` under the letters. `hebrew`: Hebrew words in the emblem.
 - `beside`: a `D`, `P`, `DE` or `M`, or a word such as `Pareve`, right next to the emblem.
-- `status_words`: product wording around it, such as `Kosher for Passover` or `חלבי`. It is not part of the seal.
+- `status_words`: product wording around it, such as `Kosher for Passover`, `DAIRY / LAITIER` or `חלבי`, also when it is arched over the seal. It is not part of the seal.
 - `registered`: `true` if it is only ® or ©, not a seal.
 
 ## What decides between look-alikes
 
 - **Circle or oval?** A plain round ring is `circle`. A ring that is wider or taller than it is round is `oval`.
+  On a curved or folded package, enter the outline you see and do not correct it.
 - **Is there a ring at all?** A letter alone is `none`. Hebrew letters running around a mark are `hebrew-ring` in `marks`, not a circle.
 - **Star:** count the points. Five and six are different seals.
 - **K with a block on each side** like small flags: `flag-blocks`.

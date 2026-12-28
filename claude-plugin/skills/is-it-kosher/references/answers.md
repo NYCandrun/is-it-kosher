@@ -4,12 +4,13 @@
 
 1. `headline`, in bold, with its symbol.
 2. `say`, word for word.
-3. "On the label:" and `on_the_label`, if there is one.
+   When it says "the one shown here", show the agency's picture under it: the first of `pictures` in `more`.
+3. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat, `P` Passover. Then `note`, if there is one.
 4. `passover`, if there is one, after "Passover:".
-5. `source`, small.
+5. `source`, small. Or "Also on:" and `also_on`: a list the symbol is on that does not change the answer. It is never the reason for a "Not recommended".
 6. `close`.
 
-`why` and `more` are for the person who asks why, or who asks about the agency. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with a "Not recommended" or "Check needed" answer even if nobody asks.
+`why` and `more` are for the person who asks why, or who asks about the agency. If `why` says that the symbol is too small in the photo, always give it. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with a "Not recommended" or "Check needed" answer even if nobody asks.
 
 If the person writes in another language, translate faithfully and add nothing.
 

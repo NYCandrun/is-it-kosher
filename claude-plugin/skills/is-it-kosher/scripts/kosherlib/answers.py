@@ -102,13 +102,15 @@ def package(cat, given):
         return " Also on this package: %s.%s" % ("; ".join(parts), tail) if parts else ""
 
     def answer(head, plain, source="", key=None):
-        printed = list(dict.fromkeys(r["status"] for r in first if r["status"]))
+        printed = list(dict.fromkeys(x for r in first for x in (r["beside"], r["status"]) if x))
         out = {"headline": head, "say": plain}
         if printed:
             out["on_the_label"] = " · ".join(printed)
         if notes:
             out["note"] = "; ".join(notes)
-        if source:
+        if source and head.startswith("❌"):          # a list the symbol is on is not why it is not recommended
+            out["also_on"] = source.replace("Source: ", "", 1)
+        elif source:
             out["source"] = source
         if passover:
             out["passover"] = passover_line(wording, bool(named))
@@ -197,8 +199,11 @@ def package(cat, given):
         if r["state"] == "no-picture":
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           "We have no picture of this symbol to compare with yours. Ask a rabbi before relying on it.", key=r["id"])
-    if any(r["state"] == "retake" for r in results):
-        return answer("⚠️ Check needed", say["check-unreadable"])
+    small = [r for r in results if r["state"] == "retake"]
+    if small:
+        out = answer("⚠️ Check needed", say["check-unreadable"])
+        out["answer"]["why"] = small[0]["why"]
+        return out
     read = [r["read"] for r in results if r.get("read")]
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"]), read=read)

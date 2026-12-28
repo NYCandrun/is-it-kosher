@@ -135,6 +135,19 @@ class Known(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(headline(settle(seal(**OU), label=label, passover=passover)).startswith("⚠️ Check needed"))
 
+    def test_what_real_packages_print(self):
+        cor = settle(seal(letters="COR", shape="oval", name="112", hebrew="כשר"))         # a plant number is no reason to ask
+        self.assertEqual(headline(cor), "✅ Recommended — Kashruth Council of Canada COR")
+        dairy = settle(seal(letters="K", shape="circle", beside="D"))
+        self.assertEqual((headline(dairy), dairy["answer"]["on_the_label"]), ("✅ Recommended — OK Kosher Certification", "D"))
+        tiny = settle(dict(seal(**OU), box=[50, 50, 50.5, 50.5]))
+        self.assertEqual(headline(tiny), "⚠️ Check needed")
+        self.assertIn("too small", tiny["answer"]["why"])
+        weak = settle(seal(letters="K", shape="triangle"))["answer"]                      # on an import list, and not recommended
+        self.assertTrue(weak["headline"].startswith("❌ Not recommended — Triangle K"))
+        self.assertNotIn("source", weak)
+        self.assertIn("Chief Rabbinate import list", weak["also_on"])
+
     def test_ou_kitniyot(self):
         label = "OU Kitniyot: Acceptable for those who consume kitniyot on Passover"
         self.assertEqual(headline(settle(seal(**OU), label=label, passover=True)), "⚠️ Check needed — kitniyot wording on the label")

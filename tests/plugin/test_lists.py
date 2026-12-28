@@ -69,7 +69,7 @@ class Lists(unittest.TestCase):
         for w, a in said.items():
             real = w in ("European Kashruth", "Vaad Hair of Montreal")
             self.assertEqual("Chief Rabbinate of Israel import list, 2017" in a["on_lists"], real, w)
-            self.assertEqual("✅" in a["headline"] or "✓ Recommended" in a["card"].get("badge", ""), real, w)
+            self.assertEqual("✅ Recommended" in a["headline"], real, w)
 
     def test_every_addition_says_where_it_was_seen(self):
         for m in MORE["marks"]:

@@ -91,7 +91,7 @@ def by_name(cat, r):
     union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))
     if len(named) == 1:
         key, (others, doubtful) = next(iter(named.items()))
-        doubts = union(cat.strangers(key, wording), others, [key] if doubtful else [])
+        doubts = union(cat.strangers(key, wording), others, [key] if doubtful or cat.foreign(key, wording) else [])
         if r["letters"]:
             # The name must belong to the letters in this outline, or to letters the agency writes itself.
             own = any(re.sub("[^A-Z]", "", n.upper()) == r["letters"] for n in cat.agencies[key]["names"])

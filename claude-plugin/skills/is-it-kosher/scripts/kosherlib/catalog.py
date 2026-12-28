@@ -35,7 +35,9 @@ def fold(t):
         return t
     for a, b in (("ch", "h"), ("kh", "h"), ("tz", "ts"), ("sh", "s"), ("ph", "f"), ("y", "i")):
         t = t.replace(a, b)
-    return re.sub("h$", "", re.sub(r"([bcdfgklmnprstz])\1+", r"\1", t))
+    if len(t) > 4:                              # KSSA is not a way to write KSA
+        t = re.sub(r"([bcdfgklmnprstz])\1+", r"\1", t)
+    return re.sub("h$", "", t)
 
 
 def near(a, b):
@@ -202,6 +204,13 @@ class Catalog:
         """Other agencies that words beyond this one's name point to (at least two of their telling words)."""
         stray = set(self.telling(norm(wording))) - self.words_of[key]
         return [k for k, theirs in self.words_of.items() if k != key and len(stray & theirs) >= 2] if len(stray) > 1 else []
+
+    def foreign(self, key, wording):
+        """Whether at least two words beyond this agency's name belong to no name we know: maybe someone else's seal."""
+        if not hasattr(self, "_every_word"):
+            self._every_word = set().union(*self.words_of.values())
+        stray = {w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - self.words_of[key]
+        return len(stray - self._every_word) >= 2
 
     def outlined(self, shape, star_points, marks):
         """Agencies that a telling outline (triangle, star, map, scroll) can stand for; None for other outlines."""
