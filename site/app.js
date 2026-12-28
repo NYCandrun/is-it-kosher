@@ -12102,7 +12102,7 @@ function sealOwners() {
     .map(m => [m, new RegExp('\\b' + m.replace(/[^a-z0-9]+/g, '[ -]') + '(e?s)?\\b')]);
   owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
   const many = new Map(); owners.forEach(o => o.every.forEach(w => many.set(w, (many.get(w) || 0) + 1)));
-  owners.shared = new Set([...many].filter(([, n]) => n > 3).map(([w]) => w));
+  owners.many = many; owners.shared = new Set([...many].filter(([, n]) => n > 3).map(([w]) => w));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
 }
@@ -12181,10 +12181,13 @@ function settleSealOwner(d, r) {
     /* CK, CERTIFIED KOSHER: ordinary words, but the letters and the outline are this seal's too. */
     if ((letters.length > 1 || (letters && OWNER_TELLING_LINES.has(line))) && same && !strange.length && !read.tells.size && !s.tells.size) bare.add(o);
     if (other) { if ([true, false].some(he => { const own = [...s.tells].filter(w => hebrew.test(w) === he); const n = own.filter(w => [...read.tells].some(t => ownerNear(w, t))).length; return n > 2 && n >= .75 * own.length; })) worded.add(o); continue; }
-    if ([true, false].some(he => {
+    /* One telling word on the whole seal (PHILADELPHIA, L.A.): with another name or another kind of body beside it, it is somebody else's. */
+    const alone = s.tells.size === 1 && strange.some(t => read.tells.has(t) || OWNER_BODY.test(t) || OWNER_COMMON.test(t));
+    if (!alone && [true, false].some(he => {
       const theirs = [...s.all].filter(w => hebrew.test(w) === he), tells = theirs.filter(w => s.tells.has(w));
       /* MONSEY N.Y. is all that some seals say in English, their name being in Hebrew: that town has other rabbis too. */
-      if (tells.length && tells.length < s.tells.size && tells.every(w => owners.shared.has(w))) return false;
+      if (tells.length && tells.length < s.tells.size && tells.every(w => owners.shared.has(w) || (tells.length === 1 && owners.many.get(w) > 1))
+        && ![...s.tells].every(w => [...read.tells].some(t => ownerNear(w, t)))) return false;
       return theirs.length && most(theirs) && (tells.length ? most(tells) : same && theirs.length > 1 && !strange.length);
     })) worded.add(o);
     else if (!strange.length && read.tells.size && read.all.size > 2) partly.add(o);
