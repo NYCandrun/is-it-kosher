@@ -131,17 +131,27 @@ def lists(cat, a):
     return out
 
 
+_rows = {}
+
+
 def drink(cat, a, files=LIQUOR):
-    entries = [e for f in files for e in drinks.expand(cat.load(f))]
+    if files not in _rows:
+        _rows[files] = drinks.with_names(e for f in files for e in drinks.expand(cat.load(f)))
+    entries = _rows[files]
     q = {"brand": a.brand or ("" if a.version else a.words), "version": a.version or "", "type": getattr(a, "type", "") or "",
          "symbolSeen": getattr(a, "symbol", "") or "", "passover": getattr(a, "passover", False), "today": a.today,
          "genericSign": getattr(a, "sign", False)}
     m = drinks.match(entries, q)
-    sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in m.get("matches", [])))
+    others = drinks.other_lists(entries, q, m)
+    found = m.get("matches", []) + others
+    sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
              "listed_by": v["listedBy"], **({"certified_by": v["certifiedBy"]} if v["certifiedBy"] else {}),
-             **({"dairy": True} if v["dairy"] else {}), **({"note": v["note"]} if v["note"] else {})} for v in m.get("matches", [])]
-    out = {"headline": m["headline"], "say": m["detail"], "rows": rows, "sources": sources}
+             **({"dairy": True} if v["dairy"] else {}), **({"note": v["note"]} if v["note"] else {})} for v in found]
+    kinds, name = {v["kind"] for v in m.get("matches", [])}, lambda e: " ".join(dict.fromkeys(filter(None, (e.get("brand"), e.get("version")))))
+    say = m["detail"] + "".join(' The %s list has "%s": %s' % (v["listedBy"], name(v["entry"]), v["detail"])
+                                for v in others if v["kind"] not in kinds)
+    out = {"headline": m["headline"], "say": say, "rows": rows, "sources": sources}
     need = drinks.requirement(dict(q, text=a.words)) if files is LIQUOR else None
     if need:
         out["this_kind_of_drink"] = {k: need[k] for k in ("headline", "detail")}

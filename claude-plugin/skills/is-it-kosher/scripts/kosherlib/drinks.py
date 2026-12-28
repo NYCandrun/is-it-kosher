@@ -534,6 +534,35 @@ def match(entries, q):
                       "a rabbi."}
 
 
+def with_names(entries):
+    """STAR-K lists some things without a brand, such as "Bitters". Their name then stands for the brand."""
+    return [e if str(e.get("brand") or "").strip() else dict(e, brand=_version(e)) for e in entries]
+
+
+def _whole_name(brand, version):
+    """Brand and version in one piece, each word once: the lists split the same name in different places."""
+    return "".join(dict.fromkeys(sig(re.sub(r"\([^)]*\)", " ", str(brand or ""))) + sig(version)))
+
+
+def other_lists(entries, q, found):
+    """Rows of other lists on this same name, or on the whole brand, that the answer does not show. No list's word is left out."""
+    if found["kind"] == "picker":
+        return []
+    shown = {id(v["entry"]) for v in found["matches"]}
+    orgs = {v["entry"]["sourceOrg"] for v in found["matches"]}
+    brand = sorted(_parts(found["matches"][0]["entry"])[0]) if found["matches"] else []
+    name, asked, out = _whole_name(q.get("brand"), _version(q)), set(sig(q.get("brand")) + sig(_version(q))), []
+    for e in entries:
+        words, scope, version = _parts(e)
+        if id(e) in shown or set(scope) - asked:
+            continue
+        whole_brand = (e["sourceOrg"] not in orgs and brand and sorted(words) == brand
+                       and (not version or WILDCARD.match(norm(_version(e)))))
+        if whole_brand or name and _whole_name(e.get("brand"), _version(e)) == name:
+            out.append(verdict_for(e, q))
+    return out[:8]
+
+
 REC = {"C": "Certified", "A": "Acceptable (not certified)", "N": "Not Recommended", "O": "Other", "R": "Recommended"}
 
 

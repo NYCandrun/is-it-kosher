@@ -2,6 +2,7 @@
 
     python3 tests/plugin/test_drinks.py
 """
+import argparse
 import re
 import sys
 import unittest
@@ -16,55 +17,56 @@ from kosherlib.catalog import Catalog  # noqa: E402
 
 CAT = Catalog()
 TODAY = "2026-12-28"                # inside every list's dates
-ODD = "Zanzibar Wobble"
+YES = ("recommended", "acceptable")
 
 
-def plain(s):
-    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+def ask(files, brand, version="", symbol=""):
+    return kosher.drink(CAT, argparse.Namespace(brand=brand, version=version, words=(brand + " " + version).strip(), symbol=symbol,
+                                                today=TODAY), files)
 
 
 def rows(files):
     return [e for f in files for e in drinks.expand(CAT.load(f))]
 
 
-def key(e):
-    return plain(e.get("brand")), plain(e.get("version") or e.get("flavor"))
+def names(e):
+    return e.get("brand") or e.get("version"), e.get("version") or ""
 
 
-def says_yes(e):
-    """The row alone, read plainly: does the list approve this drink, and does it want a symbol on it?"""
-    rec = str(e.get("recommendation") or "").strip().lower()
-    return rec in ("recommended", "acceptable (not certified)", "certified"), bool(e.get("symbolRequired"))
+def plain(s):
+    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+
+
+def approves(e, seen):
+    """The row alone, read plainly: does this list approve the drink as it stands?"""
+    said = str(e.get("recommendation") or "").strip().lower() in ("recommended", "acceptable (not certified)", "certified")
+    return said and (bool(seen) or not e.get("symbolRequired"))
 
 
 class Rows(unittest.TestCase):
-    def go(self, files):
-        every, same = rows(files), {}
-        for e in every:
-            same.setdefault(key(e), []).append(e)
-        self.assertGreater(len(every), 300)
-        lost, over, under = [], [], []
-        for k, group in same.items():
-            first = group[0]
-            brand, version = first.get("brand") or "", first.get("version") or first.get("flavor") or ""
-            for seen in {"", *(str(e.get("hashgacha") or "") for e in group)}:
-                out = drinks.match(every, {"brand": brand, "version": version, "symbolSeen": seen, "today": TODAY})
-                green = out["headline"].lower().startswith(("recommended", "acceptable"))
-                said = {id(m["entry"]) for m in out.get("matches", [])}
-                line = (brand, version, seen, out["headline"], [(e.get("recommendation"), e.get("hashgacha"), e.get("note")) for e in group][:3])
-                if not said & {id(e) for e in group}:
-                    lost.append(line)
-                if green and not all(says_yes(e)[0] and (seen or not says_yes(e)[1]) for e in group):
-                    over.append(line)
-                if not green and all(says_yes(e) == (True, False) and not e.get("conditional") and not e.get("note") for e in group):
-                    under.append(line)
-        return every, lost, over, under
-
     def check(self, files):
-        every, lost, over, under = self.go(files)
-        for name, bad in (("not found by its own name", lost), ("a yes that the list does not give", over), ("a yes held back", under)):
+        every, same = rows(files), {}
+        self.assertGreater(len(every), 300)
+        for e in every:
+            same.setdefault(tuple(map(plain, names(e))), []).append(e)
+        lost, over, under = [], [], []
+        for group in same.values():
+            brand, version = names(group[0])
+            for seen in {"", *(str(e.get("hashgacha") or "") for e in group)}:
+                out = ask(files, brand, version, seen)
+                shown = {(r["listed_by"], plain(r["brand"]), plain(r["version"])) for r in out["rows"]}
+                line = (brand, version, seen, out["headline"], [(e["sourceOrg"], e["recommendation"], e["note"]) for e in group][:3])
+                yes = out["headline"].lower().startswith(YES)
+                if not all((e["sourceOrg"], *map(plain, names(e))) in shown for e in group):
+                    lost.append(line)
+                if yes and not all(approves(e, seen) for e in group):
+                    over.append(line)
+                if not yes and all(r["headline"].lower().startswith(YES) for r in out["rows"]) and len(
+                        {r["headline"] for r in out["rows"]}) == 1:
+                    under.append(line)
+        for name, bad in (("a list's word left out", lost), ("a yes that the list does not give", over), ("a yes held back", under)):
             with self.subTest(name):
-                self.assertEqual(len(bad), 0, "\n".join(map(str, bad[:25])))
+                self.assertEqual(len(bad), 0, "\n".join(map(str, bad[:40])))
 
     def test_alcohol(self):
         self.check(kosher.LIQUOR)
@@ -75,16 +77,20 @@ class Rows(unittest.TestCase):
     def test_a_version_nobody_lists(self):
         """A flavor that is on no list gets no yes, unless the list approves the whole brand."""
         for files in (kosher.LIQUOR, kosher.SLURPEE):
-            every, whole = rows(files), set()
-            for e in every:
-                if not key(e)[1] or re.search(r"\b(all|any|assorted)\b", str(e.get("version") or e.get("flavor")), re.I):
-                    whole.add(plain(e.get("brand")))
-            bad = []
-            for brand in {e.get("brand") for e in every if plain(e.get("brand")) not in whole}:
-                out = drinks.match(every, {"brand": brand, "version": ODD, "today": TODAY})
-                if out["headline"].lower().startswith(("recommended", "acceptable")):
-                    bad.append((brand, out["headline"], [m["entry"].get("version") for m in out["matches"]][:3]))
-            self.assertEqual(len(bad), 0, "\n".join(map(str, bad[:25])))
+            every = rows(files)
+            whole = {plain(names(e)[0]) for e in every if plain(names(e)[1]) in ("", plain(names(e)[0]))
+                     or re.search(r"\b(all|any|assorted)\b", names(e)[1], re.I)}
+            for brand in sorted({names(e)[0] for e in every if plain(names(e)[0]) not in whole}):
+                head = ask(files, brand, "Zanzibar Wobble")["headline"]
+                self.assertFalse(head.lower().startswith(YES), (brand, head))
+
+    def test_both_lists_are_named(self):
+        for brand in ("Buffalo Trace", "Blanton's", "Eagle Rare"):
+            out = ask(kosher.LIQUOR, brand)
+            self.assertEqual(out["headline"], "Check needed")
+            self.assertEqual({r["listed_by"] for r in out["rows"]}, {"cRc", "STAR-K"})
+            self.assertIn("Not recommended on the STAR-K list", out["say"])
+        self.assertIn("STAR-K", str(ask(kosher.LIQUOR, "Grenadine")["rows"]))
 
 
 if __name__ == "__main__":
