@@ -1,5 +1,5 @@
 {
- "about": "Marks that the app put on the wrong agency because two agencies share the same letters. Only what the owner of this plugin approved, one by one. Each line: the app's row, its name there, and what the list really shows.",
+ "about": "Marks that the app put on the wrong agency because two agencies share the same letters. Only by decision of the owner of this plugin: the list itself is right over the app. Each line: the app's row, its name there, and what the list really shows.",
  "marks": [
   {
    "list": "Chief Rabbinate of Israel, recognized for import, Tishrei 5778 (2017)",
@@ -14,6 +14,26 @@
     "n146": [
      "MK",
      "Monterrey Kosher. The list's only MK is ה-MK הקהילה היהודית בית ישראל מונטראל, under Canada (mk.ca): Montreal, which has its own row and is marked"
+    ]
+   }
+  },
+  {
+   "list": "COR Kosher Symbol Card",
+   "url": "https://cor.ca/consumers/kosher-symbol-card/",
+   "checked": "2026-12-28",
+   "source": "COR",
+   "rows": {
+    "n138": [
+     "CK",
+     "Calgary Kosher's seal is a cowboy hat reading CALGARY CK KOSHER. The card's only CK, a big C with a small K, is Kehilla Kosher of Los Angeles, which is marked"
+    ],
+    "a19": [
+     "Vaad Hakashrus of Atlanta",
+     "Atlanta's seal is a peach with AKC. The card's only AK, in a circle, is Ajdut Kosher, which is marked"
+    ],
+    "a9": [
+     "Diamond-K Industrial Division of the ORB",
+     "ORB's diamond is wide. The card's Diamond K is tall and narrow: Diamond K of Massachusetts, which is marked"
     ]
    }
   }
