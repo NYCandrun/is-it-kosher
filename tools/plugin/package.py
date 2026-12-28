@@ -17,7 +17,7 @@ def files(folder):
     """Only what git tracks or would track, so nothing left over by a run gets in."""
     listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", str(folder)], cwd=ROOT, capture_output=True,
                             text=True, check=True).stdout.splitlines()
-    return sorted(ROOT / f for f in listed)
+    return sorted(ROOT / f for f in listed if (ROOT / f).is_file())
 
 
 def pack(name, folder, top):

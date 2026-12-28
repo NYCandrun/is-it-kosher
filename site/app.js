@@ -7147,7 +7147,7 @@ async function handlePhotoInner(file, opts) {
     $('#ocrResults').innerHTML = built.html;
     setTimeout(()=>{const v=document.querySelector('#ocrResults .scan-response')||document.querySelector(built.unsure?'.picker-card':'.verdict'); if(v) v.scrollIntoView({behavior:'auto',block:'start'});},0);
     await recordHistory({ kind: 'package', file: workFile, responseHtml: built.html,
-      summary: built.unsure ? (/It’s probably one of these/.test(built.html) ? 'It’s probably one of these' : 'Which symbol matches yours?') : undefined, guardSeq: seq,
+      summary: built.unsure ? (/It’s probably one of these|Is this your symbol\?/.exec(built.html) || ['Which symbol matches yours?'])[0] : undefined, guardSeq: seq,
       historyId: opts && opts.historyId, recheck: !!(opts && opts.recheck) });
     storeIdCache(); storeExactCache();
   } catch (e) {

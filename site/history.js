@@ -574,7 +574,7 @@
     const heads = [...String(html || '').matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/gi)]
       .map(x => stripTags(x[1])).filter(Boolean);
     let s = sectionHead('picker-card')
-      || heads.find(h => /which symbol matches|probably one of these/i.test(h))
+      || heads.find(h => /which symbol matches|probably one of these|is this your symbol/i.test(h))
       || sectionHead('verdict')
       || heads.find(h => /^(✅ Recommended(?:\s+[—–-]\s|\s+\(|\s+hechsher\b|$)|❌ (No reliable hechsher|No hechsher|Not recommended|Requires a reliable)|⚠️ Check needed|ℹ️ (Usually no hechsher|Not a food))/.test(h))
       || heads[0] || '';
@@ -586,7 +586,7 @@
        meat/cholov...) shown in the full result (designation audit).
        Facts line = verdict section's strong-only paragraph; picker
        summaries have none pre-tap. */
-    if (!/which symbol matches|probably one of these/i.test(s)) {
+    if (!/which symbol matches|probably one of these|is this your symbol/i.test(s)) {
       const secM = String(html || '').match(/<(?:section|article)[^>]*class="(?:[^"]*\s)?verdict(?=[\s"])[^"]*"[^>]*>([\s\S]*?)<\/(?:section|article)>/i);
       const factsM = secM && [...secM[1].matchAll(/<p><strong>([^<]{1,160})<\/strong><\/p>/gi)]
         .map(m => stripTags(m[1]))
@@ -595,7 +595,7 @@
     }
     /* Correction audit Dec 19: saved headline must not present a
        user-selected symbol as a bare app verdict. */
-    if (/You selected this symbol/.test(text) && s && !/which symbol matches|probably one of these/i.test(s))
+    if (/You selected this symbol/.test(text) && s && !/which symbol matches|probably one of these|is this your symbol/i.test(s))
       s += ' · you selected the symbol';
     const also = text.match(/Also on this package: ([^.]+)\./);
     if (also && /^(✅|ℹ️)/.test(s))
