@@ -421,7 +421,7 @@
     });
     const flavored = textToks.some(t => flavorSet.has(t) || nearFlavor(t))
       || /natural flavors?/.test(text);
-    const wineCask = /\b(sherry|port|madeira|oloroso|sauterne|sauternes|shiraz|cognac|brandy|mezcal|wine cask|wine barrel|dual cask|double matured|double aged|double oaked|rum cask|rum barrel|tequila cask|tequila barrel|brandy cask|brandy barrel|beer barrel|cider cask|cider barrel|stout barrel|ipa barrel|cask finish|barrel finish|cask finished|barrel finished|finished|toasted barrel)\b/.test(text);
+    const wineCask = /\b(sherry|port|madeira|oloroso|sauterne|sauternes|shiraz|cognac|brandy|mezcal|wine cask|wine barrel|dual cask|double matured|double aged|double oaked|rum cask|rum barrel|tequila cask|tequila barrel|brandy cask|brandy barrel|beer barrel|cider cask|cider barrel|stout barrel|ipa barrel|cask finish|barrel finish|cask finished|barrel finished|finished|toasted barrel|portwood|port wood|pedro ximenez|ximenez|px|marsala|amarone|rioja|pinot|bordeaux|burgundy|barolo|tokaji|tokay|chardonnay|cabernet|merlot|syrah|zinfandel|malbec|moscatel|muscat|muscatel|amontillado|manzanilla|palo cortado|vermouth|wine casks|wine barrels|wine finish|rum casks|rum barrels|tequila casks|tequila barrels|cider casks|cider barrels|beer barrels|stout barrels|ipa barrels)\b/.test(text);
     let r = null;
     if (/\b(grape juice|grape drink)\b/.test(text))
       r = { category: 'grape-juice', requirement: 'required',

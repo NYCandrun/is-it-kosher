@@ -184,7 +184,15 @@ _OTHER = _any(
     "collagen "
     # drinks
     "vitamins? electrolytes? tonic coconut_water wines? grape beers? ale liqueurs? liquor rum vodka whiske?y brandy tequila kombucha "
-    "rose ice colas? banza "
+    "colas? banza halva teriyaki dill lox nova poke marinade energy gels? chews? hot lavender propolis brittle loaf seaweed nori "
+    "grapefruit pamplemousse tangerine watermelon blackberry passionfruit guava kiwi pear lychee blackcurrant razzberry hibiscus bergamot limon limoncello "
+    "limonata bellini punch cactus hydration vitaminwater earl_grey lady_grey constant_comment genmaicha souchong mochi miso mirin boba bubble_tea "
+    "cappuccino frappuccino snickerdoodle butterscotch tiramisu kahlua grog mushrooms? alfredo carbonara bolognese primavera hoops saffron risotto "
+    "pila[uv] spanish dirty yellow_rice thins vanillin monk_fruit blend trail tamari soy cajun ranch smokehouse refried overnight barista flakes "
+    "crunch tabbouleh kimchi tart dipped tempura panko diastatic malted bourbon grill gravy canola mayo msg umami tajin maid smacks babies "
+    "bunches gingerbread 3_in_1 instant_oatmeal "
+    "sriracha wasabi rosemary thyme basil turmeric matcha cool_ranch sorbet sherbet daddy glaze curry masala makhani dal vodka "
+    "squares cup to_go clasico season_all seasons tender_quick old_bay kettle sticks lick lozenges "
     # sweets named after honey or sugar
     "bunches pops? lozenges? graham biscuits? wafers? cones? sushi_rolls? "
     # things
@@ -210,47 +218,80 @@ def _match_plain(items, text):
     return (best[0], text[:best[1].start()] + " " + text[best[1].end():]) if best else (None, text)
 
 
+# The only other words the plain name may hold; any other word may be another food.
+_HARMLESS = set(
+    "organic raw whole pure plain natural unflavored unflavoured unsalted unsweetened long medium short grain white brown black green loose leaf "
+    "bag bags fine coarse bottled still large extra grade a aa unbleached in the of and or 100 percent 1 2 5 10 12 16 20 32 lb lbs oz g kg ml "
+    "l pack ct count".split())
+# More of them, for the foods whose name on the list holds the first word.
+_ALSO = {
+    "coffee": "decaf decaffeinated dark light roast roasted arabica ground instant beans", "tea": "orange pekoe leaves",
+    "pasta": "wheat durum semolina dry dried elbow elbows angel hair thin", "flour (plain": "wheat all purpose bread cake pastry stone ground",
+    "rice": "jasmine basmati dry sushi", "oat": "rolled steel cut old fashioned quick oats dry", "sugar": "powdered icing caster superfine light dark "
+    "granulated cane beet confectioners turbinado cubes", "salt": "sea table kosher iodized himalayan pink flaky with iodine iodide",
+    "honey": "clover wildflower orange blossom raw", "lentils": "red dry dried french", "beans": "dry dried", "peas": "dry dried yellow",
+    "nuts": "nuts almonds walnuts pecans cashews", "eggs": "eggs egg their shells", "salmon": "fresh atlantic sockeye alaskan wild fillet fillets fish",
+    "pepper": "ground cracked whole peppercorns", "flax": "ground golden flaxseed", "water": "sparkling spring purified drinking mineral natural",
+    "seltzer": "water", "cocoa": "natural", "onion": "dried", "garlic": "dried", "olive oil": "virgin cold pressed", "fruits": "fresh",
+    "pumpkin": "fresh", "pomegranate": "fresh", "corn": "yellow", "quinoa": "red dry", "farro": "dry", "molasses": "cane unsulphured"}
+
+
+def _drop(item, text):
+    return re.sub(r"\b(?:" + item["pattern"] + r")\b", " ", text)
+
+
+def _plain_name(items, text):
+    """The listed food this names, when nothing else is said but harmless words."""
+    text = re.sub(r"\bno (?:added )?(?:salt|sugar)(?: added)?\b", " ", norm(text))
+    if _LESS.sub("", re.sub(r"\b(?:bread|cake|pastry) flour\b", "flour", text)) != re.sub(r"\b(?:bread|cake|pastry) flour\b", "flour", text):
+        return None
+    item = _match_plain(items, text)[0]
+    if not item:
+        return None
+    name = item["name"].lower()
+    ok = _HARMLESS.union(*(v.split() for k, v in _ALSO.items() if re.search(r"\b" + re.escape(k), name)))
+    return item if set(_drop(item, text).split()) <= ok else None
+
+
 def is_plain(items, product, kind="", produce_items=()):
-    """Is this really a food on the plain list, and not something made from it or named after it?"""
-    if not_food(items, f"{product} {kind}"):
+    """Is this really a food on the plain list? `kind` is the food in plain words, without the brand."""
+    said, prod = norm(kind) or norm(product), _STILL_FOOD.sub(" ", norm(product))
+    if _MOUTH.search(prod) or _NON_FOOD.search(prod):
         return False
-    texts = [_LESS.sub(" ", norm(t)) for t in (product, kind)]
-    found, rests = zip(*(_match_plain(items, t) for t in texts))
-    named = {i["name"]: i for i in found if i}
-    rests = [_CLAIMS.sub(" ", r) for r in rests]
-    rests[1] = re.sub(r"\b(seasonings?|sweeteners?)\b", " ", rests[1])
-    fresh = re.search(r"\b(fresh|raw|produce)\b", " ".join(texts))
-    bare = _words(re.sub(r"\b(fresh|raw|whole|organic)\b", " ", texts[0]))
-    if fresh and bare and any(bare == _words(n) for i in produce_items for n in [i["name"], *i["aka"]]):
-        return not _OTHER.search(rests[1]) and not _FRESH_ONLY.search(" ".join(texts))
-    if not named:
+    bare = lambda t: _words(re.sub(r"\b(fresh|raw|whole|organic|produce)\b", " ", t))
+    fresh = [bare(n) for i in produce_items for n in [i["name"], *i["aka"]]] if re.search(r"\b(fresh|raw|produce)\b", said) else []
+    item = _plain_name(items, said)
+    if not item and not (bare(said) in fresh or said in ("fresh produce", "produce", "fresh vegetable", "fresh fruit") and bare(prod) in fresh):
         return False
-    names = " ".join(named).lower()
-    if "salmon" in names:
-        rests = [re.sub(r"\b(fish|seafood|salmon)\b", " ", r) for r in rests]
-    if "eggs in shell" in names:
-        rests[1] = re.sub(r"\beggs?\b", " ", rests[1])
-    if re.search(r"coffee|buckwheat", names):
-        rests = [re.sub(r"\broasted\b", " ", r) for r in rests]
-    rest = " | ".join(rests)
-    if _OTHER.search(rest):
+    if not item or item["category"].startswith("Fresh"):
+        if _FRESH_ONLY.search(prod):
+            return False
+        if bare(prod) in fresh:
+            return True
+        rest = " ".join(w for w in prod.split() if _singular(w) not in bare(said))
+        return not _OTHER.search(_drop(item, rest) if item else rest)
+    # The plain name passed; the full name must not say something else.
+    name = item["name"].lower()
+    rest = _CLAIMS.sub(" ", _drop(item, _LESS.sub(" ", prod)))
+    for food, words in (("eggs", "eggs?"), ("salmon", "fish|seafood|salmon"), ("meal", "meal|seeds?"), ("coffee", "roasted"), ("buckwheat", "roasted"),
+                        ("sugar", "icing"), ("rice", "jasmine"), ("nuts", _NUTS.pattern), ("tea", "orange pekoe"), ("syrup", "syrup")):
+        if food in name:
+            rest = re.sub(r"\b(?:" + words + r")\b", " ", rest)
+    if _OTHER.search(rest) or _ADDED.search(rest) or _NUTS.search(rest) or re.search(r"\bin\s*$", rest):
         return False
-    if any(i["category"].startswith("Fresh") for i in named.values()):
-        return not _FRESH_ONLY.search(rest) and not (_NUTS.search(rest) and "pumpkin" in names)
-    if "pasta" in names and _PASTA.search(" | ".join(texts)):
+    if "pasta" in name and _PASTA.search(prod):
         return False
-    second = _match_plain(items, rests[0])[0]
-    if re.search(r"\bin\s*$", rests[0]) or found[0] and second and second is not found[0] and re.search(
-            r"honey|sugar|salt|molasses", (found[0]["name"] + second["name"]).lower()):  # olives in water, honey oats
-        return False
-    return not _ADDED.search(rest) and ("nuts" in names or not _NUTS.search(rest))
+    second = _match_plain(items, rest)[0]
+    return not (second and re.search(r"honey|sugar|salt|molasses", name + second["name"].lower())) and not (
+        "salt" in name and "pepper" in rest.split())
 
 
 _MOUTH = _any(
     "mouth_?wash tooth_?paste dental_floss lip_balm lip_gloss lip_?stick chapstick (?:multi)?vitamins? supplements? medicine medication softgels? "
-    "cough_(?:drops?|syrup|medicine) throat_lozenges? breath_(?:mints?|spray|strips?) chewing_gum (?:dog|cat|pet)_food")
+    "cough_(?:drops?|syrup|medicine) throat_lozenges? breath_(?:mints?|spray|strips?) chewing_gum (?:dog|cat|pet)_(?:food|treats?) tablets? "
+    "capsules? pills? pain_relievers? ibuprofen antacids?")
 _NON_FOOD = _any(
-    "conditioner shampoo hair_(?:care|dye|colou?r|gel|mousse|spray|oil|mask|treatment) body_wash shower_gel soap lotion moisturi[sz]er sunscreen "
+    "washing_up_liquid washing_powder laundry toothbrush(?:es)? sponges? (?:hand|face)_wash (?:disinfecting|cleaning)_wipes toilet_roll cling_film petroleum_jelly nail_varnish plastic_cups tissues? (?:skin|hand)_cream charcoal conditioner shampoo hair_(?:care|dye|colou?r|gel|mousse|spray|oil|mask|treatment) body_wash shower_gel (?:bar_)?soap lotion moisturi[sz]er sunscreen "
     "sunblock deodorant antiperspirant perfume cologne make_?up mascara eyeliner eye_shadow nail_polish shaving_(?:cream|gel|foam) after_?shave "
     "face_(?:wash|cleanser|cream) facial_cleanser skin_?care cosmetics? personal_care hygiene baby_wipes wet_wipes diapers? nappies tampons? "
     "sanitary_(?:pads?|napkins?) cotton_(?:balls?|swabs?|pads?) haircare beauty "
@@ -264,14 +305,28 @@ _NON_FOOD = _any(
 _STILL_FOOD = _any("american_beauty dough_conditioners? vitamin(?:_[a-e]\\d*)*_(?:whole_)?(?:milk|water)")
 
 
-def not_food(items, text):
-    """"non-food", "mouth" (not a food, but it goes in the mouth or is swallowed; also pet food) or ""."""
-    t = _STILL_FOOD.sub(" ", norm(text))
-    listed = any(not i.get("classifier") and i["category"].startswith("Kitchen") and re.search(r"\b(?:" + i["pattern"] + r")\b", t)
-                 for i in items)
-    if _MOUTH.search(re.sub(r"\bdental floss\b", " ", t) if listed else t):
+_PET = _any("(?:dog|cat|pet)_(?:food|treats?)")
+_NOT_EATEN = _any("flavou?red (?:shea|cocoa)_butter filters? softeners? bath scrub gummy gummies powder drinks? "
+                  "(?:multi)?vitamins? supplements?")
+_MORE_FOOD = _any("coffee tea espresso rice pasta beans sushi franks? bologna pastrami albacore loaf")
+
+
+def not_food(items, product, kind=""):
+    """"non-food", "mouth" (not a food, but it goes in the mouth or is swallowed; also pet food) or "". `kind` decides when given."""
+    t = _STILL_FOOD.sub(" ", norm(kind) or norm(product))
+    if _PET.search(t):
         return "mouth"
-    return "non-food" if listed or _NON_FOOD.search(t) else ""
+    rest = t
+    for i in items:
+        if not i.get("classifier") and i["category"].startswith("Kitchen"):
+            rest = _drop(i, rest)
+    listed = rest != t
+    house = _NON_FOOD.sub(" ", rest)
+    mouth = _MOUTH.sub(" ", house)
+    left = _NOT_EATEN.sub(" ", mouth)
+    if _OTHER.search(left) or _MORE_FOOD.search(left) or _match_plain(items, left)[0]:
+        return ""
+    return "mouth" if mouth != house else "non-food" if listed or house != rest else ""
 
 
 # ---------- E-numbers ----------

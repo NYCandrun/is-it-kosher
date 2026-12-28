@@ -16,7 +16,7 @@ _SEAL_WORDING = re.compile(
     r"rabbinically\s+supervised|under\s+(the\s+)?(rabbinical\s+|kosher\s+)?supervision\s+of|\bou[- ](d|p|pareve|dairy)\b|"
     r"\bkosher\b|כשר", re.I)
 _ADDED = re.compile(r"\b(enriched|fortified|flavou?red|seasoned|with added)\b", re.I)
-_NOT_SAID = re.compile(r"\b(?:no|not|non|never|without|free of|may contain|(?:notes?|hints?|aromas?) of)\b[^.;·\n]*", re.I)
+_NOT_SAID = re.compile(r"\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\bcaramel colou?r(?:ing)?\b|\b(?:no|not|non|never|without|free of|may contain|(?:notes?|hints?|aromas?) of)\b[^.;·\n]*", re.I)
 NOT_EXEMPT = {
     "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
              "Ask a rabbi (especially for Pesach) before relying on it without certification.",
@@ -46,7 +46,7 @@ def needed(cat, given, product, kind, label):
     said, text = str(given.get("needs_symbol") or ""), product + " " + kind
     items = cat.load("plain-foods")["items"]
     if said == "not-food":
-        return {"non-food": "not-food", "mouth": "mouth"}.get(foods.not_food(items, text), "unconfirmed"), None
+        return {"non-food": "not-food", "mouth": "mouth"}.get(foods.not_food(items, product, kind), "unconfirmed"), None
     drink = drinks.requirement({"text": text}) if text.strip() else None
     if drink and drink["requirement"] == "generally-not-required":      # the label can say grapes, milk, flavors or a sherry cask
         drink = drinks.requirement({"text": text + " " + _NOT_SAID.sub(" ", label)}) or dict(drink, requirement="required")
@@ -62,7 +62,7 @@ def passover_line(text, seal_known, letter=False):
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", seals.NO_KITNIYOT.sub(" ", " ".join(text.split())), re.I)
+            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")

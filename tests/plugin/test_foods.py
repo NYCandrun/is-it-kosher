@@ -65,30 +65,29 @@ def rows(text):
 
 
 IS_PLAIN = rows("""
-    Morton iodized salt
-    Morton iodized salt | seasoning
+    Morton iodized salt | iodized salt
     Table salt
-    Domino pure cane sugar | sweetener
+    Domino pure cane sugar | cane sugar
     Light brown sugar
     Barilla spaghetti | pasta
     Whole wheat penne
-    Quaker old fashioned oats
+    Quaker old fashioned oats | old fashioned oats
     Steel-cut oats
     Unflavored oatmeal
     Long grain white rice
-    Bob's Red Mill almond flour
-    King Arthur all-purpose flour
-    King Arthur bread flour
-    Poland Spring water
+    Bob's Red Mill almond flour | almond flour
+    King Arthur all-purpose flour | all-purpose flour
+    King Arthur bread flour | bread flour
+    Poland Spring water | spring water
     Unflavored seltzer
-    Raw almonds | nuts
+    Raw almonds | raw almonds
     Raw walnuts
     Dried beans
     Dried lentils
     Green split peas
-    Lipton black tea
+    Lipton black tea | black tea
     Orange pekoe tea
-    Folgers ground coffee
+    Folgers ground coffee | ground coffee
     Dark roasted ground coffee
     Whole bean coffee
     Pure honey
@@ -96,18 +95,18 @@ IS_PLAIN = rows("""
     Unsweetened cocoa powder
     Unsweetened applesauce
     Applesauce, no added sugar
-    Arm & Hammer baking soda
+    Arm & Hammer baking soda | baking soda
     Baking powder
     Cornstarch
     Corn syrup
     Rock candy
-    Granulated garlic | spice
+    Granulated garlic
     Black pepper
     Cinnamon sticks
     Extra virgin olive oil
-    Fresh salmon | fish
+    Fresh salmon | fresh salmon
     Raw salmon fillet
-    Eggs in the shell | eggs
+    Eggs in the shell | eggs in shell
     Quinoa
     Coconut sugar
     Roasted buckwheat
@@ -116,6 +115,14 @@ IS_PLAIN = rows("""
     Fresh garlic
     Butternut squash | fresh vegetable
     Broccoli | fresh produce
+    Ice Mountain Spring Water | spring water
+    Red Rose Black Tea | black tea
+    Mahatma Jasmine White Rice | white rice
+    Kokuho Rose Sushi Rice | sushi rice
+    Eggland's Best Large Eggs | eggs in shell
+    Bob's Red Mill Flaxseed Meal | flax meal
+    Silver Spoon Icing Sugar | sugar
+    Barilla Spaghetti | spaghetti
 """)
 NOT_PLAIN = rows("""
     Raw pork chops
@@ -198,13 +205,37 @@ NOT_PLAIN = rows("""
     Honey lozenges
     Rose water
     Strawberries | frozen fruit
+    Honey Halva | halva
+    Honey Halva | honey
+    Lox Fresh Salmon | lox
+    Lox Fresh Salmon | raw salmon
+    Fresh Fruit Sorbet | sorbet
+    Bourbon Barbecue Glaze | barbecue glaze
+    Mike's Hot Honey | hot honey
+    Mike's Hot Honey | honey
+    Sriracha Salt | sriracha salt
+    Honey sticks | honey sticks
+    Salt lick | salt lick
+    Barley water | barley water
+    Honey whole wheat | honey whole wheat bread
+    Sugar Daddy
+    Honey Maid
+    Penne Alla Vodka
+    Penne Alla Vodka | penne
+    Haagen-Dazs Green Tea
+    Nesquik Cocoa Powder
+    Lentils Dal Makhani
+    LaCroix Pamplemousse Sparkling Water
+    Doritos Cool Ranch | corn flour
+    Morton iodized salt
+    Honey Nut Clusters | nut clusters
     Unknown thing
     Vodka
 """)
 NOT_FOOD = {
     "non-food": "aluminum foil; Reynolds wax paper; coffee filters; parchment paper; plastic wrap; oven bags; paper plates; foil pans; dish soap; "
-                "hair conditioner; shampoo; honey shampoo; laundry detergent; paper towels; dental floss; hand sanitizer; candles; cat litter",
-    "mouth": "toothpaste; baking soda toothpaste; mouthwash; flavored tooth paste; vitamins; multivitamin; cough syrup; medicine; "
+                "hair conditioner; shampoo; laundry detergent; paper towels; dental floss; hand sanitizer; candles; cat litter",
+    "mouth": "toothpaste; mouthwash; flavored tooth paste; vitamins; multivitamin; cough syrup; medicine; "
              "chewing gum; dog food; pet food; lip balm",
     "": "salt; bread; wine; sugar cookies; pork chops; vodka; bourbon; baking soda; vitamin D milk; vitamin water; gelatin; potato chips; "
         "American Beauty spaghetti; cheese; ground coffee; wheat flour; "}
@@ -231,6 +262,19 @@ class Plain(unittest.TestCase):
             if not re.search(r"frozen|dried|canned|juice|cut|peeled|chopped|bag", i["name"].lower()):
                 with self.subTest(i["name"]):
                     self.assertTrue(foods.is_plain(PLAIN, i["name"], "fresh produce", PRODUCE))
+
+    def test_kind_decides_not_food(self):
+        for product, kind, want in (
+                ("Butterball Turkey in Oven Bag", "turkey", ""), ("Banquet Chicken in Foil Pan", "frozen chicken", ""),
+                ("Cedar Plank Salmon", "salmon", ""), ("Vital Proteins Beauty Collagen", "collagen powder", ""),
+                ("Birthday Candles Cake", "cake", ""), ("Cedar Plank Salmon", "", ""), ("Butterball Turkey in Oven Bag", "", ""),
+                ("Dove Shea Butter Body Wash", "body wash", "non-food"), ("Fairy", "washing up liquid", "non-food"),
+                ("Persil", "washing powder", "non-food"), ("Kleenex", "tissues", "non-food"), ("Nivea", "skin cream", "non-food"),
+                ("Neutrogena", "hand cream", "non-food"), ("Kingsford", "charcoal", "non-food"), ("Advil", "ibuprofen tablets", "mouth"),
+                ("Tums", "antacid", "mouth"), ("Pedigree Chicken", "dog treats", "mouth"), ("Temptations", "cat treats", "mouth"),
+                ("Fish oil", "capsules", "mouth"), ("Nature Made", "vitamin gummies", "mouth")):
+            with self.subTest(product, kind=kind):
+                self.assertEqual(foods.not_food(PLAIN, product, kind), want)
 
     def test_not_food(self):
         for want, names in NOT_FOOD.items():
