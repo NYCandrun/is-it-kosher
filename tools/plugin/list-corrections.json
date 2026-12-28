@@ -1,0 +1,21 @@
+{
+ "about": "Marks that the app put on the wrong agency because two agencies share the same letters. Only what the owner of this plugin approved, one by one. Each line: the app's row, its name there, and what the list really shows.",
+ "marks": [
+  {
+   "list": "Chief Rabbinate of Israel, recognized for import, Tishrei 5778 (2017)",
+   "url": "https://www.chamber.org.il/media/157504/list.pdf",
+   "checked": "2026-12-28",
+   "mark": "chiefRabbinateImport",
+   "rows": {
+    "n139": [
+     "EK",
+     "Edmonton Kollel. The list's only EK is מרכז רבני אירופה ועד הכשרות EK (ekosher.eu), the Rabbinical Centre of Europe, which has its own row and keeps its mark"
+    ],
+    "n146": [
+     "MK",
+     "Monterrey Kosher. The list's only MK is ה-MK הקהילה היהודית בית ישראל מונטראל, under Canada (mk.ca): Montreal, which has its own row and is marked"
+    ]
+   }
+  }
+ ]
+}

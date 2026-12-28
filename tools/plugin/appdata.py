@@ -1,6 +1,6 @@
 """Reads the web app's data (site/data) and gives every agency a stable id.
 
-    python3 appdata.py     prints agencies.json with list-additions.json applied (the app runner serves this)
+    python3 appdata.py     prints agencies.json with list-additions.json and list-corrections.json applied (the app runner serves this)
 """
 import json
 import re
@@ -22,7 +22,7 @@ def slug(text):
 
 
 def agencies():
-    """agencies.json, plus what list-additions.json adds. It can only add: a mark that is there stays as it is."""
+    """agencies.json, plus what list-additions.json adds, less the mistaken marks that list-corrections.json names."""
     app = load("agencies.json")
     more = json.loads((Path(__file__).resolve().parent / "list-additions.json").read_text("utf-8"))
     table = {"a": app["agencies"], "n": app["notOnCrcList"]}
@@ -38,6 +38,13 @@ def agencies():
             row.update(entry.get("set", {}))
             if approval:
                 row["sourceApprovals"] = (row.get("sourceApprovals") or []) + [approval]
+    for entry in json.loads((Path(__file__).resolve().parent / "list-corrections.json").read_text("utf-8"))["marks"]:
+        for ref, (name, _) in entry["rows"].items():
+            row = table[ref[0]][int(ref[1:])]
+            if (row.get("name") or row["symbol"]) != name or row.get(entry["mark"]) is not True:
+                raise SystemExit("list-corrections.json: %s is not %s, or has no such mark" % (ref, name))
+            for k in (entry["mark"], entry["mark"] + "Note", entry["mark"] + "Source"):
+                row.pop(k, None)
     app["notOnCrcList"] += more["new"]
     return app
 

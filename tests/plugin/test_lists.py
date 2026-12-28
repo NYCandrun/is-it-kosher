@@ -16,6 +16,7 @@ import appdata  # noqa: E402
 
 RAW = appdata.load("agencies.json")
 MORE = json.loads((ROOT / "tools/plugin/list-additions.json").read_text("utf-8"))
+WRONG = json.loads((ROOT / "tools/plugin/list-corrections.json").read_text("utf-8"))
 IDS = {ref: key for ref, key, _ in appdata.rows()}
 SOURCES = ["COR", "Seattle Vaad", "KA Australia", "Kansas City Vaad", "Dallas Kosher"]
 FLAGS = {"kosharot": "kosharotRecommended", "chief2026": "chiefRabbinateImport2026", "chief2017": "chiefRabbinateImport", "ako": "akoMember"}
@@ -43,6 +44,10 @@ def added(list_id):
     return out | {IDS["n%d" % (first_new + i)] for i, r in enumerate(MORE["new"]) if marked(list_id, r, "n")}
 
 
+def corrected(list_id):
+    return {IDS[ref] for m in WRONG["marks"] if m["mark"] == FLAGS.get(list_id) for ref in m["rows"]}
+
+
 def run(*words):
     return json.loads(subprocess.run([sys.executable, "-B", str(SKILL / "scripts/kosher.py"), *words], capture_output=True, text=True,
                                      check=True).stdout)
@@ -54,9 +59,17 @@ class Lists(unittest.TestCase):
     def test_nobody_lost_and_only_the_named_additions(self):
         for k in ["crc", *SOURCES, *FLAGS]:
             now = set(self.lists[k]["who"])
-            self.assertEqual(before(k) - now, set(), k + ": someone was taken off")
+            self.assertEqual(before(k) - now, corrected(k), k + ": someone was taken off")
             self.assertEqual(now - before(k), added(k), k + ": additions")
             self.assertFalse(before(k) & added(k), k + ": marked twice")
+
+    def test_only_the_two_mistaken_marks_are_gone(self):
+        self.assertEqual(sum((list(m["rows"]) for m in WRONG["marks"]), []), ["n139", "n146"])
+        said = {w: run("agency", w)["agencies"][0] for w in ("Edmonton Kollel", "Monterrey Kosher", "European Kashruth", "Vaad Hair of Montreal")}
+        for w, a in said.items():
+            real = w in ("European Kashruth", "Vaad Hair of Montreal")
+            self.assertEqual("Chief Rabbinate of Israel import list, 2017" in a["on_lists"], real, w)
+            self.assertEqual("✅" in a["headline"] or "✓ Recommended" in a["card"].get("badge", ""), real, w)
 
     def test_every_addition_says_where_it_was_seen(self):
         for m in MORE["marks"]:
