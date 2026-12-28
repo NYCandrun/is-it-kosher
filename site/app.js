@@ -12128,7 +12128,13 @@ function settleSealOwner(d, r) {
   const said = cands.map(c => owners.find(o => o.x === (c.kind === 'agency' ? agencyByName(c.name) : c.entry || notBySymbol(c.symbol)[0])));
   const tile = o => o.x.name ? candAgency(o.x) : candNot(o.x);
   const bears = o => o.codes.has(letters) || o.looks.some(s => s.letters === letters);
-  const pick = (...tiles) => ({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 12), basis: 'seal-owner' });
+  const pick = (...tiles) => settled({ type: 'picker', det: d, cands: dedupeCands(tiles.flat()).slice(0, 12), basis: 'seal-owner' });
+  /* One agency is left, and what was read is the wording of its own seal: that is whose it is. An approval still needs the picture confirmed. */
+  const proven = o => worded.has(o) || (partly.has(o) && [...read.tells].filter(t => !owners.shared.has(t)).length > 1);
+  const settled = p => {
+    const c = p.cands.length === 1 && p.cands[0], o = c && c.kind === 'not' && owners.find(o => !o.x.name && o.x === (c.entry || notBySymbol(c.symbol)[0]));
+    return o && proven(o) && !generallyRecommended(o.x) && !kosharotApplies(o.x) && !sourceApprovedGeneral(o.x) ? { ...p, type: 'not' } : p;
+  };
 
   /* Agencies whose recorded name is printed here, each with its longest. A name inside another agency's longer one does not count. */
   let hits = owners.flatMap(o => [...o.names].filter(([n]) => read.said.includes(n) || full.said.includes(n))
@@ -12199,7 +12205,7 @@ function settleSealOwner(d, r) {
     if (o && !letters && !read.all.size && o.looks.length && !bare.has(o) && !drawings.has(o)) return 'no';
     if (o && letters && !worded.has(o) && bears(o) && o.looks.some(s => s.letters === letters) && o.looks.every(s => s.letters !== letters || s.unproven)) return 'ask';
     /* Two letters or more, and every word read stands on this agency's own seal, which has more of them. */
-    if (o && letters.length > 1 && partly.has(o)) return 'yes';
+    if (o && ((letters.length > 1 && partly.has(o)) || proven(o))) return 'yes';
     if (!o || worded.has(o) || !read.all.size || (letters && o.looks.length && o.looks.every(s => !s.all.size) && !(letters === 'K' && mine.length))) return 'yes';
     const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
     const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));
@@ -12254,7 +12260,7 @@ function settleSealOwner(d, r) {
   if (itself && named.length === 1 && named[0] === exactly[0] && r.type === 'picker' && cands.length === 1) return { type: named[0].x.name ? 'agency' : 'not', det: d, cands: [tile(named[0])], basis: 'seal-owner' };
   if (r.type === 'picker' && named.every(o => said.includes(o))) {
     const first = cands.filter((c, i) => named.includes(said[i]));
-    return { ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] };
+    return settled({ ...r, cands: [...first, ...cands.filter(c => !first.includes(c))] });
   }
   const it = named.length === 1 ? named[0] : null;
   if (it && !cands.length && itself && it === exactly[0]) return { type: it.x.name ? 'agency' : 'not', det: d, cands: [tile(it)], basis: 'seal-owner' };
@@ -15039,7 +15045,8 @@ function scanDecision(matches, symbolHits) {
     const classified = det.map(classifySymbol);
     let agencies = dedupeCands(classified.filter(c => c.type === 'agency').flatMap(c => c.cands));
     let nots = dedupeCands(classified.filter(c => c.type === 'not').flatMap(c => c.cands));
-    const pickers = classified.filter(c => c.type === 'picker' && c.cands.length > 1);
+    /* One possible agency is worth showing too: "Is this your symbol?" */
+    const pickers = classified.filter(c => c.type === 'picker' && (c.cands.length > 1 || c.cands.some(x => safeUrl(x.img) || exactGlyphTile232(x))));
     const unknowns = classified.filter(c => c.type === 'unknown');
     /* v227 explicit kitniyot (wsB fix 3): product-scope wording
        לאוכלי קטניות / מכיל קטניות anywhere on the seal/label

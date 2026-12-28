@@ -99,12 +99,12 @@ is(seal('K', O, 'URUGUAY KOSHER'), 'Uruguay Kosher');
 // the same letters, or nearly the same name, in another place are another agency's
 is(seal('', 'circle-double-wall', '', 'בהשגחת הרבנות ובית הדין לקהילת מחזיקי הדת בריסל כשר'), 'Machzikei Hadas Brussels');
 is(seal('KKY', 'oval', 'KOSHER'), 'Kentucky Kosher International');
-is(seal('LVH', 'oval', 'KOSHER'), 'Louisville Vaad Hakashrut');
+only(seal('LVH', 'oval', 'KOSHER'), 'Louisville Vaad Hakashrut');
 asks(seal('K', 'shield'), 'Metropolitan Kashruth Council of Michigan');
 asks(seal('OKS', 'other'), 'Orthodox Kashruth Supervision Services (OKS)');
 asks(seal('NSK', 'square'), 'Nova Scotia Kosher (NSK)', 'New Square Beth Din of Kashrus');
-is(seal('', 'oval', '', 'משמרת הכשרות דק"ק לונדון הרב עקיבא אשר פדווא'), 'MKL — Mishmeres HaKashrus');
-is(seal('', O, '', 'הלל וויינבערגער מאונט קיסקא'), 'Rabbi H. Weinberger');
+asks(seal('', 'oval', '', 'משמרת הכשרות דק"ק לונדון הרב עקיבא אשר פדווא'), 'MKL — Mishmeres HaKashrus');
+only(seal('', O, '', 'הלל וויינבערגער מאונט קיסקא'), 'Rabbi H. Weinberger');
 is(seal('', O, '', 'איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר'), 'Kehilla Kosher Heart K Igud Hakashrus of Los Angeles');
 asks(seal('K', O, '', '', 'palm tree'), 'Caribbean Kosher', 'KoLA');
 is(seal('K', O, 'CARIBBEAN KOSHER', '', 'palm tree'), 'Caribbean Kosher');
