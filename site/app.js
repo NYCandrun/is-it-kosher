@@ -12086,6 +12086,9 @@ function sealOwners() {
   });
   owners.drawn = [...new Set(owners.flatMap(o => o.looks.flatMap(s => [...s.marks])))].filter(m => !OWNER_MARKS[m])
     .map(m => [m, new RegExp('\\b' + m.replace(/[^a-z0-9]+/g, '[ -]') + '(e?s)?\\b')]);
+  /* Towns, states and countries: from the address fields, or after the first comma of "Idaho Kosher, Boise, ID — Rabbi …". */
+  owners.places = new Set([...AGENCIES, ...NOT_ON_LIST].flatMap(x => [x.city, x.region, x.country, x.torahIndexCity, ...String(x.agency || '').split(/\s+[—–]\s+/)[0].split(/,\s*/).slice(1)])
+    .filter(c => c && !/^\d|\b(street|avenue|rue|rechov|colonia|rabbi|rav|chabad|congregation|kosher|inc|llc|ltd)\b/i.test(c)).flatMap(c => [...ownerWords(c.replace(/\d.*$/, '')).tells]));
   owners.known = new Set(owners.flatMap(o => [...o.words, ...o.looks.flatMap(s => [...s.tells])]));
   _sealOwners = owners; _sealOwnersKey = key;
   return owners;
@@ -12191,7 +12194,8 @@ function settleSealOwner(d, r) {
       || (wordless && (o.whole.has(read.plain.trim()) || (code.length > 2 && code.length < 7 && o.codes.has(code))))))].filter(o => !said.includes(o));
     const spoken = sure && said[0] && [...read.tells].some(t => said[0].words.has(t));
     if (hinted.length && hinted.length <= 4 && !spoken) return pick(hinted.map(tile), cands);
-    return wordless && read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && !said[0].words.has(ownerFold(t))) ? pick(cands) : r;
+    const other = t => (OWNER_BODY.test(t) || owners.places.has(ownerFold(t))) && !said[0].words.has(ownerFold(t));   /* a certifying body, or a town */
+    return wordless && read.plain.trim().split(' ').some(other) ? pick(cands) : r;
   }
   const whole = o => best.has(o) && [read.said, full.said].includes(best.get(o).n);   /* its name is all that is printed */
   if (sure && named.includes(said[0]) && (!worded.size || worded.has(said[0]) || whole(said[0]))) {
