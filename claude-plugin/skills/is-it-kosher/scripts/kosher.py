@@ -68,13 +68,21 @@ KOSHER = set("kosher certification kasher koscher casher cacher כשר כשרה 
 
 
 def asked(cat, words):
-    """The agencies a question may mean, best first: an exact name, then what is left without the question words, then all the words."""
+    """The agencies a question may mean, best first: a whole name in it, an exact name, then what is left without the question words,
+    then all the words."""
+    # Names in letters that are left out below (Russian) are looked up as they were typed.
+    typed = re.findall(r"[^\W\d_a-z\u0590-\u05ff]{3,}", str(words).lower())
+    found = [k for k, x in cat.agencies.items() if typed and all(w in " ".join((x["name"], *x["names"])).lower() for w in typed)]
+    if found:
+        return found
+    names = {k: [norm(n) for n in (x["name"], *x["names"])] for k, x in cat.agencies.items()}
+    loose = {k: [norm(n) for n in x.get("loose", {})] for k, x in cat.agencies.items()}
+
     def look(q):
         letters = q.replace(" ", "").upper()
-        exact = [k for k, x in cat.agencies.items() if q and any(norm(n) == q for n in x["names"])]
-        part = [k for k, x in cat.agencies.items() if len(q) >= 3 and any((" " + q) in (" " + norm(n)) for n in [*x["names"], *x.get("loose", {})])]
-        named = cat.named(q)
-        return exact, [*exact, *(k for k in cat.agencies if k in named), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
+        exact = sorted((k for k in names if q and q in names[k]), key=lambda k: names[k][0] != q)
+        part = [k for k in names if len(q) >= 3 and any((" " + q) in (" " + n) for n in names[k] + loose[k])]
+        return exact, [*exact, *cat.named(q), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
 
     def ends(q):
         left = q.split()
@@ -97,7 +105,9 @@ def asked(cat, words):
         out = found + out
         if exact:
             break
-    return list(dict.fromkeys(out))
+    # "is Kosher Certified South Africa reliable" asks for that agency first, not for another one in South Africa.
+    whole = lambda k: max((len(n) for n in names[k] if " " in n and " %s " % n in " %s " % q), default=0)
+    return sorted(dict.fromkeys(out), key=lambda k: -whole(k))
 
 
 def agency(cat, a):

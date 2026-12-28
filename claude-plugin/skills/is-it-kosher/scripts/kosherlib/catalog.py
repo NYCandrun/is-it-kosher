@@ -34,6 +34,11 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
 
 
+# Words between or beside names that never say whose seal it is; and places whose letters are no agency's letters there.
+LINKS = {"de", "del", "du", "des", "since", "est", "תחת"}
+PLACES = {"uk", "us", "usa", "ny", "nj"}
+
+
 def split_status(text):
     """(the seal's own wording, product-status wording found in it)"""
     text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
@@ -103,7 +108,7 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"])
+        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | LINKS
         self.lookalikes = self.load("lookalikes")
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
         self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
@@ -247,7 +252,7 @@ class Catalog:
 
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
-        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic]
+        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic and not re.fullmatch(r"(19|20)\d\d", t)]
 
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
@@ -270,8 +275,9 @@ class Catalog:
             others, more = list(confused or []), sorted(words - telling)
             if more:                                # more is printed than this name: it may be another agency's
                 others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
-                others += [k for w in more for k in self.codes.get(w, []) if k != key]
-                letters = [w.upper() for w in more if w not in self.words_of[key] and w.upper() in self.lookalikes]
+                codes = [w for w in more if w not in PLACES]
+                others += [k for w in codes for k in self.codes.get(w, []) if k != key]
+                letters = [w.upper() for w in codes if w not in self.words_of[key] and w.upper() in self.lookalikes]
                 others += [k for w in letters if key not in self.family(w) for k in self.family(w)]
             weak = not telling or all(len(w) <= 2 for w in name.split())    # "Kosher Supervision", "K-IT"
             found[key] = (list(dict.fromkeys(others)), confused is not None or bool(more) and weak)
