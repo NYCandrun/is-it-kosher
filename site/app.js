@@ -12021,7 +12021,9 @@ function detExplicitKitniyot(d) {
    prints (printedSeals in data/agencies.json, read off the seal pictures):
    - an agency's full recorded name on the seal is that agency;
    - when two agencies fit, both are shown and the person taps;
-   - letters that several real seals print in the same outline name nobody alone.
+   - letters that several real seals print in the same outline name nobody alone;
+   - a city, or being "the vaad of" somewhere, is not a name: CHABAD OF MONSEY is
+     not another Monsey rabbi's seal, and VAAD HAIR OF anywhere is not Montreal's.
    It never turns an unknown seal into an asserted one. */
 const OWNER_LINES = { 'circle-single-ring': 'circle', 'circle-double-wall': 'circle', square: 'box', 'map-outline': 'map', none: 'other', '': 'other' };
 const OWNER_TELLING_LINES = new Set(['triangle', 'star5', 'star6', 'heart', 'map', 'diamond', 'scroll']);
@@ -12031,7 +12033,7 @@ const OWNER_MARKS = { crown: /\bcrowns?\b/, heart: /\bheart\b/, scroll: /\bscrol
   'hebrew-letter-shape': /\bhebrew (letter|character)\b|\bk[ao]f\b|\bche[st]\b|\b(two|both|pair of) (\w+ )?(legs?|pillars?|posts?|columns?)\b/ };
 /* Anything else drawn on a seal (a lighthouse, a keystone, a peach) is known by the plain word for it in printedSeals. */
 /* Words for a certifying body. OU, OK and Triangle K print none of them. */
-const OWNER_BODY = /^(va ?ad|badat?z|kashru[st]h?|kashrut|committee|council|commission|congregation|kehill?ah?|kahal|rabb\w+|beth|din|supervis\w+|ה?ועד|ל?ועד|בד צ|בדצ|ה?כשרות|ה?רבנות|קהל|קהילת|בית|דין)$/;
+const OWNER_BODY = /^(va ?ad|chabad|jabad|lubavitch|חב ?ד|badat?z|kashru[st]h?|kashrut|committee|council|commission|congregation|kehill?ah?|kahal|rabb\w+|beth|din|supervis\w+|ה?ועד|ל?ועד|בד צ|בדצ|ה?כשרות|ה?רבנות|קהל|קהילת|בית|דין)$/;
 /* A remark about a seal, or a place alone, is not an agency's name. */
 const OWNER_NOT_A_NAME = /^(historical|merged|thin|warning|unverified|disputed|defunct|related name|current status|local rabbinate|rabb?i jason$|central california$|jersey shore$|bergen county$|five towns$|no agency)|\b(logo|crop|seen on|not verified|not identified)\b/i;
 /* Words that are in many agencies' names tell none of them apart. */
@@ -12062,21 +12064,24 @@ function sealOwners() {
   const key = AGENCIES.length + '/' + NOT_ON_LIST.length;
   if (_sealOwners && _sealOwnersKey === key) return _sealOwners;
   const owners = [...AGENCIES, ...NOT_ON_LIST].map(x => {
-    const o = { x, words: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(),
+    const o = { x, words: new Set(), every: new Set(), names: new Map(), hints: new Set(), codes: new Set(), whole: new Set(), full: new Set(),
       looks: (x.printedSeals || []).map(s => ({ letters: s.letters || '', line: ownerLine(s.shape, s.starPoints), marks: new Set(s.marks || []),
         ...ownerWords([s.printed, s.hebrew].join(' ')) })) };
-    const add = (list, own) => list.filter(Boolean).map(String).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
+    const add = (list, own) => list.filter(Boolean).map(String).filter(n => { const said = ownerWords(n).said.trim();
+        if (own && said.includes(' ') && !OWNER_NOT_A_NAME.test(n)) o.full.add(said);
+        return true; }).flatMap(n => n.includes('/') ? [n, ...n.split('/')] : [n])
       .map(n => n.replace(/^(unverified|disputed)[^:]*:/i, '').trim()).filter(n => !OWNER_NOT_A_NAME.test(n)).forEach(n => {
         const w = ownerWords(n);
-        w.tells.forEach(t => o.words.add(t));
+        w.tells.forEach(t => o.words.add(t)); w.all.forEach(t => o.every.add(t));
         if (own && w.plain.trim().includes(' ')) o.whole.add(w.plain.trim());
         if (/^[A-Za-z][A-Za-z.-]{0,5}$/.test(n)) o.codes.add(n.toUpperCase().replace(/[^A-Z]/g, ''));
         if ((w.tells.size || /^orthodox union$/i.test(n)) && w.said.trim().includes(' ') && w.said.length >= 10)
-          o.names.set(w.said, { own: own || !!(o.names.get(w.said) || {}).own, tells: w.tells, plain: [...((o.names.get(w.said) || {}).plain || []), w.plain] });
+          o.names.set(w.said, { own: own || !!(o.names.get(w.said) || {}).own, tells: w.tells, all: w.all, plain: [...((o.names.get(w.said) || {}).plain || []), w.plain] });
         else if (w.tells.size === 1 && [...w.tells][0].length >= 4) o.hints.add([...w.tells][0]);
       });
     add([x.name || String(x.symbol).replace(/\s*\(.*\)$/, ''), ...(x.aliases || []), ...(x.keywords || []), ...(x.sealKeys || [])], true);
     add([x.agency && String(x.agency).split(/\s+[—–-]\s+|,\s+(?=[A-Z])|\s+\(/)[0]], false);   /* the body behind the seal */
+    o.looks.forEach(s => s.all.forEach(t => o.every.add(t)));
     return o;
   });
   owners.drawn = [...new Set(owners.flatMap(o => o.looks.flatMap(s => [...s.marks])))].filter(m => !OWNER_MARKS[m])
@@ -12147,7 +12152,29 @@ function settleSealOwner(d, r) {
       [bare, drawings].forEach(l => [...l.keys()].forEach(o => { if (o.x.name === (ches ? 'KOF-K Kosher Supervision' : 'Ches Kosher')) l.delete(o); }));
   }
 
+  /* Is there more to go by than a city and the kind of body? "ask": only partly; "no": nothing on this seal is the agency's own. */
+  const grounds = o => {
+    if (!o || worded.has(o) || !read.all.size || (o.looks.length && o.looks.every(s => !s.all.size))) return 'yes';
+    const code = letters && !/^K[PDM]?$/.test(letters);              /* a K alone says no more than kosher */
+    const mine = [...read.tells].filter(t => [...o.words].some(w => ownerNear(w, t))), foreign = read.tells.size - mine.length;
+    const body = read.plain.trim().split(' ').some(t => OWNER_BODY.test(t) && ![...o.every].some(w => ownerNear(w, ownerFold(t))));
+    /* Its whole recorded name and nothing else, and nobody else's. */
+    if (owners.filter(x => x.full.has(read.said.trim())).length === 1 && o.full.has(read.said.trim())) return 'yes';
+    const hit = best.get(o);
+    if (hit) return (foreign && foreign >= hit.tells.size) || (body && hit.tells.size < 2 && !code) ? 'ask' : 'yes';
+    /* The same words in another order (KOSHER DALLAS). */
+    if (!foreign && !body && [...o.names.values()].some(n => n.own && [...n.all].every(w => [...read.all].some(t => ownerNear(w, t))))) return 'yes';
+    if (code) return !foreign || mine.length || !bears(o) ? 'yes' : 'ask';
+    return mine.length || !read.tells.size ? 'ask' : 'no';
+  };
+  const ground = sure ? grounds(said[0]) : 'yes';
+  /* Everybody else whose name has the words this one was picked by, the nearest first. */
+  const alikes = () => { const t = [...read.tells].filter(w => said[0].words.has(w));
+    return t.length ? owners.filter(o => o !== said[0] && t.every(w => o.words.has(w))).slice(0, 7).map(tile) : []; };
+
   const named = [...new Set([...worded, ...best.keys()])];
+  if (ground === 'no' && !named.length) return { type: 'unknown', det: d, cands: [], basis: 'seal-owner' };
+  if (ground === 'ask' && (!named.length || named.every(o => o === said[0]))) return pick(cands, alikes());
   if (!named.length) {
     const top = Math.max(...drawings.values()), alike = drawings.size ? [...drawings.keys()].filter(o => drawings.get(o) === top) : [...bare];
     /* Two to four agencies print this very seal, as far as it was read: it is probably one of these. */
