@@ -85,9 +85,10 @@ def readings(n, seed=5):
             said[i] = w[:j] + rnd.choice("אבגדהוזחט" if HEBREW.search(w) else "AEIORST") + w[j + 1:]
             r.update(text(" ".join(said)), letters="")
         elif how == 5:                          # the name with other wording around it
-            whole = " ".join(said) in CAT.agencies[a["id"]]["names"]
-            r.update(text(" ".join([rnd.choice(FILLER)] + said + [rnd.choice(FILLER)])), letters="")
-            if whole:                           # "Local" beside another rabbi's name says nothing about whose seal it is
+            around = rnd.choice(FILLER), rnd.choice(FILLER)
+            whole = " ".join(said) in CAT.agencies[a["id"]]["names"] and not any(CAT.named(f) for f in around)
+            r.update(text(" ".join([around[0]] + said + [around[1]])), letters="")
+            if whole:                           # beside another rabbi's name it says nothing about whose seal it is
                 r["truth"] = a["id"]
         elif how == 6:                          # two names on one seal
             b = rnd.choice(rows)

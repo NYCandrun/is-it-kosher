@@ -50,7 +50,7 @@ def clean(raw):
     return {"letters": letters, "shape": shape if shape in SHAPES else "other",
             "marks": list(dict.fromkeys(m if m in MARKS else "other" for m in map(str, marks) if m)),
             "star_points": star if star in (0, 5, 6) else 0 if star is None else -1,
-            "name": name, "hebrew": hebrew, "has_hebrew": bool(HEBREW.search(text("name", 300) + text("hebrew", 300))), "beside": text("beside", 80).strip(),
+            "name": name, "hebrew": hebrew, "beside": text("beside", 80).strip(),
             "status": " · ".join(dict.fromkeys([x for x in [text("status_words", 200).strip(), *s1, *s2] if x])),
             "registered": bool(raw.get("registered"))}
 
@@ -90,7 +90,8 @@ def by_name(cat, r):
     wording = (r["name"] + " " + r["hebrew"]).strip()
     named = cat.named(wording)
     sure, lettered = cat.lettered(r["letters"], r["shape"], r["star_points"], r["marks"]) if r["letters"] else (False, [])
-    if r["registered"] or (r["has_hebrew"] and r["letters"] in ("K", "OK")) or (r["hebrew"] and r["letters"] in ("U", "OU")):
+    extra = re.sub(r"\bכשר\b", "", r["hebrew"]).strip()     # "kosher" names nobody
+    if r["registered"] or (extra and r["letters"] in ("K", "OK", "KP", "OKP", "U", "OU")):
         sure = False                            # ® is not a seal; these seals have no Hebrew in them
     out = {"sure": False, "ids": []}
     union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))

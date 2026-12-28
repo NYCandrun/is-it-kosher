@@ -185,6 +185,16 @@ class Known(unittest.TestCase):
         for odd in (dict(letters="U", shape="circle", registered=True), dict(letters="K", shape="circle", hebrew="הרב כהן")):
             self.assertEqual(ask(seal(**odd))["next"], "ask")
 
+    def test_everyday_hebrew_beside_a_seal(self):
+        """"Kosher", "kosher for Passover", dairy and pareve in Hebrew name nobody: the real seal is answered, a copy is not."""
+        for letters, shape, key in (("U", "circle", "orthodox-union"), ("OU", "none", "orthodox-union"),
+                                    ("K", "circle", "ok-kosher-certification"), ("KP", "circle", "ok-kosher-certification")):
+            for hebrew in ("כשר", "כשר לפסח", "פרווה", "חלבי"):
+                s = lambda h: seal(letters=letters, shape=shape, hebrew=h)
+                self.assertTrue(headline(settle(s(hebrew), real=key)).startswith("✅ Recommended"), (letters, hebrew))
+                self.assertFalse(headline(settle(s(hebrew), real="nobody")).startswith("✅"), (letters, hebrew))
+            self.assertEqual(headline(settle(s("בהשגחת הרב לנדא"), real=key)), "ask")
+
     def test_a_word_is_not_a_name(self):
         """A remark in the source data is no name at all, and a place or an ordinary word alone never settles anything."""
         for word in ("Warning", "WARNING", "Independent", "Private", "Local", "Company", "Industrial", "Rabbanut", "Monsey", "Manchester",
