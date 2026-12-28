@@ -642,7 +642,7 @@
   },
   {
    "id": "caribbean-kosher",
-   "name": "Caribbean Kosher",
+   "name": "Chabad Lubavitch of Puerto Rico",
    "status": "APPROVED_CRC",
    "phash": "b066c39999646e93",
    "dhash": "0070f0e8e8e87000"
@@ -887,7 +887,7 @@
   },
   {
    "id": "kashruth-supervisory-organization-of-greater-springfield-spr",
-   "name": "Kashruth Supervisory Organization of Greater Springfield, Springfield, MA — Rabbi Bred Hyman, Rav Hamachshir",
+   "name": "Massachusetts Kosher Commission",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "cc4fb3b04dcc3263",
    "dhash": "0027370c0c534f00"
@@ -1125,7 +1125,7 @@
   },
   {
    "id": "kashrut-lemehadrin-agriculture-according-to-torah-rabbi-yose",
-   "name": "Kashrut LeMehadrin / Agriculture According to Torah — Rabbi Yosef Efrati, Israel",
+   "name": "Beit Midrash Gavoha Halacha Agricultural Sett.",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "ab79f5d6d0488ab4",
    "dhash": "f0b4a826721694f1"
@@ -1167,7 +1167,7 @@
   },
   {
    "id": "badatz-hager-kashrus-koshercertification-eu-antwerp-belgium-",
-   "name": "Badatz Hager Kashrus (koshercertification.eu), Antwerp, Belgium — Rabbi P. A. Meyers",
+   "name": "Vaad Kashrut Hague / Kosher Certification Europe",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "eb2e3eb4f11b8269",
    "dhash": "f0d08e237133ccf0"
@@ -1209,7 +1209,7 @@
   },
   {
    "id": "kosher-ecuador-guayaquil-guayas-ecuador-rabbi-uriel-tawil-di",
-   "name": "Kosher Ecuador, Guayaquil, Guayas, Ecuador — Rabbi Uriel Tawil, Director",
+   "name": "Aleph Kosher",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "c5e3d3f10e033935",
    "dhash": "273369c8c869291f"
@@ -1244,7 +1244,7 @@
   },
   {
    "id": "rabbinat-hamburg-hamburg-germany-rabbi-dov-levy-barsilay-per",
-   "name": "Rabbinat Hamburg, Hamburg, Germany — Rabbi Dov Levy Barsilay (per Kashrut.com directory)",
+   "name": "SHK",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "f41cd64c4de73493",
    "dhash": "d896694d4d69b2d0"
@@ -1272,7 +1272,7 @@
   },
   {
    "id": "hebrew-sefaradi-community-of-bogota-bogota-colombia-rabbi-av",
-   "name": "Hebrew Sefaradi Community of Bogotá, Bogotá, Colombia — Rabbi Avi Amsalem (per Kashrut.com directory; distinct from VKC already in database)",
+   "name": "VKC",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "9a4fe214eb6170b6",
    "dhash": "0e170f8c8e4f2ba2"
@@ -1356,7 +1356,7 @@
   },
   {
    "id": "chug-chatam-sofer-bnei-brak-israel-symbol-seen-on-spanish-ca",
-   "name": "Chug Chatam Sofer Bnei Brak, Israel — symbol seen on Spanish Cava/wine and French champagne, milk powder, butter, surimi; June 20, 2024 recall notice from Chasam Sofer certification (Rabbi Shmuel Eliyahu, Safed) said those items should not be consumed due to supervision failure",
+   "name": "Chug Chasam Sofer",
    "status": "RECOGNIZED_UNKNOWN",
    "phash": "fbc7a435e19a8778",
    "dhash": "31f0ce8664d1c6f8"
@@ -2486,7 +2486,7 @@
   },
   {
    "id": "cleaned-041_chabad-of-southern-nevada__bc760569",
-   "name": "Chabad of South Nevada",
+   "name": "Va'ad HaKashrus of Las Vegas",
    "status": "HEBREW_TEMPLATE",
    "phash": "c700a4f0ed04fbf9",
    "dhash": "3933b62e2e3733b9",
@@ -2495,7 +2495,7 @@
   },
   {
    "id": "cleaned-042_chabad-of-southern-ohio__b9e711f5",
-   "name": "Chabad of Southern Ohio",
+   "name": "Chabad Tri-State Kehilah Kosher",
    "status": "HEBREW_TEMPLATE",
    "phash": "ec9cb331c6661999",
    "dhash": "f0e8cc92d6ccf0e8",
@@ -2684,7 +2684,7 @@
   },
   {
    "id": "cleaned-064_congregation-beit-yaakov__10c9c9a1",
-   "name": "Congregation Beit Yaakov",
+   "name": "Beit Yaacov",
    "status": "HEBREW_TEMPLATE",
    "phash": "e78e926b698095d6",
    "dhash": "73b22bf8f8e8b231",
@@ -2693,7 +2693,7 @@
   },
   {
    "id": "cleaned-065_congregation-midrash-david__da512313",
-   "name": "Congregation Midrash David",
+   "name": "Mishmeret Yoreh Deah",
    "status": "HEBREW_TEMPLATE",
    "phash": "ec5297346ebb9094",
    "dhash": "30694ddcdc4d6830",
@@ -2963,7 +2963,7 @@
   },
   {
    "id": "cleaned-095_kashrus-department-of-hager-rov__f6f05520",
-   "name": "Badatz Hager Kashrus",
+   "name": "Vaad Kashrut Hague / Kosher Certification Europe",
    "status": "HEBREW_TEMPLATE",
    "phash": "e36a7ec0e19b8469",
    "dhash": "f0d28e3375338ef0",
@@ -2999,7 +2999,7 @@
   },
   {
    "id": "cleaned-099_kashrut-lemehadrin__ef55b94a",
-   "name": "Kashrut LeMehadrin (Efrati)",
+   "name": "Beit Midrash Gavoha Halacha Agricultural Sett.",
    "status": "HEBREW_TEMPLATE",
    "phash": "b33baea6e04130bd",
    "dhash": "f0b6ac33735396d0",
@@ -3008,7 +3008,7 @@
   },
   {
    "id": "cleaned-100_kashrut-llc__8594111b",
-   "name": "Kashrut LLC",
+   "name": "Industrial / Ideal Kosher",
    "status": "HEBREW_TEMPLATE",
    "phash": "e3e09e42fd9588a9",
    "dhash": "32363030b4b2b2c0",
@@ -3071,7 +3071,7 @@
   },
   {
    "id": "cleaned-107_kehillas-hachassidim__bb5f9d93",
-   "name": "Kehillas HaChassidim",
+   "name": "Rabbi Y. D. Horowitz",
    "status": "HEBREW_TEMPLATE",
    "phash": "a5de87a507e14c2e",
    "dhash": "b39bcaac9bc969bb",
@@ -3440,7 +3440,7 @@
   },
   {
    "id": "cleaned-151_national-kashruth__03888f6e",
-   "name": "National Kashrus",
+   "name": "NK",
    "status": "HEBREW_TEMPLATE",
    "phash": "ae0cd6139567b907",
    "dhash": "9b9aca8c84b4b292",
@@ -3467,7 +3467,7 @@
   },
   {
    "id": "cleaned-154_new-england-kashrus-lemehadrin__d7ee8574",
-   "name": "New England Kashrus LeMehadrin",
+   "name": "Crown-K",
    "status": "HEBREW_TEMPLATE",
    "phash": "f3847aa6412c5bbc",
    "dhash": "10d0cc2933b2d0e6",
@@ -3683,7 +3683,7 @@
   },
   {
    "id": "cleaned-178_r-usher-anshel-eckstein__a20e550c",
-   "name": "EKB — Rabbi Usher Anshel Eckstein (Belz)",
+   "name": "Vaad Hakashrus Belz USA",
    "status": "HEBREW_TEMPLATE",
    "phash": "a6c2c32e8edbe928",
    "dhash": "3070e89acae8f070",
@@ -3737,7 +3737,7 @@
   },
   {
    "id": "cleaned-184_rabbi-amram-roth__55bb0dc7",
-   "name": "Rabbi Amram Roth",
+   "name": "Beis Din of Karlsburg",
    "status": "HEBREW_TEMPLATE",
    "phash": "eee4b5c0904b9a7c",
    "dhash": "70f0dc96c996cce0",
@@ -3800,7 +3800,7 @@
   },
   {
    "id": "cleaned-191_rabbi-chaim-y-kenig__4037f054",
-   "name": "Rabbi Chaim Y. Kenig",
+   "name": "Yoka Rav",
    "status": "HEBREW_TEMPLATE",
    "phash": "fa68e987649297d0",
    "dhash": "78dcc67b738ec668",
@@ -3953,7 +3953,7 @@
   },
   {
    "id": "cleaned-208_rabbi-yisroel-p-gornish-kheal-chizuk-hadas-of-flatbush__0e7008a6",
-   "name": "K'hal Chizuk Hadas of Flatbush",
+   "name": "Rabbi Yisroel Gornish",
    "status": "HEBREW_TEMPLATE",
    "phash": "ea687e34e095a587",
    "dhash": "f88a0d68680593f0",
@@ -4034,7 +4034,7 @@
   },
   {
    "id": "cleaned-217_sks-shatz-kosher-services__d51d9172",
-   "name": "SKS",
+   "name": "Badatz Shatz / SKS",
    "status": "HEBREW_TEMPLATE",
    "phash": "b11b4ee45be86692",
    "dhash": "133571457571690f",
@@ -4052,7 +4052,7 @@
   },
   {
    "id": "cleaned-219_springfield-vaad-hakashruth__36dbbf20",
-   "name": "Kashruth Supervisory Organization of Greater Springfield",
+   "name": "Massachusetts Kosher Commission",
    "status": "HEBREW_TEMPLATE",
    "phash": "9807a795d9b266b8",
    "dhash": "072b5e868e9d4347",
@@ -4205,7 +4205,7 @@
   },
   {
    "id": "cleaned-236_tri-county-vaad-hakashruth__43a38256",
-   "name": "Tri-County Vaad Hakashruth",
+   "name": "Cherry-K / Cherry K",
    "status": "HEBREW_TEMPLATE",
    "phash": "e1673eb0b103b4dc",
    "dhash": "f0962b21693396ec",
@@ -4214,7 +4214,7 @@
   },
   {
    "id": "cleaned-237_tri-sulom-beis-medrash-kehilas-yaakov__c90523cb",
-   "name": "Beis Medrash Kehilas Yaakov (Denver)",
+   "name": "TRI",
    "status": "HEBREW_TEMPLATE",
    "phash": "91a6f69b1e7a6884",
    "dhash": "933179540d24736b",
@@ -4241,7 +4241,7 @@
   },
   {
    "id": "cleaned-240_udvari-kashruth__e571ee58",
-   "name": "Udvari Kashrut",
+   "name": "Udvarer Rav",
    "status": "HEBREW_TEMPLATE",
    "phash": "eba1aa53b51a9661",
    "dhash": "f0ecae2f2586cef0",
@@ -4313,7 +4313,7 @@
   },
   {
    "id": "cleaned-248_vaad-ha-ir-of-halifax-halifax-kosher__9fa04fe0",
-   "name": "Vaad Ha'ir of Halifax",
+   "name": "HK (Halifax Kosher)",
    "status": "HEBREW_TEMPLATE",
    "phash": "ad94fa692d967049",
    "dhash": "c8862ba9a92b86cc",
@@ -4340,7 +4340,7 @@
   },
   {
    "id": "cleaned-251_vaad-ha-ir-of-winnepeg__5187387d",
-   "name": "Vaad Ha'ir of Winnepeg",
+   "name": "WK",
    "status": "HEBREW_TEMPLATE",
    "phash": "af29fa522d6c242b",
    "dhash": "986a4949a9ab8ac4",
@@ -4349,7 +4349,7 @@
   },
   {
    "id": "cleaned-252_vaad-hakashrus-khal-yisroel-vienna__d7ad9881",
-   "name": "Vaad Hakashrus Khal Yisroel Vienna",
+   "name": "Komitee Kosher Wien",
    "status": "HEBREW_TEMPLATE",
    "phash": "bae3f38924c6c338",
    "dhash": "30e096336806ccf0",
@@ -4412,7 +4412,7 @@
   },
   {
    "id": "cleaned-259_vaad-hakashrus-of-kehal-machzikei-hadas-belz__f17572dd",
-   "name": "Kehal Machzikei Hadas of Belz",
+   "name": "Vaad Hakashrus Belz USA",
    "status": "HEBREW_TEMPLATE",
    "phash": "a69b9f3260c7a389",
    "dhash": "f08e337971338ce8",
@@ -4421,7 +4421,7 @@
   },
   {
    "id": "cleaned-260_vaad-hakashrus-of-kiryas-joel__40a22be5",
-   "name": "Vaad Hakashrus of Kiryas Yoel",
+   "name": "KJK Kiryas Joel",
    "status": "HEBREW_TEMPLATE",
    "phash": "9a05996acac6e5d6",
    "dhash": "864c7196ceecccc4",
@@ -4628,7 +4628,7 @@
   },
   {
    "id": "cleaned-283_vaad-harabonim-lemeshmeret-hakashruth__3a069ed0",
-   "name": "Vaad Harabonim Lemeshmeret Hakashruth",
+   "name": "CupK (Cup-K)",
    "status": "HEBREW_TEMPLATE",
    "phash": "b5641ea5609bc17d",
    "dhash": "13a92b696969878f",
@@ -4673,7 +4673,7 @@
   },
   {
    "id": "cleaned-288_vaad-ho-ir-of-columbus__3ff74258",
-   "name": "Vaad Hoeir of Columbus",
+   "name": "Buckeye Kosher",
    "status": "HEBREW_TEMPLATE",
    "phash": "adc9d01b3606dcea",
    "dhash": "040c18a8a8aa3273",
@@ -4782,7 +4782,7 @@
   },
   {
    "id": "eckstein-belz-variant-1",
-   "name": "EKB — Rabbi Usher Anshel Eckstein (Belz)",
+   "name": "Vaad Hakashrus Belz USA",
    "status": "UNKNOWN_CHECK",
    "phash": "f293d30ddeac2c06",
    "dhash": "b6b271e89ac8f0f2",
@@ -4790,7 +4790,7 @@
   },
   {
    "id": "eckstein-belz-variant-2",
-   "name": "EKB — Rabbi Usher Anshel Eckstein (Belz)",
+   "name": "Vaad Hakashrus Belz USA",
    "status": "UNKNOWN_CHECK",
    "phash": "878c3b7fbc384813",
    "dhash": "c9932c5bb335353a",
@@ -4798,7 +4798,7 @@
   },
   {
    "id": "eckstein-belz-variant-3",
-   "name": "EKB — Rabbi Usher Anshel Eckstein (Belz)",
+   "name": "Vaad Hakashrus Belz USA",
    "status": "UNKNOWN_CHECK",
    "phash": "f3b5c3910c4bb474",
    "dhash": "a463e194d8f076ce",
@@ -4882,7 +4882,7 @@
   },
   {
    "id": "badatz-chatam-sofer-bnei-brak-cor-card-v177",
-   "name": "Badatz Chatam Sofer Bnei Brak",
+   "name": "Chug Chasam Sofer",
    "status": "UNKNOWN_CHECK",
    "image": "symbols/badatz-chatam-sofer-bnei-brak-cor-card.jpg",
    "phash": "e24a6b6253736ad1",
@@ -5161,7 +5161,7 @@
   },
   {
    "id": "k-hal-chizuk-hadas-of-flatbush-trim-v178",
-   "name": "K'hal Chizuk Hadas of Flatbush",
+   "name": "Rabbi Yisroel Gornish",
    "status": "HEBREW_TEMPLATE",
    "image": "symbols/cleaned/k-hal-chizuk-hadas-of-flatbush.jpg",
    "phash": "eb6d7c30e1978582",

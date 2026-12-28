@@ -7615,7 +7615,9 @@ function validNonHechsherPayload(d) {
    agency. The second entry says so in sameSealAs, with the reason and the page
    it was checked on in sameSealProof. Here its names, seals and list marks go
    to the first entry and only that one is kept, so search, the galleries and a
-   scan all show the agency once, with every list it is on. */
+   scan all show the agency once, with every list it is on. JOINED leads from the
+   name of an entry that is gone to the one that stayed. */
+const JOINED = new Map();
 function joinDoubles(d) {
   const all = [...d.agencies, ...d.notOnCrcList], gone = new Set();
   const names = x => [x.name || x.symbol, ...(x.aliases || [])];
@@ -7625,7 +7627,8 @@ function joinDoubles(d) {
   for (const x of all) {
     const first = x.sameSealAs && all.find(y => !y.sameSealAs && [y.name || y.symbol, y.agency].includes(x.sameSealAs));
     if (!first) continue;
-    gone.add(x);
+    gone.add(x); JOINED.set((x.name || x.symbol).toUpperCase(), first);
+    if (/^Agency identity not verified/.test(first.agency || '') && x.agency) first.agency = x.agency;
     /* A cRc agency's card is titled with its first alias: with none, that stays its own name. */
     const own = first.name && !(first.aliases || []).length ? [first.name] : first.aliases || [];
     first.aliases = [...new Set([...own, ...names(x).filter(n => n !== (first.name || first.symbol))])];
@@ -11503,6 +11506,7 @@ function candAgency(a) {
                ...pickerGlyph((a.aliases && a.aliases[0]) || a.name) } : null;
 }
 function candNot(n) {
+  if (n && n.name && !n.symbol) return candAgency(n);   /* joined to an agency on the cRc list */
   return n ? { kind: 'not', id: 'not:' + n.symbol + '|' + (n.agency || ''), symbol: n.symbol, entry: n, img: entrySealImg(n),
                exactGlyphTile: n.exactGlyphTile || null,
                wording: n.symbol, ...pickerGlyphForEntry(n.symbol, n.aliases, n) } : null;
@@ -11511,11 +11515,15 @@ function agencyByAlias(alias) {
   const A = String(alias || '').toUpperCase();
   return AGENCIES.filter(a => [...(a.aliases || []), ...(a.sealKeys || [])].some(al => String(al).toUpperCase() === A));
 }
-function agencyByName(name) { return AGENCIES.find(a => a.name === name) || null; }
+function agencyByName(name) {
+  const joined = JOINED.get(String(name || '').toUpperCase());
+  return AGENCIES.find(a => a.name === name) || (joined && joined.name ? joined : null);
+}
 function notBySymbol(sym) {
   const S = String(sym || '').toUpperCase();
-  return NOT_ON_LIST.filter(n => n.symbol.toUpperCase() === S
+  const found = NOT_ON_LIST.filter(n => n.symbol.toUpperCase() === S
     || n.symbol.toUpperCase().replace(/\s*\(.*\)$/, '') === S);
+  return found.length || !JOINED.has(S) ? found : [JOINED.get(S)];
 }
 function notByAlias(alias) {
   const A = String(alias || '').toUpperCase();
@@ -12223,6 +12231,7 @@ function settleSealOwner(d, r) {
 }
 function classifySymbol(d) {
   let r = classifySymbolRaw(d);
+  if (r && r.type === 'not' && r.cands && r.cands.length && r.cands.every(c => c && c.kind === 'agency')) r = { ...r, type: 'agency' };
   if (r && d && typeof d === 'object' && !Array.isArray(d)) r = settleSealOwner(d, r);
   /* P4/v180 not-recommended evidence bar: see
      notRecommendedEvidence -- dated citation + distinctive
