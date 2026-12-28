@@ -186,6 +186,46 @@ for (const r of [...agencies, ...notOnCrcList]) for (const s of r.printedSeals |
     `${nameOf(r)}: ${JSON.stringify(s)} went to ${got.names}`);
 }
 
+/* A warning, a limit and an approval stay with an agency when its two entries are joined; two rulings that disagree are both told. */
+const joinedRow = (a, b) => { page.pair = { agencies: [], notOnCrcList: [{ symbol: 'ONE', agency: 'One, Rome', groupVerdict: 'unknown', ...a },
+  { symbol: 'TWO', agency: 'Two, Rome', groupVerdict: 'unknown', sameSealAs: 'ONE', sameSealProof: {}, ...b }] };
+  return vm.runInContext('(o => { JOINED.delete("TWO"); return o; })(joinDoubles(pair))', page).notOnCrcList; };
+const list = [{ source: 'KA Australia', label: 'Approved by KA Australia' }];
+for (const [what, a, b, holds] of [
+  ['a recall', {}, { agency: 'Two, Rome — on wine; a 2024 recall notice' }, r => /; on wine; a 2024 recall notice$/.test(r.agency)],
+  ['a limited approval', {}, { agency: 'Two, Rome — a rabbi; approved only for Austria; opened 1999', sourceApprovals: list }, r => r.sourceApprovals.length === 1 && r.agency === 'One, Rome; approved only for Austria'],
+  ['a limit without an approval', {}, { agency: 'Two, Rome — approved only for Austria' }, r => r.agency === 'One, Rome'],
+  ['an approval', {}, { sourceApprovals: list }, r => r.sourceApprovals[0].source === 'KA Australia' && r.groupVerdict === 'unknown'],
+  ['an approval beside "not recommended"', { groupVerdict: 'not-recommended' }, { sourceApprovals: list }, r => r.groupVerdict === 'conflicting'],
+  ['"not recommended"', { sourceApprovals: list }, { groupVerdict: 'not-recommended' }, r => r.groupVerdict === 'conflicting'],
+  ['"not recommended" for one without a ruling', {}, { groupVerdict: 'not-recommended' }, r => r.groupVerdict === 'not-recommended']]) {
+  const got = joinedRow(a, b); ok(got.length === 1 && holds(got[0]), `${what} stays when two entries are joined: ${JSON.stringify(got)}`);
+}
+ok(/recall/.test(row('Chug Chasam Sofer').agency) && /only for Austria/.test(row('Komitee Kosher Wien').agency), 'the recall and the limit are on the cards');
+
+/* A mark nobody has identified is shown beside the named agency that prints the same seal, however the seal was read. */
+for (const [s, name] of [[seal('', 'oval', 'SEPHARDI KASHRUT AUTHORITY'), 'SKA (Sephardi Kashrut Authority)'], [seal('K', 'other', 'SEPHARDI KASHRUT AUTHORITY'), 'SKA (Sephardi Kashrut Authority)'],
+  [seal('', 'oval', 'KOSHER JAPAN K.K.'), 'KJ'], [seal('', O, 'KR KOSHER CERTIFICATION'), 'KR (kR Kosher)']]) {
+  const r = screen(s); ok(r.unsure && r.cands.length === 2 && r.cands.some(c => nameOf(c) === name) && /not recommended|conflicting|disagree/i.test(r.html), `${name} is shown beside the mark nobody has identified`);
+}
+ok(ask(seal('', O, 'CHIEF RABBINATE OF RUSSIA')).type === 'not', 'its own words tell the Chief Rabbinate of Russia from another KR');
+const kr = ask(seal('KR', 'other')); ok(['KR', 'KR (kR Kosher)', 'Council of Orthodox Rabbis of Greater Detroit', 'Chief Rabbinate of Russia'].every(n => kr.names.includes(n)), `KR in an unclear outline shows all four, not ${kr.names}`);
+for (const s of [O, 'square', 'other']) { const r = ask(seal('K', s, '', "חי'ת - קיי")); ok(['Ches Kosher', 'Chelkas Hakashrus of Zichron Yaakov'].every((n, i) => r.names.slice(0, 2).includes(n)), `חי'ת - קיי in ${s} shows both, not ${r.names}`); }
+
+/* Russian wording: a whole recorded name is that agency, with a K beside it too. Another Russian name is not OK's. */
+for (const k of ['', 'K']) { const r = ask(seal(k, O, 'Департамент Кашрута г. Одесса')); ok(r.type === 'not' && r.names[0] === 'Департамент Кашрута г. Одесса', `Odessa in Russian is not ${r.names}`); }
+ok(ask(seal('K', O, 'КАШРУТ БЕТ ДИН УКРАИНЫ')).type === 'picker', 'a K with a Russian name around it is asked about');
+ok(ask(seal('K', O, 'КОШЕР')).names[0] === 'OK Kosher Certification', 'the Russian word for kosher changes nothing');
+ok(ask(seal('', O, 'Знак Кошер России')).type === 'picker', 'an approval still needs the picture');
+
+/* An agency with no picture on file cannot be tapped, so the answer names it. */
+for (const [w, n] of [['RABBINICAL CENTRE OF EUROPE', 'Badatz Rabbinical Centre of Europe – EK'], ['ASHER HACHUEL', 'Rabbi Asher Hachuel']]) ok(screen(seal('', O, w)).html.includes(n), `${w} is answered with its name`);
+
+/* A picture is filed under the agency it belongs to. */
+const prints = JSON.parse(fs.readFileSync(new URL('data/seal-hashes.json', site), 'utf8')).entries;
+for (const [part, name] of [['mordechai-kaplinsky', 'Rabbi Mordechai Kaplinsky'], ['winnepeg', "Vaad Ha'ir of Winnepeg"], ['lemeshmeret', 'Vaad Harabonim Lemeshmeret Hakashruth'], ['vaad-ho-ir-of-columbus__', 'Vaad Hoeir of Columbus'], ['rabbinat-hamburg', 'Rabbinat Hamburg']])
+  ok(prints.filter(e => e.id.includes(part)).every(e => e.name === name) && row(name), `${part} is filed under ${name}`);
+
 /* Lists that show only letters: who the letters belong to.
    COR's symbol card: AK in a circle is Ajdut (Atlanta's seal is a peach with AKC); a big C with a small K is Kehilla
    (Calgary's is a cowboy hat); the tall narrow Diamond K is Massachusetts (the ORB's is wide).
