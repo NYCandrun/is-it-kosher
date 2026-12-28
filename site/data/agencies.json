@@ -15796,7 +15796,10 @@
    "sameSealProof": {
     "reason": "Same name written out, same rabbi, address, phone and TK KOSHER seal.",
     "url": "https://kosherquest.org/kosher-symbols/"
-   }
+   },
+   "aliases": [
+    "TKC"
+   ]
   },
   {
    "symbol": "Valley Kosher",
@@ -21657,6 +21660,7 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://en.wikipedia.org/wiki/Synagogue_of_Anderlecht",
    "aliases": [
+    "CIOB",
     "Communauté Israélite Orthodoxe de Bruxelles"
    ],
    "sameSealAs": "Machzikei Hadas Brussels",
@@ -24007,6 +24011,7 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://matzaman.co.il/pages/spelt-shmura-matza",
    "aliases": [
+    "KLC",
     "KLC Kehillos Chareidim of Lakewood & Central NJ"
    ],
    "sameSealAs": "Kashrus Council of Lakewood,NJ",
@@ -29218,6 +29223,7 @@
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask a rabbi before relying on it. Identification only from TorahIndex; not an approval.",
    "sourceUrl": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5245",
    "aliases": [
+    "EMIH",
     "קהל עדת שומרי תורה"
    ],
    "torahIndexId": "5245",
