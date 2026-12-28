@@ -9,8 +9,10 @@
    hebrewText, adjacent, modifierText, modifier, starPoints, bbox), plus optional
    "labelText", "product" and "productType". An answer is
    {type: agency|not|picker|unknown, cands: [{ref: "a12"|"n345", green: bool}]},
-   where ref is the row in site/data/agencies.json (a = agencies, n = notOnCrcList). */
+   where ref is the row in site/data/agencies.json (a = agencies, n = notOnCrcList).
+   The app is served with list-additions.json applied; site/ itself is never changed. */
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -23,8 +25,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 function serve() {
+  const agencies = execFileSync('python3', ['-B', path.join(here, 'appdata.py')], { maxBuffer: 1 << 27 });
   const server = http.createServer((q, s) => {
     let p = path.join(site, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+    if (p === path.join(site, 'data/agencies.json')) { s.writeHead(200, { 'Content-Type': 'application/json' }).end(agencies); return; }
     if (!p.startsWith(site)) { s.writeHead(403).end(); return; }
     if (p === site || p.endsWith(path.sep)) p = path.join(p, 'index.html');
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404).end(); return; }
