@@ -34,10 +34,8 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
 
 
-# Words between or beside names that never say whose seal it is; and places whose letters are no agency's letters there.
-LINKS = {"de", "del", "du", "des", "since", "est", "תחת"}
-COUNTRY = {"us", "usa", "ישראל"}
-YEAR = re.compile("(?:19|20)[0-9][0-9]|ה?תש[א-ת]{1,2}")
+# Words beside a whole name that never say it is someone else's; and places whose letters are no agency's letters there.
+IDLE = re.compile("de|del|du|des|since|est|(?:19|20)[0-9][0-9]|usa?|תחת|ישראל|ה?תש[א-ת]{1,2}")
 PLACES = {"uk", "ny", "nj"}
 # The same as words["generic"], in Russian: kosher, mehadrin, pareve, dairy, meat, Passover, product, for.
 RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
@@ -112,7 +110,7 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | LINKS
+        self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
         self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
@@ -256,8 +254,7 @@ class Catalog:
 
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
-        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic
-                and not YEAR.fullmatch(t) and not RUSSIAN.match(t)]
+        return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic and not RUSSIAN.match(t)]
 
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
@@ -282,7 +279,7 @@ class Catalog:
                 first = next((h for h in mine if h[3] is None and h[2] >= first[2]), first)
             name, _, telling, confused = first
             alike = {w for h in mine if h[0] == name for w in h[2]}     # "Rabinate" is its own spelling of Rabbinate
-            others, more = list(confused or []), sorted(words - COUNTRY - telling - alike)
+            others, more = list(confused or []), sorted(w for w in words - telling - alike if not IDLE.fullmatch(w))
             if more:                                # more is printed than this name: it may be another agency's
                 others += [k for k, theirs in self.words_of.items() if k != key and telling and telling <= theirs]
                 codes = [w for w in more if w not in PLACES]
