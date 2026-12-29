@@ -168,17 +168,11 @@ class Catalog:
                 continue
             if s["id"] not in out[kind]:
                 out[kind].append(s["id"])
-            if kind == "partly":                # the nearest first: the same words, then the same outline
+            if kind == "partly":                # the nearest first: the same words, the same outline, a mark that both have
                 close[s["id"]] = min(close.get(s["id"], (9,)), (len(strange), bool(said) != bool(theirs) or said != theirs and not telling, shape != line,
-                                                                         len(marks ^ set(s["marks"]))))
+                                                                         not marks & set(s["marks"])))
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
-        if not telling and len({*out["bare"], *out["partly"]}) > 8:      # a "K" fits more than can be shown: those with a ruling come first
-            quiet = {k for k in close.keys() | set(out["bare"]) if self.agencies[k]["status"] == "no-ruling"}
-            if len(out["bare"]) > 1:
-                close.update({k: (0,) for k in out["bare"] if k in quiet})
-                out.update(bare=[k for k in out["bare"] if k not in quiet], partly=[*close])
-            close = {k: (k in quiet, *c) for k, c in close.items()}
         out["partly"].sort(key=close.get)
         if len(said) > 3 and out["partly"] and not close[out["partly"][0]][0]:      # one has every word that was read: not the others
             out["partly"] = [k for k in out["partly"] if not close[k][0]]

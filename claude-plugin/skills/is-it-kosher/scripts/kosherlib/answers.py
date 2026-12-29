@@ -570,11 +570,12 @@ def decide(cat, given, alone=False):
         if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids):
             them = {k: in_full(cat, k) for k in ids}
             known = [n for n in them.values() if n]
-            shown = [bool(cat.agencies[k]["pictures"]) for k in ids]
+            theirs = set(cat.agencies[ids[0]]["pictures"])
+            why = NOT_CERTAIN if len(ids) > 1 or theirs and not theirs & seals.held_against(cat, found[i]) else OTHER_PICTURE if theirs else NO_PICTURE_OF_IT
             ruled = [on_record(cat, k, n or "that symbol") or (n or "that symbol") + " has no ruling on record." for k, n in them.items()]
             return answer("⚠️ Check needed" + (" — it may be " + known[0] if len(ids) == len(known) == 1 else ""), " ".join(
                 [LETTERS_OF % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
-                + [x[0].upper() + x[1:] for x in ruled] + [(OTHER_PICTURE if shown[0] else NO_PICTURE_OF_IT) if len(ids) == 1 else NOT_CERTAIN]), those=[r])
+                + [x[0].upper() + x[1:] for x in ruled] + [why]), those=[r])
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)

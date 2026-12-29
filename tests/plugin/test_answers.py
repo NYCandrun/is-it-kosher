@@ -31,6 +31,21 @@ def ask(*found, **given):
 OK = {"letters": "OK", "shape": "circle"}
 
 
+def looking_for(key, **seal):
+    """The answer when the package carries the seal of this agency, and every other picture that is shown is different. Also: all that were shown."""
+    given, shown = {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [{"first": seal, "second": dict(seal)}]}, []
+    out = answers.package(CAT, given)
+    while out["next"] in ("compare", "ask"):
+        codes, s = out["seals"][0]["pictures"], given["seals"][0]
+        shown += codes
+        if out["next"] == "compare":
+            s.update({k: s.get(k, []) + [c for c in codes if (CAT.by_picture[c] == key) == (k == "same")] for k in ("same", "different")})
+        else:
+            s["picked"] = next((c for c in codes if CAT.by_picture[c] == key), "none")
+        out = answers.package(CAT, given)
+    return out["answer"], {CAT.by_picture[c] for c in shown}
+
+
 class Passover(unittest.TestCase):
     def test_not_for_passover_leaves_the_rest_of_the_year(self):
         out = ask(OK, label="Not for Passover", passover=True)
@@ -303,6 +318,25 @@ class SmallRules(unittest.TestCase):
         for text, codes in (("OK DE", ["DE"]), ("OU D", ["D"]), ("ZKG M", ["M"]), ("Rabbinat de", []), ("Beth Din de Lyon", []), ("Grand Rabbinat de", []), ("Rabbi M", [])):
             with self.subTest(text):
                 self.assertEqual(split_status(text)[1], codes)
+
+    def test_a_k_in_a_drawing_is_held_against_every_likely_seal(self):
+        for key, seal in (("kof-k-kosher-supervision", {"shape": "circle"}), ("kof-k-kosher-supervision", {"shape": "circle", "marks": ["other"]}), ("kof-k-kosher-supervision", {"shape": "diamond"}),
+                          ("kof-k-kosher-supervision", {"shape": "tablet", "marks": ["other"]}), ("kof-k-kosher-supervision", {"shape": "other"}), ("ches-kosher", {"shape": "other"}),
+                          ("ches-kosher", {"shape": "none", "marks": ["other"]}), ("rcoc", {"shape": "other"}), ("blue-ribbon-kosher", {"shape": "rosette"}),
+                          ("rabbi-yechiel-babad-tartikover-rav", {"shape": "rosette"}), ("lamed-k", {"shape": "tablet"})):
+            with self.subTest(key=key, seal=seal):
+                self.assertTrue(looking_for(key, letters="K", **seal)[0]["headline"].startswith("✅ Recommended"))
+
+    def test_every_owner_of_the_letters_is_shown(self):
+        out, _ = looking_for("nova-scotia-kosher-nsk", letters="NSK", shape="oval")
+        self.assertEqual(out["headline"], "⚠️ Check needed — Nova Scotia Kosher (NSK)")
+        self.assertEqual(looking_for("ok-kosher-certification", **OK)[1], {"ok-kosher-certification"})
+
+    def test_what_is_said_of_a_picture(self):
+        """"Did not match" only of a picture that was held against the seal."""
+        self.assertIn("The picture we have of it did not match yours", looking_for("", letters="BKS", shape="circle")[0]["say"])
+        given = {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [{"first": {"letters": "BKS", "shape": "circle"}, "second": {"letters": "BKS", "shape": "circle"}}]}
+        self.assertNotIn("did not match", str(answers.package(CAT, given)))
 
 
 if __name__ == "__main__":

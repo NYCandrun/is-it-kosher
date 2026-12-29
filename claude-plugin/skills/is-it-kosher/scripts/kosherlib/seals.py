@@ -43,6 +43,8 @@ def identify(cat, r):
         if len(r["letters"]) > 1 and not around and not named:      # only letters: every picture of those who use them is shown
             theirs = [k for k in cat.owners(r["letters"]) if cat.agencies[k]["pictures"] or not out["ids"] or out.get("guess")]
             out.update(ids=theirs + out["ids"] if out.get("guess") else out["ids"] + theirs, guess=out.get("guess", False) and not theirs)
+    elif len(r["letters"]) > 1 and not named and not r["registered"]:           # sure of one, but others use the letters too
+        out["owners"] = cat.owners(r["letters"])
     return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named)
 
 
@@ -144,7 +146,7 @@ def compare_reads(cat, first, second):
     wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
     if not out["fits"] and not out["sure"] and wording(first) and wording(second):      # a seal of words that holds its whole name
         out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]
-    for k in ("beside", "bare"):
+    for k in ("beside", "bare", "owners"):
         out[k] = [x for x in dict.fromkeys([*a.get(k, []), *b.get(k, [])]) if x not in out["ids"]]
     return out
 
@@ -583,6 +585,12 @@ def holding(cat, ids, *readings):
     return [k for k in ids if k in out]
 
 
+def held_against(cat, seal):
+    """The pictures that did not match this seal: those that Claude called different, and all that the person was asked about."""
+    asked = options(cat, compare_reads(cat, clean(seal.get("first")), clean(seal.get("second")))["ids"], known_codes(cat, seal.get("same"))) if seal.get("picked") else []
+    return {*known_codes(cat, seal.get("different")), *asked}
+
+
 def by_letters(cat, seal):
     """The agencies these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one."""
     first, second = readings = [clean(seal.get(k)) for k in ("first", "second")]
@@ -591,21 +599,19 @@ def by_letters(cat, seal):
         return []
     words = {t for r in readings for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} - {fold(code.lower())}
     every = [k for k in cat.owners(code) if words <= cat.words_of[k] and k not in ("plain-k", "united-states-k")]
-    seen = known_codes(cat, seal.get("different"))
-    if seal.get("picked"):
-        seen += options(cat, compare_reads(cat, first, second)["ids"], known_codes(cat, seal.get("same")))
-    return [k for k in every if not set(cat.agencies[k]["pictures"]) & set(seen)] or (every if len(every) == 1 and (len(code) > 2 or cat.family(code) in ([], every)) else [])
+    refused = held_against(cat, seal)
+    return [k for k in every if not set(cat.agencies[k]["pictures"]) & refused] or (every if len(every) == 1 and (len(code) > 2 or cat.family(code) in ([], every)) else [])
 
 
 def options(cat, ids, same=()):
-    """Pictures for the person to choose from, at most eight, the ones that looked the same first."""
+    """Pictures for the person to choose from, at most ten, the ones that looked the same first."""
     out = list(cat.looks(ids[0])) if len(ids) == 1 else []
     for key in ids if len(ids) > 1 else ():
         codes = cat.agencies[key]["pictures"]
         if codes:
             out.append(next((c for c in codes if c in same), codes[0]))
     out.sort(key=lambda c: c not in same)
-    return out[:8]
+    return out[:10]
 
 
 def look_beside(cat, key, first, real=()):
@@ -628,7 +634,7 @@ def by_the_pictures(cat, found, same, different):
     if not found["fits"]:
         return None, []
     ids = [k for k in found["fits"] if k in found["ids"]] + [k for k in found["ids"] if k not in found["fits"]]
-    shown = [c for k in ids[:8] for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])][:12]
+    shown = [c for k in ids[:10] for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])][:14]
     if not all(c in same + different for c in shown):
         return None, shown
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
@@ -712,5 +718,5 @@ def judge(cat, seal, photo, product_text):
         return out
     if theirs:
         return is_it(theirs)
-    ids = [*also, key, *found["beside"], *(cat.by_picture[c] for c in others)]
+    ids = [*also, key, *found["beside"], *found["owners"], *(cat.by_picture[c] for c in others)]
     return {"state": "choose", "ids": list(dict.fromkeys(ids)), "same": same}
