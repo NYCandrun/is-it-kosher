@@ -10,6 +10,8 @@ UNKNOWN_SEAL = "another symbol that could not be identified from this photo"
 WHICH = "Which symbol matches yours?"
 IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
+SHOWN = "Just make sure the symbol on your package matches the one shown here exactly."
+NO_PICTURE = "We have no picture of this symbol to compare with yours."
 ONLY_WORDS = ("⚠️ Check needed — supervision in words, no symbol", "The package says in words who supervises it, but we did not find a kosher "
               "symbol in this photo. Check the back of the package for the symbol, or ask a rabbi.")
 _SEAL_WORDING = re.compile(
@@ -186,8 +188,9 @@ def decide(cat, given, alone=False):
     results = []
     for s in found:
         r, pick = seals.judge(cat, s, photo, about), str(s.get("picked") or "")
-        if r["state"] == "choose" and pick:         # only an answer to the question that was asked about this seal
-            if pick in seals.options(cat, r["ids"], r["same"]):
+        nothing = r["state"] == "unknown" and not r["read"]
+        if pick and (nothing or r["state"] == "choose"):    # only an answer to the question about this seal, or for one that cannot be read
+            if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
@@ -251,6 +254,8 @@ def decide(cat, given, alone=False):
 
     def answer(head, plain, source="", key=None, those=()):
         about = of(those)
+        if key and not cat.agencies[key]["pictures"]:
+            plain = plain.replace(SHOWN, NO_PICTURE)
         out = {"headline": head, "say": plain, **beside(about if len(first) > 1 else [1])}
         same = ["the same seal is also on record without a name: " + words_for(cat, k, cat.agencies[k]["status"], True)["head"]
                 for k in cat.agencies[key].get("same_seal", [])] if key else []
@@ -357,7 +362,7 @@ def decide(cat, given, alone=False):
     for r in results:
         if r["state"] == "no-picture":
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
-                          "We have no picture of this symbol to compare with yours. Ask a rabbi before relying on it.", key=r["id"], those=[r])
+                          NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     read = [r for r in results if r.get("read")]
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])

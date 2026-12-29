@@ -536,6 +536,9 @@ class Known(unittest.TestCase):
         for code in offered:
             self.assertEqual(settle(dict(mk, picked=code), real="nobody")["next"], "answer", code)
         self.assertEqual(headline(settle(dict(mk, picked="none"), real="nobody")), "⚠️ Check needed")
+        unknown = seal(name="Rabbi Zebra of Atlantis", shape="circle")
+        self.assertEqual(headline(settle(dict(unknown, picked=ou))), "⚠️ Check needed")
+        self.assertEqual(headline(settle(dict(seal(letters="", shape="other"), picked=ou))), "✅ Recommended — Orthodox Union")     # unreadable
 
     def test_a_name_with_no_picture_must_be_the_whole_name(self):
         riga = lambda name: headline(settle(seal(name=name, shape="circle")))
@@ -572,6 +575,11 @@ class Known(unittest.TestCase):
             for more in ("", " 12 oz", " family size 500g", ", Value Pack, 24 count", " 1.5 L"):
                 self.assertEqual(headline(settle(seal(**OU), product=name + more)), "⚠️ Check needed — product note on record", name + more)
 
+    def test_a_past_warning_is_about_one_brand(self):
+        for product, warned in (("Miami Olive Oil Extra Virgin Olive Oil", True), ("Extra virgin olive oil", False), ("Bertolli Extra Virgin Olive Oil", False),
+                                ("Trader Joe's Gnocchi", True), ("Ouzo 12", True), ("Ouzo", False)):
+            self.assertEqual("product note" in headline(settle(seal(**OU), product=product)), warned, product)
+
     def test_plain_food_from_israel_or_with_something_added(self):
         said = lambda product, kind, label: headline(ask(product=product, product_type=kind, label=label, needs_symbol="usually-not", searched=True))
         usual = "ℹ️ Usually no hechsher needed"
@@ -587,7 +595,7 @@ class Known(unittest.TestCase):
                                      ("Penne", "pasta", "Contains: wheat. May contain egg and milk"), ("Penne", "pasta", "Cooks in 10 minutes. Add salt to the water"),
                                      ("Raw almonds", "raw almonds", "Unsalted. No oil added. Contains: almonds"), ("White rice", "white rice", "Great with chicken or fish"),
                                      ("Spring water", "spring water", "Sodium free. No flavors added"), ("Table salt", "table salt", "Ingredients: salt, calcium silicate"),
-                                     ("Eggs", "eggs in shell", "Grade A large eggs"), ("Olive oil", "extra virgin olive oil", "Ingredients: extra virgin olive oil"),
+                                     ("Eggs", "eggs in shell", "Grade A large eggs"), ("Extra virgin olive oil", "extra virgin olive oil", "Ingredients: extra virgin olive oil"),
                                      ("Sugar", "white sugar", "Ingredients: sugar"), ("Fresh salmon", "fresh salmon", "Contains: fish (salmon)")):
             self.assertEqual(said(product, kind, label), usual, (product, label))
 

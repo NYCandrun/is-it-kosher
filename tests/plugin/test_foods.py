@@ -53,6 +53,8 @@ class ByItsOwnName(unittest.TestCase):
             for product in (one, more):
                 with self.subTest(maker, product=product):
                     self.assertTrue(foods.pas_yisroel(PAS, product, maker).startswith(start))
+        for product in ("English muffin", "English muffins"):         # neither bread and rolls by the list's words nor sweet goods
+            self.assertTrue(foods.pas_yisroel(PAS, product, "Bread Alone").startswith("Pas Yisroel: not stated"), product)
         # the maker is the company, also when the product has the name of another one
         self.assertIn("H&S Bakery", foods.pas_yisroel(PAS, "Crispy Bagel", "H&S Bakery"))
         self.assertIn("Crispy Bagel", foods.pas_yisroel(PAS, "Crispy Bagel sesame", "Some other maker"))

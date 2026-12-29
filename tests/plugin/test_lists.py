@@ -189,7 +189,7 @@ class ByName(unittest.TestCase):
         self.assertEqual({k: a["same_seal"] for k, a in CAT.agencies.items() if "same_seal" in a}, {
             "kr-kr-kosher": ["kr"], "kj-kosher-japan-k-k": ["kj-agency-identity-not-verified"], "ska-sephardi-kashrut-authority": ["ska"]})
         for key, said in (("kr-kr-kosher", "❌ Not recommended — KR"), ("ska-sephardi-kashrut-authority", "⚠️ Conflicting rulings — SKA")):
-            out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"picked": CAT.agencies[key]["pictures"][0]}]})
+            out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": {"shape": "other"}, "second": {"shape": "other"}, "picked": CAT.agencies[key]["pictures"][0]}]})
             self.assertTrue(out["answer"]["headline"].startswith("⚠️ Check needed"), out)
             self.assertIn(said, out["answer"]["note"])
 

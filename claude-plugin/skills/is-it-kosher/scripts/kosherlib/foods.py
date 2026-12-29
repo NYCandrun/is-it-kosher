@@ -432,7 +432,7 @@ def pas_yisroel(companies, product, maker="", label=""):
     src, name, rule = "Kof-K Pas Yisroel list (kof-k.org/pas-yisroel-list, retrieved Dec 20, 2026)", hit["company"], hit["rule"]
 
     def has(words):
-        return any(_company(w) in prod or _one(w) in one for w in words or [])
+        return any(_one(w) in one for w in words or [])
 
     if rule == "lot-code":
         return (f'Pas Yisroel: only when "{hit["lotCode"]}" appears in the lot code — {name}, per the {src}; check the lot '
@@ -440,6 +440,7 @@ def pas_yisroel(companies, product, maker="", label=""):
     if rule == "select-items":
         return f"Pas Yisroel: select items only — {name}; contact the Kof-K office to confirm this item ({src})"
     if rule == "bread-rolls-only":
+        prod, one = prod.replace(" english muffin", " "), one.replace(" english muffin ", " ")      # no sweet muffin
         if has(hit.get("notCertified")):
             return (f"Pas Yisroel: not covered — {name} pastry/sweet goods are NOT certified Kosher by the Kof-K per the "
                     f"{src}; check this package carefully")

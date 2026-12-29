@@ -378,6 +378,8 @@ def product_note(notes, product, label):
         if n["verdict"] != "not-recommended" or len(have) < 2:
             continue
         both, seen = len(want & have), len(have & hay) / len(have)
+        if not _note_words(n["product"].split()[0]) <= hay:     # another brand: "Miami Olive Oil" is not every olive oil
+            continue
         if ((both >= 3 and both / len(want) >= .75 and seen >= .5) or (both >= 2 and both == len(want) and seen >= .75)) \
                 and both > most:
             best, most = n, both
