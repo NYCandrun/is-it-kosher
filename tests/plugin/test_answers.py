@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "claude-plugin/skills/is-it-kosher/scripts"))
-from kosherlib import answers, drinks, seals  # noqa: E402
+from kosherlib import answers, dates, drinks, seals  # noqa: E402
 from kosherlib.catalog import Catalog, split_status  # noqa: E402
 
 CAT = Catalog()
@@ -37,6 +37,22 @@ class Passover(unittest.TestCase):
         self.assertEqual(out["passover"], "label says NOT Kosher for Passover.")
         self.assertIn("That is about Passover only. For the rest of the year: OK Kosher Certification is recommended.", out["say"])
         self.assertNotIn("rest of the year", ask(OK, label="Not kosher", passover=True)["say"])
+
+    def test_a_passover_that_is_over(self):
+        for text, day, year in (("כשר לפסח תשפ״ו", "2026-12-29", "תשפ״ו (spring 2026)"), ("כשר לפסח תשפ״ו", "2026-04-01", ""), ("כשר לפסח תשפ״ו תשפ״ז", "2026-12-29", ""),
+                                ("כשל״פ תש״פ", "2026-12-29", "תש״פ (spring 2020)"), ("כשר לפסח התשפ ללא קטניות", "2026-12-29", "תשפ (spring 2020)"),
+                                ("Kosher for Passover 2025", "2026-01-05", "2025"), ("Kosher for Pesach 5785", "2026-01-05", "5785 (spring 2025)"),
+                                ("כשר לפסח תשע מנות", "2026-12-29", ""), ("Kosher for Passover 2000 mg", "2026-12-29", ""), ("ייצור 2024. כשר לפסח", "2026-12-29", "")):
+            with self.subTest(text, day=day):
+                self.assertEqual(dates.past_passover(text, day), year)
+                said = ask(OK, label=text, passover=True, today=day)["passover"]
+                self.assertEqual("names a Passover that is over, %s:" % year in said, bool(year))
+                self.assertEqual("is over" in said, bool(year))
+
+    def test_which_hechsher_leaves_passover_out(self):
+        landau = {"shape": "oval", "hebrew": "בהשגחת הרב יצחק אייזיק לנדא הרב צבי רוזנבלט רבני העיר בני ברק", "status_words": "ההשגחה אינה כוללת פסח"}
+        out = ask(OK, landau, label="כשר לפסח. ההשגחה אינה כוללת פסח", passover=True)
+        self.assertIn("One hechsher on it does not cover Passover (Rabbi Chaim Yitzchok Eizik Landau), and other wording says", out["passover"])
 
     def test_one_hechsher_that_leaves_passover_out(self):
         out = ask(OK, label="פרווה. השגחת הבד״צ לא כולל פסח", passover=True)

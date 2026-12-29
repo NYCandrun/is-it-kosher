@@ -42,7 +42,7 @@ def seal(cat, a):
         return {"error": "The readings could not be read as JSON: %s" % e}
     if not isinstance(given, dict):
         return {"error": "The readings must be one JSON object."}
-    out = answers.package(cat, given)
+    out = answers.package(cat, dict(given, today=a.today))
     for part in [*out.get("seals", []), *(p for p in out.get("other_seals", []) if p.get("next") == "ask")]:
         if a.out and isinstance(part, dict):
             n = part["seal"] if isinstance(part["seal"], int) else part["seal"][0]

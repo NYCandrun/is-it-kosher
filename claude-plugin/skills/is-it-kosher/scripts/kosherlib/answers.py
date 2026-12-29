@@ -1,7 +1,7 @@
 """The answer for a whole package. The sentences are fixed; they are never reworded."""
 import re
 
-from . import drinks, foods, seals
+from . import dates, drinks, foods, seals
 from .spelling import HEBREW, fold, norm
 
 ALSO = {"recommended": "also recommended", "not-recommended": "not recommended",
@@ -136,16 +136,19 @@ def needed(cat, given, product, kind, label):
     return "usually-not" if plain else "yes", None
 
 
-def passover_line(says, seal_known, letter, text, without=False):
+def passover_line(says, seal_known, letter, text, without=False, now=None):
     """"without": the label, or each reading, says that there is no kitniyot in it."""
     kitniyot = " — kitniyot noted; ask your rabbi." if re.search(
         r"kitniy?o[ts]\b|קי?טניו?ת|(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I) else \
         " — the label says it has no kitniyot." if without else " — kitniyot status not stated; ask your rabbi if that matters."
+    over = dates.past_passover(text, now or dates.today())
+    if over:
+        kitniyot += " The label names a Passover that is over, %s: ask a rabbi whether that still counts." % over
     if says.get("split"):
-        return ("the package says both. One hechsher on it does not cover Passover, and other wording says Kosher for Passover. For Passover, rely only "
-                "on the hechsher that covers it" + kitniyot)
+        return ("the package says both. One hechsher on it does not cover Passover%s, and other wording says Kosher for Passover. For Passover, rely "
+                "only on the hechsher that covers it" % (" (%s)" % says["who"] if says.get("who") else "") + kitniyot)
     if says.get("one"):
-        return ("a hechsher on the package says that it does not cover Passover, and no Kosher for Passover wording was read, so it is not confirmed "
+        return ((says.get("who") or "a hechsher on the package") + " says that it does not cover Passover, and no Kosher for Passover wording was read, so it is not confirmed "
                 "for Pesach. Look for כשר לפסח on the package or ask a rabbi.")
     if says["not"]:
         return "label says NOT Kosher for Passover."
@@ -344,7 +347,9 @@ def decide(cat, given, alone=False):
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
     left_out = {seals.leaves_out(label + " · " + r) for r in readings or [""]}
-    for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"})
+    who = [r["id"] for r, a, b in zip(results, first, second) if r["state"] in ("found", "picked") and all(seals.leaves_out(x["status"]) == "one" for x in (a, b))]
+    for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"},
+                        who=" and ".join(dict.fromkeys(cat.agencies[k]["name"] for k in who)))
     without = all(seals.without_kitniyot(label + " · " + r) for r in readings or [""])
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
@@ -398,7 +403,7 @@ def decide(cat, given, alone=False):
         if passover:
             letter = not left_open and any(r["state"] in ("found", "picked") and (
                 seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and seals.says_ou_p(label)) for r, s in zip(results, found))
-            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, without)
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, without, given.get("today"))
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]

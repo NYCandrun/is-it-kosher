@@ -11,6 +11,7 @@ def clean(raw):
     text = lambda k, n: re.sub("[\x00-\x1f\u202a-\u202e\u2066-\u2069]", " ", str(raw.get(k) or ""))[:n]
     name, s1 = split_status(text("name", 300))
     hebrew, s2 = split_status(text("hebrew", 300))
+    said = text("status_words", 200).strip()
     shape = str(raw.get("shape") or "other").lower()
     marks = raw.get("marks") or []
     marks = [marks] if isinstance(marks, str) else marks if isinstance(marks, list) else ["other"]
@@ -26,7 +27,7 @@ def clean(raw):
             "marks": list(dict.fromkeys(m if m in MARKS else "other" for m in map(str, marks) if m)),
             "star_points": star if star in (0, 5, 6) else 0 if star is None else -1,
             "name": name, "hebrew": hebrew, "beside": text("beside", 80).strip(),
-            "status": " · ".join(dict.fromkeys([x for x in [text("status_words", 200).strip(), *s1, *s2] if x])),
+            "status": " · ".join(dict.fromkeys(x for x in [said, *(x for x in (*s1, *s2) if x not in said)] if x)),
             "registered": bool(raw.get("registered"))}
 
 
@@ -106,7 +107,8 @@ def by_name(cat, r):
         odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
         out.update(sure=sure and not stray and not odd and cat.drawn(lettered[0], r), ids=lettered)
     else:
-        out.update(ids=cat.resembling(wording))
+        out["ids"] = cat.resembling(wording)
+        out["guess"] = bool(out["ids"])
     return out
 
 
@@ -130,6 +132,7 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
+    out["guess"] = bool(a.get("guess") and b.get("guess")) and not out["fits"]
     wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
     if not out["fits"] and not out["sure"] and wording(first) and wording(second):      # a seal of words that holds its whole name
         out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]
@@ -656,6 +659,8 @@ def judge(cat, seal, photo, product_text):
         key, look = by_the_pictures(cat, found, same, different)
         if look:
             return {"state": "narrow", "pictures": look}
+        if not key and found["guess"] and all(c in different for c in options(cat, found["ids"])):      # it only shared a word with them
+            return {"state": "unknown", "read": first["name"] or first["hebrew"]}
         return is_it(key) if key else {"state": "choose", "ids": found.get("spoken") or found["ids"], "same": same}
     out, agency = is_it(key), cat.agencies[key]
     status = out["status"]

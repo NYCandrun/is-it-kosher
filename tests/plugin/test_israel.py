@@ -22,9 +22,9 @@ PLACES = {p["id"]: p for p in TABLE["places"]}
 NO_RULING = "We identified the symbol, but we have no ruling on record for it, so we cannot say it is recommended."
 
 
-def ids(wording):
+def ids(wording, **more):
     """The certifiers that the answer is about."""
-    first = read(wording)
+    first = read(wording, **more)
     out = answers.decide(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]})
     return out["next"], out.get("ids")
 
@@ -257,6 +257,19 @@ class Spelling(unittest.TestCase):
                 out = answers.decide(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]})
                 self.assertEqual(out["ids"], ["rabbanut-mateh-asher"])
 
+    def test_a_ring_read_from_its_middle(self):
+        self.assertEqual(ids("כשר בהשגחת הרב מ. קלר - נהריה - הרבנות המקומית"), ("answer", ["rabbanut-nahariya"]))
+
+    def test_the_national_kashrut_is_not_the_town_it_is_run_from(self):
+        text = "הרבנות לכשרות ארצית הרב אליהו אילוז רב העיר אור עקיבא"
+        self.assertEqual(ids(text), ("answer", ["rabbanut-lekashrut-artzit"]))
+        self.assertEqual(ids(text, letters="IKR"), ("answer", ["rabbanut-lekashrut-artzit"]))
+
+    def test_a_city_rabbi_by_any_title(self):
+        for title in ("הרב", 'הרה"ג', "הגאון רבי"):
+            with self.subTest(title):
+                self.assertEqual(ids("הכשרות המהודרת בראשות %s אליהו אילוז רב העיר אור עקיבא" % title), ("answer", ["rabbanut-or-akiva"]))
+
     def test_one_wrong_letter_in_mehadrin_keeps_the_place(self):
         for wording in ("הרבנות נהריה מהדרץ", "הרבנות נהריה מהדריו"):
             with self.subTest(wording):
@@ -271,6 +284,13 @@ class HebrewNames(unittest.TestCase):
                     self.assertEqual(ids(name), ("answer", [body["id"]]))
                     said = in_a_line("בהשגחת " + name.replace("בהשגחת ", "").replace("בפיקוח ", ""))
                     self.assertIn(body["what"], said["say"])
+
+
+    def test_names_that_lists_and_packages_print(self):
+        for key, x in TABLE["names"].items():
+            for name in x["names"]:
+                with self.subTest(name):
+                    self.assertEqual(list(CAT.named(name)), [key])
 
 
 class LookUp(unittest.TestCase):

@@ -174,7 +174,10 @@
  ],
  "names": {
   "badatz-chug-chatam-sofer-petach-tikva": {"names": ["בד\"צ חתם סופר פתח תקווה"], "listed": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB"},
-  "badatz-vaadat-mehadrin-tnuva": {"names": ["ועדת מהדרין בראשות הגאון הרב מרדכי גרוס", "ועדת מהדרין בראשות הגאון רבי מרדכי גרוס"], "listed": "https://asif.co.il/wp-content/uploads/2025/09/3.-11-17.pdf"}
+  "badatz-vaadat-mehadrin-tnuva": {"names": ["ועדת מהדרין בראשות הגאון הרב מרדכי גרוס", "ועדת מהדרין בראשות הגאון רבי מרדכי גרוס"], "listed": "https://asif.co.il/wp-content/uploads/2025/09/3.-11-17.pdf"},
+  "chief-rabbinate-of-israel": {"names": ["Grand Rabbinat d'Israël", "Rabbinat en chef d'Israël", "Rabbinat d'Israël"], "listed": "https://fr.timesofisrael.com/tzohar-agree-pour-la-premiere-fois-en-tant-quorganisme-de-certification-casher/"},
+  "k-maor-maor-hakashrut": {"names": ["מאור הכשרות", "מאור הכשרות הרב ישראל מאיר לוינגר"], "listed": "https://matchilim.kosharot.co.il/kosher-symbols.html"},
+  "orthodox-union": {"names": ["Union of Orthodox Jewish Congregations of America"], "listed": "https://projects.propublica.org/nonprofits/organizations/135623717"}
  },
  "bodies": [
   {"id": "idf-rabbinate", "new": "Rabbinate of the Israel Defense Forces", "names": ["IDF Rabbinate", "Military Rabbinate of Israel", "הרבנות הצבאית", "הרבנות הצבאית הראשית"], "what": "This is the rabbinate of Israel's army. Under Israeli law, its chief rabbi, or a military rabbi whom the chief rabbi authorizes, gives the kosher certificates in the army.", "link": "https://www.gov.il/BlobFolder/legalinfo/rols_and_regulations/he/prohibition_of_raud_in_kashrut_law_1983_0.PDF"},

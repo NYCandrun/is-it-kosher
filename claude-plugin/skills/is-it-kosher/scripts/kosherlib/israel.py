@@ -47,7 +47,7 @@ class Rabbinates:
         text = folded(wording)
         found = lambda *patterns: list(dict.fromkeys(self.of_name[m[1]] for rx in patterns for m in rx.finditer(text)))
         there = " %s " % text
-        theirs = {key for name, key in self.rabbis if name in there and re.search("(?: ה?רב| ו?[לב]?רבנות .*)%s" % name, there)}
+        theirs = {key for name, key in self.rabbis if name in there and re.search("(?: ה?רב| ה?רהג| ה?גאונ(?: רבי)?| ו?[לב]?רבנות .*)%s" % name, there)}
         return found(self.printed, self.turned, self.english), [key for key in (found(self.place) if theirs else []) if key in theirs]
 
     def level(self, key, wording, mehadrin=None):

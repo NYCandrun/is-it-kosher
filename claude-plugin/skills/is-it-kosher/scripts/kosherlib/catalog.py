@@ -84,7 +84,7 @@ class Catalog:
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
-            "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל"}        # other spellings, and what is said after any rabbi's name
+            "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
