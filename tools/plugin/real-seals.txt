@@ -100,7 +100,7 @@ nirbater-rav-rabbi-aaron-teitelbaum | | circle | | נעשה תחת השגחת ה
 rabbi-nuchem-efraim-teitelbaum-volover-rav | VK | circle | VOLOVE KASHRUS
 rabbi-nuchem-efraim-teitelbaum-volover-rav | | circle | | נעשה תחת השגחת הרה״ג נחום אפרים טייטלבוים אבדק״ק וואלאווע
 vaad-hakashrus-belz-usa | | diamond | BELZ KOSHER SUPERVISION RABBI ASHER ECKSTEIN | וועד הכשרות מחזיקי הדת בפיקוח הרב אשר עקשטיין שליט״א
-badatz-belz-israel | | oval | | בהשגחת הבד״צ בא״י מחזיקי הדת
+badatz-belz-israel | | oval | | בהשגחת הבד״צ בא״י מחזיקי הדת | crown
 vaad-harabanim-of-flatbush | VHF | oval | | בהשגחת ועד הכשרות דפלטבוש כשר למהדרין
 vaad-harabanim-of-flatbush | | circle | | ועד הרבנים דפלטבוש מחלקת כשרות
 vaad-hakashrus-of-five-towns-and-far-rockaway | | none | VAAD HAKASHRUS Five Towns Far Rockaway

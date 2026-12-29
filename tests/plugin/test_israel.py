@@ -1,0 +1,166 @@
+"""Israeli certifiers: the local rabbinates by what is printed, and the answer for those that are on no list.
+
+    python3 tests/plugin/test_israel.py
+"""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = ROOT / "claude-plugin/skills/is-it-kosher"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SKILL / "scripts"))
+from kosherlib import answers, seals  # noqa: E402
+from kosherlib.catalog import Catalog  # noqa: E402
+
+CAT = Catalog()
+TABLE = json.loads((ROOT / "tools/plugin/israel.json").read_text("utf-8"))
+PLACES = {p["id"]: p for p in TABLE["places"]}
+NO_RULING = "We identified the symbol, but we have no ruling on record for it, so we cannot say it is recommended."
+
+
+def ids(wording):
+    """The certifiers that the answer is about."""
+    first = read(wording)
+    out = answers.decide(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]})
+    return out["next"], out.get("ids")
+
+
+def read(wording, **more):
+    return dict({"hebrew" if re.search("[א-ת]", wording) else "name": wording}, **more)
+
+
+def ask(wording, **more):
+    first = read(wording)
+    return answers.package(CAT, dict({"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]}, **more))
+
+
+class Table(unittest.TestCase):
+    def test_only_certifiers_on_no_list(self):
+        listed = {i for p in TABLE["places"] if "on_a_list" in p for i in (p["id"], p.get("mehadrin"), p.get("mehuderet")) if i}
+        said = {k: a for k, a in CAT.agencies.items() if "israel" in a}
+        self.assertEqual(len(said), 163)
+        for key, agency in said.items():
+            with self.subTest(key):
+                self.assertEqual(agency["status"], "no-ruling")
+                self.assertEqual(CAT.lists_of(key)["on_lists"], [])
+                self.assertNotIn(key, listed)
+                self.assertRegex(agency["link"], r"^https?://[^\s]+$")
+                self.assertRegex(agency["israel"]["what"], r"^This is .+\.$")
+
+    def test_every_place_is_on_record(self):
+        for key, place in PLACES.items():
+            for k in filter(None, (key, place.get("mehadrin"), place.get("mehuderet"))):
+                self.assertIn(k, CAT.agencies)
+
+
+class Rabbinates(unittest.TestCase):
+    def test_every_place_under_every_name(self):
+        he = ("רבנות %s", "הרבנות הראשית ל%s", "כשר חלבי בהשגחת הרבנות המקומית %s", "המועצה הדתית %s", "%s בהשגחת הרבנות")
+        en = ("Rabbanut %s", "%s Rabbinate", "under the supervision of the Rabbinate of %s", "Rabbinat de %s")
+        for key, place in PLACES.items():
+            for name, forms in [(n, he) for n in place["hebrew"]] + [(n, en) for n in place["english"]]:
+                for form in forms:
+                    with self.subTest(form % name):
+                        self.assertEqual(CAT.rabbinates.find(form % name)[0], [key])
+            if "mehadrin" in place:
+                self.assertEqual(ids("כשר למהדרין בהשגחת הרבנות " + place["hebrew"][0]), ("answer", [place["mehadrin"]]))
+
+    def test_as_printed_on_real_packages(self):
+        for wording, key in {
+            "נארז בפיקוח הרבנות ראשל״צ": "rabbanut-rishon-lezion",
+            "רווה בהשגחת הרבנות פ״ת": "rabbanut-petach-tikva",
+            "בהשגחת הרבנות הראשית ת״א": "rabbanut-tel-aviv-yafo",
+            "בהשגחת הרבנות פתח-תקוה": "rabbanut-petach-tikva",
+            "כשר פרווה למהדרין בהשגחת הרבנות פתח תקווה.": "rabbanut-petach-tikva-mehadrin",
+            "כשר פרווה בהשגחת הרבנות חיפה והמחוז": "rabbanut-haifa",
+            "כשר חלבי - חלב ישראל בהשגחת הרבנות הראשית בית-שמש.": "rabbanut-beit-shemesh",
+            "בהשגחת הרבנות האזורית כפר פינס-מנשה": "rabbanut-kfar-pines-menashe",
+            "הרבנות האזורית עמק המעיינות בהשגחת הרב שלמה רוזנפלד": "rabbanut-emek-hamaayanot-beit-shean-valley",
+            "כשר למהדרין הרב אהרון כהן שליט״א רב מרחב בית הגדי בהשגחת הרבנות שדות נגב": "rabbanut-sdot-negev",
+            "בפיקוח מחלקת הכשרות שע״י הרבנות קרית מלאכי כשר בהשגחת הרבנות קרית מלאכי בשרי": "rabbanut-kiryat-malachi",
+            "הרבנות הראשית המועצה הדתית ירושלים מחלקת הכשרות בפיקוח הרב אברהם יוסף שליט״א לפי פסק מרן הראשון לציון הרב עובדיה יוסף זצ״ל":
+                "rabbanut-jerusalem",
+            "כשר בהשגחת הרבנות טירת כרמל, בישול ישראל, כשר לפסח.": "rabbanut-tirat-hacarmel",
+            "כשר בהשגחת הרבנות מטה אשר בכשרות מהודרת": "rabbanut-mateh-asher",
+            "רבנות ירושלים מהודרת": "rabbanut-yerushalayim-mehuderet",
+            # The place with its own rabbi, without a word for the office.
+            "הרב משה הדאיה הרב הראשי לאילת": "rabbanut-eilat",
+            "הרב עמרם מיכאל בית-אל הרב הראשי לקרית טבעון": "rabbanut-kiryat-tivon",
+            "כשר למהדרין חלבי חלב ישראל ללא חשש חילול שבת הרב ישי סמואל, רמת הגולן": "rabbanut-ramat-hagolan-mehadrin",
+            "Sous la supervision du rabbinat de Nazareth-Illit": "rabbanut-nof-hagalil-nazareth-illit",
+            "Sous la supervision du Grand Rabbinat de Haifa.": "rabbanut-haifa",
+        }.items():
+            with self.subTest(wording):
+                self.assertEqual(ids(wording), ("answer", [key]))
+
+    def test_what_names_no_local_rabbinate(self):
+        for wording in ("בהשגחת חיים יצחק אייזיק לנדא שבח צבי רוזנבלט רבני העיר בני ברק", "הרבנות הראשית לישראל", "Chief Rabbinate of Israel", "הרבנות האזורית",
+                        "בהשגחת הרבנות בארות יצחק", "הרב משה כהן ירושלים", "מיוצר בחיפה בהשגחת בד״ץ העדה החרדית ירושלים", "מחלקת הכשרות", "רבנות אזור הצפון"):
+            with self.subTest(wording):
+                self.assertEqual(CAT.rabbinates.find(wording), ([], []))
+        self.assertEqual(CAT.rabbinates.find("רבנות אזור")[0], ["rabbanut-azor"])
+
+    def test_a_badatz_with_a_place_in_its_name(self):
+        for wording, key in {"רבנות נתניה בד״ץ בהידור הכשרות": "netanya-badatz-behiddur-hakashrut",
+                             "בד״ץ בהידור הכשרות ע״י הרבנות הראשית פ״ת": "badatz-hidur-hakashrut-petach-tikva"}.items():
+            first = seals.clean(read(wording))
+            self.assertEqual(seals.identify(CAT, first)["ids"][0], key)
+
+
+class Answers(unittest.TestCase):
+    def test_on_no_list(self):
+        out = ask("בהשגחת הרבנות אילת")["answer"]
+        self.assertEqual(out["headline"], "⚠️ Check needed — Rabbanut Eilat")
+        self.assertEqual(out["say"], "We identified the symbol. This is the local rabbinate of Eilat, an official rabbinate in Israel and not a private agency. "
+                                     "It is not on any of the lists here, so we cannot say it is recommended. Ask your rav before relying on it.")
+        self.assertEqual(out["about"], {"say": "The website of Rabbanut Eilat:", "link": PLACES["rabbanut-eilat"]["site"]})
+        self.assertNotIn("why", out)
+        badatz = ask("בד״ץ פעולת צדיק")["answer"]
+        self.assertIn("private badatz", badatz["say"])
+        self.assertIn("link", badatz["about"])
+
+    def test_no_website_of_its_own(self):
+        out = ask("בהשגחת הרבנות רמת גן")["answer"]
+        self.assertEqual(out["about"]["say"], "More about Rabbanut Ramat Gan:")
+        self.assertIn("gov.il", out["about"]["link"])
+
+    def test_on_a_list_or_abroad_as_before(self):
+        for wording in ("רבנות ירושלים", "רבנות אשדוד", "Rabbanut Netanya", "רבנות טירת כרמל", "רבנות רחובות", "הרבנות הראשית לישראל", "רבנות מקומית", "קהל מחזיקי הדת מונטריאל"):
+            with self.subTest(wording):
+                out = ask(wording)["answer"]
+                self.assertEqual(out["say"], NO_RULING)
+                self.assertIn("why", out)
+                self.assertNotIn("about", out)
+
+    def test_recommended_at_the_mehadrin_level(self):
+        for name in ("Tzfat", "Bat Yam", "Kiryat Motzkin", "Nahal Sorek", "Rechovot", "Shomron"):
+            self.assertTrue(ask("Rabbanut %s Mehadrin" % name)["answer"]["headline"].startswith("✅ Recommended"), name)
+            self.assertTrue(ask("Rabbanut " + name)["answer"]["headline"].startswith("⚠️ Check needed"), name)
+
+    def test_in_words_without_a_symbol(self):
+        line = lambda text: answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [], "in_words": [text]})["in_words"][0]
+        eilat = line("כשר בהשגחת הרבנות אילת")
+        self.assertIn("Rabbanut Eilat: This is the local rabbinate of Eilat", eilat["say"])
+        self.assertIn("Ask your rav", eilat["say"])
+        self.assertEqual(eilat["about"][0]["link"], PLACES["rabbanut-eilat"]["site"])
+        self.assertIn("Rabbanut Ashdod has no ruling on record.", line("כשר בהשגחת הרבנות אשדוד")["say"])
+        self.assertIn("Kosharot recommends only the mehadrin level of Rabbanut Afula.", line("כשר בהשגחת הרבנות עפולה")["say"])
+
+    def test_beside_a_recommended_seal(self):
+        eda = read("בהשגחת הבד״ץ של העדה החרדית ירושלים", shape="other")
+        haifa = read("בהשגחת הרבנות חיפה")
+        given = {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": eda, "second": dict(eda)}, {"first": haifa, "second": dict(haifa)}]}
+        step = answers.package(CAT, given)
+        self.assertEqual(step["next"], "compare")
+        given["seals"][0]["same"] = [c for c in step["seals"][0]["pictures"] if CAT.by_picture[c].startswith("beth-din-zedek-of-eda")]
+        given["seals"][0]["different"] = [c for c in step["seals"][0]["pictures"] if c not in given["seals"][0]["same"]]
+        out = answers.package(CAT, given)
+        self.assertTrue(out["answer"]["headline"].startswith("✅ Recommended"))
+        self.assertIn("Rabbanut Haifa", out["answer"]["say"])
+
+
+if __name__ == "__main__":
+    unittest.main()

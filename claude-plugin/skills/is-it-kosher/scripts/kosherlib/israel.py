@@ -10,7 +10,7 @@ AROUND = BETWEEN + ("כשר", "כשרה", "בהשגחת", "השגחת", "פרו�
                     "surveillance", "cacher", "casher", "rabbi", "rav")
 # Beside a named place these are the same rabbinate once more, or the approval that a local rabbinate acts under.
 SAME = ("chief-rabbinate-of-israel", "chief-rabbinate-import-approval-marking", "rabbanut-local-rabbinate-israel", "rabbanut-mehadrin-israel",
-        "rabbinate-of-safed-dairy", "rabbanut-hagalil", "rabbanut-tzafon-hagalil")
+        "rabbinate-of-safed-dairy", "rabbanut-hagalil", "rabbanut-tzafon-hagalil", "rabbi-moshe-cohen-rabbanut-har-hevron")
 LEVELS = {"mehadrin": re.compile("mehadrin|מהדרין", re.I), "mehuderet": re.compile("mehuderet|מהודרת", re.I)}
 
 
@@ -36,9 +36,9 @@ class Rabbinates:
         self.rabbis = [(" %s " % " ".join(o), p["id"]) for p in places for r in p.get("rabbis", ()) for o in orders(folded(r).split())]
         # "אזור" is a town, and also the word for "region".
         names = "(%s)(?= |$)" % any_of(self.of_name).replace("|אזור|", "|אזור(?=$| (?:רב|כשר|מהדרינ|למהדרינ|בהשגחת)(?: |$))|")
-        office, between = r"ו?[הלבמש]?%s" % any_of(OFFICE), r"(?: ו?[הלב]?%s)*" % any_of(BETWEEN)
+        office, between, around = r"ו?[הלבמש]?%s" % any_of(OFFICE), r"(?: ו?[הלב]?%s)*" % any_of(BETWEEN), any_of(AROUND)
         self.printed = re.compile("(?:^| )%s%s ו?[לב]?ה?%s" % (office, between, names))
-        self.turned = re.compile("^(?:%s )*%s%s %s(?: %s)*$" % (any_of(AROUND), names, between, office, any_of(AROUND)))      # a ring read from its middle
+        self.turned = re.compile("^(?:{0} )*{1}(?: {0})* {2}(?: {0})*$".format(around, names, office))      # a ring read from its middle
         self.english = re.compile("(?:^| )%s%s %s(?! of israel)(?= |$)" % (names, between, any_of(o for o in OFFICE if o.isascii())))
         self.place = re.compile("(?:^| )[לב]?ה?" + names)
 

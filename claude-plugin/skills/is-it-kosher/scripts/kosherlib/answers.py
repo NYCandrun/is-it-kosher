@@ -47,9 +47,6 @@ def words_for(cat, key, status, picked=False):
     if "israel" in agency:
         return {"head": words["noRuling"]["found"]["head"].replace("{name}", agency["name"]), "plain": "%s %s %s" % (
             "You picked this symbol. If it matches yours exactly:" if picked else "We identified the symbol.", agency["israel"]["what"], ON_NO_LIST)}
-    if higher_level(cat, key) and not picked:
-        return {"head": words["noRuling"]["found"]["head"].replace("{name}", agency["name"]), "plain": cat.sentences["check-limited-level"],
-                "why": on_record(cat, key, agency["name"]) + " Ask a rabbi before relying on it."}
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
@@ -66,16 +63,10 @@ RULED = {"recommended": "%s is recommended.", "not-recommended": "%s is not reco
          "one-product": "%s is only approved for something specific.", "limited": "%s is recommended for some products only."}
 
 
-def higher_level(cat, key):
-    """Whether only the mehadrin level of this Israeli rabbinate is recommended."""
-    agency, upper = cat.agencies[key], cat.rabbinates.levels["mehadrin"].get(key)
-    return agency["basis"] == ["kosharot-mehadrin"] and agency["status"] == "limited" or bool(upper) and cat.agencies[upper]["status"] == "recommended"
-
-
 def on_record(cat, key, name):
     """What is on record for an agency, in a sentence. Nothing when there is no ruling."""
     status = cat.agencies[key]["status"]
-    if higher_level(cat, key):
+    if status == "limited" and cat.agencies[key]["basis"] == ["kosharot-mehadrin"]:
         return "Kosharot recommends only the mehadrin level of %s." % name
     by = cat.recommended_by(key).get("recommended_by") if status == "recommended" else None
     return " ".join(filter(None, (RULED[status] % name, by))) if status in RULED else ""

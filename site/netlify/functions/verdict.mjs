@@ -2564,7 +2564,7 @@ const LABEL_RULES = {
   YES_PASSOVER: "\\b(?:kosher|certified|approved|suitable|acceptable|mehadrin)(?: (?:pareve|parve|dairy|meat|c?halavi|bass?ari|glatt|(?:le|la|l')?[ -]?mehadrin))*[ -]for[ -](?:use (?:on|during) )?(?:the )?(?:passover|pesach)\\b|\\b(?:passover|pesach) use\\b|\\b(?:including|incl\\.?|includes) (?:passover|pesach)\\b|כשר(?:ה|ים|ות)?(?: (?:למהדרין|מהדרין|פרווה|חלבי|בשרי))* לפסח|\\bמאושר(?:ת|ים|ות)?(?: לשימוש)? לפסח\\b|\\bייצור מיוחד לפסח\\b|כולל(?:ת)? פסח|כשר(?:ה)? לכל (?:ימות )?השנה (?:וגם |ו)ל?פסח|\\b(?:cacher|cachere|kascher|casher|kasher) pour (?:la )?paques?\\b",
 };
 const ONE_LANGUAGE = [
-  ["\\bכשל ?[\\\"'״׳]{1,2} ?פ\\b", "כשר לפסח"],
+  ["\\bכשל(?: ?[\\\"'״׳]{1,2} ?)?פ\\b", "כשר לפסח"],
   ["\\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|pass?ah|paysach)\\b", "pesach"],
   ["\\b(?:pour (?:la |le )?|fur |fuer )pesach\\b|\\bl[aei]?pesach\\b|\\bl[ei]?[-' ]+pesach\\b|\\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\\b", "for pesach"],
   ["\\bkasher\\b", "kosher"],

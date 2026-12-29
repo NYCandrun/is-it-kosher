@@ -79,7 +79,7 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"])
+        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"הבדץ", "בדצ", "הבדצ"}        # בד״ץ and בד״צ are one word
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
