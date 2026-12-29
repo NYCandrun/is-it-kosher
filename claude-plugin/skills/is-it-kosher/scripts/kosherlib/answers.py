@@ -217,10 +217,13 @@ def named_by(cat, line, mehadrin=None):
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
            if k in named or mehadrin or _TIER.search(line) or not _TIER.search(cat.agencies[k]["name"])]
-    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", joined):     # "Certified by KLBD"
+    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER )|(?<=\bof )|(?<=\bOF ))[A-Z]{2}\b|"
+                           r"\b[A-Z]{2}(?=[ -](?:[Kk]osher|KOSHER|[Cc]ertif|CERTIF))", joined):     # "Certified by KLBD", "OU Kosher"
         word = word.upper()
         if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
             ids += [k for k in cat.carriers(word) if k not in ids]
+    if "orthodox-union" in ids and not re.search("kitni|קי?טני", line, re.I):
+        ids = [k for k in ids if k != "ou-kitniyot"]
     return [k for k in ids if k != "chief-rabbinate-of-israel"] or ids       # beside a certifier it approves the import
 
 

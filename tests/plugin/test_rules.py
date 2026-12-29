@@ -386,8 +386,8 @@ class Known(unittest.TestCase):
         self.assertTrue(out["do"].startswith("First give the person every answer"))
         self.assertIn("לא כולל פסח", out["seals"][0]["on_the_label"])
         self.assertNotIn("note", out["other_seals"][0])                                                             # the other seal says that
-        self.assertEqual((out["note"], out["close"]), ("the package says it is not for Passover", CAT.load("words")["close"]))
-        self.assertIn("NOT Kosher for Passover", settle(gat, eidah, product="Bamba", real="nobody", passover=True)["passover"])
+        self.assertEqual((out["note"], out["close"]), ("one hechsher on the package says that it does not cover Passover", CAT.load("words")["close"]))
+        self.assertIn("so it is not confirmed for Pesach", settle(gat, eidah, product="Bamba", real="nobody", passover=True)["passover"])
         self.assertIn("depends on which symbol", settle(seal(letters="K", shape="circle"), real="nobody", passover=True)["passover"])
         words = lambda *lines, seals=(eidah,), **more: settle(*seals, in_words=list(lines), **more)
         say = lambda out: [w["say"] for w in out.get("in_words", [])]

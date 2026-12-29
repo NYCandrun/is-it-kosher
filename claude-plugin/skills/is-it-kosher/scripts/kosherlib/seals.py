@@ -107,8 +107,7 @@ def by_name(cat, r):
         odd = r["shape"] in ("triangle", "star") and wording and len(r["letters"]) > 1
         out.update(sure=sure and not stray and not odd and cat.drawn(lettered[0], r), ids=lettered)
     else:
-        out["ids"] = cat.resembling(wording)
-        out["guess"] = bool(out["ids"])
+        out.update(ids=cat.resembling(wording), guess=True)
     return out
 
 
@@ -132,7 +131,8 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
-    out["guess"] = bool(a.get("guess") and b.get("guess")) and not out["fits"]
+    cut_off = all("…" in r["name"] + r["hebrew"] for r in (first, second))
+    out["guess"] = bool(a.get("guess") and b.get("guess")) and (cut_off or not out["fits"])
     wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
     if not out["fits"] and not out["sure"] and wording(first) and wording(second):      # a seal of words that holds its whole name
         out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]

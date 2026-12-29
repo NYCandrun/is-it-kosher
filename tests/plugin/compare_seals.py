@@ -104,7 +104,9 @@ def readings(n, seed=5):
         out.append(r)
     for r in out:                               # "KA" is only letters, and "OU Kitniyot" is OU's seal with a product word
         c, wrapped = seals.clean(r), r.pop("wrapped", False)            # "kosher for Passover" beside a name changes nobody
-        if c["status"] and not wrapped or c["letters"] != r["letters"]:
+        level = CAT.agencies[r["truth"]]["name"] if "truth" in r else ""        # without "mehadrin" in print it is the other level
+        if c["status"] and not wrapped or c["letters"] != r["letters"] or r.get("truth") in CAT.rabbinates.ids and (
+                "mehadrin" in level.lower() and not seals.mehadrin_words(" · ".join((r["name"], r["hebrew"])))["yes"]):
             r.pop("truth", None)
     rnd.shuffle(out)
     return out[:max(n, 0)] if n < len(out) else out

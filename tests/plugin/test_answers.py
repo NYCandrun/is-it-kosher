@@ -115,8 +115,27 @@ class Names(unittest.TestCase):
     def test_a_first_name_alone_resembles_nobody(self):
         self.assertIn("We could read a name on the seal, but we have no ruling on record for it", ask({"hebrew": "הרב יוסף יצחק פבזנר", "shape": "circle"})["say"])
 
+    def test_a_name_that_is_cut_off_and_matches_no_picture(self):
+        """Part of a rabbi's name fits a stranger. Once that picture is marked as different, the person is not asked about it."""
+        seal = {"hebrew": "כשר למהדרין … כהן שליט״א", "shape": "oval", "marks": ["other"]}
+        run = lambda **more: answers.package(CAT, {"photo": {"quality": "good"}, "product": "Cheese", "seals": [
+            {"first": seal, "second": dict(seal), **more}]})
+        pictures = run()["seals"][0]["pictures"]
+        self.assertIn("Only part of the name", run(same=[], different=pictures)["answer"]["say"])
+
     def test_the_wording_around_a_french_name(self):
         self.assertTrue(ask({"name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "shape": "circle"})["headline"].endswith("Beth Din de Paris (KBDP)"))
+
+    def test_a_certifier_named_by_two_letters_in_words(self):
+        said = lambda line: answers.in_words(CAT, {"in_words": [line]})[0]["say"]
+        for line in ("Under the supervision of OU", "Under the supervision of the OU", "OU Kosher certified", "OU KOSHER", "Certified by the OU"):
+            with self.subTest(line):
+                self.assertIn("Orthodox Union is recommended", said(line))
+                self.assertNotIn("more than one agency", said(line))
+        self.assertIn("OK Kosher Certification is recommended", said("OK-certified"))
+        self.assertIn("Kitniyot", said("OU Kitniyot"))
+        for line in ("EU certified organic", "US Kosher"):
+            self.assertIn("does not match any agency on record", said(line))
 
     def test_no_recommended_card_says_identification_only(self):
         self.assertFalse([k for k, a in CAT.agencies.items() if a["status"] == "recommended" and "Identification only" in a["card"].get("symbol", "")])
