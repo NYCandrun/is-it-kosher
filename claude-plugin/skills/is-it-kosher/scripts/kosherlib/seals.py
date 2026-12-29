@@ -690,6 +690,21 @@ _JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "kos
 
 def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
     """One seal: what it is and what may be said about it. "of_others": the lines of the text that name another hechsher than this one."""
+    out, first, second = judged(cat, seal, photo, product_text, of_others), clean(seal.get("first")), clean(seal.get("second"))
+    said = lambda r: r["name"] + " " + r["hebrew"]
+    if out["state"] in ("read-again", "look", "narrow") or out.get("only_kosher") or not all(
+            r["letters"] in ("", "BDZ") and cat.only_titles(said(r) if said(r).strip() else r["letters"]) for r in (first, second)):
+        return out
+    same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
+    pictures = cat.looks(out["id"]) if "id" in out else []
+    if out["state"] == "found" and set(same) & set(pictures):
+        return out
+    if not all(c in same + different for c in pictures):    # "Badatz Mehadrin" is on many seals: only the picture tells whose this one is
+        return {"state": "narrow", "pictures": pictures}
+    return {"state": "unknown", "read": said(first).strip() or first["letters"], "titles": True}
+
+
+def judged(cat, seal, photo, product_text, of_others):
     first = clean(seal.get("first"))
     if not seal.get("second"):
         return {"state": "read-again"}

@@ -1,6 +1,6 @@
 # Reading a seal
 
-Copy what is printed. Do not name an agency, complete a word from memory or guess a letter. What you cannot read stays empty; if there is writing you cannot read, set `quality` to `fair` or `poor`. When a name is cut off, covered or readable only in part, copy that part and put `…` where the rest is missing, in a seal and in `in_words`: `בהשגחת הרבנות …`.
+Copy what is printed. Do not name an agency, complete a word from memory or guess a letter. “Badatz” (בד״ץ, B.D.Z., beis din tzedek) is a rabbinical court and “mehadrin” is a level of kashrus. Many hechsherim print these words, so they are nobody's name. Look for what stands with them, such as a rabbi, a community or a city, often in smaller letters, and copy that too. What you cannot read stays empty; if there is writing you cannot read, set `quality` to `fair` or `poor`. When a name is cut off, covered or readable only in part, copy that part and put `…` where the rest is missing, in a seal and in `in_words`: `בהשגחת הרבנות …`.
 
 ## The form
 

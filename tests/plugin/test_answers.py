@@ -206,7 +206,7 @@ class CutOff(unittest.TestCase):
         seal = {"hebrew": "בהשגחת הבד״ץ ירושלם עדה החר…", "shape": "box"}
         out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": seal, "second": dict(seal)}]})
         self.assertEqual({CAT.by_picture[c] for c in out["seals"][0]["pictures"]}, {"beth-din-zedek-of-eda-hacharedith-of-jerusalem"})
-        self.assertTrue(ask({"hebrew": "בהשגחת בד״ץ מהדרין …", "shape": "circle", "marks": ["ribbon", "other"]})["headline"].endswith("Badatz Mehadrin"))
+        self.assertTrue(ask({"hebrew": "בהשגחת בד״ץ מהדרין …", "shape": "circle", "marks": ["ribbon", "other"]})["headline"].endswith("Badatz Mehadrin (Rabbi Rubin)"))
 
     def test_special_production_is_no_name(self):
         for hebrew in ("ייצור מיוחד בהשגחת בד״צ ״בית …״ … רבי עובדיה יוסף זצוק״ל", "בהשגחת בד״צ ״בית …״ … רבי עובדיה יוסף זצוק״ל"):
@@ -269,6 +269,48 @@ class Names(unittest.TestCase):
 
     def test_no_recommended_card_says_identification_only(self):
         self.assertFalse([k for k, a in CAT.agencies.items() if a["status"] == "recommended" and "Identification only" in a["card"].get("symbol", "")])
+
+
+class Titles(unittest.TestCase):
+    """"Badatz" is a rabbinical court and "mehadrin" a level of kashrus. What stands with them tells whose hechsher it is."""
+    ONLY = ("Badatz", "B'datz", "B.D.Z.", "BDZ Mehadrin", "Badatz Mehadrin", "B’datz Mehadrin", "Beis Din Tzedek", "Under the supervision of the Beth Din", "בד״ץ", "בהשגחת בד״ץ מהדרין",
+            "בד״צ למהדרין", "בית דין צדק", "בי״ד צדק", "כשר למהדרין מן המהדרין", "Mehadrin Kashrus")
+    said = staticmethod(lambda line: answers.in_words(CAT, {"in_words": [line]})[0]["say"])
+
+    def test_in_words(self):
+        for line in self.ONLY:
+            with self.subTest(line):
+                self.assertEqual([k for _, there in answers.supervisors(CAT, line) for k in there], [])
+                self.assertTrue(answers.A_COURT in self.said(line) or answers.A_LEVEL in self.said(line))
+        for line in ("Badatz Mehadrin Rabbi Cohen", "בד״ץ מהדרין הרב אברהם כהן", "בד״ץ מהדרין חיפה"):
+            self.assertIn("does not match any agency on record", self.said(line))
+
+    def test_no_title_is_anybodys_name(self):
+        for key, a in CAT.agencies.items():
+            for name in [*a["names"], *a.get("loose", {})]:
+                if CAT.only_titles(name) and key not in CAT.rabbinates.ids:
+                    self.assertNotIn(key, [k for _, there in answers.supervisors(CAT, name) for k in there], (key, name))
+
+    def test_the_name_beside_it(self):
+        for key, lines in {"badatz-mehadrin": ("בד״ץ מהדרין הרב אברהם רובין", "Badatz Mehadrin Rav Avraham Rubin", "B.D.Z. Mehadrin Horav Avraham Rubin", "בד״ץ הרב רובין"),
+                           "beth-din-zedek-of-eda-hacharedith-of-jerusalem": ("B'datz Eidah Hachareidis", "Beis Din Tzedek of the Edah HaChareidis", "בי״ד צדק העדה החרדית"),
+                           "badatz-beit-yosef": ("B'datz Beis Yosef", "Badatz Bet Yosef"), "badatz-belz-israel": ("B'datz Belz",), "badatz-she-eris-yisroel": ("Badatz She'arit Israel",),
+                           "badatz-agudat-israel": ("Badatz Agudas Yisroel",), "rabbi-chaim-yitzchok-eizik-landau": ("Rav Landau, Bnei Brak",)}.items():
+            for line in lines:
+                with self.subTest(line):
+                    self.assertEqual([k for _, there in answers.supervisors(CAT, line) for k in there], [key])
+
+    def test_on_a_seal(self):
+        run = lambda **more: answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": r, "second": dict(r), **more}]})
+        for line in self.ONLY:
+            with self.subTest(line):
+                r = {"shape": "circle", "hebrew" if re.search("[א-ת]", line) else "name": line}
+                out = run()
+                out = run(different=out["seals"][0]["pictures"]) if out["next"] == "compare" else out
+                self.assertTrue(out["answer"]["say"].endswith(answers.ONLY_TITLES), out)
+        r = {"shape": "circle", "hebrew": "בד״ץ מהדרין"}
+        self.assertEqual({CAT.by_picture[c] for c in run()["seals"][0]["pictures"]}, {"badatz-mehadrin"})
+        self.assertEqual(run(same=run()["seals"][0]["pictures"])["answer"]["headline"], "✅ Recommended — Badatz Mehadrin (Rabbi Rubin)")
 
 
 class NoSymbol(unittest.TestCase):

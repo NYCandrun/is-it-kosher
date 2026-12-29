@@ -1,11 +1,21 @@
 {
- "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, where the app has no such name.",
+ "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, or a usual English spelling of its name, where the app has no such name. \"shown\": the name to show, where the app's is only a title.",
  "names": {
   "chief-rabbinate-of-russia": ["КОШЕР РОССИЯ", "Kosher Russia", "כשר רוסיה"],
   "eek": ["East European Kosher Certification"],
   "bk-kosher-balkan-kosher": ["Kosher Balkan", "Rabbi Yoel Kaplan"],
-  "badatz-mekor-chaim": ["בד״צ מקור חיים"]
+  "badatz-mekor-chaim": ["בד״צ מקור חיים"],
+  "beth-din-zedek-of-eda-hacharedith-of-jerusalem": ["Eidah Hachareidis", "Edah Hachareidis", "Eda Hachareidis", "Eidah Hacharedis", "Eidah Hacharedit", "Haeidah Hachareidis", "Haeda Hacharedit"],
+  "badatz-beit-yosef": ["Badatz Beis Yosef", "Badatz Bet Yosef"],
+  "badatz-belz-israel": ["Badatz Belz"],
+  "badatz-she-eris-yisroel": ["Badatz Sheerit Israel", "Badatz Sheerit Yisrael", "Badatz Shearit Israel", "Badatz Shearit Yisrael"],
+  "badatz-agudat-israel": ["Badatz Agudas Yisroel"],
+  "rabbi-chaim-yitzchok-eizik-landau": ["Rabbi Landau Bnei Brak", "Rav Landau Bnei Brak", "Rabbi Landa Bnei Brak", "Rav Landa Bnei Brak", "Badatz Landa"],
+  "badatz-mehadrin": ["Badatz Rubin"],
+  "chug-chasam-sofer": ["Chatam Sofer Bnei Brak", "Chasam Sofer Bnei Brak"],
+  "badatz-chug-chatam-sofer-petach-tikva": ["Badatz Chatam Sofer Petach Tikva", "Badatz Chasam Sofer Petach Tikva"]
  },
+ "shown": {"badatz-mehadrin": "Badatz Mehadrin (Rabbi Rubin)"},
  "marks": [
   {
    "list": "Chief Rabbinate of Israel, recognized for import, August 2026",

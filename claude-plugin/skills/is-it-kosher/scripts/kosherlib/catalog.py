@@ -52,6 +52,11 @@ SAID_OF_ANY = {fold(w) for w in "בהשגחת השגחת ההשגחה בפיקו
 OFFICES = {fold(w) for w in "rabbinate rabbinat rabinat rabbi rabbiner vaad beth beis din kashrus kashruth kashrut council ועד וועד רבנות הרבנות דין כשרות הכשרות רב".split()}
 
 
+# General words that do tell something in a name: "Orthodox Union", "Kehilla Kosher", "קהל מחזיקי הדת", "Rabbanut".
+NAMING = {fold(w) for w in "orthodox union jewish community congregation congregations kehilla kehillah kahal chabad house רבנות הרבנות ירושלים קהל קהילת קהלות מחזיקי הדת למען".split()}
+COURT, LEVEL = re.compile(r"bdz|badatz|\bb(?:e|ei|a|ai)(?:t|s|th|is)? din|בד[ץצ]|ביד|בית דין", re.I), re.compile("mehadrin|מהדרין", re.I)
+
+
 def split_status(text):
     """(the seal's own wording, product-status wording found in it)"""
     text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
@@ -90,6 +95,9 @@ class Catalog:
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
             "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
+        self.titles = {fold(w) for w in self.generic} - NAMING | {fold(w) for w in (
+            "bdz badatz tzedek tzedeck zedek zedeck tsedek hatzedek rav rabbinic harabonim harabanim harabbonim horabonim horabbonim rabbonim mehadrine lemehadrin hamehadrin min "
+            "בד ביד בידצ בדצ הבדצ הצדק הבית המהדרין מן השגחה ההשגחה של הועד וועד הרבנים כשרה").split()}
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
@@ -269,6 +277,19 @@ class Catalog:
     def telling(self, normed):
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic and not RUSSIAN.match(t)]
+
+    def only_titles(self, text):
+        """Is this only what many have? "Badatz" is a court (beis din tzedek) and "mehadrin" a level: neither is a name."""
+        words = [fold(w) for w in norm(text).split()]
+        return bool(words) and all(w in self.titles for w in words)
+
+    def by_title(self, key, line):
+        """Does only such a title of this agency stand in the line? "with name": the title, and beside it the name that tells whose it is."""
+        words = [fold(w) for w in norm(line).split()]
+        names = [[fold(w) for w in norm(n).split()] for n in [*self.agencies[key]["names"], *self.agencies[key].get("loose", {})]]
+        if not (standing := [n for n in names if " %s " % " ".join(n) in " %s " % " ".join(words)]) or not all(set(n) <= self.titles for n in standing):
+            return ""
+        return "with name" if any(0 < len(set(n) - self.titles) and set(n) - self.titles <= set(words) for n in names) else "alone"
 
     def named(self, wording, mehadrin=None):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only.

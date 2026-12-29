@@ -243,7 +243,8 @@ def main():
     agencies, jobs, used, no_ruling = [], [], set(), {}
     rows, again = appdata.rows(), appdata.repeats()
     by_id = {key: row for _, key, row in rows}
-    printed = json.loads((HERE / "list-additions.json").read_text("utf-8"))["names"]
+    added = json.loads((HERE / "list-additions.json").read_text("utf-8"))
+    printed, shown = added["names"], added["shown"]
     seals = json.loads((HERE / "real-seals.json").read_text("utf-8"))
     tablets = lookalikes["K"]["tablet"]
     for p in (tablets, *tablets["marks"].values()):         # the app takes a K on two tablets for a plain K
@@ -310,6 +311,9 @@ def main():
             same = json.loads(json.dumps(a.pop("answer")).replace(json.dumps(a["name"])[1:-1], "{name}"))
             if no_ruling.setdefault("answer", same) != same:
                 raise SystemExit("the app words its answer differently for " + key)
+        if key in shown:
+            a["answer"] = json.loads(json.dumps(a["answer"]).replace(json.dumps(a["name"])[1:-1], shown[key]))
+            a["name"] = shown[key]
         if row.get("kosharotLimits") and any(b.startswith("kosharot") for b in a["basis"]):
             a["limits"] = row["kosharotLimits"]
         if ref[0] == "a":
