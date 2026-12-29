@@ -275,7 +275,7 @@ class Catalog:
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
         found = self.named_in(norm(wording))
-        if set(found) <= {"rabbanut-local-rabbinate-israel"}:              # "the Chief Rabbinate, Haifa" is the rabbinate of Haifa
+        if set(found) <= {"rabbanut-local-rabbinate-israel"}:       # "the Chief Rabbinate, Haifa" is the rabbinate of Haifa
             found = self.named_in(CITY_RABBINATE.sub("רבנות ", norm(wording))) or found
         return found
 
@@ -287,7 +287,8 @@ class Catalog:
         hits = {h for t in words for h in self.phrases.get(t, ()) if " %s " % h[0] in folded}
         for h in self.common:                       # a short code counts only when it is all there is
             if folded.strip() == h[0] or (" " in h[0] and " %s " % h[0] in folded):
-                hits.add(h)
+                if h[2] or h[3] is None or not {w for w in words if not IDLE.fullmatch(w)} - self.words_of[h[1]]:
+                    hits.add(h)                     # "Beth Din" is short for one in Nice, but not in "London Beth Din"
         # A name inside another agency's longer printed name does not count.
         hits = [h for h in hits if not any(o[1] != h[1] and o[0] != h[0] and " %s " % h[0] in " %s " % o[0] for o in hits)]
         # Always in the same order. Of two spellings alike, the one with a doubt, then the one with the fewest telling words.

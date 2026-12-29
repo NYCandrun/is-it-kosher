@@ -10,6 +10,8 @@ UNKNOWN_SEAL = "another symbol that could not be identified from this photo"
 WHICH = "Which symbol matches yours?"
 IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
+ONLY_WORDS = ("⚠️ Check needed — supervision in words, no symbol", "The package says in words who supervises it, but we did not find a kosher "
+              "symbol in this photo. Check the back of the package for the symbol, or ask a rabbi.")
 _SEAL_WORDING = re.compile(
     r"cholov\s*yisroel|chalav\s*yisrael|chalev\s*yisroel|חלב ישראל|pas\s*yisroel|פת ישראל|bishul\s*yisroel|בישול ישראל|"
     r"בהשגחת|כשר למהדרין|מהדרין|כשרות|certified\s+kosher|kosher\s+certified|kosher\s+certification|glatt\s+kosher|"
@@ -90,23 +92,29 @@ def passover_line(text, seal_known, letter=False):
             "a rabbi.")
 
 
-def in_words(cat, given):
-    """Supervision that the package states in words, without a symbol: what is on record for whoever it names."""
+def in_words(cat, given, spoken_for=()):
+    """Supervision that the package states in words, without a symbol: what is on record for whoever it names. Not for an agency
+    whose symbol is on the package as well: that one has its own answer."""
     out = []
     for line in lines_of(given):
         named, says = cat.named(line), ["The package says this in words, without a symbol to compare."]
         tier = re.compile("mehadrin|מהדרין", re.I)
         ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
                if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
+        for word in re.findall(r"\b[A-Z]{3,6}\b|(?<=\bby )[A-Z]{2}\b|(?<=\bBY )[A-Z]{2}\b", line):     # "Certified by KLBD"
+            if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
+                ids += [k for k in cat.carriers(word) if k not in ids]
+        if set(ids) & set(spoken_for):
+            continue
         if len(ids) > 1:
-            says.append("The name can mean more than one agency.")
+            says.append("The words can fit more than one agency.")
         for k in ids[:5]:
             a = cat.agencies[k]
             says.append(on_record(cat, k, a["name"]) or "%s has no ruling on record." % a["name"])
         if any(cat.agencies[k]["status"] == "recommended" for k in ids[:5]):
             says.append("The words alone do not show who certified this package.")
         if not ids:
-            says.append("No agency of this name is on record. Ask a rabbi before relying on it.")
+            says.append("The name does not match any agency on record. Ask a rabbi before relying on it.")
         out.append({"line": line, "say": " ".join(says)})
     return out
 
@@ -119,16 +127,17 @@ def lines_of(given):
 def package(cat, given):
     """What to do next, or the final answer, for what was read on a package. With several seals, each of them gets an answer."""
     out = decide(cat, given)
-    of, found = out.pop("of", []), seals_of(given)
+    of, ids, found, rest = out.pop("of", []), out.pop("ids", []), seals_of(given), []
     if out["next"] not in ("answer", "ask"):
         return out
-    rest, words = [], in_words(cat, given)
+    offered = lambda step: [cat.by_picture[c] for q in step["seals"] for c in q["pictures"]]
     if out["next"] == "ask":
-        of = [q["seal"] for q in out["seals"]]
+        of, ids = [q["seal"] for q in out["seals"]], offered(out)
     for i, s in enumerate(found, 1):
         if i in of or len(found) < 2:
             continue
         one = decide(cat, dict(given, seals=[s]), alone=True)
+        ids = ids + (one.pop("ids", []) if one["next"] == "answer" else offered(one))
         if one["next"] == "answer":             # what is about the whole package is said once, in the main answer
             part = {k: v for k, v in one["answer"].items() if k not in ("close", "passover", "ask_link")}
             part.update({k: one[k] for k in ("read", "more") if k in one})
@@ -139,6 +148,7 @@ def package(cat, given):
             twin["seal"].append(i)
         else:
             rest.append({"seal": [i], **part})
+    words = in_words(cat, given, ids)
     if out["next"] == "ask" and (rest or words):
         out["do"] = "First give the person every answer in \"other_seals\" and \"in_words\". Then: " + out["do"]
     return dict(out, **({"seal": of} if out["next"] == "answer" and len(found) > 1 else {}), **({"other_seals": rest} if rest else {}),
@@ -239,7 +249,7 @@ def decide(cat, given, alone=False):
         out["close"] = cat.load("words")["close"]
         if "ask_link" in by:
             out["ask_link"], out["list_links"] = by["ask_link"], by["list_links"]
-        result = {"next": "answer", "answer": out, "of": about}
+        result = {"next": "answer", "answer": out, "of": about, "ids": [r["id"] for i, r in enumerate(results, 1) if i in about and "id" in r]}
         if key:
             a = cat.agencies[key]
             result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
@@ -332,6 +342,8 @@ def decide(cat, given, alone=False):
         return answer("⚠️ Check needed", say["check-unreadable"], those=results)
     if need in NOT_EXEMPT:
         return answer("⚠️ Check needed", NOT_EXEMPT[need])
+    if lines_of(given):
+        return answer(*ONLY_WORDS)
     if given.get("view") == "close-up":
         return answer("⚠️ Check needed — symbol could not be read", say["check-closeup-zero"])
     return answer("❌ No hechsher found on this photo", say["no-symbol-found"])
