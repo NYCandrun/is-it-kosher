@@ -420,29 +420,6 @@ def kitniyot_said(text):
     return m[0] if m else ""
 
 
-_EATS = (r"\b[kq]itn[iy]{1,3}o(?:th?|s)\b|" + _KITNIYOT_HE + r"|\b(?:eats?|eating|consum(?:e|es|ing)|use|for|contains) legumes\b|\blegumes? (?:eaters|consumers)\b")
-_EATS_NONE = (r"\b(?:not|n't|no|never|without)\b[^.;·,]{0,20}\b(?:legumes|[kq]itn[iy]{1,3}o(?:th?|s))\b|"
-              r"\b[לוש]{0,3}(?:לא|אינו|אינה|אינם|אינן) ל?אוכל(?:ת|ים|ות|י)? " + _KITNIYOT_HE)
-
-
-def who_eats(text):
-    """What a person must eat on Passover for a label that is kosher for Passover: "kitniyot", "canola", or nothing that it says."""
-    text = re.sub(_EATS_NONE, " , ", re.sub(NO_KITNIYOT, " , ", plain_text(text)))
-    return "kitniyot" if re.search(_EATS, text) else "canola" if re.search(r"(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", text) else ""
-
-
-def for_kitniyot_eaters(text):
-    """Whether the label says itself that those who eat kitniyot may use this on Passover, as the "OU Kitniyot" symbol does."""
-    return bool(re.search(r"\bo\.?u\.?[ -]*" + _KITNIYOT + r"|\b(?:consume|eat|use) " + _KITNIYOT + r" (?:on|during|for) (?:passover|pesach)\b|\bpassover ?[(:,–—-]+ ?" + _KITNIYOT,
-                          re.sub(_EATS_NONE, " , ", re.sub(NO_KITNIYOT, " , ", plain_text(text)))))
-
-
-def without_kitniyot(text):
-    """Whether the label says that there is no kitniyot in it, and nothing says otherwise."""
-    text = plain_text(text)
-    return bool(re.search(NO_KITNIYOT, text)) and not re.search(_KITNIYOT + "|" + _KITNIYOT_HE + "|לי?פתית|קנולה", re.sub(NO_KITNIYOT, " , ", text))
-
-
 _PESACH = r"(?:passover|pesach|paques?)\b"
 NOT_PASSOVER = (
     r"\b(?:(?:not(?! only\b)|n0t|n o t|no|non|pas|never|without|cannot|can'?t|(?:is|are|was|were|does|do|has|have|should|must)n'?t|unsuitable|unfit|"
