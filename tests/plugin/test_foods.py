@@ -85,7 +85,8 @@ class ByItsOwnName(unittest.TestCase):
                 self.assertNotIn("note", plain(q))
         for q, name in (("green apples", "apples"), ("red apples", "apples"), ("orange bell pepper", "bell-peppers"), ("red pepper", "bell-peppers"),
                         ("pearl onions", "onions"), ("green onions", "scallions"), ("purple cabbage", "cabbage"), ("green grapes", "grapes"),
-                        ("red leaf lettuce", "leaf-lettuce"), ("plain green leaf", "leaf-lettuce"), ("mixed greens", "spring-mix"), ("lemongrass", None),
+                        ("red leaf lettuce", "leaf-lettuce"), ("plain green leaf", "leaf-lettuce"), ("mixed greens", "spring-mix"), ("lemongrass", None), ("beet leaves", "chard"),
+                        ("turnip tops", "cooking-greens"), ("beets", "root-veg"),
                         ("peppermint", None), ("orange", "citrus")):
             with self.subTest(q):
                 self.assertEqual(next((h["id"] for h in foods.produce(PRODUCE, q)), None), name)

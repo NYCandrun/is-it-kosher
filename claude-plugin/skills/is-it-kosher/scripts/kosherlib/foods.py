@@ -119,7 +119,8 @@ _PRODUCE_SKIP = set("the a an fresh how to check for bugs insects kosher is do i
 
 
 def produce(items, q):
-    colors = {w for w in norm(q).split() if w in _COLORS}       # not "greens"
+    q = re.sub(r"\b(beet|collard|mustard|turnip)s? (?:leaf|leaves|tops)\b", r"\1 greens", norm(q))
+    colors = {w for w in q.split() if w in _COLORS}             # not "greens"
     qw = [w for w in _words(q) if w not in _PRODUCE_SKIP]
     if not qw:
         return []
