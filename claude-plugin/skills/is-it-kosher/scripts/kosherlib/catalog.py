@@ -53,7 +53,7 @@ OFFICES = {fold(w) for w in "rabbinate rabbinat rabinat rabbi rabbiner vaad beth
 
 
 # General words that do tell something in a name: "Orthodox Union", "Kehilla Kosher", "קהל מחזיקי הדת", "Rabbanut".
-NAMING = {fold(w) for w in "orthodox union jewish community congregation congregations kehilla kehillah kahal chabad house רבנות הרבנות ירושלים קהל קהילת קהלות מחזיקי הדת למען".split()}
+NAMING = {fold(w) for w in "orthodox union jewish community congregation congregations kehilla kehillah kahal chabad house supervisores calidad רבנות הרבנות ירושלים קהל קהילת קהלות מחזיקי הדת למען".split()}
 COURT, LEVEL = re.compile(r"bdz|badatz|\bb(?:e|ei|a|ai)(?:t|s|th|is)? din|בד[ץצ]|ביד|בית דין", re.I), re.compile("mehadrin|מהדרין", re.I)
 
 

@@ -293,7 +293,9 @@ class Titles(unittest.TestCase):
 
     def test_the_name_beside_it(self):
         for key, lines in {"badatz-mehadrin": ("בד״ץ מהדרין הרב אברהם רובין", "Badatz Mehadrin Rav Avraham Rubin", "B.D.Z. Mehadrin Horav Avraham Rubin", "בד״ץ הרב רובין"),
-                           "beth-din-zedek-of-eda-hacharedith-of-jerusalem": ("B'datz Eidah Hachareidis", "Beis Din Tzedek of the Edah HaChareidis", "בי״ד צדק העדה החרדית"),
+                           "beth-din-zedek-of-eda-hacharedith-of-jerusalem": ("B'datz Eidah Hachareidis", "Beis Din Tzedek of the Edah HaChareidis", "בי״ד צדק העדה החרדית",
+                                                                             "under the supervision of the Badatz HaEdah HaCharedit of Yerushalayim"),
+                           "ka-kosher-mexico": ("Supervisores en Calidad Kosher S.C.",),
                            "badatz-beit-yosef": ("B'datz Beis Yosef", "Badatz Bet Yosef"), "badatz-belz-israel": ("B'datz Belz",), "badatz-she-eris-yisroel": ("Badatz She'arit Israel",),
                            "badatz-agudat-israel": ("Badatz Agudas Yisroel",), "rabbi-chaim-yitzchok-eizik-landau": ("Rav Landau, Bnei Brak",)}.items():
             for line in lines:

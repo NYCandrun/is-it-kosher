@@ -257,6 +257,7 @@ _OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:רק )?(?:לאוכלי|המ?כי�
 
 def named_by(cat, line, mehadrin=None):
     line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
+    line = re.sub(r"(?<=\w )of (?=yerushala)", "", line, flags=re.I)       # "Badatz of Yerushalayim", not the poultry Of (עוף) Yerushalayim
     joined = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
