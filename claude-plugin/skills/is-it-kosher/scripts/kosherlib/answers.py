@@ -17,6 +17,7 @@ SHOWN = "Just make sure the symbol on your package matches the one shown here ex
 NO_PICTURE = "We have no picture of this symbol to compare with yours."
 LETTERS_OF, LETTERS_KNOWN = "The letters on this symbol are those of %s.", "The letters %s are on record for a symbol whose agency is not known."
 NO_PICTURE_OF_IT = "We have no picture of it to compare with yours, so this is not certain. Ask a rabbi before relying on it."
+NOT_CERTAIN = "No picture settles whose it is, so this is not certain. Ask a rabbi before relying on it."
 OTHER_PICTURE = "The picture we have of it did not match yours, so this is not certain. Ask a rabbi before relying on it."
 ONLY_WORDS = ("⚠️ Check needed — supervision in words, no symbol", "The package says in words who supervises it, but we did not find a kosher "
               "symbol in this photo. Check the back of the package for the symbol, or ask a rabbi.")
@@ -85,10 +86,11 @@ def on_record(cat, key, name):
 def in_full(cat, key):
     """An agency's name; where that is only letters, with what they stand for. Nothing when nobody knows whose the letters are."""
     a = cat.agencies[key]
+    unknown = "not verified" in a["card"].get("agency", "")
     if not re.fullmatch("[A-Z]+", a["name"]):
-        return a["name"]
+        return "" if unknown and re.fullmatch(r"[A-Z]{2,4} (Kosher|\(.*\))", a["name"]) else a["name"]        # a name made from the letters
     full = next((n for n in a["names"] if n.upper() != a["name"] and not HEBREW.search(n)), "")
-    return full if a["name"] in full else "%s (%s)" % (a["name"], full) if full else "" if "not verified" in a["card"].get("agency", "") else a["name"]
+    return full if a["name"] in full else "%s (%s)" % (a["name"], full) if full else "" if unknown else a["name"]
 
 
 def connected(cat, key):
@@ -329,7 +331,7 @@ def decide(cat, given, alone=False):
         r, pick = seals.judge(cat, s, photo, about), str(s.get("picked") or "")
         nothing = r["state"] == "unknown" and not r["read"]
         if pick.lower() == "none":                          # the person has the package, and says that no picture matches
-            r = {"state": "unknown", "read": ""}
+            r = {"state": "unknown", "read": "", "none": True}
         elif pick and (nothing or r["state"] == "choose"):  # only an answer to the question about this seal, or for one that cannot be read
             if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
@@ -562,14 +564,15 @@ def decide(cat, given, alone=False):
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     for i, r in enumerate(results):
-        ids = seals.by_letters(cat, first[i], second[i]) if r["state"] in ("choose", "unknown") else []
+        ids = seals.by_letters(cat, found[i]) if r["state"] in ("choose", "unknown") else []
         if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids):
             them = {k: in_full(cat, k) for k in ids}
             known = [n for n in them.values() if n]
+            shown = [bool(cat.agencies[k]["pictures"]) for k in ids]
             ruled = [on_record(cat, k, n or "that symbol") or (n or "that symbol") + " has no ruling on record." for k, n in them.items()]
             return answer("⚠️ Check needed" + (" — it may be " + known[0] if len(ids) == len(known) == 1 else ""), " ".join(
-                [LETTERS_OF % " or ".join(known)] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
-                + [x[0].upper() + x[1:] for x in ruled] + [OTHER_PICTURE if cat.agencies[ids[0]]["pictures"] else NO_PICTURE_OF_IT]), those=[r])
+                [LETTERS_OF % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
+                + [x[0].upper() + x[1:] for x in ruled] + [(OTHER_PICTURE if shown[0] else NO_PICTURE_OF_IT) if len(ids) == 1 else NOT_CERTAIN]), those=[r])
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
@@ -578,8 +581,9 @@ def decide(cat, given, alone=False):
         return answer("⚠️ Check needed", CUT_OFF, those=cut)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
-    if results and all(results[i] in results and (len(HEBREW.findall(x["hebrew"])) >= 4 or len(x["name"]) >= 4) for i in choose for x in (first[i], second[i])) and choose:
-        return answer("⚠️ Check needed", NOT_SETTLED, those=[results[i] for i in choose])
+    open_still = [i for i, r in enumerate(results) if r["state"] == "choose" or r.get("none")]
+    if open_still and all(len(HEBREW.findall(x["hebrew"])) >= 4 or len(x["name"]) >= 4 for i in open_still for x in (first[i], second[i])):
+        return answer("⚠️ Check needed", NOT_SETTLED, those=[results[i] for i in open_still])
     if results:
         return answer("⚠️ Check needed", say["check-unreadable"], those=results)
     if need in NOT_EXEMPT:

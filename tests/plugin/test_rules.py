@@ -348,7 +348,7 @@ class Known(unittest.TestCase):
                          "✅ Recommended — Orthodox Union — kosher for Passover for those who eat kitniyot")
         self.assertEqual(headline(settle(seal(**OU), label=label)), "✅ Recommended — Orthodox Union")
         out = settle(seal(**OU), label="OU-P Kosher for Passover", passover=True)
-        self.assertEqual(headline(out), "✅ Recommended — Orthodox Union")
+        self.assertEqual(headline(out), "✅ Recommended — Orthodox Union — kosher for Passover (kitniyot not known)")
         self.assertIn("Kosher for Passover wording read on the label", out["answer"]["passover"])
 
     def test_scope(self):
@@ -761,7 +761,7 @@ class NeverBreak(unittest.TestCase):
         self.codes, self.rows = list(CAT.lookalikes), list(CAT.agencies.values())
         self.pictures = list(CAT.by_picture)
         rnd, count = random.Random(seed), [0, 0, 0]
-        words = ["", "", "Kosher for Passover", "כשר לפסח", "Not for Passover", "Mehadrin", "כשר למהדרין", "Not Mehadrin", "Not kosher", "Kosher for Passover certification pending"]
+        words = ["", "", "Kosher for Passover", "כשר לפסח", "No kitniyot", "כשר לפסח ללא קטניות", "Contains kitniyot", "Not for Passover", "Mehadrin", "כשר למהדרין", "Not Mehadrin", "Not kosher", "Kosher for Passover certification pending"]
         mehadrin = [k for k, a in CAT.agencies.items() if a["basis"] == ["kosharot-mehadrin"] and "ehadrin" not in a["name"] and a["pictures"]]
         yes = lambda out: (headline(out).startswith("✅"), str(out.get("answer", {}).get("passover")).startswith("Kosher for Passover"))
         said = lambda out: (headline(out), out.get("answer", {}).get("passover"))
@@ -782,6 +782,9 @@ class NeverBreak(unittest.TestCase):
                     s["second"]["status_words"] = s["first"].get("status_words", "")
             out = answers.package(CAT, p)
             green, passover = yes(out)
+            printed = " ".join([p["label"], *(str((s[k] or {}).get("status_words")) for s in p["seals"] for k in ("first", "second"))])
+            self.assertTrue(passover or "kosher for Passover" not in headline(out), p)
+            self.assertTrue(re.search("No kitniyot|ללא קטניות", printed) or "no kitniyot" not in str(out.get("answer")), p)
             count = [count[0] + green, count[1] + passover, count[2] + (green and key in mehadrin)]
             if all(s["second"] for s in p["seals"]):
                 swapped = dict(p, seals=[dict(s, first=s["second"], second=s["first"]) for s in p["seals"]])
@@ -789,7 +792,8 @@ class NeverBreak(unittest.TestCase):
             for denied in answers.LABEL_SAYS:
                 more = yes(answers.package(CAT, dict(p, label_says=[denied])))
                 self.assertFalse(more[0] and not green or more[1] and not passover, (denied, p))
-            self.assertEqual(yes(answers.package(CAT, dict(p, label_says=["passover-unclear"]))), (green, False), p)
+            unclear = yes(answers.package(CAT, dict(p, label_says=["passover-unclear"])))
+            self.assertFalse(unclear[1] or unclear[0] and not green or green and not unclear[0] and not re.search("kitniyot|קטניות", printed), p)
             self.assertFalse(yes(answers.package(CAT, dict(p, label_says=["not-kosher"])))[0] or yes(answers.package(CAT, dict(p, label_says=["not-certified"])))[0], p)
             less = yes(answers.package(CAT, dict(p, seals=[{k: v for k, v in s.items() if k != "same"} for s in p["seals"]])))
             self.assertFalse(less[0] and not green, p)

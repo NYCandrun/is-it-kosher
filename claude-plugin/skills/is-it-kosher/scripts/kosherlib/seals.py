@@ -36,10 +36,14 @@ def identify(cat, r):
     real = cat.printed(r)
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
     out = who_it_is(cat, r, real)
+    named = list(cat.named((r["name"] + " " + r["hebrew"]).strip()))
     if r["letters"] and not out["sure"] and not r["registered"]:    # the wording around an emblem says more than its letters, which can be misread
         around = cat.printed(dict(r, letters=""), any_letters=True)["named"]
         out["ids"], fits = [*around, *out["ids"]], [*around, *fits]
-    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=list(cat.named((r["name"] + " " + r["hebrew"]).strip())))
+        if len(r["letters"]) > 1 and not around and not named:      # only letters: every picture of those who use them is shown
+            theirs = [k for k in cat.owners(r["letters"]) if cat.agencies[k]["pictures"] or not out["ids"] or out.get("guess")]
+            out.update(ids=theirs + out["ids"] if out.get("guess") else out["ids"] + theirs, guess=out.get("guess", False) and not theirs)
+    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named)
 
 
 def who_it_is(cat, r, real):
@@ -579,16 +583,18 @@ def holding(cat, ids, *readings):
     return [k for k in ids if k in out]
 
 
-def by_letters(cat, *readings):
-    """The agencies these letters are known to stand for, when no picture shows whose symbol it is: those without a picture, or the only one."""
-    first, second = readings
+def by_letters(cat, seal):
+    """The agencies these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one."""
+    first, second = readings = [clean(seal.get(k)) for k in ("first", "second")]
     code = first["letters"]
     if len(code) < 2 or code != second["letters"] or first["registered"] or second["registered"]:
         return []
     words = {t for r in readings for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} - {fold(code.lower())}
-    family = list(dict.fromkeys([*cat.family(code), *cat.codes.get(code.lower(), [])]))
-    every = [k for k in family if words <= cat.words_of[k] and cat.drawn(k, first) and cat.goes_by(k, code) and k not in ("plain-k", "united-states-k")]
-    return [k for k in every if not cat.agencies[k]["pictures"]] or (every if len(every) == 1 and (len(code) > 2 or family == every) else [])
+    every = [k for k in cat.owners(code) if words <= cat.words_of[k] and k not in ("plain-k", "united-states-k")]
+    seen = known_codes(cat, seal.get("different"))
+    if seal.get("picked"):
+        seen += options(cat, compare_reads(cat, first, second)["ids"], known_codes(cat, seal.get("same")))
+    return [k for k in every if not set(cat.agencies[k]["pictures"]) & set(seen)] or (every if len(every) == 1 and (len(code) > 2 or cat.family(code) in ([], every)) else [])
 
 
 def options(cat, ids, same=()):
@@ -675,7 +681,7 @@ def judge(cat, seal, photo, product_text):
     out, agency = is_it(key), cat.agencies[key]
     status = out["status"]
     also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
-    rivals = found["bare"] + [b for b in found["beside"] if len(first["letters"]) > 1 and b in found["fits"]
+    rivals = found["bare"] + [b for b in found["beside"] if (len(first["letters"]) > 1 or cat.same_frame(b, first)) and b in found["fits"]
                               and cat.agencies[b]["status"] == "recommended"]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \

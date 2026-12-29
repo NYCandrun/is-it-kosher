@@ -110,7 +110,7 @@ class Catalog:
                         self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
         self.holders = Counter(w for mine in self.words_of.values() for w in mine)      # how many agencies have each word in their names
-        self.seals, self.lettering, self._twins, self._lines = [], {}, {}, {}
+        self.seals, self.lettering, self._twins, self._lines, self._capitals = [], {}, {}, {}, None
         for s in self.load("real-seals"):
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
@@ -368,6 +368,21 @@ class Catalog:
         """Whether the agency itself uses these letters, in its name or on its seal."""
         named = [self.agencies[key]["name"], *self.agencies[key]["names"]]
         return any(code in re.split("[^A-Z]+", n.upper()) for n in named) or any(s["id"] == key for s in self.lettering.get(code, ()))
+
+    def owners(self, code):
+        """Every agency that uses these letters, whichever record says so: the look-alike table, its names or its printed seal."""
+        if self._capitals is None:
+            self._capitals = {}
+            for key, a in self.agencies.items():
+                for n in {a["name"], *a["names"]}:
+                    for word in re.findall(r"(?<![A-Za-z'&-])[A-Z]{2,6}(?![A-Za-z'&-])", n) if n.upper() != n or n.isalpha() else ():
+                        self._capitals.setdefault(word, {})[key] = 1
+        return [k for k in dict.fromkeys([*self.family(code), *self.codes.get(code.lower(), []), *(s["id"] for s in self.lettering.get(code, ())), *self._capitals.get(code, ())])
+                if self.goes_by(k, code)]
+
+    def same_frame(self, key, r):
+        """Whether the agency prints these letters in this very outline, with nothing drawn beside them."""
+        return bool(r["letters"]) and r["shape"] not in ("none", "other") and any(s["id"] == key and s["shape"] == r["shape"] and not s["marks"] for s in self.lettering.get(r["letters"], ()))
 
     def family(self, code):
         """Every agency the letters can stand for, in any shape, the most usual first."""

@@ -126,7 +126,7 @@ class NoPicture(unittest.TestCase):
         return out["answer"]
 
     def test_what_is_on_record_is_told(self):
-        for letters, name, says in (("KCJ", "KCJ Kosher", "KCJ Kosher is not recommended."), ("AK", "AK (grape juice)", "is not recommended."), ("IKU", "IKU Italy", "There are conflicting rulings on IKU Italy."),
+        for letters, name, says in (("KCJ", "", "The letters KCJ are on record for a symbol whose agency is not known. That symbol is not recommended."), ("AK", "", "That symbol is not recommended."), ("IKU", "IKU Italy", "There are conflicting rulings on IKU Italy."),
                                     ("KLF", "KLF (Rabbinat Loubavitch de France)", "for import (Aug 2026 list: only in its own country, France)"), ("WK", "WK (Western Kosher)", "That symbol is not recommended."),
                                     ("KJ", "", "The letters KJ are on record for a symbol whose agency is not known. That symbol is not recommended.")):
             with self.subTest(letters):
@@ -134,7 +134,7 @@ class NoPicture(unittest.TestCase):
                 self.assertTrue(out["headline"].startswith("⚠️ Check needed"), out)
                 self.assertEqual("The letters on this symbol are those of %s." % name in out["say"], bool(name), out)
                 self.assertIn(says, out["say"])
-                self.assertIn(answers.NO_PICTURE_OF_IT, out["say"])
+                self.assertIn(answers.NOT_CERTAIN if letters == "WK" else answers.NO_PICTURE_OF_IT, out["say"])
         for first in (dict(letters="BK"), dict(letters="KKY"), dict(letters="KCJ", name="Vaad of Springfield"), dict(letters="K")):       # others use these letters too
             self.assertNotIn("letters", self.none(**first)["say"])
 
@@ -142,6 +142,21 @@ class NoPicture(unittest.TestCase):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
         self.assertEqual(out["headline"], "⚠️ Check needed — it may be EEK (East European Kosher Certification)")
         self.assertIn("EEK (East European Kosher Certification) is not recommended. The Chief Rabbinate of Israel does recognize", out["say"])
+
+    def test_everyone_who_uses_the_letters(self):
+        """Every picture of theirs is offered first, and those without one are all named."""
+        offered = lambda **r: {CAT.by_picture[c] for c in answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": r, "second": r}]})["seals"][0]["pictures"]}
+        for r, there in ((dict(letters="NSK", shape="circle"), {"new-square-beth-din-of-kashrus", "nova-scotia-kosher-nsk"}), (dict(letters="BKS", shape="circle"), {"behr-bks"}),
+                         (dict(letters="KS", shape="box"), {"organization-of-orthodox-kashruth-supervision"}), (dict(letters="KR", shape="diamond"), {"chief-rabbinate-of-russia"}),
+                         (dict(letters="AK", shape="diamond"), {"israelitische-orthodoxe-gemeente-machzikei-hadass"}), (dict(letters="K", shape="tablet"), {"tablet-k", "lamed-k"})):
+            with self.subTest(r):
+                self.assertLessEqual(there, offered(**r))
+        self.assertIn("are those of HK (Vaad Hakashruth Hamilton), Home Kosher (HK) or Rabbinat Hamburg.", self.none(letters="HK", shape="double-circle")["say"])
+        self.assertNotIn("SHK", str(self.none(letters="SK", shape="circle")))          # the seals with SK are others'
+
+    def test_a_name_that_was_read_in_full(self):
+        for r in (dict(letters="K", shape="hexagon", name="UKRAINIAN KOSHER"), dict(letters="EFK", shape="oval", hebrew="ועד הכשרות שע״י רבני מזרח אירופה")):
+            self.assertEqual(self.none(**r)["say"], answers.NOT_SETTLED)
 
     def test_letters_alone_never_recommend(self):
         for a in CAT.agencies.values():
