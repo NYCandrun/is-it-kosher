@@ -69,6 +69,34 @@ class ByItsOwnName(unittest.TestCase):
             self.assertNotIn("Fresh fruits", str([h["name"] for h in kosher.plain(CAT, argparse.Namespace(words=q))["items"]]), q)
 
 
+    def test_a_word_in_the_name_is_not_the_food(self):
+        """Butter is no Butter lettuce, green apples are no green cabbage, and lemongrass is no lemon."""
+        def plain(q):
+            return kosher.plain(CAT, argparse.Namespace(words=q))
+        for q in ("butter", "plain butter", "does butter need a hechsher", "mints", "canola oil", "vegetable oil", "coconut oil", "corn oil", "corn chips"):
+            with self.subTest(q):
+                self.assertIn("look for a reliable symbol on the package", plain(q).get("note", ""))
+                self.assertNotEqual([i["category"] for i in plain(q)["items"]][:1], ["Fresh produce"])
+        for q, name in (("mint", "Fresh fruits"), ("butter lettuce", "Fresh fruits"), ("green apples", "Fresh fruits"), ("orange bell pepper", "Fresh fruits"),
+                        ("raw cashews", "Raw nuts"), ("raw walnuts", "Raw nuts"), ("sea salt", "Salt"), ("table salt", "Salt"), ("olive oil", "Extra-virgin"),
+                        ("whole wheat flour", "Wheat flour"), ("brown sugar", "Sugar"), ("white rice", "Raw brown or white rice")):
+            with self.subTest(q):
+                self.assertTrue(plain(q)["items"][0]["name"].startswith(name), plain(q)["items"][0])
+                self.assertNotIn("note", plain(q))
+        for q, name in (("green apples", "apples"), ("red apples", "apples"), ("orange bell pepper", "bell-peppers"), ("red pepper", "bell-peppers"),
+                        ("pearl onions", "onions"), ("green onions", "scallions"), ("purple cabbage", "cabbage"), ("green grapes", "grapes"),
+                        ("red leaf lettuce", "leaf-lettuce"), ("plain green leaf", "leaf-lettuce"), ("mixed greens", "spring-mix"), ("lemongrass", None),
+                        ("peppermint", None), ("orange", "citrus")):
+            with self.subTest(q):
+                self.assertEqual(next((h["id"] for h in foods.produce(PRODUCE, q)), None), name)
+
+    def test_the_maker_without_the_word_bakery(self):
+        for maker, name in (("H&S", "H&S Bakery"), ("Schmidt", "Schmidt Baking"), ("Schmidt Old Tyme", "Schmidt Baking"), ("Mid-Atlantic", "Mid Atlantic Baking")):
+            self.assertIn(name, foods.pas_yisroel(PAS, "rye bread", maker), maker)
+        for maker in ("Orthodox Union", "Wonder", "H-E-B"):
+            self.assertEqual(foods.pas_yisroel(PAS, "rye bread", maker), "", maker)
+
+
 class NotOnTheList(unittest.TestCase):
     def test_foods_that_need_a_symbol(self):
         """Nothing comes back, or only the plain food with the warning that this kind needs a symbol."""

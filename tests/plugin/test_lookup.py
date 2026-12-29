@@ -62,6 +62,27 @@ class Lookup(unittest.TestCase):
                 self.assertTrue(heads(words)[0].endswith("— " + name), heads(words)[:2])
         self.assertEqual(heads("Real Kosher"), [])
 
+    def test_other_spellings_and_word_order(self):
+        """People write "Vaad Hakashrut", "KofK" and "Beth Din of Manchester"; each is the agency meant, and first."""
+        for words, name in {
+                "Vaad Hakashruth of Austin": "Vaad HaKashrus of Austin", "Vaad Hakashrut of Baltimore": "Star-K Kosher Certification",
+                "Vaad Hakashruth of Las Vegas": "Va'ad HaKashrus of Las Vegas", "Beth Din of Manchester": "Manchester Beis Din",
+                "Beis Din Manchester": "Manchester Beis Din", "KofK": "KOF-K Kosher Supervision", "StarK": "Star-K Kosher Certification",
+                "EarthKosher": "Earth Kosher Certification Agency", "Edah HaChareidis": "Beth Din Zedek of Eda HaCharedith of Jerusalem",
+                "Badatz Eidah Hachareidis": "Beth Din Zedek of Eda HaCharedith of Jerusalem", "Jerusalem Rabbinate": "Rabbanut Jerusalem",
+                "Haifa Rabbinate": "Rabbanut Haifa", "Montreal Vaad": "Vaad Hair of Montreal", "Denver Vaad": "Vaad Hakashrus of Denver",
+                "Vaad of Tidewater": "Vaad Hakashrus of Tidewater", "Va'ad Ha'Kashrut Montreal": "Va'ad Ha'Kashrut (Montreal, Rabbi Yudel Rosenberg)"}.items():
+            with self.subTest(words):
+                self.assertEqual(CAT.agencies[found(words)[0]]["name"], name)
+        for words, names in {
+                "Philadelphia Vaad Hakashrut": ["Philadelphia Vaad Hakashrus (Committee of Kosher Supervision)"], "Rav Landau": ["Rabbi Chaim Yitzchok Eizik Landau"],
+                "Shomron rabbinate": ["Rabbanut Shomron (Samaria)", "Rabbanut Shomron Mehadrin"],
+                "Mateh Binyamin rabbinate": ["Rabbanut Mateh Binyamin (Binyamin)", "Rabbanut Mateh Binyamin Mehadrin"]}.items():
+            with self.subTest(words):
+                self.assertLessEqual(set(names), {CAT.agencies[k]["name"] for k in found(words)})
+        for words in ("Vaad Hakashruth of Austin", "Vaad Hakashrut of San Diego", "Vaad Hakashrut of Baltimore"):      # no other city's vaad
+            self.assertNotIn("Montreal", str([CAT.agencies[k]["name"] for k in found(words)]), words)
+
     def test_only_question_words(self):
         self.assertEqual(found("is kosher")[:3], found("kosher")[:3])
         self.assertTrue(found("בד״ץ"))

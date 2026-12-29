@@ -124,7 +124,7 @@ def produce(items, q):
     if not qw:
         return []
     names = [_words(n) for it in items for n in [it["name"]] + it["aka"]]
-    if colors and qw not in names and any(w in n for w in set(qw) - colors for n in names):
+    if colors and not any(len(n) > 1 and set(n) & colors and set(n) <= set(qw) for n in names) and any(w in n for w in set(qw) - colors for n in names):
         qw = [w for w in qw if w not in colors]                 # "green apples" are apples, and no green cabbage
     qn = " ".join(qw)
     if qn == "berry":
@@ -140,7 +140,7 @@ def produce(items, q):
             best_hit = max(best_hit, hit)
             if nn == qn:
                 best = max(best, 100)
-            elif nn.startswith(qn) or (qn + " ").startswith(nn + " "):      # lemongrass is no lemon
+            elif nn.startswith(qn) or re.match(re.escape(nn) + "s*(?: |$)", qn):      # lemongrass is no lemon
                 best = max(best, 70)
             elif hit:
                 best = max(best, 30 + 10 * hit - abs(len(nw) - len(qw)))
