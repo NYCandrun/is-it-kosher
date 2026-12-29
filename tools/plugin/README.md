@@ -23,3 +23,5 @@ python3 tools/plugin/package.py        # the files to upload, in dist/
 | Prague Rabbinate | the Prague community's kosher list |
 | Calgary Kosher, Adass Israel Melbourne, Moscow Beth Din | kashrut.com, agency directory |
 | Badatz Kehilot | findmyhechsher.com |
+| Kosher Russia (Chief Rabbinate of Russia) | the agency's own site, kosher.ru |
+| EEK, Croatia Kosher, BK Kosher | the agency's own kosher certificates, on the sites of companies it certifies |

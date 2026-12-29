@@ -315,3 +315,18 @@ badatz-she-eris-yisroel | | other | | בהשגחת בד״ץ שארית ישרא�
 badatz-beit-yosef | | other | | בהשגחת בד״צ בית יוסף בנשיאות מרן הראש״ל הגאון רבי עובדיה יוסף שליט״א | crown
 badatz-chug-chatam-sofer-petach-tikva | | other | | למהדרין מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב
 rabbinat-hamburg | HK | double-circle | UNDER THE SUPERVISION OF THE RABBINATE HAMBURG | בהשגחת הרב דב לוי ברזילי - ראב״ד דק״ק המבורג כשר | star
+chief-rabbinate-of-russia | KR | circle | KOSHER RUSSIA КОШЕР РОССИЯ | כשר רוסיה
+croatia-kosher | K | oval | CROATIA Chief rabbi Kotel Da-Don | | hebrew-letter-shape
+croatia-kosher | | circle | Kosher Zagreb, Croatia Chief Rabbi Dr. Kotel Da-Don | הרב הראשי כותל דא-דון ק״ק בית ישראל כשר
+eek | EEK | oval | | ועד הכשרות שע״י רבני מזרח אירופה
+eek | EEK | oval | KOSHER
+bk-kosher-balkan-kosher | BK | none | KOSHER | | crown
+tablet-k | K | tablet
+metropolitan-kashruth-council-of-michigan | K | shield
+apple-k | K | other | | | leaf
+apple-k | K | rosette | NFC certified | | leaf
+cherry-k-cherry-k | K | other | | | stem
+crown-k | K | other | | כשר למהדרין | crown
+samech-k | K | other | | | hebrew-letter-shape
+pure-k | K | other
+half-moon-k | K | other

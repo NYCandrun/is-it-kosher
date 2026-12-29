@@ -307,5 +307,20 @@
 {"id": "badatz-she-eris-yisroel", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת בד״ץ שארית ישראל מיסודו של הגרח״ש קרליץ זצוק״ל"},
 {"id": "badatz-beit-yosef", "letters": "", "shape": "other", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": "בהשגחת בד״צ בית יוסף בנשיאות מרן הראש״ל הגאון רבי עובדיה יוסף שליט״א", "sure": true},
 {"id": "badatz-chug-chatam-sofer-petach-tikva", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב", "sure": true},
-{"id": "rabbinat-hamburg", "letters": "HK", "shape": "double-circle", "star_points": 0, "marks": ["star"], "name": "UNDER THE SUPERVISION OF THE RABBINATE HAMBURG", "hebrew": "בהשגחת הרב דב לוי ברזילי - ראב״ד דק״ק המבורג כשר"}
+{"id": "rabbinat-hamburg", "letters": "HK", "shape": "double-circle", "star_points": 0, "marks": ["star"], "name": "UNDER THE SUPERVISION OF THE RABBINATE HAMBURG", "hebrew": "בהשגחת הרב דב לוי ברזילי - ראב״ד דק״ק המבורג כשר"},
+{"id": "chief-rabbinate-of-russia", "letters": "KR", "shape": "circle", "star_points": 0, "marks": [], "name": "KOSHER RUSSIA КОШЕР РОССИЯ", "hebrew": "כשר רוסיה"},
+{"id": "croatia-kosher", "letters": "K", "shape": "oval", "star_points": 0, "marks": ["hebrew-letter-shape"], "name": "CROATIA Chief rabbi Kotel Da-Don", "hebrew": "", "sure": true},
+{"id": "croatia-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "Kosher Zagreb, Croatia Chief Rabbi Dr. Kotel Da-Don", "hebrew": "הרב הראשי כותל דא-דון ק״ק בית ישראל כשר", "sure": true},
+{"id": "eek", "letters": "EEK", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": "ועד הכשרות שע״י רבני מזרח אירופה", "sure": true},
+{"id": "eek", "letters": "EEK", "shape": "oval", "star_points": 0, "marks": [], "name": "KOSHER", "hebrew": ""},
+{"id": "bk-kosher-balkan-kosher", "letters": "BK", "shape": "none", "star_points": 0, "marks": ["crown"], "name": "KOSHER", "hebrew": ""},
+{"id": "tablet-k", "letters": "K", "shape": "tablet", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "metropolitan-kashruth-council-of-michigan", "letters": "K", "shape": "shield", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "apple-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["leaf"], "name": "", "hebrew": ""},
+{"id": "apple-k", "letters": "K", "shape": "rosette", "star_points": 0, "marks": ["leaf"], "name": "NFC certified", "hebrew": ""},
+{"id": "cherry-k-cherry-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["stem"], "name": "", "hebrew": ""},
+{"id": "crown-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": ""},
+{"id": "samech-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["hebrew-letter-shape"], "name": "", "hebrew": ""},
+{"id": "pure-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "half-moon-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""}
 ]

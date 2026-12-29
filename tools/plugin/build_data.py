@@ -241,6 +241,9 @@ def main():
     rows, again = appdata.rows(), appdata.repeats()
     by_id = {key: row for _, key, row in rows}
     seals = json.loads((HERE / "real-seals.json").read_text("utf-8"))
+    tablets = lookalikes["K"]["tablet"]
+    for p in (tablets, *tablets["marks"].values()):         # the app takes a K on two tablets for a plain K
+        p["bodies"] = ["tablet-k" if b == "plain-k" else b for b in p["bodies"]]
     parts = [p for table in lookalikes.values() for cell in table.values() for p in (cell, *cell.get("marks", {}).values())]
     check(set(by_id) - set(again), lookalikes=[b for p in parts for b in p["bodies"]], real_seals=[s["id"] for s in seals],
           loose_names=[k for key, found in loose.items() for k in (key, *(b for ids in found.values() for b in ids))])
