@@ -663,7 +663,7 @@ def source_line(entry, now):
     if not until and entry.get("extractedAt"):
         got = entry["extractedAt"][:10]
         age = dates.age_label(got, now)
-        bits.append("app copy extracted " + got + (f" ({age})" if age else "") + (
+        bits.append("copied " + got + (f" ({age})" if age else "") + (
             " — no accurate-until date on source; recheck before relying" if entry.get("listUpdated") else
             " — undated source list, no accurate-until date; recheck before relying"))
     if entry.get("scope"):
