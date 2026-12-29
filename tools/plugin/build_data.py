@@ -215,6 +215,7 @@ def israeli(agencies):
                     level, "local" if p["kind"] == "town" else "regional", p["name"]), "link": p.get("site") or p["listed"], "website": "site" in p}
     for key, x in said.items():
         a = by_id[key]
+        a["names"] = list(dict.fromkeys(a["names"] + x.get("names", [])))
         if a["status"] == "no-ruling":
             a["israel"], a["link"] = {"what": x["what"], **({"website": True} if x.get("website") else {})}, x["link"]
     keep = ("id", "hebrew", "english", "short", "rabbis", "mehadrin", "mehuderet")

@@ -18,8 +18,8 @@ def clean(raw):
     letters = re.sub("[^A-Z]", "", text("letters", 40).upper())
     if not name and hebrew and not HEBREW.search(hebrew):
         name, hebrew = hebrew, ""               # put in the wrong field
-    if not letters and re.fullmatch("[A-Za-z]{1,3}", name):
-        letters, name = name.upper(), ""        # letters, not a name
+    if not letters and re.fullmatch(r"[A-Za-z]{1,3}|[A-Za-z](?:\.[A-Za-z]){1,5}\.?", name):
+        letters, name = name.replace(".", "").upper(), ""       # letters, not a name
     if len(letters) > 6:                        # a whole name, not a code
         name, letters = (name + " " + text("letters", 40)).strip(), ""
     return {"letters": letters, "shape": shape if shape in SHAPES else "other",

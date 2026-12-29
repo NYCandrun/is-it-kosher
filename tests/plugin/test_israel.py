@@ -4,6 +4,7 @@
 """
 import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -157,7 +158,7 @@ class Answers(unittest.TestCase):
         self.assertIn("Kosher Supervision (C.I.O.P.) is recommended.", out["say"])
         self.assertNotIn("Charedim (wine)", out["say"])
         self.assertIn("Charedim (wine)", in_a_line("Supervised by Badatz Charedim")["say"])
-        for line in ("כשר חלבי בהשגחת הרבנות הראשית לישראל, הרב וייטמן", "Under the supervision of the Chief Rabbinate of Israel", "באישור הרה״ר לישראל", "ובאישור הרה\"ר לישראל"):
+        for line in ("כשר חלבי בהשגחת הרבנות הראשית לישראל, הרב וייטמן", "Under the supervision of the Chief Rabbinate of Israel", "ובאישור הרה״ר לישראל"):
             with self.subTest(line):
                 self.assertEqual(in_a_line(line)["say"], "The package says this in words, without a symbol to compare. Chief Rabbinate of Israel has no ruling on record.")
 
@@ -175,7 +176,9 @@ class Answers(unittest.TestCase):
         self.assertIn("ruling on record", ask("בהשגחת הרב פלוני בן אלמוני")["answer"]["say"])
 
     def test_words_read_but_not_settled(self):
-        self.assertEqual(ask("כשרה למהדרין הרבנות שמואל אליהו", shape="circle", marks=["crown"])["answer"]["say"], answers.NOT_SETTLED)
+        two = {"first": read("כשרה למהדרין הרבנות שמואל אליהו"), "second": read("כשר למהדרין הרבנות בהשגחת שמואל אליהו צפת")}
+        out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [two]})["answer"]
+        self.assertEqual(out["say"], answers.NOT_SETTLED)
 
     def test_belz_by_its_wording(self):
         for wording in ("בהשגחת הבד״ץ מחזיקי הדת", "בהשגחת הבד״צ מחזיקי הדת"):
@@ -203,6 +206,40 @@ class Answers(unittest.TestCase):
         out = answers.package(CAT, given)
         self.assertTrue(out["answer"]["headline"].startswith("✅ Recommended"))
         self.assertIn("Rabbanut Haifa", out["answer"]["say"])
+
+
+class Spelling(unittest.TestCase):
+    def test_a_place_in_another_spelling(self):
+        for wording, key in (("Rabbinate of Petah-Tiqva", "rabbanut-petach-tikva"), ("Rabbinate of Ashqelon", "rabbanut-ashkelon"), ("Rabbinate of Acco", "rabbanut-akko-acre")):
+            with self.subTest(wording):
+                self.assertEqual(ids(wording), ("answer", [key]))
+
+    def test_one_wrong_letter_in_mehadrin_keeps_the_place(self):
+        for wording in ("הרבנות נהריה מהדרץ", "הרבנות נהריה מהדריו"):
+            with self.subTest(wording):
+                self.assertEqual(ids(wording), ids("הרבנות נהריה מהדרין"))
+
+
+class HebrewNames(unittest.TestCase):
+    def test_every_name_on_the_table_finds_its_certifier(self):
+        for body in TABLE["bodies"]:
+            for name in body.get("names", ()):
+                with self.subTest(name):
+                    self.assertEqual(ids(name), ("answer", [body["id"]]))
+                    said = in_a_line("בהשגחת " + name.replace("בהשגחת ", "").replace("בפיקוח ", ""))
+                    self.assertIn(body["what"], said["say"])
+
+
+class LookUp(unittest.TestCase):
+    def test_what_it_is_without_a_photo(self):
+        def agency(words):
+            out = subprocess.run([sys.executable, "-B", str(SKILL / "scripts/kosher.py"), "agency", words], capture_output=True, text=True, check=True)
+            return json.loads(out.stdout)["agencies"][0]
+        haifa = agency("Rabbanut Haifa")
+        self.assertTrue(haifa["say"].startswith("This is the local rabbinate of Haifa,"))
+        self.assertTrue(haifa["say"].endswith(answers.ON_NO_LIST))
+        self.assertEqual(haifa["about"]["link"], haifa["link"])
+        self.assertNotIn("about", agency("OU"))
 
 
 if __name__ == "__main__":
