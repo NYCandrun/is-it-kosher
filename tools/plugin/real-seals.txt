@@ -332,3 +332,14 @@ pure-k | K | other
 half-moon-k | K | other
 bk-kosher-balkan-kosher | | circle | UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN
 bk-kosher-balkan-kosher | | circle | UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN Rav Hamachshir Chief Rabbi of Albania and Montenegro
+badatz-mekor-chaim | | shield | | בהשגחת בד״צ מקור חיים בראשות הרה״ג אליהו בן חיים שליט״א | crown
+badatz-mekor-chaim | BMH | shield | | בהשגחת בד״צ מקור חיים בראשות הרה״ג אליהו בן חיים שליט״א | crown
+lighthouse-kosher | K | other | | | building
+vaad-ha-ir-of-winnepeg | WK | oval
+kosher-certification-service | CK | none
+valley-kosher | VK | none
+canadian-kosher-supervision-inc | CKS | oval
+hawaii-kosher | K | none | KOSHER | | palm
+irvine-vaad-hakashrus | K | none | | | palm
+palm-k | K | other | KEYS KOSHER UNDER THE SUPERVISION OF RABBI YAAKOV ZUCKER | תחת השגחת הרב יעקב צוקער | palm
+kosher-technical-konsultants | K | shield

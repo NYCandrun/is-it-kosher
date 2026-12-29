@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "claude-plugin/skills/is-it-kosher"
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(SKILL / "scripts"))
+sys.path[:0] = [str(SKILL / "scripts"), str(ROOT / "tests/plugin")]
 from kosherlib import answers, seals  # noqa: E402
 from kosherlib.catalog import Catalog  # noqa: E402
+from test_answers import ask as matched  # noqa: E402
 
 CAT = Catalog()
 TABLE = json.loads((ROOT / "tools/plugin/israel.json").read_text("utf-8"))
@@ -144,6 +145,15 @@ class Answers(unittest.TestCase):
         for name in ("Tzfat", "Bat Yam", "Kiryat Motzkin", "Nahal Sorek", "Rechovot", "Shomron"):
             self.assertTrue(ask("Rabbanut %s Mehadrin" % name)["answer"]["headline"].startswith("✅ Recommended"), name)
             self.assertTrue(ask("Rabbanut " + name)["answer"]["headline"].startswith("⚠️ Check needed"), name)
+
+    def test_the_mehadrin_level_of_another_hechsher(self):
+        lachish = {"shape": "circle", "hebrew": "הרב נח וז׳ונסקי רבנות מ.א. לכיש"}
+        for more in ({"in_words": ["בהשגחת בד״ץ מהדרין הרב אברהם רובין"]}, {"in_words": ["בהשגחת ועדת מהדרין תנובה"]}, {"label": "בד״ץ מהדרין"}, {"in_words": ["כשר למהדרין בהשגחת בד״ץ בית יוסף"]}):
+            with self.subTest(more):
+                self.assertEqual(matched(lachish, **more)["headline"], "⚠️ Check needed — Rabbanut Lachish")
+        for more in ({"label": "כשר למהדרין"}, {"in_words": ["כשר למהדרין בהשגחת הרבנות לכיש"]}):
+            with self.subTest(more):
+                self.assertEqual(matched(lachish, **more)["headline"], "✅ Recommended — Rabbanut Lachish")
 
     def test_in_words_without_a_symbol(self):
         eilat = in_a_line("כשר בהשגחת הרבנות אילת")

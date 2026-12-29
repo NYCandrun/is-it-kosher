@@ -16,6 +16,7 @@ IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
 SHOWN = "Just make sure the symbol on your package matches the one shown here exactly."
 NO_PICTURE = "We have no picture of this symbol to compare with yours."
+NAME_OF = "The name on this symbol is that of %s."
 LETTERS_OF, LETTERS_KNOWN = "The letters on this symbol are those of %s.", "The letters %s are on record for a symbol whose agency is not known."
 NO_PICTURE_OF_IT = "We have no picture of it to compare with yours, so this is not certain. Ask a rabbi before relying on it."
 NOT_CERTAIN = "No picture settles whose it is, so this is not certain. Ask a rabbi before relying on it."
@@ -273,6 +274,11 @@ def in_a_line(cat, line, mehadrin=None):
         others = [o for o in others if (said - cat.words_of[k]) & cat.words_of[o] or doubtful and k != "chief-rabbinate-of-israel"
                   and any(name in folded(n) for n in cat.agencies[o]["names"])]
         out[k] = (others, doubtful)
+    printed = cat.printed_in(line)              # what stands on a real seal: a name that is part of it names nobody else
+    if printed and not set(printed) & set(out):
+        words = set().union(*printed.values())
+        within = lambda k: any(set(n.split()) <= words for n in map(folded, cat.agencies[k]["names"]) if n in folded(line))
+        return {**dict.fromkeys(printed, ([], False)), **{k: those for k, those in out.items() if not within(k) and k != "mehadrin-min-hamehadrin"}}
     return out
 
 
@@ -397,9 +403,11 @@ def decide(cat, given, alone=False):
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
     its_own = lambda s: [seals.beside_a_seal(w) for w in seals.wording(s)]
-    left_out = {seals.leaves_out(" · ".join([label, *x])) for x in zip(*map(its_own, found))} or {seals.leaves_out(label)}
+    others = {x: seals.beside_a_seal(x) for x in statements if seals.passover_words(x)["not"] and about_whom(x)}
+    theirs = functools.reduce(lambda text, x: text.replace(x, others[x]), others, label)
+    left_out = {seals.leaves_out(" · ".join([theirs, *x])) for x in zip(*map(its_own, found))} or {seals.leaves_out(theirs)}
     who = [r["id"] for r, s in zip(results, found) if r["state"] in ("found", "picked") and all(seals.leaves_out(w) == "one" for w in its_own(s))]
-    who += [next(iter(about_whom(x))) for x in statements if seals.leaves_out(x) == "one" and len(about_whom(x)) == 1]
+    who += [next(iter(about_whom(x))) for x in others if seals.leaves_out(others[x]) == "one" and len(about_whom(x)) == 1]
     for_passover["who"] = " and ".join(dict.fromkeys(cat.agencies[k]["name"] for k in who))
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
@@ -596,14 +604,14 @@ def decide(cat, given, alone=False):
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     for i, r in enumerate(results):
         ids = seals.by_letters(cat, found[i]) if r["state"] in ("choose", "unknown") else []
-        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids):
+        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids) or ids and not any(cat.agencies[k]["pictures"] for k in ids):
             them = {k: in_full(cat, k) for k in ids}
             known = [n for n in them.values() if n]
             theirs = set(cat.agencies[ids[0]]["pictures"])
             why = NOT_CERTAIN if len(ids) > 1 or theirs and not theirs & seals.held_against(cat, found[i]) else OTHER_PICTURE if theirs else NO_PICTURE_OF_IT
             ruled = [on_record(cat, k, n or "that symbol") or (n or "that symbol") + " has no ruling on record." for k, n in them.items()]
             return answer("⚠️ Check needed" + (" — it may be " + known[0] if len(ids) == len(known) == 1 else ""), " ".join(
-                [LETTERS_OF % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
+                [(LETTERS_OF if first[i]["letters"] else NAME_OF) % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
                 + [x[0].upper() + x[1:] for x in ruled] + [why]), those=[r])
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") and not cut_off(r) for r in read):

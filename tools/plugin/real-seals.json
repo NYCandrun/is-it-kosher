@@ -324,5 +324,16 @@
 {"id": "pure-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
 {"id": "half-moon-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
 {"id": "bk-kosher-balkan-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN", "hebrew": ""},
-{"id": "bk-kosher-balkan-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN Rav Hamachshir Chief Rabbi of Albania and Montenegro", "hebrew": ""}
+{"id": "bk-kosher-balkan-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN Rav Hamachshir Chief Rabbi of Albania and Montenegro", "hebrew": ""},
+{"id": "badatz-mekor-chaim", "letters": "", "shape": "shield", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": "בהשגחת בד״צ מקור חיים בראשות הרה״ג אליהו בן חיים שליט״א"},
+{"id": "badatz-mekor-chaim", "letters": "BMH", "shape": "shield", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": "בהשגחת בד״צ מקור חיים בראשות הרה״ג אליהו בן חיים שליט״א"},
+{"id": "lighthouse-kosher", "letters": "K", "shape": "other", "star_points": 0, "marks": ["building"], "name": "", "hebrew": ""},
+{"id": "vaad-ha-ir-of-winnepeg", "letters": "WK", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "kosher-certification-service", "letters": "CK", "shape": "none", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "valley-kosher", "letters": "VK", "shape": "none", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "canadian-kosher-supervision-inc", "letters": "CKS", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "hawaii-kosher", "letters": "K", "shape": "none", "star_points": 0, "marks": ["palm"], "name": "KOSHER", "hebrew": ""},
+{"id": "irvine-vaad-hakashrus", "letters": "K", "shape": "none", "star_points": 0, "marks": ["palm"], "name": "", "hebrew": ""},
+{"id": "palm-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["palm"], "name": "KEYS KOSHER UNDER THE SUPERVISION OF RABBI YAAKOV ZUCKER", "hebrew": "תחת השגחת הרב יעקב צוקער", "sure": true},
+{"id": "kosher-technical-konsultants", "letters": "K", "shape": "shield", "star_points": 0, "marks": [], "name": "", "hebrew": ""}
 ]

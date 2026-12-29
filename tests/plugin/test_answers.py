@@ -150,13 +150,30 @@ class NoPicture(unittest.TestCase):
                 self.assertEqual("The letters on this symbol are those of %s." % name in out["say"], bool(name), out)
                 self.assertIn(says, out["say"])
                 self.assertIn(answers.NOT_CERTAIN if letters == "WK" else answers.NO_PICTURE_OF_IT, out["say"])
-        for first in (dict(letters="BK"), dict(letters="KKY"), dict(letters="KCJ", name="Vaad of Springfield"), dict(letters="K")):       # others use these letters too
+        for first in (dict(letters="BK"), dict(letters="KCJ", name="Vaad of Springfield"), dict(letters="K")):       # others use these letters too
             self.assertNotIn("letters", self.none(**first)["say"])
 
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
         self.assertEqual(out["headline"], "⚠️ Check needed — it may be EEK (East European Kosher Certification)")
         self.assertIn("EEK (East European Kosher Certification) is not recommended. The Chief Rabbinate of Israel does recognize", out["say"])
+
+    def test_a_name_or_letters_that_no_picture_shows(self):
+        for seal, name, says in ((dict(letters="KKY", shape="circle"), "Kentucky Kosher International", "That import list is the only approval here"), (dict(letters="CUPK"), "CupK (Cup-K)", "has no ruling on record"),
+                                 (dict(letters="K", shape="square"), "Square K / NSK", "is not recommended"), (dict(shape="box", hebrew="כשר למהדרין בהשגחת הרב מאיר אלול"), "Rav Meir Elul", "is not recommended")):
+            with self.subTest(name):
+                out = self.none(**seal)
+                self.assertEqual(out["headline"], "⚠️ Check needed — it may be " + name)
+                self.assertIn(("The letters" if "letters" in seal else "The name") + " on this symbol ", out["say"])
+                for part in (says, answers.NO_PICTURE_OF_IT):
+                    self.assertIn(part, out["say"])
+
+    def test_a_k_with_a_drawing_is_no_plain_k(self):
+        for seal in (dict(marks=["palm"]), dict(marks=["menorah"]), dict(shape="hexagon"), dict(shape="shield"), dict(shape="other", marks=["building"])):
+            with self.subTest(seal):
+                self.assertEqual(self.none(letters="K", **seal)["headline"], "⚠️ Check needed")
+        for seal in (dict(shape="none"), dict(shape="none", name="KOSHER")):
+            self.assertEqual(ask(dict(letters="K", **seal))["headline"], "❌ Not recommended — Plain K")
 
     def test_everyone_who_uses_the_letters(self):
         """Every picture of theirs is offered first, and those without one are all named."""
@@ -226,6 +243,18 @@ class Names(unittest.TestCase):
 
     def test_the_wording_around_a_french_name(self):
         self.assertTrue(ask({"name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "shape": "circle"})["headline"].endswith("Beth Din de Paris (KBDP)"))
+
+    def test_the_wording_of_a_real_seal_in_words(self):
+        for line, key in (("בהשגחת הבד״צ של אגודת ישראל", "badatz-agudat-israel"), ("בהשגחת הבד״צ בא״י מחזיקי הדת", "badatz-belz-israel"), ("mehadrin kashrus Texas", "mehadrin-kashrus-of-texas-mkt"),
+                          ("KOSHER UNDER THE SUPERVISION OF THE RABBINATE OF ROME", "rome-rabbinate"), ("Under the supervision of B.D.Z. Mehadrin Horav Avraham Rubin", "badatz-mehadrin"),
+                          ("בהשגחת בד״צ מקור חיים", "badatz-mekor-chaim"), ("Under supervision of Chief Rabbi of Croatia Kotel Da-Don", "croatia-kosher")):
+            with self.subTest(line):
+                self.assertEqual(next(iter(k for _, there in answers.supervisors(CAT, line) for k in there)), key)
+        both = 'פינחס אברהם מייערס, כשר למהדרין, אב״ד בד״צ כשרות האג / בהשגחת בד״צ "בית יוסף", מיסודו של מרן מאור ישראל הגאון רבי עובדיה יוסף זצוק״ל'
+        self.assertEqual({k for _, there in answers.supervisors(CAT, both) for k in there}, {"badatz-beit-yosef", "vaad-kashrut-hague-kosher-certification-europe"})
+        for line in ("Under Rabbinical supervision", "ועד הכשרות", "Kosher certified by the Rabbinical Council", "בהשגחת הבד״צ", "United States", "Certified kosher by the Rabbinate"):
+            with self.subTest(line):
+                self.assertEqual([k for _, there in answers.supervisors(CAT, line) for k in there], [])
 
     def test_a_certifier_named_by_two_letters_in_words(self):
         said = lambda line: answers.in_words(CAT, {"in_words": [line]})[0]["say"]

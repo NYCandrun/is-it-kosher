@@ -2,7 +2,7 @@
 import re
 import unicodedata
 
-from .catalog import HEBREW, MARKS, SHAPES, fold, near, norm, split_status
+from .catalog import CLASS, HEBREW, MARKS, SHAPES, fold, near, norm, split_status
 
 
 def clean(raw):
@@ -273,16 +273,18 @@ DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfa
          r"parmesan|romano|mozzarella|cheddar|ricotta|lactalbumin|lait|lactoserum|caseine|beurre|fromages?|creme fraiche)\b|\b[וה]?(?:חלב|לקטוז|קזאין|קזאינט|קזאינאט|חמאה|חמאת|יוגורט|שמנת|גבינה|גבינות)\b")
 
 
-# Many labels mix Hebrew, English and Hebrew in English letters: "Not כשר לפסח", "לא kosher l'Pesach". The rules read one language each,
-# so these pairs, in this order, put the words where two languages meet into one of them. What group 1 holds stays.
 _BADATZ = r"\bה?בד[\W_]{0,2}[ץצ]"
-ONE_LANGUAGE = (
-    # The many ways in which a hechsher leaves Passover out, in the words that the rules know.
-    (r"(?<![א-ת])(?:לא|אינו|אינה) (?:כוללת?|חלה?|תק[פף]ה?|ב?תוקף|מכסה)(?: את)? (?:על |ב|ל)?(?:ימי |חג )?ה?פסח", "לא כולל פסח"),
+# The many ways in which a hechsher leaves Passover out, put in the words that the rules know.
+WITHOUT_PASSOVER = (
+    (r"(?<![א-ת])(?:לא|אינו|אינה) (?:כוללת?|חלה?|תק[פף]ה?|ב?תוקף|מכסה|אחראית?)(?: את)? (?:על |ב|ל)?(?:ימי |חג )?ה?פסח", "לא כולל פסח"),
     (r"(?<![א-ת])(?:(?:רק|אך ורק) )?[בל](?:כל )?ימות השנה(?: הרגילים)?,? בלבד|(?<![א-ת])(?:רק|אך ורק) [בל](?:כל )?ימות השנה", "לימות השנה בלבד"),
     (r"(" + _BADATZ + r"(?: [א-ת]+){0,5})[ ,(–—-]+(?:לא ל|חוץ מ|פרט ל|למעט |ללא )(?:ימי |חג )?ה?פסח", " לא כולל פסח"),
     (r"(" + _BADATZ + r"(?: [א-ת]+){0,3}) לימות השנה(?! בלבד| ו)", " לימות השנה בלבד"),
     (r"(?<![א-ת])לימות השנה (?=ב?השגחת [^.;·]{0,30}בד[\W_]{0,2}[ץצ])", "לימות השנה בלבד "),
+)
+# Many labels mix Hebrew, English and Hebrew in English letters: "Not כשר לפסח", "לא kosher l'Pesach". The rules read one language each,
+# so these pairs, in this order, put the words where two languages meet into one of them. What group 1 holds stays.
+ONE_LANGUAGE = (
     (r"\bכשל(?: ?[\"'״׳]{1,2} ?)?פ\b", "כשר לפסח"),
     (r"\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|pass?ah|paysach)\b", "pesach"),
     (r"\b(?:pour (?:la |le )?|fur |fuer )pesach\b|\bl[aei]?pesach\b|\bl[ei]?[-' ]+pesach\b|\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\b", "for pesach"),
@@ -326,7 +328,7 @@ def plain_text(text):
     text = re.sub(r"\bnot ?[:(/|\"“—–]+ ?", "not ", text)          # "NOT / KOSHER FOR PASSOVER": a line break or a bracket ends nothing
     text = re.sub(r"\b(vit|st|fl|oz|incl|approx|min|max)\. ", r"\1 ", text)
     text = re.sub(r"\b(that|which|qui) (?:also )?(?:contains?|contien(?:t|nent))\b", r"\1 has", text)
-    for rx, words in ONE_LANGUAGE:
+    for rx, words in WITHOUT_PASSOVER + ONE_LANGUAGE:
         text = re.sub(rx, lambda m: (m.re.groups and m[1] or "") + words, text)
     return text
 
@@ -616,9 +618,14 @@ def held_against(cat, seal):
 
 
 def by_letters(cat, seal):
-    """The agencies these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one."""
+    """The agencies this name or these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one."""
     first, second = readings = [clean(seal.get(k)) for k in ("first", "second")]
-    code = first["letters"]
+    both = set.intersection(*(set(cat.named_in(norm(r["name"] + " " + r["hebrew"]))) for r in readings))
+    if len(both) == 1 and not any(cat.agencies[k]["pictures"] or k in cat.rabbinates.ids for k in both) and not first["registered"]:
+        return list(both)
+    code, shape = first["letters"], CLASS.get(first["shape"], first["shape"])
+    if len(code) == 1 and code == second["letters"] and shape == CLASS.get(second["shape"], second["shape"]) == "box" and not first["marks"] + second["marks"]:
+        return [k for k in cat.named_in(norm("square " + code)) if not cat.agencies[k]["pictures"]]             # the "Square K"
     if len(code) < 2 or code != second["letters"] or first["registered"] or second["registered"]:
         return []
     words = {t for r in readings for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} - {fold(code.lower())}

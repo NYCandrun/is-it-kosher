@@ -47,6 +47,11 @@ UNDER = set("sous le les du des del stricte strict surveillance controle control
 RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
 
 
+# Words that say no more than that somebody supervises it.
+SAID_OF_ANY = {fold(w) for w in "בהשגחת השגחת ההשגחה בפיקוח באישור בדצ הבדצ של כשר כשרה הרב הגאון שליטא under the strict rabbinical supervision of is by and certified kosher".split()}
+OFFICES = {fold(w) for w in "rabbinate rabbinat rabinat rabbi rabbiner vaad beth beis din kashrus kashruth kashrut council ועד וועד רבנות הרבנות דין כשרות הכשרות רב".split()}
+
+
 def split_status(text):
     """(the seal's own wording, product-status wording found in it)"""
     text, found = re.sub("[\u0591-\u05c7]", "", str(text or "")), []
@@ -110,7 +115,7 @@ class Catalog:
                         self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
         self.holders = Counter(w for mine in self.words_of.values() for w in mine)      # how many agencies have each word in their names
-        self.seals, self.lettering, self._twins, self._lines, self._capitals = [], {}, {}, {}, None
+        self.seals, self.lettering, self._twins, self._lines, self._capitals, self._printed = [], {}, {}, {}, None, None
         for s in self.load("real-seals"):
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
@@ -315,6 +320,20 @@ class Catalog:
             found.pop("chief-rabbinate-of-israel", None)
         return found
 
+    def printed_in(self, line):
+        """The agencies whose real seal has its wording in this line: {agency id: those words}."""
+        core = lambda text: [w for w in map(fold, norm(text).split()) if w not in SAID_OF_ANY]
+        within = lambda few, many: any(many[i:i + len(few)] == few for i in range(len(many) - len(few) + 1))
+        if self._printed is None:
+            places = {w for a in self.agencies.values() for w in core(a.get("place") or "")} | {"united", "states"}
+            tells = lambda words, text: set(words) & (set(self.telling(norm(text))) - places | OFFICES)
+            self._printed = [(s["id"], core(s[k])) for s in self.seals for k in ("name", "hebrew") if s[k] and tells(core(s[k]), s[k])]
+        said, out = core(line), {}
+        for key, words in self._printed:
+            if len(words) > 1 and (sorted(words) == sorted(said) or (len(words) > 2 or set(words) & OFFICES) and within(words, said)):
+                out[key] = max(out.get(key, []), words, key=len)
+        return {k: words for k, words in out.items() if len(words) == max(map(len, out.values()))}
+
     def strangers(self, key, wording):
         """Other agencies that words beyond this one's name point to (at least two of their telling words)."""
         stray = set(self.telling(norm(wording))) - self.words_of[key]
@@ -422,6 +441,8 @@ class Catalog:
             sure = sure and all(p["sure"] for p in parts)
             ids += [b for p in parts for b in p["bodies"]]
         ids = list(dict.fromkeys(ids))
+        if ids == ["plain-k"] and (marks or shape in ("hexagon", "shield", "rosette", "globe")):
+            sure = False                        # a K with something drawn beside or around it is no bare K
         if shape == "oval" and set(ids) <= {"plain-k"}:       # a ring looks oval on a curved package
             sure, ids = False, [*table["circle-single-ring"]["bodies"], *ids]
         return sure and len(ids) == 1, ids
