@@ -26,7 +26,7 @@ Some pictures have more than one hechsher. Respond to all of them, in one reply:
 3. Then do the same for each entry in `other_seals`: its own headline, what it says, who recommends it, and the rest.
 4. Then each entry in `in_words`: the `line` as it is printed, and its `say`, word for word. It has no headline: the words name an agency, but there is no symbol to match, so do not call the line recommended yourself.
 5. A symbol with `ask` is not settled yet, whether it is the only one or one of several. Give all the other answers first. Then show its pictures and ask its question, with `on_the_label` if there is one. Never leave the settled answers for later. Put the person's choice in `picked` for that seal, run the command again, and give that answer too. If its seal is small or blurred, ask for a closer photo in the same message.
-6. Give `passover`, `close` and `ask_link` once, at the end. If the person wants the links, give the `list_links` of each symbol under the name of its agency.
+6. Give `note` (when it is not part of one symbol's answer), `passover`, `close` and `ask_link` once, at the end. If the person wants the links, give the `list_links` of each symbol under the name of its agency.
 
 `seal` says which of the seals you entered an answer is for. Two numbers there are two seals of one agency, or two that nobody could read; one answer covers both.
 

@@ -101,7 +101,7 @@ def passover_line(text, seal_known, letter=False, either=""):
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(either or text)), re.I)
+            " — kitniyot noted; ask your rabbi." if re.search(r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(either or text)), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
@@ -116,7 +116,8 @@ def in_words(cat, given, spoken_for=()):
         tier = re.compile("mehadrin|מהדרין", re.I)
         ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
                if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
-        for word in re.findall(r"\b[A-Z]{3,6}\b|(?<=\bby )[A-Z]{2}\b|(?<=\bBY )[A-Z]{2}\b", line):     # "Certified by KLBD"
+        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\bunder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
+            word = word.upper()
             if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
                 ids += [k for k in cat.carriers(word) if k not in ids]
         if set(ids) & set(spoken_for):
@@ -157,7 +158,7 @@ def package(cat, given):
             part = {k: v for k, v in one["answer"].items() if k not in ("close", "passover", "ask_link")}
             part.update({k: one[k] for k in ("read", "more") if k in one})
         else:
-            part = {"next": "ask", **{k: v for k, v in one["seals"][0].items() if k != "seal"}, "say": one["say"], "do": one["do"]}
+            part = {"next": "ask", **{k: v for k, v in one["seals"][0].items() if k != "seal"}, **{k: one[k] for k in ("say", "note", "do") if k in one}}
         twin = next((p for p in rest if {k: v for k, v in p.items() if k != "seal"} == part), None)
         if twin:
             twin["seal"].append(i)
@@ -228,6 +229,9 @@ def decide(cat, given, alone=False):
     maybe = [i for i, r in enumerate(results) if r["state"] == "look"]
     narrow = [i for i, r in enumerate(results) if r["state"] == "narrow"]
     clash, notes = seals.conflicts(label, first + second, passover)
+    if alone:                                   # what the label says of the whole package is said once, in the main answer
+        whole = seals.conflicts(label, [], passover)[1]
+        notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
     named = [r for r in results if r["state"] in ("found", "picked")]
     choose = [i for i, r in enumerate(results) if r["state"] == "choose"]
 
@@ -343,7 +347,10 @@ def decide(cat, given, alone=False):
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
-        return {"next": "ask", "seals": asks, "say": NO_CLOSEST,
+        no = seals.passover_words(either)["not"]
+        return {"next": "ask", "seals": asks, "say": NO_CLOSEST, **({"note": "; ".join(notes)} if notes else {}),
+                **({"passover": "label says NOT Kosher for Passover." if no else "The Passover answer depends on which symbol this is."} if passover else {}),
+                "close": cat.load("words")["close"],
                 "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
                       "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
     for state in ("one-product", "bad", "limited", "no-ruling"):

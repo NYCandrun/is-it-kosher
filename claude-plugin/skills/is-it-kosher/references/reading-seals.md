@@ -31,7 +31,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 - `view`: `package`, or `close-up` when the photo shows little more than one symbol.
 - `searched`: `true` once you have looked at every enlarged piece.
 - `label`: other wording that matters, as printed, in English and Hebrew: dairy, meat, pareve, Passover, mevushal, cholov Yisroel, pas Yisroel, where it was made. Always the whole "Contains" line, and any milk ingredient in the ingredient list (write `Ingredients: … whey …`). For a drink, also what it is made from, flavors, and the casks it was aged in. Copy a "not" together with what it belongs to. Leave out the marketing.
-- `in_words`: every line that says in words who supervises the product, with no emblem of its own: `["Under the supervision of Rabbi A. Cohen, Leeds"]`, `["כשר פרווה, בהשגחת הרבנות שדרות"]`. One entry for each line, as printed. Also when there is an emblem beside it that names someone else.
+- `in_words`: every line that says in words who supervises the product, as plain text, with no emblem or frame of its own: `["Under the supervision of Rabbi A. Cohen, Leeds"]`, `["כשר פרווה, בהשגחת הרבנות שדרות"]`. One entry for each line, as printed. Also when there is an emblem beside it that names someone else.
 - `needs_symbol`: `not-food` for things nobody eats. `usually-not` only for a plain, unflavored food of one ingredient, or raw pasta of flour and water, and only if the command `plain FOOD` lists it. Otherwise `yes`; `unknown` when unsure. Wine and grape products are always `yes`. The program checks this against its own list and the name of the food.
 - `passover`: `true` when the person asks about Passover.
 
@@ -62,4 +62,4 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 
 ## Which marks to report
 
-Report every kosher seal, each as its own entry, even one you cannot read (leave its letters empty). Some pictures have more than one, side by side or far apart: after you find one, look on. Leave out brand and importer logos, and organic, halal, vegan, gluten-free and recycling marks. A line that says in words who supervises the product is a hechsher too, without an emblem or beside another one: put it in `in_words`.
+Report every kosher seal, each as its own entry, even one you cannot read (leave its letters empty). Some pictures have more than one, side by side or far apart: after you find one, look on. Leave out brand and importer logos, and organic, halal, vegan, gluten-free and recycling marks. A line that says in words who supervises the product is a hechsher too, without an emblem or beside another one: put it in `in_words`. Words set in a frame or shape of their own, such as a box with "הרבנות הראשית קריית גת", are a seal: enter the outline, and the words in `name` or `hebrew`.

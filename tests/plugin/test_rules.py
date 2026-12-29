@@ -383,6 +383,10 @@ class Known(unittest.TestCase):
         self.assertEqual([p["headline"] for p in out["other_seals"]], ["⚠️ Check needed — Rabbanut Kiryat Gat"])      # not held back by the question
         self.assertTrue(out["do"].startswith("First give the person every answer"))
         self.assertIn("לא כולל פסח", out["seals"][0]["on_the_label"])
+        self.assertNotIn("note", out["other_seals"][0])                                                             # the other seal says that
+        self.assertEqual((out["note"], out["close"]), ("the package says it is not for Passover", CAT.load("words")["close"]))
+        self.assertIn("NOT Kosher for Passover", settle(gat, eidah, product="Bamba", real="nobody", passover=True)["passover"])
+        self.assertIn("depends on which symbol", settle(seal(letters="K", shape="circle"), real="nobody", passover=True)["passover"])
         words = lambda *lines, seals=(eidah,), **more: settle(*seals, in_words=list(lines), **more)
         say = lambda out: [w["say"] for w in out.get("in_words", [])]
         out = words("כשר-פרווה, בהשגחת הרבנות שדרות", real="nobody")
@@ -393,6 +397,9 @@ class Known(unittest.TestCase):
         out = say(words("Certified by the KLBD", seals=[seal(**OU)]))
         self.assertIn("KLBD - London Beis Din is recommended.", out[0])
         self.assertIn("do not show who certified this package", out[0])
+        for line in ("Certified kosher by the OK", "Under OK supervision", "Under the supervision of the OK"):
+            self.assertIn("OK Kosher Certification is recommended.", say(words(line, seals=[seal(**OU)]))[0], line)
+        self.assertIn("cRc", say(words("Certified by the cRc", seals=[seal(**OU)]))[0])
         self.assertIn("does not match any agency", say(words("Under the supervision of Rabbi Zebra of Atlantis", seals=[seal(**OU)]))[0])
         # words alone are no seal: never a yes, and never "no hechsher found"
         for line in ("בהשגחת הרבנות שדרות", "Certified by KLBD", "Under the supervision of the Orthodox Union"):
@@ -563,9 +570,11 @@ class Known(unittest.TestCase):
             for label in ("", "Not Mehadrin", "Not certified Mehadrin", "Non-mehadrin", "אינו מהדרין", "ללא מהדרין", "לא למהדרין", "כשר, לא למהדרין"):
                 self.assertFalse(said(key, "Cookies", label), (key, label))
             for product in ("Lettuce", "Kale", "Romaine", "Romaine hearts", "Swiss chard", "Collard greens", "Bok choy", "Watercress", "Fresh parsley",
-                            "Date paste", "Date-paste", "Dates paste", "Date spread", "Date syrup", "Silan", "ממרח תמרים"):
+                            "Garden salad", "Bagged salad", "Basil", "Fresh mint", "Rocket", "רוקט", "נענע", "בזיליקום טרי", "עלי בייבי", "סלט ירוק", "קייל",
+                            "כרוב", "חסה", "Baby spinach", "שמיר", "תרד קפוא", "Date paste", "Date-paste", "Dates paste", "Date spread", "Date syrup", "Silan", "ממרח תמרים"):
                 self.assertFalse(said(key, product, "Mehadrin"), (key, product))
-            for product in ("Rice", "Cookies", "Medjool dates", "Mint chocolate", "Dill pickles", "Up to date snack spread"):
+            for product in ("Rice", "Cookies", "Medjool dates", "Mint chocolate", "Dill pickles", "Up to date snack spread", "תפוצ'יפס שמנת ושמיר",
+                            "מלפפון חמוץ בשמיר", "Spinach crackers", "קרקר בצל ושמיר", "Potato salad", "Tuna salad", "Dill crackers", "Rocket candy bar"):
                 self.assertTrue(said(key, product, "Mehadrin"), (key, product))
 
     def test_a_past_warning_survives_the_size(self):
@@ -577,6 +586,8 @@ class Known(unittest.TestCase):
                 self.assertEqual(headline(settle(seal(**OU), product=name + more)), "⚠️ Check needed — product note on record", name + more)
 
     def test_a_past_warning_is_about_one_brand(self):
+        chocolate = dict(product="Dark Chocolate", product_type="chocolate")
+        self.assertTrue(headline(settle(seal(**OU), label="Pareve. Ingredients: chocolate liquor, sugar, vanilla", **chocolate)).startswith("✅"))
         for product, warned in (("Miami Olive Oil Extra Virgin Olive Oil", True), ("Extra virgin olive oil", False), ("Bertolli Extra Virgin Olive Oil", False),
                                 ("Trader Joe's Gnocchi", True), ("Ouzo 12", True), ("Ouzo", False)):
             self.assertEqual("product note" in headline(settle(seal(**OU), product=product)), warned, product)
