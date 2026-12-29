@@ -204,8 +204,8 @@ def together(says, label, readings=()):
     return {"not": no, "yes": not no and all(x["yes"] for x in said)}
 
 
-def covers(agency, product_text, readings=()):
-    """Does the recommendation cover this product?"""
+def covers(agency, product_text, readings=(), of_others=()):
+    """Does the recommendation cover this product? "of_others": the lines of that text that are about another hechsher."""
     basis = agency["basis"]
     if any(not b.startswith("kosharot") for b in basis):
         return True
@@ -214,6 +214,8 @@ def covers(agency, product_text, readings=()):
         return False
     if "kosharot-blanket" in basis:
         return True
+    for line in of_others:                      # that one is mehadrin, not this one
+        product_text = product_text.replace(line, " ")
     says = together(mehadrin_words, product_text, readings)
     return "kosharot-mehadrin" in basis and (says["yes"] or not says["not"] and bool(re.search("mehadrin", agency["name"], re.I)))
 
@@ -273,7 +275,14 @@ DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfa
 
 # Many labels mix Hebrew, English and Hebrew in English letters: "Not כשר לפסח", "לא kosher l'Pesach". The rules read one language each,
 # so these pairs, in this order, put the words where two languages meet into one of them. What group 1 holds stays.
+_BADATZ = r"\bה?בד[\W_]{0,2}[ץצ]"
 ONE_LANGUAGE = (
+    # The many ways in which a hechsher leaves Passover out, in the words that the rules know.
+    (r"(?<![א-ת])(?:לא|אינו|אינה) (?:כוללת?|חלה?|תק[פף]ה?|ב?תוקף|מכסה)(?: את)? (?:על |ב|ל)?(?:ימי |חג )?ה?פסח", "לא כולל פסח"),
+    (r"(?<![א-ת])(?:(?:רק|אך ורק) )?[בל](?:כל )?ימות השנה(?: הרגילים)?,? בלבד|(?<![א-ת])(?:רק|אך ורק) [בל](?:כל )?ימות השנה", "לימות השנה בלבד"),
+    (r"(" + _BADATZ + r"(?: [א-ת]+){0,5})[ ,(–—-]+(?:לא ל|חוץ מ|פרט ל|למעט |ללא )(?:ימי |חג )?ה?פסח", " לא כולל פסח"),
+    (r"(" + _BADATZ + r"(?: [א-ת]+){0,3}) לימות השנה(?! בלבד| ו)", " לימות השנה בלבד"),
+    (r"(?<![א-ת])לימות השנה (?=ב?השגחת [^.;·]{0,30}בד[\W_]{0,2}[ץצ])", "לימות השנה בלבד "),
     (r"\bכשל(?: ?[\"'״׳]{1,2} ?)?פ\b", "כשר לפסח"),
     (r"\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|pass?ah|paysach)\b", "pesach"),
     (r"\b(?:pour (?:la |le )?|fur |fuer )pesach\b|\bl[aei]?pesach\b|\bl[ei]?[-' ]+pesach\b|\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\b", "for pesach"),
@@ -306,9 +315,13 @@ ONE_LANGUAGE = (
 )
 
 
+def unaccented(text):
+    return re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", str(text)))
+
+
 def plain_text(text):
     """Lower case, one space between words, no accents or vowel points, a phrase in one language; "no. 5" is a number and not a "no"."""
-    text = re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", text)).replace("’", "'").replace("\u05be", " ").lower()
+    text = unaccented(text).replace("’", "'").replace("\u05be", " ").lower()
     text = re.sub(r"\bno\.? ?(?=\d)", "number ", re.sub(r"\s+", " ", re.sub("[\u200b-\u200f\u2060\ufeff]", "", text)))
     text = re.sub(r"\bnot ?[:(/|\"“—–]+ ?", "not ", text)          # "NOT / KOSHER FOR PASSOVER": a line break or a bracket ends nothing
     text = re.sub(r"\b(vit|st|fl|oz|incl|approx|min|max)\. ", r"\1 ", text)
@@ -362,12 +375,15 @@ def marked(read):
     return {k for k, v in (("dairy", dairy or beside in ("D", "DE", "D-P", "DP")), ("meat", meat or beside in ("MEAT", "GLATT", "M")), ("pareve", pareve)) if v}
 
 
+_NONE_IN_IT = r"\b(?:no|non|without|contains no|free of)[ -](?:cha?o?metz|hametz|kitni\w+|gebr\w+|gluten|soya?|corn|dairy|milk|nuts?|eggs?|msg|preservatives)\b"
+
+
 def says_ou_p(label):
     """Whether the label shows an OU-P, and does not only ask for one, look for one or say that there is none."""
     return any(re.search(r"\bo\.?u\.?-p\b", part) and not re.search(
         r"\b(?:no|not|non|without|only|if|when|where|unless|until|look|see|buy|with|bearing|requires?|required|needs?|must|our|other|missing|absent|in error|"
         + _LAPSED + r"|is it|never|cannot|formerly|previously)\b|n't\b|-p ?[?]", part)
-        for part in re.split(r"[.;·\n]", plain_text(label)))
+        for part in re.split(r"[.;·\n]", re.sub(_NONE_IN_IT, " ", plain_text(label))))
 
 
 def conflicts(label, seals, passover):
@@ -409,9 +425,12 @@ NO_KITNIYOT = (
     + _KITNIYOT + r"|\b" + _KITNIYOT + r"[ -]*free\b|\bו?(?:לא|ללא|בלי|אין|אינו|אינה|נטול|נטולת)(?: ו?(?:מכיל|מכילה|בו|בה|חשש|תוספת|שרויה|חמץ))* ו?" + _KITNIYOT_HE)
 
 
+_NO_CANOLA = r"|\b(?:לא|אינו|אינה) מכילה? (?:שמן )?(?:לי?פתית|קנולה)\b"
+
+
 def kitniyot(text, passover=False):
     """Whether the label says that this is for people who eat kitniyot."""
-    text = re.sub(NO_KITNIYOT, " , ", plain_text(text))
+    text = re.sub(NO_KITNIYOT + _NO_CANOLA, " , ", plain_text(text))
     # The OU prints "OU Kitniyot: Acceptable for those who consume kitniyot on Passover". It matters only then.
     if passover and re.search(r"\bO\.?U\.?[ -]*" + _KITNIYOT + r"|\b(?:consume|eat|use) " + _KITNIYOT + r"|\bpassover ?[(:,–—-]+ ?" + _KITNIYOT, text, re.I):
         return True
@@ -422,7 +441,7 @@ def kitniyot(text, passover=False):
 def kitniyot_said(text):
     """The words that show who may eat this on Passover: "for kitniyot eaters", "contains canola". Empty when none do."""
     m = re.search(r"\b(?:כשר לפסח )?(?:לאוכלי|מכילה?) (?:" + _KITNIYOT_HE + r"|לי?פתית|קנולה)|\b(?:for|contains) " + _KITNIYOT + r"(?: eaters\b)?",
-                  re.sub(NO_KITNIYOT, " , ", plain_text(text)))
+                  re.sub(NO_KITNIYOT + _NO_CANOLA, " , ", plain_text(text)))
     return m[0] if m else ""
 
 
@@ -502,14 +521,9 @@ _ONE_HECHSHER = (r"\b(?:לא|אינו|אינה) כולל(?:ת)? (?:את )?(?:י�
 _SUPERVISION = r"(?:ה?השגחת|ה?השגחה|ה?הכשר|ה?בד[\W_]{0,2}[ץצ]|\bsupervision|\bcertification|\bhechsher|\bhashgacha)[^.·,]{0,40}?"
 
 
-def _of_the_badatz(text):
-    """"כשרות הבד״צ לא לפסח" is said of the badatz, not of the product."""
-    return re.sub(r"(\bה?בד[\W_]{0,2}[ץצ](?: [א-ת]+){0,3}) לא לפסח", r"\1 לא כולל פסח", plain_text(text))
-
-
 def beside_a_seal(words):
     """The words in and around one seal: what they leave out, that hechsher leaves out."""
-    return re.sub(_ONE_HECHSHER, " השגחה לא כולל פסח ", _of_the_badatz(words))
+    return re.sub(_ONE_HECHSHER + r"|(?:חוץ מ|למעט |פרט ל|ללא )פסח", " השגחה לא כולל פסח ", plain_text(words))
 
 
 def leaves_out(text):
@@ -517,7 +531,7 @@ def leaves_out(text):
     says no more about Passover. Empty when the wording is about the product itself."""
     if not passover_words(text)["not"]:
         return ""
-    text = _of_the_badatz(text)
+    text = plain_text(text)
     rest = passover_words(re.sub(_ONE_HECHSHER, " , ", text))
     if rest["yes"] and not rest["not"]:
         return "split"
@@ -667,8 +681,8 @@ def wording(seal):
 _JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "koscher", "certified", "100", "כשר", "כשרה", "כשרות"}
 
 
-def judge(cat, seal, photo, product_text):
-    """One seal: what it is and what may be said about it."""
+def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
+    """One seal: what it is and what may be said about it. "of_others": the lines of the text that name another hechsher than this one."""
     first = clean(seal.get("first"))
     if not seal.get("second"):
         return {"state": "read-again"}
@@ -684,7 +698,7 @@ def judge(cat, seal, photo, product_text):
     def is_it(k):
         status = cat.agencies[k]["status"]
         if status in ("recommended", "limited"):
-            status = "recommended" if covers(cat.agencies[k], product_text, wording(seal)) else "limited"
+            status = "recommended" if covers(cat.agencies[k], product_text, wording(seal), of_others(k)) else "limited"
         return {"state": "found", "id": k, "status": status}
 
     if not found["sure"]:

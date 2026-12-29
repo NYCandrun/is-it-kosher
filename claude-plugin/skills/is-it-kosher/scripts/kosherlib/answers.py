@@ -1,4 +1,5 @@
 """The answer for a whole package. The sentences are fixed; they are never reworded."""
+import functools
 import re
 
 from . import dates, drinks, foods, kitniyot, seals
@@ -239,7 +240,14 @@ def supervisors(cat, line):
 _TIER = re.compile("mehadrin|מהדרין", re.I)
 
 
+# What a line says of Passover and kitniyot is no part of the name in it.
+_OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:רק )?(?:לאוכלי|המ?כילה?|מכילה?) (?:קי?טניו?ת|לי?פתית|קנולה)|(?:לא|אינו|אינה) כוללת? (?:את )?(?:ימי |חג )?ה?פסח|"
+                          r"(?:חוץ מ|למעט |פרט ל)פסח|[בל](?:כל )?ימות השנה(?: בלבד)?|for (?:those who |people who )?(?:eat |consume )?kitni\w+(?: eaters)?|contains kitni\w+|"
+                          r"(?:does not (?:include|cover)|not (?:including|covering)|except|excluding) (?:passover|pesach)|for year[- ]round use only)\)?(?![\wא-ת])", re.I)
+
+
 def named_by(cat, line, mehadrin=None):
+    line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
     joined = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
@@ -330,10 +338,18 @@ def decide(cat, given, alone=False):
     passover, about = bool(given.get("passover")), " · ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
     say = cat.sentences
+    # What the package says, a statement each. "Rabbi A. Cohen" is one name.
+    statements = list(filter(None, map(str.strip, [*lines_of(given), *re.split(r"(?<!(?<!\w)[A-Za-zא-ת])\.|[;·\n]", str(given.get("label") or ""))])))
+    about_whom = functools.lru_cache(None)(lambda line: {k for _, those in supervisors(cat, line) for k in those})
+
+    def of_others(key):
+        """The statements that name another hechsher than this one, and not this one."""
+        own = {key, *cat.rabbinates.levels_of(key)}
+        return [x for x in statements if _TIER.search(x) and _SUPERVISED.search(x) and not own & about_whom(x) and (about_whom(x) or cat.telling(norm(x)))]
 
     results = []
     for s in found:
-        r, pick = seals.judge(cat, s, photo, about), str(s.get("picked") or "")
+        r, pick = seals.judge(cat, s, photo, about, of_others), str(s.get("picked") or "")
         nothing = r["state"] == "unknown" and not r["read"]
         if pick.lower() == "none":                          # the person has the package, and says that no picture matches
             r = {"state": "unknown", "read": "", "none": True}
@@ -341,7 +357,7 @@ def decide(cat, given, alone=False):
             if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
-                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s)):
+                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s), of_others(key)):
                     status = "limited"
                 r = {"state": "picked", "id": key, "status": status}
         results.append(r)
@@ -380,9 +396,10 @@ def decide(cat, given, alone=False):
     for_passover = seals.together(kitniyot.passover_said, label, readings)
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
-    left_out = {seals.leaves_out(label + " · " + r) for r in readings or [""]}
     its_own = lambda s: [seals.beside_a_seal(w) for w in seals.wording(s)]
+    left_out = {seals.leaves_out(" · ".join([label, *x])) for x in zip(*map(its_own, found))} or {seals.leaves_out(label)}
     who = [r["id"] for r, s in zip(results, found) if r["state"] in ("found", "picked") and all(seals.leaves_out(w) == "one" for w in its_own(s))]
+    who += [next(iter(about_whom(x))) for x in statements if seals.leaves_out(x) == "one" and len(about_whom(x)) == 1]
     for_passover["who"] = " and ".join(dict.fromkeys(cat.agencies[k]["name"] for k in who))
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
@@ -394,12 +411,14 @@ def decide(cat, given, alone=False):
         seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and (seals.says_ou_p(label) or kitniyot.is_ou_kitniyot(label)
                                                                                or all(kitniyot.is_ou_kitniyot(w, True) for w in seals.wording(s))))]
     letter = bool(marked)
-    if letter and {seals.leaves_out(" · ".join([label, *x])) for x in zip(*map(its_own, found))} == {"one"}:       # an OU-P beside a hechsher that leaves Passover out
-        left_out, clash = {"split"}, [seals.ONE_LEAVES_OUT if c == seals.NOT_FOR_PASSOVER else c for c in clash]
+    if left_out in ({"one"}, {"split"}):
+        clash, notes = ([seals.ONE_LEAVES_OUT if c == seals.NOT_FOR_PASSOVER else c for c in x] for x in (clash, notes))
+    if letter and left_out == {"one"}:          # an OU-P beside a hechsher that leaves Passover out
+        left_out = {"split"}
     for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"})
-    # the hechsherim that are printed as being for Passover themselves, and not for one that is over
-    covering = [] if left_open else [r for r, s in zip(results, found) if not any(over(w) for w in seals.wording(s))
-                                     and (r in marked or all(kitniyot.passover_said(w)["yes"] for w in seals.wording(s)))]
+    # the hechsherim that are printed as being for Passover themselves; "current": not for one that is over
+    covering = [] if left_open else [r for r, s in zip(results, found) if r in marked or all(kitniyot.passover_said(w)["yes"] for w in seals.wording(s))]
+    current = [r for r, s in zip(results, found) if r in covering and not any(over(w) for w in seals.wording(s))]
     eats = said_of_kitniyot = kitniyot.who_eats(either)
     if eats != "none" and (clash or for_passover["not"] or not for_passover["yes"] and not letter):
         eats = ""                               # "no kitniyot" holds whatever else the package says
@@ -466,12 +485,11 @@ def decide(cat, given, alone=False):
     def whose_passover(key):
         """When the Passover wording is another hechsher's: a sentence that says so."""
         mine = {key, *cat.twins(key)} if key else set()
-        if not key or left_open or for_passover["not"] or for_passover["split"] or any(r.get("id") in mine for r in covering):
+        if not key or left_open or for_passover["not"] and not for_passover["split"] or any(r.get("id") in mine for r in covering):
             return ""
-        label = re.split(r"(?<!(?<!\w)[A-Za-zא-ת])\.|[;·\n]", str(given.get("label") or ""))             # "Rabbi A. Cohen" is one name
-        said = [x.strip() for x in [*lines_of(given), *label] if kitniyot.passover_said(x)["yes"]]
+        said = [x for x in statements if kitniyot.passover_said(x)["yes"]]
         spoken = [x for x in said for names in [_NAMES_NOBODY.sub(" ", x)] if _SUPERVISED.search(names) or named_by(cat, names)]
-        if any(mine & {k for _, ids in supervisors(cat, x) for k in ids} for x in spoken):
+        if any(mine & about_whom(x) for x in spoken):
             return ""
         theirs = " · ".join(norm(w) for r, s in zip(results, found) if r in covering for w in seals.wording(s))
         if any(x not in spoken and norm(x) not in theirs for x in said) or not covering and not spoken:
@@ -491,7 +509,7 @@ def decide(cat, given, alone=False):
     rest_of_year = lambda rs: " That is about Passover only. For the rest of the year: " + " ".join(
         on_record(cat, k, cat.agencies[k]["name"]) for k in dict.fromkeys(r["id"] for r in rs)) if green else ""
     if green or maybe:
-        them, legumes = green or [results[i] for i in maybe], seals.kitniyot(either, passover)
+        them, legumes = green or [results[i] for i in maybe], seals.kitniyot(either, passover) and not kitniyot.not_of_this(either)
         passover_only = set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}
         if not green and passover_only and (legumes or clash):      # what holds for the rest of the year needs the picture
             return compare
@@ -499,7 +517,8 @@ def decide(cat, given, alone=False):
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says " + printed_kitniyot(seals.kitniyot_said(either)) + ", and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
-                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it." + ("" if clash else rest_of_year(them)),
+                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it." + (
+                              "".join(" Also, %s." % c for c in clash) + rest_of_year(them) if passover_only else ""),
                           key=them[0]["id"], those=them)
         if clash:
             other = [c for c in clash if c != seals.MILK]
@@ -519,7 +538,7 @@ def decide(cat, given, alone=False):
     if green:
         r, tail = green[0], ""
         if passover and not alone:
-            r = next((x for x in green if x in covering), None) or next((x for x in green if not whose_passover(x["id"])), r)
+            r = next((x for x in green if x in current), None) or next((x for x in green if not whose_passover(x["id"])), r)
             if (for_passover["yes"] or letter) and not for_passover["not"] and not whose_passover(r["id"]) and not over(either):
                 tail = " — kosher for Passover" + {"none": ", no kitniyot", "": " (kitniyot not known)"}.get(eats, " for those who eat " + eats)
         w = words_for(cat, r["id"], r["status"], r["state"] == "picked")
