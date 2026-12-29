@@ -28,7 +28,12 @@ Without Passover certification|Passover not included|לא כולל פסח|אינ
 לא לשימוש בימי הפסח|לימות השנה בלבד|לֹא לְפֶסַח|Not for~Passover use|This product is not currently certified for Passover
 Not presently kosher for Passover|Not yet certified for Pesach|Not at present kosher for Passover|Not specifically certified for Passover
 Not officially approved for Passover|NOT / KOSHER FOR PASSOVER|NOT (certified for Passover)|NOT — certified for Passover
-המוצר אינו כרגע כשר לפסח|אינו בשום אופן כשר לפסח|עדיין לא כשר לפסח|Pas actuellement cacher pour Pessah|Non certifié pour Pessah""")
+המוצר אינו כרגע כשר לפסח|אינו בשום אופן כשר לפסח|עדיין לא כשר לפסח|Pas actuellement cacher pour Pessah|Non certifié pour Pessah
+This product is not independently verified as kosher for Passover|Not deemed kosher for Passover|Not, at present, certified for Passover
+This item is NOT, under any circumstances, suitable for Passover|Not guaranteed kosher for Passover|Not certified by us as kosher for Passover
+Not regarded as kosher for Passover|המוצר לא נחשב כשר לפסח|Passover use prohibited|Passover use is not permitted|Not labeled as kosher for Passover
+We cannot guarantee that this product is kosher for Passover|This product has never been verified to be kosher for Passover
+The OU does not certify this product for Passover|Avoid on Passover|None of our products are kosher for Passover|אינו מוגדר ככשר לפסח""")
 FOR_PASSOVER = rows("""Non-GMO Kosher for Passover|No preservatives. Kosher for Passover|No MSG, Kosher for Passover
 No artificial flavors Kosher for Passover|כשר לפסח ולכל ימות השנה|Kosher for Pesach|Certified for Passover
 Kosher all year including Passover|Kosher for Passover|Kosher L'Pesach|Kosher l’Pesach|Kosher le-Pesach|For Passover use
@@ -37,7 +42,11 @@ No added sugar Kosher for Passover|Not only kosher for Passover|Approved for Pas
 ללא קטניות כשר לפסח|ללא גלוטן, כשר לפסח|כשרה לפסח|כָּשֵׁר לְפֶסַח|Kosher~for Passover|Suitable for Passover|כשר למהדרין לפסח|כשר פרווה לפסח
 Not a low calorie food. Kosher for Passover|No jelly added Kosher for Passover|Do not microwave Kosher for Passover
 Not for resale - Kosher for Passover|MSG: no. Kosher for Passover|Do not use if seal is broken. Kosher for Passover
-Look for the date on the lid. Kosher for Passover|כשר לפסח רק לאוכלי קטניות|כשר לפסח בלבד|כשר לפסח כשר למהדרין|Kosher for Passover and all year round""")
+Look for the date on the lid. Kosher for Passover|כשר לפסח רק לאוכלי קטניות|כשר לפסח בלבד|כשר לפסח כשר למהדרין|Kosher for Passover and all year round
+Our product is kosher for Passover|All our products are kosher for Passover|This item is approved for Passover|Not mevushal Kosher for Passover
+Does not contain gluten Kosher for Passover|This product is not dairy and is kosher for Passover|Only natural ingredients Kosher for Passover
+No jelly Kosher for Passover|Kosher for Passover Not for resale|Sugar not added Kosher for Passover|Kosher for Passover certification no. 123
+Not genetically modified. This wine is kosher for Passover|Kosher for Passover 2027|Kosher for Passover by the OU""")
 UNCLEAR = rows("""|Passover|Passover recipes on our site|Kosher|Happy Pesach|פסח שמח|Kosher for Passover only when bearing OU-P
 Kosher for Passover if marked with a P|No MSG|לכל ימות השנה|Look for our other products certified for Passover
 Our other cookies are kosher for Passover|Kosher for Passover subject to rabbinical approval|OU-P required for Passover
@@ -45,23 +54,33 @@ To be kosher for Passover, this product needs a P|Kosher for Passover only when 
 This product is Kosher for Passover only when bearing a "Kosher for Passover" symbol|כשר לפסח רק אם מוטבע "כשר לפסח"|כשר לפסח רק כשמוטבע על גבי האריזה
 כשר לפסח רק כאשר מוטבע על האריזה "כשר לפסח"|כשר לפסח רק עם הטבעה כשר לפסח|כשר לפסח רק בתוספת מדבקה|כשר לפסח כשמצורפת מדבקה
 Kosher for Passover only in specially marked packages|Kosher for Passover only as marked|Kosher for Passover where indicated
-Kosher for Passover - only with Passover seal|Kosher for Passover (when indicated on package)|Also try our crackers, certified for Passover""")
+Kosher for Passover - only with Passover seal|Kosher for Passover (when indicated on package)|Also try our crackers, certified for Passover
+Kosher for Passover certification pending|Certified for Passover in 2020 only|Only the original flavor is certified for Passover
+Seasonal version is kosher for Passover|Is this certified for Passover?|Some of our products are kosher for Passover|Kosher for Passover status unknown
+Not all flavors are kosher for Passover|If marked with a P this product is kosher for Passover|This product may be kosher for Passover
+Kosher for Passover certification has expired|Previously certified for Passover|Our matzah is certified for Passover""")
 KITNIYOT = rows("כשר לפסח לאוכלי קיטניות|לאוכלי ליפתית|לאוכלי לפתית|Contains kitniyos|For kitniyos eaters|לאוכלי קטניות|כשר לפסח לאוכלי קטניות|מכיל קטניות|Contains kitniyot|For kitniyot eaters|ללא גלוטן. מכיל קטניות")
 NO_KITNIYOT = rows("""לא מכיל קטניות|ללא קטניות|ללא חשש קטניות|אינו מכיל קטניות|no kitniyot|contains no kitniyot|kitniyot free|Kitniyot-free
 No chametz or kitniyot|No gebrokts or kitniyos|ללא שרויה וללא קטניות|ללא שרויה וקטניות|non-kitniyot|Does not contain kitniyot|For those who do not eat kitniyot|Without kitniyot""")
 
 NOT_KOSHER = rows("""Not kosher|NOT KOSHER|Not certified kosher|This product is no longer kosher certified|Not under kosher supervision
 Not a kosher product|This product is not currently kosher|No kosher certification|Without kosher supervision|Non-kosher|This is not kosher
-This item isn't kosher|Contains non-kosher ingredients|לא כשר|אינו כשר|המוצר אינו כשר|המוצר אינו מאושר ככשר|ללא תעודת כשרות|ללא השגחת כשרות|אין למוצר תעודת כשרות""")
+This item isn't kosher|Contains non-kosher ingredients|לא כשר|אינו כשר|המוצר אינו כשר|המוצר אינו מאושר ככשר|ללא תעודת כשרות|ללא השגחת כשרות|אין למוצר תעודת כשרות
+Not deemed kosher|This product is not verified as kosher|Not, at present, kosher|Not guaranteed to be kosher|This product has never been kosher certified|לא נחשב כשר""")
 NOT_VALID = rows("""OU symbol printed in error|The kosher symbol was printed by mistake|Unauthorized use of the OU symbol
 The OU certification has been revoked|The kosher certification was withdrawn|This product is not certified by the OU
 The Star-K symbol appears in error|No longer certified by the OU|This product is no longer certified by the Orthodox Union
-No longer under OU supervision|No longer OU certified|This product is not under OU supervision|The OU symbol on this label was printed in error|Not certified by the Orthodox Union""")
+No longer under OU supervision|No longer OU certified|This product is not under OU supervision|The OU symbol on this label was printed in error|Not certified by the Orthodox Union
+The OU does not certify this product|The OU no longer certifies this product|The OU doesn't supervise this product|The OU mark is unauthorized
+The OU symbol is not authorized|Kosher certification has expired|Kosher certification suspended|Kosher certification pending
+The OU symbol should not appear on this product|OU certification was not renewed|The kosher symbol is counterfeit""")
 STILL_KOSHER = rows("""Kosher|Certified kosher|Not kosher for Passover|Not certified kosher for Passover|אינו כשר לפסח|Contains no non-kosher ingredients
 Kosher. Not certified organic|Not certified by the USDA|Not approved by the FDA|Do not use if the seal is broken. Kosher|Not only kosher but vegan
 Best before date printed on lid|Kosher certification no. 123|No MSG. Kosher certified|No preservatives, kosher certified|כשר|לא מכיל גלוטן. כשר
 OU certified. Do not use if printed seal is missing|No artificial flavors Kosher|Not a source of fiber. Kosher|Free of non-kosher ingredients|Not kosher-for-Passover
-Not made with non-kosher gelatin. Fish gelatin|Does not contain non-kosher ingredients|We do not use non-kosher ingredients|Not certified by the OU for Passover""")
+Not made with non-kosher gelatin. Fish gelatin|Does not contain non-kosher ingredients|We do not use non-kosher ingredients|Not certified by the OU for Passover
+The OU does not certify this product for Passover|Organic certification pending. Kosher|The FDA does not certify this product. Kosher|Not dairy and is kosher
+Kosher certification does not expire|Kosher. Trademark not authorized for use on other goods|Not all flavors are organic. Kosher|OU Kosher. Do not use after date shown""")
 
 # None of these is evidence of dairy, of meat or of milk beside "Pareve".
 CLEAR = rows("""Non-dairy|Nondairy creamer|dairy free|Dairy-Free|contains no dairy|not dairy|no meat|meat free|meat substitute|meatless
@@ -125,6 +144,22 @@ class Passover(unittest.TestCase):
             with self.subTest(t):
                 self.assertEqual(out(t), [])
 
+    def test_the_agency_on_the_package(self):
+        """A denial by name counts for the agency whose symbol is there, whichever it is."""
+        ksa = read(letters="KSA", name="Kosher Supervision of America")
+        for t in rows("Not certified by the KSA|KSA does not certify this product|No longer certified by Kosher Supervision of America"):
+            with self.subTest(t):
+                self.assertEqual(out(t, ksa), [seals.NOT_VALID])
+        self.assertEqual(out("Certified by KSA. Not certified organic", ksa), [])
+
+    def test_ou_p(self):
+        for t in rows("OU-P|Certified OU-P|OU-P. Kosher for Passover"):
+            with self.subTest(t):
+                self.assertTrue(seals.says_ou_p(t))
+        for t in rows("OU-P symbol absent|An OU-P symbol is required|OU-P pending|Is it OU-P?|OU-P expired|No OU-P|Look for the OU-P"):
+            with self.subTest(t):
+                self.assertFalse(seals.says_ou_p(t))
+
     def test_mevushal(self):
         both = ["the package says both mevushal and not mevushal"]
         for t in rows("Not mevushal|Non-mevushal|Non mevushal wine|לא מבושל|יין לא מבושל|אינו מבושל|Mevushal|מבושל|יין מבושל|This wine is not mevushal"):
@@ -140,6 +175,33 @@ class Passover(unittest.TestCase):
                 start = time.time()
                 seals.passover_words(text), seals.kitniyot(text, True), out(text)
                 self.assertLess(time.time() - start, 1.5, bit)
+
+
+class Mehadrin(unittest.TestCase):
+    """The recommendation of some agencies holds for their mehadrin certification alone."""
+    AGENCY = {"name": "Rabbanut Ariel", "basis": ["kosharot-mehadrin"]}
+    SAID = rows("""Mehadrin|MEHADRIN|Kosher Mehadrin|Certified Mehadrin|כשר למהדרין|מהדרין|בהשגחת הרבנות, כשר למהדרין|Mehadrin supervision
+        No preservatives. Mehadrin|Gluten free, not dairy, Mehadrin|Sugar free Mehadrin|ללא גלוטן כשר למהדרין|ללא סוכר למהדרין|לא חלבי, כשר למהדרין
+        לא מכיל גלוטן כשר למהדרין|Without added sugar Mehadrin|No MSG Mehadrin|Not from concentrate Mehadrin""")
+    DENIED = rows("""Not Mehadrin|Not certified as Mehadrin|This product is not currently certified Mehadrin|Not under Mehadrin supervision
+        This item is not under a Mehadrin certification|Mehadrin certification pending|Mehadrin certification has expired|No longer certified Mehadrin
+        Not a Mehadrin product|Standard certification only. Mehadrin available separately.|Non-Mehadrin|Isn't Mehadrin|Not considered Mehadrin
+        Without Mehadrin certification|Not kosher Mehadrin|Is this Mehadrin?|אינו מהדרין|לא למהדרין|ללא השגחת מהדרין|כשר, לא למהדרין|לא נחשב מהדרין|אינו כשר למהדרין""")
+
+    def test_wording(self):
+        for texts, want in ((self.SAID, True), (self.DENIED, False), (["", "Kosher", "כשר"], False)):
+            for t in texts:
+                with self.subTest(t):
+                    self.assertEqual(seals.covers(self.AGENCY, "Crackers · " + t), want)
+                    self.assertEqual(seals.covers(self.AGENCY, "Crackers", [t, t]), want)
+
+    def test_both_readings(self):
+        for a, b, want in (("Mehadrin", "Mehadrin", True), ("Mehadrin", "כשר למהדרין", True), ("Mehadrin", "", False), ("Mehadrin", "Not Mehadrin", False)):
+            for reads in ([a, b], [b, a]):
+                with self.subTest(reads):
+                    self.assertEqual(seals.covers(self.AGENCY, "Crackers", reads), want)
+        self.assertTrue(seals.covers(self.AGENCY, "Crackers · Mehadrin", ["Mehadrin", ""]))       # the label has it as well
+        self.assertFalse(seals.covers(self.AGENCY, "Crackers · Mehadrin", ["Not Mehadrin", ""]))
 
 
 class DairyMeatPareve(unittest.TestCase):
