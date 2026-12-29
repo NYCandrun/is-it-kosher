@@ -17,6 +17,7 @@
   about                  every list, its date, and what has run out
 """
 import argparse
+import functools
 import json
 import re
 import sys
@@ -69,6 +70,43 @@ SMALL = set("a an the this that of in on by with for from and or it to של על
 KOSHER = set("kosher certification kasher koscher casher cacher כשר כשרה כשרות הכשר ההכשר הכשרות".split())
 
 
+# One spelling for words that people write in many ways, for look-ups by name only. A seal is never read this way.
+_SAME = {w: to for to, ws in {
+    "kashrus": "kashrut kashruth kashrus kashruss", "beis din": "bd", "beis": "beth bet beit bais beis", "beis din tzedek": "badatz badats bedatz",
+    "tzedek": "zedek tzedek tsedek", "rabbi": "rav rabbi rabbiner rebbe r", "eidah": "eda edah eidah aidah",
+    "chareidis": "chareidis charedis charedit chareidit charedith haredit haredis", "rabbanut": "rabbanut rabanut rabbinate rabanoot",
+    "jerusalem": "jerusalem yerushalayim yerushalaim", "vaad": "vaad vaadh waad"}.items() for w in ws.split()}
+
+
+@functools.lru_cache(None)
+def _plain_name(text):
+    """The words of a name in one spelling, whatever their order: "Beth Din of Manchester" is Manchester Beis Din."""
+    out = []
+    for w in norm(re.sub(r"\([^)]*\)", " ", text)).split():
+        w = w[2:] if w.startswith("ha") and w[2:] in _SAME else w
+        out += _SAME.get(w, w).split()
+    return frozenset(w for w in out if w not in SMALL)
+
+
+@functools.lru_cache(None)
+def _all_names(cat):
+    return [(k, [_plain_name(n) for n in (x["name"], *x["names"])], {norm(n).replace(" ", "") for n in (x["name"], *x["names"])},
+             _plain_name(x.get("place") or "")) for k, x in cat.agencies.items()]
+
+
+def alike(cat, q):
+    """(agencies with this very name in another spelling or order, those whose longer name holds all these words)."""
+    want, close = _plain_name(q), q.replace(" ", "")
+    same, more = [], []
+    for k, names, joined, where in _all_names(cat):
+        if want and want in names or len(close) >= 4 and close in joined:
+            same.append(k)
+        elif len(want) >= 2:
+            fits = [len(n) for n in names if want < n] or [len(n) + 9 for n in names if want < n | where and len(want - where) and want - where < n]
+            more += [(min(fits), k)] if fits else []
+    return same, [k for _, k in sorted(more)]
+
+
 def asked(cat, words):
     """The agencies a question may mean, best first: a whole name in it, an exact name, then what is left without the question words,
     then all the words."""
@@ -79,7 +117,8 @@ def asked(cat, words):
         letters = q.replace(" ", "").upper()
         exact = sorted((k for k in names if q and q in names[k]), key=lambda k: names[k][0] != q)
         part = [k for k in names if len(q) >= 3 and any((" " + q) in (" " + n) for n in names[k] + loose[k])]
-        return exact, [*exact, *cat.named(q), *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
+        named = [k for k, (_, doubt) in cat.named(q).items() if k in exact or not (doubt and set(cat.telling(q)) - cat.words_of[k])]
+        return exact, [*exact, *named, *(cat.carriers(letters) if q and len(letters) <= 6 else []), *part]
 
     def ends(q):
         left = q.split()
@@ -102,6 +141,11 @@ def asked(cat, words):
         out = found + out
         if exact:
             break
+    same, more = alike(cat, ends(name))
+    if not exact:
+        out = same + out + ([] if same else more)
+    else:
+        out += same
     # "is Kosher Certified South Africa reliable" asks for that agency first, not for another one in South Africa.
     whole = lambda k: max((len(n) for n in names[k] if " " in n and " %s " % n in " %s " % q), default=0)
     return sorted(dict.fromkeys(out), key=lambda k: -whole(k))
@@ -230,7 +274,7 @@ def plain(cat, a):
     hits = named + [h for h in hits if h not in named]
     if foods.is_fresh(cat.load("produce")["items"], a.words):       # by its own name: an orange is no orange pekoe
         fresh = [i for i in data["items"] if i["category"].startswith("Fresh")]
-        hits = fresh[:1] + [h for h in hits if h not in fresh[:1] and h["category"] != "Drinks"]
+        hits = fresh[:1] + [h for h in hits if h not in fresh[:1] and h["category"] != "Drinks" and foods.covers_all(h, a.words)]
     else:
         hits.sort(key=lambda h: (h not in named, not foods.same_food(h, a.words)))
         if hits and not named and not any(foods.covers_all(h, a.words) for h in hits):

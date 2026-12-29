@@ -89,7 +89,8 @@ def is_about(item, q):
 def covers_all(item, q):
     """Does this item's own name or key words hold every word that was asked?"""
     own = norm(item["name"]) + " " + norm(item.get("keywords"))
-    return all(_hit(w, own) for w in norm(q).split(" ") if len(w) > 1 and w not in _PLAIN_SKIP | _QUALIFIERS)
+    skip = _PLAIN_SKIP | _QUALIFIERS | {"whole", "organic"} | ({"black"} if "coffee" in own else set())
+    return all(_hit(w, own) for w in norm(q).split(" ") if len(w) > 1 and w not in skip)
 
 
 def same_food(item, q):
@@ -118,12 +119,13 @@ _PRODUCE_SKIP = set("the a an fresh how to check for bugs insects kosher is do i
 
 
 def produce(items, q):
+    colors = {w for w in norm(q).split() if w in _COLORS}       # not "greens"
     qw = [w for w in _words(q) if w not in _PRODUCE_SKIP]
     if not qw:
         return []
-    known = {w for it in items for n in [it["name"]] + it["aka"] for w in _words(n)}
-    if any(w in known - _COLORS for w in qw) and " ".join(qw) not in {" ".join(_words(n)) for it in items for n in [it["name"]] + it["aka"]}:
-        qw = [w for w in qw if w not in _COLORS]                # "green apples" are apples, and no green cabbage
+    names = [_words(n) for it in items for n in [it["name"]] + it["aka"]]
+    if colors and qw not in names and any(w in n for w in set(qw) - colors for n in names):
+        qw = [w for w in qw if w not in colors]                 # "green apples" are apples, and no green cabbage
     qn = " ".join(qw)
     if qn == "berry":
         return sorted((i for i in items if any(w.endswith("berry") for w in _words(i["name"]))),
