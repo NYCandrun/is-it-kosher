@@ -33,7 +33,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 - `searched`: `true` once you have looked at every enlarged piece.
 - `label`: other wording that matters, as printed, in English and Hebrew: dairy, meat, pareve, Passover, mevushal, cholov Yisroel, pas Yisroel, where it was made. Always the whole "Contains" line, and any milk ingredient in the ingredient list (write `Ingredients: … whey …`). For a drink, also what it is made from, flavors, and the casks it was aged in. Copy a "not" together with what it belongs to, and keep separate statements apart with a period. Leave out the marketing.
 - `in_words`: every line that says in words who supervises the product, as plain text, with no emblem or frame of its own: `["Under the supervision of Rabbi A. Cohen, Leeds"]`, `["כשר פרווה, בהשגחת הרבנות שדרות"]`. One entry for each line, as printed. Also when there is an emblem beside it that names someone else.
-- `label_says`: what the wording on the package denies or leaves open, in whatever words or language it does so. Judge by the meaning, for the product in the photo, and list every one that is true. Otherwise leave it empty.
+- `label_says`: what the wording on the package denies or leaves open, in whatever words or language it does so, also in a phrase that mixes Hebrew and English. Judge by the meaning, for the product in the photo, and list every one that is true. Otherwise leave it empty.
   - `not-kosher`: it says that this product is not kosher.
   - `not-certified`: it says that the symbol or its certification does not hold: denied, withdrawn, expired, not yet given, or printed by mistake.
   - `not-for-passover`: it says that this product is not for Passover, or not certified for it.

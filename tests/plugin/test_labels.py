@@ -231,6 +231,50 @@ class AmongOtherLines(unittest.TestCase):
         self.check(said, False, ["Not Mehadrin"], ["אינו כשר למהדרין"])
 
 
+class TwoLanguages(unittest.TestCase):
+    """Hebrew, English, and Hebrew in English letters, mixed inside one phrase."""
+    FOR = [k + " " + to % p for k in ("kosher", "Kasher", "כשר", "Certified kosher", "Kosher Pareve")
+           for p in ("Passover", "Pesach", "Pesah", "Peisach", "Pesakh", "Pessach")
+           for to in (("for %s",) if p == "Passover" else ("for %s", "l'%s", "L’%s", "le%s", "le-%s", "li%s"))]
+    FOR += ["kosher לפסח", "Certified kosher לפסח", "Kosher Dairy לפסח", "Kosher for פסח", "כשר לפסח", "כשרה for Passover"]
+    NOT = ["Not", "Isn't", "Not certified", "No longer", "This product is not", "לא", "אינו", "לא certified", "מוצר זה אינו", "Lo"]
+    said = staticmethod(lambda t: (lambda x: "no" if x["not"] else "yes" if x["yes"] else "unclear")(seals.passover_words(t)))
+
+    def test_passover(self):
+        for claim in self.FOR:
+            for text, want in [(claim, "yes")] + [(n + " " + claim, "no") for n in self.NOT]:
+                with self.subTest(text):
+                    self.assertEqual(self.said(text), want)
+
+    def test_a_condition_or_an_exception_in_the_other_language(self):
+        for want, texts in (
+                ("no", """Not for פסח|Not לפסח|לא for Passover|Kosher, not l'Pesach|Kosher לא לפסח|Kosher all year except פסח|Kosher כל השנה חוץ מ-Pesach|Contains חמץ
+Kosher year round, not Pesachdik"""),
+                ("unclear", """Kosher l'Pesach only with sticker|Kosher l'Pesach רק אם מוטבע|כשר לפסח only when marked P|Kosher l'pesach certification pending|כשר לפסח certification pending
+Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are kosher l'pesach|Kosher for Passover only when bearing כשר לפסח|Look for כשר לפסח|בעבר kosher l'Pesach"""),
+                ("yes", """Kosher for Passover / כשר לפסח|Kosher Lepesach לאוכלי קטניות|ללא גלוטן Kosher L'Pesach|No preservatives כשר לפסח|לא מבושל Kosher for Passover
+כשר לפסח See our recipes online|Not to be sold separately כשר לפסח""")):
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(self.said(text), want)
+
+    def test_kosher(self):
+        ou = read(letters="U", shape="circle")
+        for denied, texts in (
+                (True, "Not כשר|לא kosher|אינו kosher|This product is not כשר|Not kosher / לא כשר|No hechsher|ללא hechsher|Without השגחה|OU symbol בטעות"),
+                (False, """Not כשר לפסח|לא kosher for Passover|Not kosher lePesach|Not kosher Pesach|ללא גלוטן Kosher|כשר, not dairy|No hechsher needed|לא מבושל Kosher|No sugar added כשר""")):
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(out(text, ou))), denied)
+
+    def test_mehadrin(self):
+        for yes, texts in ((True, "Kosher l'mehadrin|כשר Mehadrin|Kosher למהדרין|No preservatives כשר למהדרין|ללא סוכר Mehadrin"),
+                           (False, "Not למהדרין|לא Mehadrin|Not kosher למהדרין|אינו kosher mehadrin|לא kosher l'mehadrin|כשר, not mehadrin|Lo mehadrin")):
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(seals.covers(Mehadrin.AGENCY, text), yes)
+
+
 class Mehadrin(unittest.TestCase):
     """The recommendation of some agencies holds for their mehadrin certification alone."""
     AGENCY = {"name": "Rabbanut Ariel", "basis": ["kosharot-mehadrin"]}
