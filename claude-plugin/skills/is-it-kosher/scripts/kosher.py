@@ -188,10 +188,14 @@ def drink(cat, a, files=LIQUOR):
          "symbolSeen": symbol, "passover": getattr(a, "passover", False), "today": a.today, "genericSign": getattr(a, "sign", False)}
     if symbol:
         if symbol not in _known:
-            whose = asked(cat, symbol)[:1]
-            _known[symbol] = bool(whose) and cat.agencies[whose[0]]["status"] == "recommended"
+            name = norm(drinks.bare_symbol(symbol))
+            whose = [x for x in cat.agencies.values() if name in map(norm, (x["name"], *x["names"]))] if name not in ("k", "plain k") else []
+            _known[symbol] = drinks.known_symbol(q) or bool(whose) and all(x["status"] == "recommended" for x in whose)
         q["symbolKnown"] = _known[symbol]
     m, others = drinks.look_up(entries, q)
+    if not a.brand and not a.version and version and not m.get("matches") and not others:       # the "brand" was part of a flavor's name
+        q.update(brand=a.words, version="")
+        m, others = drinks.look_up(entries, q)
     found = m.get("matches", []) + others
     sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
@@ -210,7 +214,11 @@ def drink(cat, a, files=LIQUOR):
 def plain(cat, a):
     data = cat.load("plain-foods")
     hits = [h for h in foods.plain(data["items"], a.words) if foods.is_about(h, a.words)]
-    hits.sort(key=lambda h: not foods.same_food(h, a.words))
+    if foods.is_fresh(cat.load("produce")["items"], a.words):       # by its own name: an orange is no orange pekoe
+        fresh = [i for i in data["items"] if i["category"].startswith("Fresh")]
+        hits = fresh[:1] + [h for h in hits if h not in fresh[:1] and h["category"] != "Drinks"]
+    else:
+        hits.sort(key=lambda h: not foods.same_food(h, a.words))
     return {"items": [{k: h[k] for k in ("name", "category", "conditions", "sources") if h.get(k)} for h in hits[:6]],
             "sources": data["sources"], **({} if hits else {"note": "Not on the list of foods that usually need no symbol, so look "
                                            "for a reliable symbol on the package."})}
@@ -226,7 +234,7 @@ def produce(cat, a):
 def enumber(cat, a):
     data = cat.load("e-numbers")
     hits, missing = foods.e_numbers(data["items"], a.words), foods.e_missing(data["items"], a.words)
-    hits = [dict(h, statuses=[dict(s, status=E_STATUS[s["status"]]) for s in h["statuses"]]) for h in hits[:12]]
+    hits = [dict(h, statuses=[dict(s, status=E_STATUS[s["status"]]) for s in h["statuses"]]) for h in (hits if len(foods.codes(a.words)) > 1 else hits[:12])]
     return {"items": hits, "not_in_the_guide": missing, "sources": data["sources"],
             **({} if hits else {"note": NOT_LISTED})}
 

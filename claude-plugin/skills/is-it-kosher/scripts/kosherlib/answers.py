@@ -19,6 +19,9 @@ _SEAL_WORDING = re.compile(
     r"\bkosher\b|כשר", re.I)
 _ADDED = re.compile(r"\b(enriched|fortified|flavou?red|seasoned|with added)\b", re.I)
 _NOT_SAID = re.compile(r"\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\bcaramel colou?r(?:ing)?\b|\b(?:no|not|non|never|without|free of|may contain|(?:notes?|hints?|aromas?) of)\b[^.;·\n]*", re.I)
+_PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)?\b|\b(?:salted|smoked|cured|marinated|candied|roasted|electrolytes?|enhanced)\b")
+_LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
+                        r"gelatine?|wine)\b")
 NOT_EXEMPT = {
     "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
              "Ask a rabbi (especially for Pesach) before relying on it without certification.",
@@ -63,6 +66,15 @@ def connected(cat, key):
         "Probably connected" if "probably" in to else "Connected", to["name"], to["how"], ruled), "link": to["link"]}}
 
 
+def something_added(food, label):
+    """Whether the label says that this plain food has something in it, or was treated, that its name does not tell."""
+    food, said = seals.plain_text(food), _NOT_SAID.sub(" ", label)
+    for rx in seals.NO_EVIDENCE:
+        said = re.sub(rx, " , ", seals.plain_text(said))
+    found = [m[0] for m in _PUT_IN.finditer(said)] + [w[0] for m in re.finditer(seals.LISTED, said) for w in _LISTED_IN.finditer(m[1])]
+    return any(w[:3] not in food and not (w == "roasted" and re.search("coffee|espresso|cocoa", food)) for w in found)
+
+
 def needed(cat, given, product, kind, label):
     """(yes, usually-not, not-food, mouth or unconfirmed, the kind of drink). What the reading claims must be true of the food named."""
     said, text = str(given.get("needs_symbol") or ""), product + " " + kind
@@ -76,17 +88,18 @@ def needed(cat, given, product, kind, label):
         drink = drinks.requirement({"text": text + " " + _NOT_SAID.sub(" ", label)}) or dict(drink, requirement="required")
     if drink:
         return "usually-not" if drink["requirement"] == "generally-not-required" else "yes", drink
-    plain = said == "usually-not" and foods.is_plain(items, product, kind, cat.load("produce")["items"]) and not _ADDED.search(label)
+    plain = said == "usually-not" and foods.is_plain(items, product, kind, cat.load("produce")["items"]) and not (
+        _ADDED.search(label) or something_added(text, label))
     return "usually-not" if plain else "yes", None
 
 
-def passover_line(text, seal_known, letter=False):
+def passover_line(text, seal_known, letter=False, either=""):
     says = seals.passover_words(text)
-    if says["not"]:
+    if says["not"] or seals.passover_words(either)["not"]:
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I)
+            " — kitniyot noted; ask your rabbi." if re.search("kitniyot|קטניות", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(either or text)), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
@@ -172,22 +185,30 @@ def decide(cat, given, alone=False):
 
     results = []
     for s in found:
-        if s.get("picked"):
-            key = cat.by_picture.get(str(s["picked"]))
-            if key:
+        r, pick = seals.judge(cat, s, photo, about), str(s.get("picked") or "")
+        if r["state"] == "choose" and pick:         # only an answer to the question that was asked about this seal
+            if pick in seals.options(cat, r["ids"], r["same"]):
+                key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
                     status = "limited"
-                results.append({"state": "picked", "id": key, "status": status})
-            else:
-                results.append({"state": "unknown", "read": ""})
-        else:
-            results.append(seals.judge(cat, s, photo, about))
+                r = {"state": "picked", "id": key, "status": status}
+            elif pick.lower() == "none":
+                r = {"state": "unknown", "read": ""}
+        results.append(r)
     again = [i + 1 for i, r in enumerate(results) if r["state"] == "read-again"]
     if again:
         return {"next": "read-again", "seals": again,
                 "do": "Read each of these seals a second time from an enlarged crop, without looking at the first reading. "
                       "Put it in \"second\" and run this command again."}
+    second = [seals.clean(s.get("second")) for s in found]
+    differ = [(i, a["beside"] or a["status"], b["beside"] or b["status"]) for i, (a, b) in enumerate(zip(first, second), 1)
+              if seals.marked(a) and seals.marked(b) and seals.marked(a) != seals.marked(b)]
+    if differ:
+        return {"next": "read-again", "seals": [i for i, _, _ in differ],
+                "do": "The two readings do not agree on what is printed beside the seal: " + "; ".join("seal %d: “%s” and “%s”" % x for x in differ)
+                      + ". Look once more at an enlarged crop, correct the reading that was wrong, and run this again. If you cannot tell which is "
+                        "right, write both in \"beside\" in both readings."}
     if not found and not given.get("searched"):
         return {"next": "search", "do": "No seal was entered. Look again at the whole package in enlarged pieces (the crop "
                 "command makes them), beside the product name, the net weight and the bar code. Then run this again with "
@@ -198,11 +219,12 @@ def decide(cat, given, alone=False):
             return r["status"] == "recommended"
         return r["state"] == "picked" and words_for(cat, r["id"], r["status"], True)["plain"] == say["picker-selected-recommended"]
 
-    wording = " · ".join([label] + [x for r in first for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x])
+    printed_on = lambda reads: " · ".join([label] + [x for r in reads for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x])
+    wording, either = printed_on(first), printed_on(first + second)     # a warning counts when one of the two readings saw it
     green = [r for r in results if is_green(r)]
     maybe = [i for i, r in enumerate(results) if r["state"] == "look"]
     narrow = [i for i, r in enumerate(results) if r["state"] == "narrow"]
-    clash, notes = seals.conflicts(label, first, passover)
+    clash, notes = seals.conflicts(label, first + second, passover)
     named = [r for r in results if r["state"] in ("found", "picked")]
     choose = [i for i, r in enumerate(results) if r["state"] == "choose"]
 
@@ -223,7 +245,8 @@ def decide(cat, given, alone=False):
 
     def beside(numbers):
         """What is printed beside these seals."""
-        printed = list(dict.fromkeys(x for i, r in enumerate(first, 1) if i in numbers for x in (r["beside"], r["status"]) if x))
+        printed = list(dict.fromkeys(x for i, (r, r2) in enumerate(zip(first, second), 1) if i in numbers
+                                     for x in (r["beside"] or r2["beside"], r["status"] or r2["status"]) if x))
         return {"on_the_label": " · ".join(printed)} if printed else {}
 
     def answer(head, plain, source="", key=None, those=()):
@@ -242,7 +265,7 @@ def decide(cat, given, alone=False):
         if passover:
             out["passover"] = passover_line(wording, bool(named or maybe), any(
                 r["state"] in ("found", "picked") and (seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union"
-                                                       and re.search(r"\bO\.?U\.?-P\b", label, re.I)) for r, s in zip(results, found)))
+                                                       and seals.says_ou_p(label)) for r, s in zip(results, found)), either)
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -267,7 +290,7 @@ def decide(cat, given, alone=False):
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
     if green or maybe:
         them = green or [results[i] for i in maybe]
-        if seals.kitniyot(wording, passover):
+        if seals.kitniyot(either, passover):
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says לאוכלי קטניות / מכיל קטניות (for kitniyot eaters / contains kitniyot), and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
@@ -299,7 +322,7 @@ def decide(cat, given, alone=False):
 
     no_symbol = (need == "not-food" and not choose) or (
         need == "usually-not" and not choose and not passover and not clash
-        and not re.search(r"\b(product of|made in|produced in) israel\b|ישראל", about, re.I)
+        and not re.search(r"\bisraeli?\b|ישראל", about, re.I)
         and (named or not _SEAL_WORDING.search(re.sub(r"\bkosher\s+(salt|style|dill)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I)))
         and not seals.product_note(cat.load("product-answers"), product, label))
     if no_symbol:

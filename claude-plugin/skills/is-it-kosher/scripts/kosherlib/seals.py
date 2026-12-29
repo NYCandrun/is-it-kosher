@@ -230,6 +230,20 @@ _INVALID = (
     + r"(?! for\b)")
 
 
+def marked(read):
+    """Dairy, meat or pareve: what one reading saw beside the seal. Empty when it saw none of them."""
+    beside = read["beside"].strip().upper()
+    dairy, meat, pareve, _ = dairy_and_meat(" · ".join((read["beside"], read["status"])))
+    return {k for k, v in (("dairy", dairy or beside in ("D", "DE", "D-P", "DP")), ("meat", meat or beside in ("MEAT", "GLATT", "M")), ("pareve", pareve)) if v}
+
+
+def says_ou_p(label):
+    """Whether the label shows an OU-P, and does not only ask for one, look for one or say that there is none."""
+    return any(re.search(r"\bo\.?u\.?-p\b", part) and not re.search(
+        r"\b(?:no|not|non|without|only|if|when|where|unless|until|look|see|buy|with|bearing|requires?|required|needs?|must|our|other|missing|in error)\b|n't\b", part)
+        for part in re.split(r"[.;·\n]", plain_text(label)))
+
+
 def conflicts(label, seals, passover):
     """Wording on the package that contradicts itself."""
     text = " · ".join([label] + [x for r in seals for x in (r["beside"], r["status"], r["name"], r["hebrew"]) if x])
@@ -346,12 +360,21 @@ def _note_words(text):
     return {w[:-1] if len(w) > 3 and re.fullmatch("[a-z]+s", w) else w for w in words if len(w) >= 3 and w not in _NOTE_SKIP}
 
 
+# The size of a package is no part of the product's name.
+_SIZE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:x ?\d+ ?)?(?:g|gr|grams?|kg|mg|ml|cl|l|lit(?:er|re)s?|(?:fl\.? ?)?oz|ounces?|lbs?|pounds?|packs?|pk|ct|count|pcs|pieces)\b|"
+                   r"\b(?:(?:family|value|party|king|fun|travel|snack|share|sharing|club|bulk|large|small|mini|jumbo) (?:size|pack)|net w(?:eigh)?t|\d+ ?-?pack)\b", re.I)
+
+
 def product_note(notes, product, label):
     """A past "not recommended" answer about exactly this product."""
+    product = _SIZE.sub(" ", product)
+    same = next((n for n in notes if n["verdict"] == "not-recommended" and norm(_SIZE.sub(" ", n["product"])) == norm(product) != ""), None)
+    if same:
+        return same
     want, hay = _note_words(product), _note_words(product + " " + label)
     best, most = None, 0
     for n in notes if len(want) >= 2 else []:
-        have = _note_words(n["product"])
+        have = _note_words(_SIZE.sub(" ", n["product"]))
         if n["verdict"] != "not-recommended" or len(have) < 2:
             continue
         both, seen = len(want & have), len(have & hay) / len(have)
@@ -398,6 +421,13 @@ def by_the_pictures(cat, found, same, different):
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
     one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
     return (hits[0] if one else None), []
+
+
+def more_than(cat, key, read):
+    """Whether the seal says more than this agency's name and place: then the name alone does not show whose it is."""
+    said = read["name"] + " " + read["hebrew"]
+    own = cat.words_of[key] | set(cat.telling(norm(str(cat.agencies[key].get("place") or ""))))
+    return bool(set(cat.telling(norm(said))) - own) or any(c.isalpha() and not re.match("[\u0000-\u024f\u0400-\u04ff\u0590-\u05ff]", c) for c in said)
 
 
 def judge(cat, seal, photo, product_text):
@@ -452,7 +482,7 @@ def judge(cat, seal, photo, product_text):
     # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
     own, others = look_beside(cat, key, first, found["bare"] + found["beside"][:3])
     if not own:                                 # nothing to compare with: both readings must hold its full name
-        clear = found.get("spelled") and str(photo.get("quality")) in ("good", "fair")
+        clear = found.get("spelled") and str(photo.get("quality")) in ("good", "fair") and not (more_than(cat, key, first) or more_than(cat, key, second))
         return out if clear else {"state": "no-picture", "id": key}
     if not all(c in same + different for c in others) or not any(c in same for c in own) and not all(c in different for c in own):
         return {"state": "look", "id": key, "pictures": own + others}

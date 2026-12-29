@@ -53,6 +53,11 @@ def _strip_suffix(text, rx):
     return "STAR-D" if text.strip().lower() == "star-d" else rx.sub("", text)
 
 
+def bare_symbol(seen):
+    """Without the letter for dairy or Passover beside it."""
+    return _strip_suffix(seen, SUFFIX_SEEN)
+
+
 def symbol_matches(listed, seen):
     """Is the symbol on the bottle the one the list requires? A plain K never is."""
     listed = str(listed or "")
@@ -83,8 +88,8 @@ def known_symbol(q):
     """The row asks for a kosher symbol without saying whose: only one that is known to be reliable will do, not any word."""
     if "symbolKnown" in q:
         return bool(q["symbolKnown"])
-    seen = norm(_strip_suffix(q.get("symbolSeen"), SUFFIX_SEEN))
-    return any(seen in names or seen.replace(" ", "") in names for names in SYMBOL_NAMES.values())
+    seen = norm(bare_symbol(q.get("symbolSeen")))
+    return seen not in ("mk", "") and any(seen in names or seen.replace(" ", "") in names for names in SYMBOL_NAMES.values())
 
 
 WILDCARD = re.compile(r"^(all|assorted|any)( varieties| flavors| versions)?$")
