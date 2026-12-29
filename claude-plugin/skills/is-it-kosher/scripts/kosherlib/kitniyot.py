@@ -100,7 +100,7 @@ _CONDITION = (r"(?:^[ (*]*(?:valable |valid )?|" + _CLAIMED + r".*?)" + _ONLY + 
 # How it is said in other words or languages, in words that seals.passover_words knows.
 _SAID_OTHERWISE = (
     # What is said of "the product that is kosher for Passover" is about another one than this.
-    (r"(?<![א-ת])(?:ב(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה?|ה(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה)כשר(?:ה|ים|ות)? ל?פסח|(?<![א-ת])בכשרות ל?פסח(?= ?[:–—-])|"
+    (r"(?<![א-ת])(?<!מדובר )(?:ב(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה?|ה(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה)כשר(?:ה|ים|ות)? ל?פסח|(?<![א-ת])בכשרות ל?פסח(?= ?[:–—-])|"
      r"(?<!\bis )\b(?:the|our) kosher for (?:passover|pesach) (?:products?|versions?|editions?|items?|variet(?:y|ies))\b", " other version "),
     (r"\b(?:(?:happy|joyous|sweet|healthy|peaceful|wonderful|zissen)\b[ ,]*(?:(?:and|&|n') )?(?:a )?)+kosher,? (?:passover|pesa\w+)|(?<!not )\ba kosher (?:passover|pesa\w+)\b(?! (?:product|item|food|certif|symbol|version))", " , "),
     (r"\b(?:(no|nao|non|не|nunca)\b([^.;,·|\n]{0,45}?) )?(?:k[ao]sher|casher|kascher|cacher|apt[oa])((?: \w+){0,2}) (?:para|per|pra) (?=p[ei]s[sa])",

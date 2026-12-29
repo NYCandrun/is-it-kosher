@@ -192,6 +192,11 @@ class WholeLabels(unittest.TestCase):
                 with self.subTest(label):
                     self.assertIn(told(label), want.split("/"))
 
+    def test_this_product_and_another(self):
+        for label, want in (("מדובר במוצר כשר לפסח", "?"), ("אין מדובר במוצר כשר לפסח", "NOT"), ("לא מדובר במוצר כשר לפסח", "NOT"), ("במוצר כשר לפסח, ללא קטניות", "-")):
+            with self.subTest(label):
+                self.assertEqual(told(label), want)
+
 
 class Answers(unittest.TestCase):
     def test_two_hechsherim_that_disagree_about_passover(self):
