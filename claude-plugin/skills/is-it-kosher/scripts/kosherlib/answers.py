@@ -104,8 +104,9 @@ def passover_line(says, seal_known, letter, text):
                 "on the hechsher that covers it" + kitniyot)
     if says["not"]:
         return "label says NOT Kosher for Passover."
-    if (says["yes"] or letter) and seal_known:
-        return "Kosher for Passover wording read on the label" + kitniyot
+    if says["yes"] or letter:
+        return "Kosher for Passover wording read on the label" + kitniyot + (
+            "" if seal_known else " No symbol was confirmed that stands behind it, so it is not confirmed for Pesach.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
 
