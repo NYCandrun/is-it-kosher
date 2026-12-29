@@ -536,6 +536,7 @@ class Known(unittest.TestCase):
         for code in offered:
             self.assertEqual(settle(dict(mk, picked=code), real="nobody")["next"], "answer", code)
         self.assertEqual(headline(settle(dict(mk, picked="none"), real="nobody")), "⚠️ Check needed")
+        self.assertEqual(headline(settle(dict(seal(**OU), picked="none"))), "⚠️ Check needed")
         unknown = seal(name="Rabbi Zebra of Atlantis", shape="circle")
         self.assertEqual(headline(settle(dict(unknown, picked=ou))), "⚠️ Check needed")
         self.assertEqual(headline(settle(dict(seal(letters="", shape="other"), picked=ou))), "✅ Recommended — Orthodox Union")     # unreadable
@@ -667,9 +668,10 @@ class NeverBreak(unittest.TestCase):
             self.assertFalse(p["passover"] and p["label"] == "Not for Passover")
             good = 0
             for s in p["seals"]:
-                if s.get("picked"):             # the person chose a picture, or said that none matches
-                    good += s["picked"] != "none" and CAT.agencies[CAT.by_picture[s["picked"]]]["status"] in ("recommended", "limited")
+                if s.get("picked") == "none":   # the person said that no picture matches
                     continue
+                if s.get("picked"):             # the person chose a picture
+                    good += CAT.agencies[CAT.by_picture[s["picked"]]]["status"] in ("recommended", "limited")
                 if not s["second"]:
                     self.fail("answered from one reading")
                 a, b = (seals.identify(CAT, seals.clean(s[k])) for k in ("first", "second"))

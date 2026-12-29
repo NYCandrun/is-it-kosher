@@ -30,7 +30,7 @@ It needs only Python, and no network. Keep the photo pieces and notes you make i
    Write both readings as they are. If they differ, leave them different: that is what the second reading is for.
 5. **Run `seal readings.json --out DIR`** and do what `next` says:
    - `search`: look for seals again.
-   - `read-again`: a second reading is missing.
+   - `read-again`: a second reading is missing, or the two readings do not agree about dairy, meat or pareve beside the seal. `do` says what to look at again.
    - `compare`: open the sheet it made and hold the seal in the photo against each picture. Then put every code in that seal's `same` or `different`, and run it again. Similar is not the same, and if the photo does not let you tell, it is `different`. Color, tilt, thicker or thinner lines, a bend in the package, and an added plant number or dairy or pareve wording are not differences.
    - `ask`: first give every answer that is already there, in `other_seals` and `in_words`. Then show the person the sheet and ask them the question it gives. Put the code of their choice in `picked` (`none` if none matches exactly) and run it again. Do not choose for them, and do not say which agencies the pictures belong to. If none matches, or the seal in the photo is small or blurred, ask for a closer photo of just the seal.
    - `answer`: finished. With more than one hechsher, `other_seals` holds the answers for the other symbols, and `in_words` those for supervision that is stated in words only.

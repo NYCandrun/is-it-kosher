@@ -189,15 +189,15 @@ def decide(cat, given, alone=False):
     for s in found:
         r, pick = seals.judge(cat, s, photo, about), str(s.get("picked") or "")
         nothing = r["state"] == "unknown" and not r["read"]
-        if pick and (nothing or r["state"] == "choose"):    # only an answer to the question about this seal, or for one that cannot be read
+        if pick.lower() == "none":                          # the person has the package, and says that no picture matches
+            r = {"state": "unknown", "read": ""}
+        elif pick and (nothing or r["state"] == "choose"):  # only an answer to the question about this seal, or for one that cannot be read
             if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
                     status = "limited"
                 r = {"state": "picked", "id": key, "status": status}
-            elif pick.lower() == "none":
-                r = {"state": "unknown", "read": ""}
         results.append(r)
     again = [i + 1 for i, r in enumerate(results) if r["state"] == "read-again"]
     if again:

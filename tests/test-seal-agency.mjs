@@ -149,8 +149,10 @@ const LINKED = { 'Rabbinat Hamburg': ['SHK', 'There are conflicting rulings on S
   'Chabad Kraków': ['Rabbi Eliezer Gurary (Krakow)', 'is recommended (approved/recognized for import by the Chief Rabbinate of Israel'],
   'Rabbi Moshe Dahan': ['Kosher Madrid'], 'Vaad Hoeir of Columbus': ['Buckeye Kosher'],
   "Vaad Ha'ir of Winnepeg": ['Western Kosher (WK)'], 'Chabad Marbella': ['Rabbi Mendy Attal (Chabad Marbella)'], 'Департамент Кашрута г. Одесса': ['Chabad of Odesa'],
-  'Rabbi Mordechai Kaplinsky': ['Rabbi Benjamin Kaplinsky'], 'Vaad Harabonim Lemeshmeret Hakashruth': ['CupK (Cup-K)'], 'Rabbi Asher Hachuel': ['SBD (Sephardic Bet Din)'] };
-ok([...agencies, ...notOnCrcList].filter(r => r.connectedTo).map(nameOf).sort().join() === Object.keys(LINKED).sort().join(), 'the linked entries are these fourteen');
+  'Rabbi Mordechai Kaplinsky': ['Rabbi Benjamin Kaplinsky'], 'Vaad Harabonim Lemeshmeret Hakashruth': ['CupK (Cup-K)'], 'Rabbi Asher Hachuel': ['SBD (Sephardic Bet Din)'],
+  'Kosher Supervision Associates of America': ['Kosher Supervision of America', 'is recommended (on the cRc acceptable list).'],
+  'EMIH Kehal Adas Shomrei Torah': ['Beth Din Tzedek of Budapest'], 'Tri-County Vaad Hakashruth': ['Cherry-K / Cherry K'] };
+ok([...agencies, ...notOnCrcList].filter(r => r.connectedTo).map(nameOf).sort().join() === Object.keys(LINKED).sort().join(), 'the linked entries are these seventeen');
 for (const [name, [other, ruling]] of Object.entries(LINKED)) {
   const own = notOnCrcList.find(r => nameOf(r) === name), to = own.connectedTo;
   const fits = [...agencies, ...notOnCrcList].filter(r => !r.sameSealAs && [nameOf(r), r.agency].includes(to.entry || to.name));
