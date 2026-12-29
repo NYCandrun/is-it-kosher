@@ -116,6 +116,30 @@ class Rows(unittest.TestCase):
         row = ask(kosher.LIQUOR, "Grey Goose", "Cherry Vodka")["rows"][0]
         self.assertEqual((row["version"], row["headline"]), ("Assorted Flavored Vodkas", "Not recommended"))
 
+    def test_a_row_that_names_no_certifier(self):
+        """Such a row needs a kosher symbol on the bottle, so a word that is no kosher symbol is not enough, and nobody is made the certifier."""
+        unnamed = [e for e in rows(kosher.LIQUOR) if e["symbolRequired"] and not e["hashgacha"]]
+        self.assertGreater(len(unnamed), 10)
+        for e in unnamed:
+            for seen in ("", "K", "plain K", "none", "no", "unknown", "vegan", "unreadable", "recycling", "kosher", "R", "triangle K", "gluten free"):
+                got = drinks.verdict_for(e, {"today": TODAY, "symbolSeen": seen})
+                self.assertNotIn(got["kind"], YES, (names(e), seen))
+        for seen in ("OU", "OK", "Star-K", "cRc", "KLBD", "KSA"):
+            out = ask(kosher.LIQUOR, "Camino", "Camino Real", seen)
+            self.assertEqual(out["headline"], "Recommended", seen)
+            self.assertNotIn("Certified by STAR-K", out["say"])
+            self.assertNotIn("certified_by", out["rows"][0])
+
+    def test_a_name_in_one_piece(self):
+        """The whole name without --brand and --version gives the same answer as with them."""
+        def whole(files, words):
+            return kosher.drink(CAT, argparse.Namespace(brand="", version="", words=words, symbol="", today="2026-12-20"), files)["headline"]
+        for files, brand, version in ((kosher.LIQUOR, "Grey Goose", "VX Vodka"), (kosher.LIQUOR, "Grey Goose", "Cherry Vodka"),
+                                      (kosher.LIQUOR, "Grey Goose", "Vodka"), (kosher.LIQUOR, "Belvedere", "Mango Vodka"),
+                                      (kosher.LIQUOR, "Buffalo Trace", ""), (kosher.SLURPEE, "7-Up", "USA"), (kosher.LIQUOR, "Jim Beam", "Apple")):
+            words = (brand + " " + version).strip()
+            self.assertEqual(whole(files, words), ask(files, brand, version)["headline"], words)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import unittest
@@ -373,10 +374,45 @@ class Known(unittest.TestCase):
                     self.assertTrue(headline(out).startswith("✅") or not any(
                         p.get("headline", "").startswith("✅") for p in out.get("other_seals", [])))
 
+    def test_supervision_in_words(self):
+        """Photos of Bamba and Bisli: several certifiers on one package, some with an emblem and some only in words."""
+        eidah = seal(shape="box", marks=["other"], hebrew='בהשגחת הבד"ץ ירושלם העדה החר', status_words='השגחת הבד"ץ לא כולל פסח')
+        gat = seal(shape="box", hebrew="הרבנות הראשית קריית גת", status_words="כשר פרווה")
+        out = settle(gat, eidah, product="Bamba", real="nobody")
+        self.assertEqual(out["next"], "ask")
+        self.assertEqual([p["headline"] for p in out["other_seals"]], ["⚠️ Check needed — Rabbanut Kiryat Gat"])      # not held back by the question
+        self.assertTrue(out["do"].startswith("First give the person every answer"))
+        self.assertIn("לא כולל פסח", out["seals"][0]["on_the_label"])
+        words = lambda *lines, seals=(eidah,), **more: settle(*seals, in_words=list(lines), **more)
+        say = lambda out: [w["say"] for w in out.get("in_words", [])]
+        out = words("כשר-פרווה, בהשגחת הרבנות שדרות", real="nobody")
+        self.assertIn("Rabbanut Sderot has no ruling on record.", say(out)[0])
+        self.assertTrue(out["do"].startswith("First give the person every answer"))
+        # a certifier whose own seal is answered for is not said twice; another one is
+        self.assertEqual(say(words("Under the supervision of the Orthodox Union", seals=[seal(**OU)])), [])
+        out = say(words("Certified by the KLBD", seals=[seal(**OU)]))
+        self.assertIn("KLBD - London Beis Din is recommended.", out[0])
+        self.assertIn("do not show who certified this package", out[0])
+        self.assertIn("does not match any agency", say(words("Under the supervision of Rabbi Zebra of Atlantis", seals=[seal(**OU)]))[0])
+        # words alone are no seal: never a yes, and never "no hechsher found"
+        for line in ("בהשגחת הרבנות שדרות", "Certified by KLBD", "Under the supervision of the Orthodox Union"):
+            out = words(line, seals=(), searched=True)
+            self.assertEqual((headline(out), len(out["in_words"])), (answers.ONLY_WORDS[0], 1), line)
+        self.assertNotIn("in_words", settle(seal(**OU), in_words=["", None, 5]))
+        self.assertEqual(headline(settle(in_words="nonsense", searched=True)), answers.ONLY_WORDS[0])
+
+    def test_a_city_and_its_rabbinate(self):
+        named = lambda words: list(CAT.named(words))
+        self.assertEqual(named("הרבנות הראשית קריית גת"), named("הרבנות קריית גת"))
+        self.assertEqual(named("הרבנות הראשית חיפה"), ["rabbanut-haifa"])
+        self.assertNotIn("rabbanut-haifa", named("הרבנות הראשית לישראל"))
+        for words in ("London Beth Din", "Under the supervision of the London Beth Din"):
+            self.assertEqual([CAT.agencies[k]["name"] for k in named(words)], ["KLBD - London Beis Din"])
+
     def test_connected_agencies(self):
         """An agency linked to another says so, with that agency's own ruling, and keeps "no ruling" for itself."""
         linked = {k: a["connected"] for k, a in CAT.agencies.items() if "connected" in a}
-        self.assertEqual(len(linked), 14)
+        self.assertEqual(len(linked), 17)
         for key, to in linked.items():
             with self.subTest(key):
                 self.assertEqual(CAT.agencies[key]["status"], "no-ruling")
@@ -454,6 +490,106 @@ class Known(unittest.TestCase):
         self.assertEqual((milk["headline"], milk["say"]), ("⚠️ Check needed — Orthodox Union", "We identified the symbol. " + seals.MILK))
         for label in ("Non-dairy", "May contain milk", "Contains: Coconut milk"):
             self.assertEqual(headline(settle(seal(**OU, beside="Pareve"), label=label)), "✅ Recommended — Orthodox Union", label)
+
+    def test_the_label_names_the_ou_p(self):
+        """An OU-P that the label asks for, looks for or denies is not printed beside this seal."""
+        said = lambda label: settle(seal(**OU), passover=True, label=label)["answer"]["passover"].startswith("Kosher for Passover wording read")
+        for label in ("OU-P", "OU-P Kosher for Passover", "Pareve. OU-P", "Certified OU-P"):
+            self.assertTrue(said(label), label)
+        for label in ("Kosher for Passover only when bearing OU-P", "No OU-P symbol on this package", "Not OU-P", "OU-P required for Passover",
+                      "Look for OU-P on our Passover products", "Kosher for Passover when marked OU-P", "Without OU-P certification",
+                      "For Passover, buy packages with an OU-P", "Our other flavors are OU-P"):
+            self.assertFalse(said(label), label)
+
+    def test_both_readings_count(self):
+        """What only the second reading saw is not lost, and two readings that contradict each other are read again."""
+        line = lambda a, b, **more: settle(seal(dict(OU, **b), **dict(OU, **a)), **more)
+        for words, no in ((("Kosher for Passover", "Not for Passover"), True), (("", "Not for Passover"), True), (("כשר לפסח", "לא כשר לפסח"), True)):
+            for a, b in (words, words[::-1]):
+                out = line(dict(status_words=a), dict(status_words=b), passover=True, label="Kosher for Passover")["answer"]
+                self.assertEqual((out["headline"], out["passover"]), ("⚠️ Check needed — Orthodox Union", "label says NOT Kosher for Passover."))
+        for a, b in (("", "Not kosher"), ("Not kosher", "")):
+            self.assertEqual(headline(line(dict(status_words=a), dict(status_words=b))), "⚠️ Check needed — Orthodox Union")
+        for a, b in (("Contains kitniyot", ""), ("", "Contains kitniyot")):
+            self.assertEqual(headline(line(dict(status_words=a), dict(status_words=b), passover=True, label="Kosher for Passover")),
+                             "⚠️ Check needed — kitniyot wording on the label")
+        for a, b in (("Pareve", "D"), ("D", "Pareve"), ("D", "Meat"), ("Dairy", "Pareve")):
+            out = line(dict(beside=a), dict(beside=b))
+            self.assertEqual((out["next"], out.get("seals")), ("read-again", [1]), (a, b))
+            self.assertIn("do not agree", out["do"])
+        for a, b in (("D", "Dairy"), ("Pareve", "Parve"), ("D", ""), ("", "D"), ("DE", "D")):
+            out = line(dict(beside=a), dict(beside=b))
+            self.assertEqual(headline(out), "✅ Recommended — Orthodox Union", (a, b))
+            self.assertIn("D" if "D" in a + b else "Pareve", out["answer"]["on_the_label"])      # also when the first reading missed it
+
+    def test_only_an_offered_picture_can_be_picked(self):
+        """A code from another seal's question, or from nowhere, decides nothing."""
+        ou, mk = CAT.agencies["orthodox-union"]["pictures"][0], seal(letters="MK", shape="circle")
+        self.assertEqual(headline(settle(dict(seal(letters="K", shape="triangle"), picked=ou))), "❌ Not recommended — Triangle K")
+        out = settle(mk, real="nobody")
+        self.assertEqual(out["next"], "ask")
+        offered = out["seals"][0]["pictures"]
+        self.assertNotIn(ou, offered)
+        for code in (ou, "abc123"):
+            again = settle(dict(mk, picked=code), real="nobody")
+            self.assertEqual((again["next"], again["seals"][0]["pictures"]), ("ask", offered), code)
+        for code in offered:
+            self.assertEqual(settle(dict(mk, picked=code), real="nobody")["next"], "answer", code)
+        self.assertEqual(headline(settle(dict(mk, picked="none"), real="nobody")), "⚠️ Check needed")
+
+    def test_a_name_with_no_picture_must_be_the_whole_name(self):
+        riga = lambda name: headline(settle(seal(name=name, shape="circle")))
+        self.assertTrue(riga("Riga Rabbinate").startswith("✅"))
+        for name in ("Riga Rabbinate of London", "Riga Rabbinate Paris", "Riga Rabbinate 東京"):
+            self.assertEqual(riga(name), "⚠️ Check needed — Riga Rabbinate", name)
+        out = settle(seal(name="Riga Rabbinate", shape="circle"))["answer"]
+        self.assertNotIn("the one shown here", out["say"])          # nothing is shown
+        self.assertIn("We have no picture of this symbol", out["say"])
+
+    def test_limits_of_a_recommendation(self):
+        """Kosharot: these are recommended only as mehadrin, and never for leafy greens or date spreads."""
+        def said(key, product, label=""):
+            r = dict(name=CAT.agencies[key]["name"], shape="circle")
+            return headline(settle(seal(**r), product=product, product_type=product, label=label, real=key)).startswith("✅")
+        only = [k for k, a in CAT.agencies.items() if a["basis"] == ["kosharot-mehadrin"] and a["pictures"] and "ehadrin" not in a["name"]]
+        self.assertTrue(only)
+        for key in only:
+            self.assertTrue(said(key, "Cookies", "Mehadrin"), key)
+            self.assertTrue(said(key, "Cookies", "כשר למהדרין"), key)
+            for label in ("", "Not Mehadrin", "Not certified Mehadrin", "Non-mehadrin", "אינו מהדרין", "ללא מהדרין", "לא למהדרין", "כשר, לא למהדרין"):
+                self.assertFalse(said(key, "Cookies", label), (key, label))
+            for product in ("Lettuce", "Kale", "Romaine", "Romaine hearts", "Swiss chard", "Collard greens", "Bok choy", "Watercress", "Fresh parsley",
+                            "Date paste", "Date-paste", "Dates paste", "Date spread", "Date syrup", "Silan", "ממרח תמרים"):
+                self.assertFalse(said(key, product, "Mehadrin"), (key, product))
+            for product in ("Rice", "Cookies", "Medjool dates", "Mint chocolate", "Dill pickles", "Up to date snack spread"):
+                self.assertTrue(said(key, product, "Mehadrin"), (key, product))
+
+    def test_a_past_warning_survives_the_size(self):
+        """"Family size 500g" is no other product."""
+        warned = [n["product"] for n in CAT.load("product-answers") if n["verdict"] == "not-recommended" and not re.search("hechsher|certification", n["product"])]
+        self.assertGreater(len(warned), 90)
+        for name in warned:
+            for more in ("", " 12 oz", " family size 500g", ", Value Pack, 24 count", " 1.5 L"):
+                self.assertEqual(headline(settle(seal(**OU), product=name + more)), "⚠️ Check needed — product note on record", name + more)
+
+    def test_plain_food_from_israel_or_with_something_added(self):
+        said = lambda product, kind, label: headline(ask(product=product, product_type=kind, label=label, needs_symbol="usually-not", searched=True))
+        usual = "ℹ️ Usually no hechsher needed"
+        for label in ("Product of Israel", "Grown in Israel", "Origin: Israel", "Country of origin: Israel", "Imported from Israel", "Product of\nIsrael",
+                      "Israeli produce", "תוצרת ישראל"):
+            self.assertNotEqual(said("Strawberries", "fresh fruit", label), usual, label)
+        for product, kind, label in (("Penne", "pasta", "Ingredients: durum wheat, egg. Contains: egg"), ("Penne", "pasta", "Contains: milk"),
+                                     ("Spring water", "spring water", "Ingredients: water, natural flavors"), ("Water", "water", "Enhanced with electrolytes"),
+                                     ("Raw almonds", "raw almonds", "Ingredients: almonds, salt, oil"), ("Raw almonds", "raw almonds", "Salted and roasted"),
+                                     ("Fresh salmon", "fresh salmon", "Smoked and cured"), ("Honey", "honey", "Ingredients: honey, natural lemon flavor")):
+            self.assertNotEqual(said(product, kind, label), usual, (product, label))
+        for product, kind, label in (("Strawberries", "fresh fruit", "Grown in Canada"), ("Penne", "pasta", "Ingredients: durum wheat semolina, water"),
+                                     ("Penne", "pasta", "Contains: wheat. May contain egg and milk"), ("Penne", "pasta", "Cooks in 10 minutes. Add salt to the water"),
+                                     ("Raw almonds", "raw almonds", "Unsalted. No oil added. Contains: almonds"), ("White rice", "white rice", "Great with chicken or fish"),
+                                     ("Spring water", "spring water", "Sodium free. No flavors added"), ("Table salt", "table salt", "Ingredients: salt, calcium silicate"),
+                                     ("Eggs", "eggs in shell", "Grade A large eggs"), ("Olive oil", "extra virgin olive oil", "Ingredients: extra virgin olive oil"),
+                                     ("Sugar", "white sugar", "Ingredients: sugar"), ("Fresh salmon", "fresh salmon", "Contains: fish (salmon)")):
+            self.assertEqual(said(product, kind, label), usual, (product, label))
 
     def test_every_agency_answers_by_its_ruling(self):
         starts = {"recommended": "✅ Recommended", "not-recommended": "❌ Not recommended", "conflicting": "⚠️ Conflicting rulings",
