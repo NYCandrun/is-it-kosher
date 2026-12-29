@@ -43,16 +43,20 @@ RULED = {"recommended": "%s is recommended.", "not-recommended": "%s is not reco
          "one-product": "%s is only approved for something specific.", "limited": "%s is recommended for some products only."}
 
 
+def on_record(cat, key, name):
+    """What is on record for an agency, in a sentence. Nothing when there is no ruling."""
+    status = cat.agencies[key]["status"]
+    by = cat.recommended_by(key).get("recommended_by") if status == "recommended" else None
+    return " ".join(filter(None, (RULED[status] % name, by))) if status in RULED else ""
+
+
 def connected(cat, key):
     """The agency this one is linked to without being the same one: how, and what is on record for that agency. No ruling passes over."""
     to = cat.agencies[key].get("connected")
     if not to:
         return {}
-    other = cat.agencies[to["id"]]
-    ruled = RULED.get(other["status"], "%s has no ruling on record either.") % to["name"]
-    if other["status"] in RULED:
-        by = cat.recommended_by(to["id"]).get("recommended_by", "") if other["status"] == "recommended" else ""
-        ruled = " ".join(filter(None, (ruled, by, "That is not a ruling on this symbol.")))
+    ruled = on_record(cat, to["id"], to["name"])
+    ruled = ruled + " That is not a ruling on this symbol." if ruled else "%s has no ruling on record either." % to["name"]
     return {"connected_to": {"say": "%s with %s. %s %s" % (
         "Probably connected" if "probably" in to else "Connected", to["name"], to["how"], ruled), "link": to["link"]}}
 
@@ -86,28 +90,59 @@ def passover_line(text, seal_known, letter=False):
             "a rabbi.")
 
 
+def in_words(cat, given):
+    """Supervision that the package states in words, without a symbol: what is on record for whoever it names."""
+    out = []
+    for line in lines_of(given):
+        named, says = cat.named(line), ["The package says this in words, without a symbol to compare."]
+        tier = re.compile("mehadrin|מהדרין", re.I)
+        ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
+               if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
+        if len(ids) > 1:
+            says.append("The name can mean more than one agency.")
+        for k in ids[:5]:
+            a = cat.agencies[k]
+            says.append(on_record(cat, k, a["name"]) or "%s has no ruling on record." % a["name"])
+        if any(cat.agencies[k]["status"] == "recommended" for k in ids[:5]):
+            says.append("The words alone do not show who certified this package.")
+        if not ids:
+            says.append("No agency of this name is on record. Ask a rabbi before relying on it.")
+        out.append({"line": line, "say": " ".join(says)})
+    return out
+
+
+def lines_of(given):
+    lines = given.get("in_words")
+    return [x.strip() for x in ([lines] if isinstance(lines, str) else lines if isinstance(lines, list) else []) if isinstance(x, str) and x.strip()]
+
+
 def package(cat, given):
     """What to do next, or the final answer, for what was read on a package. With several seals, each of them gets an answer."""
     out = decide(cat, given)
     of, found = out.pop("of", []), seals_of(given)
-    if out["next"] != "answer" or len(found) < 2:
+    if out["next"] not in ("answer", "ask"):
         return out
-    rest = []
+    rest, words = [], in_words(cat, given)
+    if out["next"] == "ask":
+        of = [q["seal"] for q in out["seals"]]
     for i, s in enumerate(found, 1):
-        if i in of:
+        if i in of or len(found) < 2:
             continue
         one = decide(cat, dict(given, seals=[s]), alone=True)
         if one["next"] == "answer":             # what is about the whole package is said once, in the main answer
             part = {k: v for k, v in one["answer"].items() if k not in ("close", "passover", "ask_link")}
             part.update({k: one[k] for k in ("read", "more") if k in one})
         else:
-            part = {"next": "ask", **{k: one["seals"][0][k] for k in ("ask", "pictures")}, "say": one["say"], "do": one["do"]}
+            part = {"next": "ask", **{k: v for k, v in one["seals"][0].items() if k != "seal"}, "say": one["say"], "do": one["do"]}
         twin = next((p for p in rest if {k: v for k, v in p.items() if k != "seal"} == part), None)
         if twin:
             twin["seal"].append(i)
         else:
             rest.append({"seal": [i], **part})
-    return dict(out, seal=of, **({"other_seals": rest} if rest else {}))
+    if out["next"] == "ask" and (rest or words):
+        out["do"] = "First give the person every answer in \"other_seals\" and \"in_words\". Then: " + out["do"]
+    return dict(out, **({"seal": of} if out["next"] == "answer" and len(found) > 1 else {}), **({"other_seals": rest} if rest else {}),
+                **({"in_words": words} if words else {}))
 
 
 def seals_of(given):
@@ -120,6 +155,7 @@ def decide(cat, given, alone=False):
     photo = given.get("photo") if isinstance(given.get("photo"), dict) else {}
     found = seals_of(given)
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
+    label = " · ".join(filter(None, [label, *lines_of(given)]))
     passover, about = bool(given.get("passover")), " ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
     say = cat.sentences
@@ -175,12 +211,14 @@ def decide(cat, given, alone=False):
         ids = [r["id"] for r in those if "id" in r]
         return [i for i, r in enumerate(results, 1) if r in those or r["state"] in ("found", "picked") and r["id"] in ids]
 
+    def beside(numbers):
+        """What is printed beside these seals."""
+        printed = list(dict.fromkeys(x for i, r in enumerate(first, 1) if i in numbers for x in (r["beside"], r["status"]) if x))
+        return {"on_the_label": " · ".join(printed)} if printed else {}
+
     def answer(head, plain, source="", key=None, those=()):
         about = of(those)
-        printed = list(dict.fromkeys(x for i, r in enumerate(first, 1) if len(first) == 1 or i in about for x in (r["beside"], r["status"]) if x))
-        out = {"headline": head, "say": plain}
-        if printed:
-            out["on_the_label"] = " · ".join(printed)
+        out = {"headline": head, "say": plain, **beside(about if len(first) > 1 else [1])}
         same = ["the same seal is also on record without a name: " + words_for(cat, k, cat.agencies[k]["status"], True)["head"]
                 for k in cat.agencies[key].get("same_seal", [])] if key else []
         if notes or same:
@@ -265,7 +303,7 @@ def decide(cat, given, alone=False):
     for i in choose:
         codes = seals.options(cat, results[i]["ids"], results[i]["same"])
         if codes:
-            asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH})
+            asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST,
                 "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
