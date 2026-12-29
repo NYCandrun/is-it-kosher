@@ -33,10 +33,13 @@ def age_days(then, now):
     return (b - a).days
 
 
-_HEBREW_YEAR = r"ה?['׳]?(תש(?:[כלמנסעפצ]?[\"״'׳]{1,2}[א-ט]|[\"״'׳]{1,2}[ךכלמנסעףפץצ])|(?<=ה)תש[כלמנסעפצ][א-ט]?)(?![א-ת])"
+_HEBREW_YEAR = r"(?:ה-?)?['׳]?(תש(?:[כלמנסעפצ]?[\"״'׳]{1,2}[א-ט]|[\"״'׳]{1,2}[ךכלמנסעףפץצ])|(?<=ה)תש[כלמנסעפצ][א-ט]?)(?![א-ת])"
 _YEAR = r"(?:" + _HEBREW_YEAR + r"|\b(20[1-4]\d|57[7-9]\d)\b)"
-_PASSOVER_YEARS = re.compile(r"(?:(?:פסח|כשל[\"״'׳]{0,2}פ|\bpassover|\bpesach|\bpessa[ch]h?|\bou[ -]kitniyo[ts])(?:[ ,:(-]+(?:לשנת|שנת|למהדרין|for|of|the|year|spring))*(?:[ ,:(/–-]*%s)+|%s ?[:–—-] ?"
-                             r"(?:כשר(?:ה|ים)? )?ל?פסח)" % (_YEAR, _HEBREW_YEAR), re.I)
+# Words that may stand between Passover and its year. A Hebrew year may follow any, but not the year of a vintage or a crop.
+_BETWEEN = (r"(?:[ ,:(–-]+(?:for|of|the|year|spring|and|all|round|only|use|pareve|parve|dairy|meat|mehadrin|d|p|no|non|without|chametz|gebrokts|kitniyo[ts]|לשנת|שנת|למהדרין))*")
+_ANY_WORDS = r"(?:[ ,:(–-]+(?![ומבלה]{0,3}(?:בציר|יבול|שביעית|שישית|שמיטה|ייצור|יצור|תאריך|vintage|harvest|crop)|ה?['׳]?תש|\d)[^\s.;·|,:()–-]+){0,9}"
+_PASSOVER_YEARS = re.compile(r"(?:פסח|כשל[\"״'׳]{0,2}פ|\bpassover|\bpesach|\bpessa[ch]h?|\bou[ -]kitniyo[ts])(?:%s(?:[ ,:(/–-]*%s)+|%s[ ,:(–-]+%s)|%s ?[:–—-] ?(?:כשר(?:ה|ים)? )?ל?פסח"
+                             % (_BETWEEN, _YEAR, _ANY_WORDS, _HEBREW_YEAR, _HEBREW_YEAR), re.I)
 _VALUE = dict(zip("אבגדהוזחטיכלמנסעפצקרשת", [*range(1, 11), *range(20, 100, 10), 100, 200, 300, 400]), ך=20, ף=80, ץ=90)
 
 

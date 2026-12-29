@@ -173,6 +173,12 @@ class Catalog:
                                                                          len(marks ^ set(s["marks"]))))
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
+        if not telling and len({*out["bare"], *out["partly"]}) > 8:      # a "K" fits more than can be shown: those with a ruling come first
+            quiet = {k for k in close.keys() | set(out["bare"]) if self.agencies[k]["status"] == "no-ruling"}
+            if len(out["bare"]) > 1:
+                close.update({k: (0,) for k in out["bare"] if k in quiet})
+                out.update(bare=[k for k in out["bare"] if k not in quiet], partly=[*close])
+            close = {k: (k in quiet, *c) for k, c in close.items()}
         out["partly"].sort(key=close.get)
         if len(said) > 3 and out["partly"] and not close[out["partly"][0]][0]:      # one has every word that was read: not the others
             out["partly"] = [k for k in out["partly"] if not close[k][0]]
@@ -382,7 +388,7 @@ class Catalog:
 
     def same_frame(self, key, r):
         """Whether the agency prints these letters in this very outline, with nothing drawn beside them."""
-        return bool(r["letters"]) and r["shape"] not in ("none", "other") and any(s["id"] == key and s["shape"] == r["shape"] and not s["marks"] for s in self.lettering.get(r["letters"], ()))
+        return bool(r["letters"]) and r["shape"] not in ("none", "other") and any(s["id"] == key and s["shape"] == r["shape"] and set(s["marks"]) <= ({"ribbon"} if r["shape"] == "rosette" else set()) for s in self.lettering.get(r["letters"], ()))
 
     def family(self, code):
         """Every agency the letters can stand for, in any shape, the most usual first."""

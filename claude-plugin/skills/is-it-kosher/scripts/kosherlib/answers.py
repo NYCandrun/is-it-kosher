@@ -118,7 +118,8 @@ def not_kosher_food(product, kind, label):
 
 NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
 NOT_ITS_PASSOVER = " That wording stands with %s, not with %s."
-_SUPERVISED = re.compile(r"בהשגחת|בפיקוח|באישור|הרב |הרבנות|בד[\W_]{0,2}[ץצ]|\b(?:supervis\w+|certified by|hashgacha|under the|rabbi|rabbinate|beth din|beis din|surveillance|contr[oô]le|vaad)\b", re.I)
+_BEST_OF_GRADES = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin", re.I)      # a grade, and also the name of a hechsher
+_SUPERVISED = re.compile(r"בהשגחת|בפיקוח|באישור|הרב |(?<![א-ת])[הב]?רבנות|בד[\W_]{0,2}[ץצ]|\b(?:supervis\w+|certified by|hashgacha|under the|rabbi|rabbinate|beth din|beis din|surveillance|contr[oô]le|vaad)\b", re.I)
 
 
 def printed_kitniyot(words):
@@ -164,7 +165,7 @@ def past_passover(text, now=None):
 def passover_line(says, seal_known, letter, text, now=None, eats="", whose=""):
     """"eats": what those whom it is for eat, or "none" for no kitniyot in it. "whose": the hechsher that the wording is of, where it is another one."""
     about = " — the label says it has no kitniyot." if eats == "none" else " — for those who eat %s. %s" % (eats, NOT_ALL_EAT) if eats else " (kitniyot not known) — " + (
-        "the label mentions kitniyot, but not plainly; ask your rabbi." if re.search(r"kitniy?o[ts]\b|קי?טניו?ת|(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", seals.plain_text(text))
+        "the label mentions kitniyot, but not plainly; ask your rabbi." if kitniyot.mentioned(text)
         else "the label does not say whether it has any; ask your rabbi if that matters.")
     about += whose + past_passover(text, now)
     if says.get("split"):
@@ -311,8 +312,9 @@ def seals_of(given):
     return [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
 
 
-# What Claude understood the label to deny, in words that the rules for wording know. It only ever makes an answer more careful.
-LABEL_SAYS = {"not-kosher": "Not kosher", "not-certified": "Not certified by the OU", "not-for-passover": "Not for Passover", "not-mehadrin": "Not Mehadrin"}
+# What Claude understood the label to say, in words that the rules for wording know. It only ever makes an answer more careful.
+LABEL_SAYS = {"not-kosher": "Not kosher", "not-certified": "Not certified by the OU", "not-for-passover": "Not for Passover", "not-mehadrin": "Not Mehadrin",
+              "kitniyot": "For those who eat kitniyot"}
 
 
 def decide(cat, given, alone=False):
@@ -458,7 +460,7 @@ def decide(cat, given, alone=False):
         if not key or left_open or for_passover["not"] or for_passover["split"] or any(r.get("id") in mine for r in covering):
             return ""
         said = [x.strip() for x in [*lines_of(given), *re.split(r"[.;·\n]", str(given.get("label") or ""))] if kitniyot.passover_said(x)["yes"]]
-        spoken = [x for x in said if _SUPERVISED.search(x)]
+        spoken = [x for x in said if _SUPERVISED.search(x) or named_by(cat, _BEST_OF_GRADES.sub(" ", x))]
         if any(mine & {k for _, ids in supervisors(cat, x) for k in ids} for x in spoken):
             return ""
         theirs = " · ".join(norm(w) for r, s in zip(results, found) if r in covering for w in seals.wording(s))
@@ -507,7 +509,7 @@ def decide(cat, given, alone=False):
     if green:
         r, tail = green[0], ""
         if passover and not alone:
-            r = next((x for x in green if x in covering), r)
+            r = next((x for x in green if x in covering), None) or next((x for x in green if not whose_passover(x["id"])), r)
             if (for_passover["yes"] or letter) and not for_passover["not"] and not whose_passover(r["id"]) and not past_passover(either, given.get("today")):
                 tail = " — kosher for Passover" + {"none": ", no kitniyot", "": " (kitniyot not known)"}.get(eats, " for those who eat " + eats)
         w = words_for(cat, r["id"], r["status"], r["state"] == "picked")
