@@ -261,8 +261,9 @@ class Answers(unittest.TestCase):
             self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
             self.assertTrue(out["passover"].endswith("That wording stands with the supervision that the package names in words, not with Orthodox Union."))
         out = answer(OU, dict(TRIANGLE, status_words="כשר לפסח"), label="Kosher for Passover for those who eat kitniyot")        # the label says it of the product
-        self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union" + YES)
-        self.assertNotIn("stands with", out["passover"])
+        self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
+        self.assertTrue(out["passover"].endswith("nothing shows that Orthodox Union stands behind it for Passover too: ask a rabbi."))
+        self.assertEqual(answer(OU, TRIANGLE, label="Kosher for Passover for those who eat kitniyot")["headline"], "✅ Recommended — Orthodox Union" + YES)
 
     def test_a_hechsher_named_without_the_word_supervision(self):
         for label in ("כשר לפסח ללא קטניות, רבנות אשדוד", "Star-K Kosher for Passover", "KLBD Kosher for Passover, no kitniyot"):

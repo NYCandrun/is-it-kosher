@@ -173,7 +173,7 @@ class Answers(unittest.TestCase):
                 self.assertEqual(in_a_line(line)["say"], "The package says this in words, without a symbol to compare. Chief Rabbinate of Israel has no ruling on record.")
 
     def test_two_supervisors_in_one_line(self):
-        for line, names in (("בהשגחת בד״צ חת״ס פ״ת והרבנות בית שמש", ("Badatz Chug Chatam Sofer Petach Tikva is recommended.", "Rabbanut Beit Shemesh has no ruling on record.")),
+        for line, names in (("בהשגחת בד״צ חת״ס פ״ת והרבנות בית שמש", ("No list here recommends Badatz Chug Chatam Sofer Petach Tikva.", "Rabbanut Beit Shemesh has no ruling on record.")),
                             ("Sous le contrôle du Beth Din de Paris et du Rabbinat de Rosh Ha'ayin", ("Beth Din de Paris (KBDP) is only approved", "Rabbanut Rosh HaAyin: This is the local rabbinate"))):
             with self.subTest(line):
                 say = in_a_line(line)["say"]

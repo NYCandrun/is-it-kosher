@@ -124,7 +124,7 @@ class Passover(unittest.TestCase):
             self.assertIn("for those who eat kitniyot", out["passover"])
 
     def test_passover_printed_with_another_hechsher(self):
-        ou, other = {"letters": "U", "shape": "circle"}, {"shape": "circle", "hebrew": "הרב כהן כשר לפסח"}
+        ou, other = {"letters": "U", "shape": "circle"}, {"shape": "circle", "hebrew": "הרב פלוני מזוטרא כשר לפסח"}
         out = ask(ou, other, label="Kosher for Passover", passover=True)
         self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
         self.assertIn(answers.OF_ANOTHER_SYMBOL % "Orthodox Union", out["passover"])

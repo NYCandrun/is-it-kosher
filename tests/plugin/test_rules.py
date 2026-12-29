@@ -100,7 +100,7 @@ class Known(unittest.TestCase):
         """United Mehadrin prints a K in an oval, and the ring of OK Kosher looks oval on a can: hold their pictures against the photo."""
         s = seal(letters="K", shape="oval")
         shown = ask(s)["seals"][0]["pictures"]
-        self.assertEqual({CAT.by_picture[c] for c in shown}, {"united-mehadrin-kosher", "ok-kosher-certification"})
+        self.assertEqual({CAT.by_picture[c] for c in shown}, {"united-mehadrin-kosher", "ok-kosher-certification", "siks"})
         for key in ("united-mehadrin-kosher", "ok-kosher-certification"):
             same = [c for c in shown if CAT.by_picture[c] == key][:1]
             self.assertEqual(headline(ask(dict(s, same=same, different=[c for c in shown if c not in same]))), "✅ Recommended — " + CAT.agencies[key]["name"])
@@ -127,7 +127,7 @@ class Known(unittest.TestCase):
     def test_agencies_without_a_picture(self):
         full = dict(shape="circle", name="Riga Rabbinate")
         self.assertFalse(CAT.agencies["riga-rabbinate"]["pictures"])
-        self.assertRegex(headline(ask(seal(**full))), "^✅ Recommended — .*Riga Rabbinate")
+        self.assertRegex(headline(ask(seal(**full))), "^ℹ️ Approved for import .* — Riga Rabbinate")
         self.assertEqual(headline(ask(seal(**full), photo=dict(PHOTO, quality="poor"))), "⚠️ Check needed — Riga Rabbinate")
         self.assertFalse(headline(ask(seal(dict(shape="circle", name="Rabbinate"), **full))).startswith("✅"))
 
@@ -166,15 +166,13 @@ class Known(unittest.TestCase):
                 key = CAT.by_picture[code]
                 out = ask(dict(seal(letters="", shape="other"), picked=code))["answer"]
                 if not out["headline"].startswith("✅"):
-                    self.assertFalse({"recommended_by", "ask_link", "list_links"} & set(out), key)
+                    self.assertFalse({"recommended_by", *(() if a["status"] == "import-only" else ("ask_link", "list_links"))} & set(out), key)
                     continue
                 by, on = out["recommended_by"], {k for k, x in names.items() if key in x.get("who", ())}
                 for k in on - {"ako", "group", "chief2026", "chief2017"}:
                     self.assertIn(names[k]["short"], by, key)
                 self.assertNotIn("AKO", by)
-                only_import = not on - {"ako", "chief2026", "chief2017"}
-                self.assertEqual("only approval" in by, only_import, key)
-                self.assertEqual(by.endswith("Some rabbinic authorities do not rely on this list."), only_import, key)
+                self.assertTrue(on - {"ako", "chief2026", "chief2017"}, key)
                 self.assertEqual("ask_link" in out, bool(out.get("list_links")), key)
                 self.assertEqual("ask_link" in out, bool(on - {"ako", "group", "Kansas City Vaad"}), key)
                 for x in out.get("list_links", []):
@@ -182,7 +180,7 @@ class Known(unittest.TestCase):
 
     def test_the_import_list_is_no_recommendation(self):
         kmd = settle(seal(letters="KMD", shape="oval", name="MEXICO KOSHER"))["answer"]
-        self.assertEqual(kmd["say"], "We identified the symbol. No list here recommends it. The Chief Rabbinate of Israel does recognize it for import (Aug 2026 list: "
+        self.assertEqual(kmd["say"], "We identified the symbol. " + answers.SHOWN + " No list here recommends it. The Chief Rabbinate of Israel does recognize it for import (Aug 2026 list: "
                          "only in its own country, Mexico). That is import recognition, not a recommendation. " + answers.SOME_DO_NOT_RELY)
         self.assertNotIn("recommended_by", kmd)
         self.assertEqual((kmd["ask_link"], len(kmd["list_links"])), ("Do you want a link directly to the list?", 1))
@@ -352,7 +350,7 @@ class Known(unittest.TestCase):
             for letters in codes:
                 with self.subTest(key, letters=letters):
                     out = settle(seal(letters=letters, shape="circle", **named), real=key)
-                    self.assertEqual((out.get("answer") or {}).get("headline"), CAT.agencies[key]["answer"]["found"]["head"])
+                    self.assertEqual((out.get("answer") or {}).get("headline"), answers.words_for(CAT, key, CAT.agencies[key]["status"])["head"])
         for key, first in (("eek", dict(letters="EEK", shape="oval", marks=["dots"], name="KOSHER", hebrew="כ א")), ("bk-kosher-balkan-kosher", dict(letters="BK", marks=["crown"], name="KOSHER")),
                            ("apple-k", dict(letters="K", shape="other", marks=["leaf", "stem"])), ("samech-k", dict(letters="K", shape="other", marks=["hebrew-letter-shape"]))):
             with self.subTest(key):
@@ -617,7 +615,7 @@ class Known(unittest.TestCase):
 
     def test_a_name_with_no_picture_must_be_the_whole_name(self):
         riga = lambda name: headline(settle(seal(name=name, shape="circle")))
-        self.assertTrue(riga("Riga Rabbinate").startswith("✅"))
+        self.assertTrue(riga("Riga Rabbinate").startswith("ℹ️ Approved for import"))
         for name in ("Riga Rabbinate of London", "Riga Rabbinate Paris", "Riga Rabbinate 東京"):
             self.assertEqual(riga(name), "⚠️ Check needed — Riga Rabbinate", name)
         out = settle(seal(name="Riga Rabbinate", shape="circle"))["answer"]

@@ -69,7 +69,7 @@ class Lists(unittest.TestCase):
         for w, a in said.items():
             real = w in ("European Kashruth", "Vaad Hair of Montreal")
             self.assertEqual("Chief Rabbinate of Israel import list, 2017" in a["on_lists"], real, w)
-            self.assertEqual("✅ Recommended" in a["headline"], real, w)
+            self.assertEqual(a["headline"].startswith(("✅ Recommended", "ℹ️ Approved for import")), real, w)
 
     def test_cor_is_who_the_card_shows(self):
         """The card's CK, AK and Diamond K belong to Los Angeles, Ajdut and Massachusetts, not to others with those letters."""

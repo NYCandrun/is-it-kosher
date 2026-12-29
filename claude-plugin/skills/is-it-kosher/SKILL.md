@@ -49,7 +49,7 @@ Read `references/answers.md` before the first answer. In short:
 - **An answer with `about`** is for an Israeli hechsher that is on no list: `say` tells what it is and to ask a rav, and `about` has a link to its website or to an official page. Give both, also for an entry in `in_words`.
 - Add nothing of your own about an agency, a rabbi or a ruling, good or bad. If the person wants to know more, show what `more` holds, in its own words.
 - A symbol that is not recommended, or not found, does not make the food not kosher. Never say that it does.
-- Do not turn "Check needed" into a yes or a no.
+- Do not turn "Check needed" or "Approved for import" into a yes or a no.
 - Lists differ in weight. Name the lists the symbol is on (`on_lists` under `more`). Asked about one list it is not on, say that and name the ones it is on.
 
 ## Other questions

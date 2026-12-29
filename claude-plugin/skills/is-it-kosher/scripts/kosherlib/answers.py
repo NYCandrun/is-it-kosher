@@ -73,7 +73,7 @@ def words_for(cat, key, status, picked=False):
             "You picked this symbol. If it matches yours exactly:" if picked else "We identified the symbol.", agency["israel"]["what"], ON_NO_LIST)}
     if agency["status"] == "import-only":
         return {"head": IMPORT_ONLY + agency["name"], "plain": " ".join((
-            "You picked this symbol. If it matches yours exactly:" if picked else "We identified the symbol.", on_record(cat, key, "it"), SOME_DO_NOT_RELY))}
+            "You picked this symbol. If it matches yours exactly:" if picked else "We identified the symbol. " + SHOWN, on_record(cat, key, "it"), SOME_DO_NOT_RELY))}
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
@@ -135,7 +135,7 @@ def not_kosher_food(product, kind, label):
 _WINE = re.compile(r"(?<![א-ת])(?:ה?יין|יינות|מיץ ענבים)(?![א-ת])|\b(?:vin|vino|vinho|wein|вино)\b", re.I)
 NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
 NOT_ITS_PASSOVER = " That wording stands with %s, not with %s."
-OF_ANOTHER_SYMBOL = " It is printed with another symbol, and nothing shows that %s stands behind it for Passover too: ask a rabbi."
+OF_ANOTHER_SYMBOL = " Another symbol on the package has Passover wording of its own, and nothing shows that %s stands behind it for Passover too: ask a rabbi."
 # Words that name nobody and hold what is also the name of a hechsher ("this is kosher"), or a rabbi who only is to be asked.
 _NAMES_NOBODY = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin|(?<![א-ת])זה (?=כשר)|\bkfp\b|\bunder (?:the )?(?:(?:strict|constant|close|full|rabbinic|rabbinical|orthodox) )*supervision\b(?! (?:of|by)\b)|"
                            r"\b(?:consult|ask|contact)(?: with)? (?:\w+ ){0,3}(?:rabbi|rav|rabbinate)\b", re.I)

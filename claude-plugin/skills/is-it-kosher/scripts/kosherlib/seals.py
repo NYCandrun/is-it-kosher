@@ -36,7 +36,8 @@ def identify(cat, r):
     real = cat.printed(r)
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
     out = who_it_is(cat, r, real)
-    named = list(cat.named((r["name"] + " " + r["hebrew"]).strip()))
+    whose = cat.named((r["name"] + " " + r["hebrew"]).strip())
+    named, plainly = list(whose), [k for k, (others, doubtful) in whose.items() if not others and doubtful is False]
     if r["letters"] and not out["sure"] and not r["registered"]:    # the wording around an emblem says more than its letters, which can be misread
         around = cat.printed(dict(r, letters=""), any_letters=True)["named"]
         out["ids"], fits = [*around, *out["ids"]], [*around, *fits]
@@ -45,7 +46,7 @@ def identify(cat, r):
             out.update(ids=theirs + out["ids"] if out.get("guess") else out["ids"] + theirs, guess=out.get("guess", False) and not theirs)
     elif len(r["letters"]) > 1 and not named and not r["registered"]:           # sure of one, but others use the letters too
         out["owners"] = cat.owners(r["letters"])
-    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named)
+    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named, plainly=plainly)
 
 
 def who_it_is(cat, r, real):
@@ -141,6 +142,7 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
+    out["plainly"] = [k for k in a["plainly"] if k in b["plainly"]]
     cut_off = all("…" in r["name"] + r["hebrew"] for r in (first, second))
     out["guess"] = bool(a.get("guess") and b.get("guess")) and (cut_off or not out["fits"])
     wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
@@ -670,6 +672,8 @@ def by_the_pictures(cat, found, same, different):
         return None, shown
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
     one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
+    if one and found["plainly"] and not set(found["plainly"]) & {hits[0], *cat.twins(hits[0])}:      # the seal says somebody else's name
+        one = False
     return (hits[0] if one else None), []
 
 
