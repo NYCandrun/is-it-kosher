@@ -25,7 +25,7 @@ In both, the AI reads the symbol, and code and the lists decide the answer. A sy
 In Claude Code:
 
 ```
-/plugin marketplace add NYCandrun/is-it-kosher
+/plugin marketplace add sholome-gif/is-it-kosher
 /plugin install is-it-kosher@is-it-kosher
 ```
 
