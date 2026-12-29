@@ -46,7 +46,7 @@ class Table(unittest.TestCase):
     def test_only_certifiers_on_no_list(self):
         listed = {i for p in TABLE["places"] if "on_a_list" in p for i in (p["id"], p.get("mehadrin"), p.get("mehuderet")) if i}
         said = {k: a for k, a in CAT.agencies.items() if "israel" in a}
-        self.assertEqual(len(said), 163)
+        self.assertEqual(len(said), 164)
         for key, agency in said.items():
             with self.subTest(key):
                 self.assertEqual(agency["status"], "no-ruling")
@@ -161,6 +161,32 @@ class Answers(unittest.TestCase):
         for line in ("כשר חלבי בהשגחת הרבנות הראשית לישראל, הרב וייטמן", "Under the supervision of the Chief Rabbinate of Israel", "ובאישור הרה״ר לישראל"):
             with self.subTest(line):
                 self.assertEqual(in_a_line(line)["say"], "The package says this in words, without a symbol to compare. Chief Rabbinate of Israel has no ruling on record.")
+
+    def test_two_supervisors_in_one_line(self):
+        for line, names in (("בהשגחת בד״צ חת״ס פ״ת והרבנות בית שמש", ("Badatz Chug Chatam Sofer Petach Tikva is recommended.", "Rabbanut Beit Shemesh has no ruling on record.")),
+                            ("Sous le contrôle du Beth Din de Paris et du Rabbinat de Rosh Ha'ayin", ("Beth Din de Paris (KBDP) is only approved", "Rabbanut Rosh HaAyin: This is the local rabbinate"))):
+            with self.subTest(line):
+                say = in_a_line(line)["say"]
+                self.assertNotIn("more than one agency", say)
+                for name in names:
+                    self.assertIn(name, say)
+
+    def test_the_approval_beside_a_certifier(self):
+        for line in ("כשר חלבי בהשגחת OU ובאישור הרבנות הראשית לישראל", "Under the supervision of the OU, approved by the Chief Rabbinate of Israel"):
+            with self.subTest(line):
+                say = in_a_line(line)["say"]
+                self.assertIn("Orthodox Union is recommended.", say)
+                self.assertNotIn("Chief Rabbinate of Israel has no ruling", say)
+
+    def test_the_same_line_in_two_languages(self):
+        out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [],
+                                    "in_words": ["בהשגחת הרבנות אילת", "Under the supervision of the Rabbinate of Eilat"]})["in_words"]
+        self.assertEqual([x["line"] for x in out], ["בהשגחת הרבנות אילת · Under the supervision of the Rabbinate of Eilat"])
+
+    def test_the_army(self):
+        for text in ("בפיקוח הרבנות הצבאית", "Military Rabbinate of Israel"):
+            with self.subTest(text):
+                self.assertIn("This is the rabbinate of Israel's army.", ask(text)["answer"]["say"])
 
     def test_a_line_that_is_cut_off(self):
         for line in ("בהשגחת הרבנות הראשית ...", "כשר חלבי בהשגחת …נות הראשית לישראל", "כשר פרווה בהשגחת", "Kosher Parve (Mehadrin) under the supe", "under the supervision of the"):

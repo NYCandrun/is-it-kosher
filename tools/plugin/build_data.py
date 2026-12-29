@@ -216,6 +216,8 @@ def israeli(agencies):
             if key and "on_a_list" not in p:
                 said[key] = {"what": "This is the %s%s rabbinate of %s, an official rabbinate in Israel and not a private agency." % (
                     level, "local" if p["kind"] == "town" else "regional", p["name"]), "link": p.get("site") or p["listed"], "website": "site" in p}
+    for key, x in table["names"].items():       # as lists and packages print it, where that is not one of the app's names
+        by_id[key]["names"] += x["names"]
     for key, x in said.items():
         a = by_id[key]
         a["names"] = list(dict.fromkeys(a["names"] + x.get("names", [])))

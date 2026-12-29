@@ -80,6 +80,25 @@ class CutOff(unittest.TestCase):
         self.assertIn("The name does not match any agency on record.", say("Under the supervision of Rabbi A. Cohen, Leeds"))
 
 
+class Names(unittest.TestCase):
+    def test_the_full_name_is_compared_and_not_asked(self):
+        for hebrew in ("בהשגחת בד״צ ״בית יוסף״ מיסודו של מרן מאור ישראל הגאון רבי עובדיה יוסף " + of for of in ("זצ״ל", "זצוק״ל")):
+            with self.subTest(hebrew):
+                seal = {"hebrew": hebrew, "shape": "box"}
+                out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": seal, "second": dict(seal)}]})
+                self.assertEqual(out["next"], "compare")
+                self.assertEqual(CAT.by_picture[out["seals"][0]["pictures"][0]], "badatz-beit-yosef")
+
+    def test_a_first_name_alone_resembles_nobody(self):
+        self.assertIn("We could read a name on the seal, but we have no ruling on record for it", ask({"hebrew": "הרב יוסף יצחק פבזנר", "shape": "circle"})["say"])
+
+    def test_the_wording_around_a_french_name(self):
+        self.assertTrue(ask({"name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "shape": "circle"})["headline"].endswith("Beth Din de Paris (KBDP)"))
+
+    def test_no_recommended_card_says_identification_only(self):
+        self.assertFalse([k for k, a in CAT.agencies.items() if a["status"] == "recommended" and "Identification only" in a["card"].get("symbol", "")])
+
+
 class NoSymbol(unittest.TestCase):
     def test_a_food_that_is_not_kosher(self):
         for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster")):
@@ -121,6 +140,14 @@ class SeveralSymbols(unittest.TestCase):
     def test_a_letter_is_not_part_of_a_word_beside_it(self):
         self.assertEqual(ask({"letters": "OK", "shape": "circle", "beside": "P", "status_words": "PARVE"})["on_the_label"], "P · PARVE")
         self.assertEqual(ask({"letters": "OK", "shape": "circle", "beside": "PARVE", "status_words": "Kosher PARVE"})["on_the_label"], "Kosher PARVE")
+
+    def test_the_same_word_twice_and_a_number(self):
+        self.assertEqual(ask({"letters": "OK", "shape": "circle", "beside": "Pareve", "status_words": "PAREVE"})["on_the_label"].upper(), "PAREVE")
+        self.assertNotIn("on_the_label", ask({"letters": "OK", "shape": "circle", "beside": "112"}))
+
+    def test_another_symbol_without_a_picture(self):
+        army = {"hebrew": "בהשגחת הרבנות הצבאית", "shape": "circle"}
+        self.assertIn("Rabbinate of the Israel Defense Forces (no ruling on record — check needed)", ask(OK, army)["say"])
 
     def test_what_is_printed_beside_each(self):
         kinds = (("Vaad of Nowhere Springs", "D"), ("Vaad of Elsewhere Falls", "Pareve"))

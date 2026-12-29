@@ -171,6 +171,9 @@
   {"id": "rabbanut-megillot", "name": "Megillot", "kind": "region", "hebrew": ["מגילות ים המלח", "מגילות"], "english": ["Megillot"], "rabbis": ["שלמה לנדאו"], "listed": "https://fs.knesset.gov.il/24/Committees/24_cs_bg_619664.pdf"},
   {"id": "rabbanut-menahamiya", "name": "Menahamiya", "kind": "town", "hebrew": ["מנחמיה"], "english": ["Menahamiya"], "site": "https://emek-hamaayanot.md.gov.il/home/"}
  ],
+ "names": {
+  "badatz-chug-chatam-sofer-petach-tikva": {"names": ["בד\"צ חתם סופר פתח תקווה"], "listed": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB"}
+ },
  "bodies": [
   {"id": "idf-rabbinate", "name": "Rabbinate of the Israel Defense Forces", "names": ["IDF Rabbinate", "Military Rabbinate of Israel", "הרבנות הצבאית", "הרבנות הצבאית הראשית"], "what": "This is the rabbinate of Israel's army. Under Israeli law, its chief rabbi, or a military rabbi whom the chief rabbi authorizes, gives the kosher certificates in the army.", "link": "https://www.gov.il/BlobFolder/legalinfo/rols_and_regulations/he/prohibition_of_raud_in_kashrut_law_1983_0.PDF"},
   {"id": "mks-mehadrin-kosher-services-yerushalayim", "what": "This is a private kosher supervision service in Jerusalem, headed by Rabbi Birnbaum.", "link": "https://royalpassover.com/kosher-certification/"},

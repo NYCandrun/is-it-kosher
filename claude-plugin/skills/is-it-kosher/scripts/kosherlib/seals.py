@@ -127,7 +127,8 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
-    if not out["fits"] and not out["sure"] and not (first["registered"] or second["registered"]):      # its whole name is printed, with other words
+    wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in ("star", "triangle", "diamond", "heart", "map", "globe")
+    if not out["fits"] and not out["sure"] and wording(first) and wording(second):      # a seal of words that holds its whole name
         out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]
     for k in ("beside", "bare"):
         out[k] = [x for x in dict.fromkeys([*a.get(k, []), *b.get(k, [])]) if x not in out["ids"]]

@@ -215,7 +215,7 @@ def named_by(cat, line, mehadrin=None):
         word = word.upper()
         if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
             ids += [k for k in cat.carriers(word) if k not in ids]
-    return ids
+    return [k for k in ids if k != "chief-rabbinate-of-israel"] or ids       # beside a certifier it approves the import
 
 
 def in_a_line(cat, line, mehadrin=None):
