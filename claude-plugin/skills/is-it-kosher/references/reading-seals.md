@@ -37,7 +37,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
   - `not-kosher`: it says that this product is not kosher.
   - `not-certified`: it says that the symbol or its certification does not hold: denied, withdrawn, expired, not yet given, or printed by mistake.
   - `not-for-passover`: it says that this product is not for Passover, or not certified for it. Not when only one hechsher leaves Passover out ("השגחת הבד״צ לא כולל פסח") and another on the package covers it: the program sees that in `label`.
-  - `passover-unclear`: it speaks of Passover without saying plainly that this product is kosher for it: a condition such as "only when marked P", a question, a certification that is pending or ended, another product or flavor, or an ingredient of the Passover version only: "may contain soy (except in the kosher for Passover product)".
+  - `passover-unclear`: it speaks of Passover without saying plainly that this product is kosher for it: a condition such as "only when marked P", a question, a certification that is pending or ended, another product or flavor, or an ingredient of the Passover version only: "may contain soy (except in the kosher for Passover product)". Not when the package also says plainly that this product is kosher for Passover.
   - `not-mehadrin`: it says that this product is not mehadrin, or gives mehadrin only for another product, on a condition, or as pending or ended.
 
   A "no" about something else, such as "No preservatives. Kosher for Passover", is none of these. Silence is none of these either.

@@ -33,7 +33,7 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
     r"לא\s+כולל\s+פסח", r"אינו\s+(?:כשר\s+)?לפסח", r"לא\s+כשר\s+לפסח", r"לא\s+לפסח", r"כשר\s+לפסח", "לפסח",
     r"לא\s+מבושל", "מבושל", r"חלב\s+ישראל", r"פת\s+ישראל", r"בישול\s+ישראל", "חלבי", "בשרי", "פרווה", "חמץ",
     r"מכיל\s+קטניות", r"לאוכלי\s+קטניות", "קטניות", "פארווע|פארעווע", "מילכיג", "פליישיג",
-    r"כשר\s+למהדרין", "למהדרין", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
+    r"כשר\s+למהדרין", "למהדרין", r"ייצור\s+מיוחד", r"כולל\s+פסח", r"לכל\s+ימות\s+השנה")]
 
 
 # Words beside a whole name that never say it is someone else's; and places whose letters are no agency's letters there.
@@ -79,7 +79,7 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"בדצ", "ובהשגחת"}        # בד״ץ and בד״צ are one word
+        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"בדצ", "ובהשגחת", "ירושלם"}      # other spellings of words that are there
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
@@ -378,4 +378,6 @@ class Catalog:
             sure = sure and all(p["sure"] for p in parts)
             ids += [b for p in parts for b in p["bodies"]]
         ids = list(dict.fromkeys(ids))
+        if shape == "oval" and set(ids) <= {"plain-k"}:       # a ring looks oval on a curved package
+            sure, ids = False, [*table["circle-single-ring"]["bodies"], *ids]
         return sure and len(ids) == 1, ids

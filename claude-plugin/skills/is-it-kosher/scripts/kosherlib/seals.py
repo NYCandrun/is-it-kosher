@@ -2,7 +2,7 @@
 import re
 import unicodedata
 
-from .catalog import HEBREW, MARKS, SHAPES, fold, norm, split_status
+from .catalog import HEBREW, MARKS, SHAPES, fold, near, norm, split_status
 
 
 def clean(raw):
@@ -58,7 +58,8 @@ def who_it_is(cat, r, real):
     if out["sure"] and named in ([], out["ids"]):
         return dict(out, beside=[k for k in union(real["bare"], real["partly"]) if k not in out["ids"]], bare=[
             k for k in real["bare"] if k not in out["ids"]])
-    return dict(out, sure=False, beside=[], ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 else []))
+    squeezed = r["shape"] == "oval" and "plain-k" in out["ids"] and not telling     # a ringed K, seen at an angle: no hearts and boxes
+    return dict(out, sure=False, beside=[], ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 and not squeezed else []))
 
 
 def by_name(cat, r):
@@ -88,7 +89,7 @@ def by_name(cat, r):
                 doubts = union(lettered, doubts, [key])
         else:
             outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
-            if outline is not None and key not in outline:
+            if outline is not None and key not in outline and doubtful is not None:
                 doubts = union(doubts, [key])
         out.update(sure=not doubts, ids=union([key], doubts), spelled=" " in norm(wording) and len(norm(wording)) >= 10)
     elif named:
@@ -547,6 +548,19 @@ def product_note(notes, product, label):
                 and both > most:
             best, most = n, both
     return best
+
+
+def holding(cat, ids, *readings):
+    """Those of these agencies whose names or real seals hold every whole word that was read of a name that is cut off."""
+    printed = {k: {w for s in cat.seals if s["id"] == k for w in s["telling"]} | cat.words_of[k] for k in ids}
+    out = []
+    for r in readings:
+        whole = " ".join(w for w in (r["name"] + " " + r["hebrew"]).split() if "…" not in w and ".." not in w)
+        words = {t for t in cat.telling(norm(whole)) if len(t) > 2}
+        out += cat.named(whole)
+        if any(sum(w in names for names in cat.words_of.values()) <= 5 for w in words):     # "Rabbinat de …" can be anyone's
+            out += [k for k in ids if all(any(near(w, p) for p in printed[k]) for w in words)]
+    return [k for k in ids if k in out]
 
 
 def options(cat, ids, same=()):

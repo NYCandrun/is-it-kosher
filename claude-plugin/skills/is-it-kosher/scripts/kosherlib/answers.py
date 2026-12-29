@@ -38,7 +38,7 @@ CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a
 NOT_SETTLED = "We could read the wording on this symbol, but not settle whose symbol it is. Ask a rabbi before relying on it."
 LINE_CUT_OFF = "Only part of the name can be read in this photo. Take a photo of the whole line, or ask a rabbi."
 _CUT = re.compile(r"…|\.\.")
-_NO_NAME = re.compile(r"(?:בהשגחת|בפיקוח|באישור|supervision(?: of(?: the)?)?|certified by(?: the)?|under(?: the)?(?: sup\w*)?)[ .,:]*$", re.I)
+_NO_NAME = re.compile(r"(?:בהשגחת|בפיקוח|באישור|supervision of(?: the)?|certified by(?: the)?|under(?: the)?(?: sup\w*)?)[ .,:]*$", re.I)
 ON_NO_LIST = "It is not on any of the lists here, so we cannot say it is recommended. Ask your rav before relying on it."
 NOT_EXEMPT = {
     "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
@@ -178,7 +178,8 @@ def in_words(cat, given, spoken_for=()):
             says.append("The words alone do not show who certified this package.")
         if not ids:
             says.append(LINE_CUT_OFF if _CUT.search(line) or _NO_NAME.search(line) else
-                        "The name does not match any agency on record. Ask a rabbi before relying on it.")
+                        "The name does not match any agency on record. Ask a rabbi before relying on it." if cat.telling(norm(line)) else
+                        "The words do not show which agency it is. Ask a rabbi before relying on it.")
         links = [read_about(cat, k) for k in ids[:5] if "israel" in cat.agencies[k]]
         out.append({"line": line, "say": " ".join(says), **({"about": links} if links else {})})
     return out
@@ -332,7 +333,7 @@ def decide(cat, given, alone=False):
         """What is printed beside these seals."""
         printed = list(dict.fromkeys(x for i, (r, r2) in enumerate(zip(first, second), 1) if i in numbers
                                      for x in (r["beside"] or r2["beside"], r["status"] or r2["status"]) if x))
-        printed = [x for x in printed if not any(x != y and x in y for y in printed)]
+        printed = [x for x in printed if not any(x != y and re.search(r"(?<!\w)%s(?!\w)" % re.escape(x), y) for y in printed)]
         return {"on_the_label": " · ".join(printed)} if printed else {}
 
     def answer(head, plain, source="", key=None, those=()):
@@ -378,18 +379,21 @@ def decide(cat, given, alone=False):
     if len(found) > 1 and (maybe or narrow):    # every seal gets an answer, so each one is held against its pictures first
         return compare
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
+    rest_of_year = lambda rs: " That is about Passover only. For the rest of the year: " + " ".join(
+        on_record(cat, k, cat.agencies[k]["name"]) for k in dict.fromkeys(r["id"] for r in rs)) if green else ""
     if green or maybe:
         them = green or [results[i] for i in maybe]
         if seals.kitniyot(either, passover):
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says " + printed_kitniyot(seals.kitniyot_said(either)) + ", and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
-                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it.", key=them[0]["id"], those=them)
+                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it." + ("" if clash else rest_of_year(them)),
+                          key=them[0]["id"], those=them)
         if clash:
             other = [c for c in clash if c != seals.MILK]
             text = "We identified the symbol" + (", but " + " and ".join(other) + ". Ask a rabbi before relying on it." if other else ".")
             if green and set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}:
-                text += " That is about Passover only. For the rest of the year: " + on_record(cat, them[0]["id"], cat.agencies[them[0]["id"]]["name"])
+                text += rest_of_year(them)
             return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""),
                           key=them[0]["id"], those=them)
         past = seals.product_note(cat.load("product-answers"), product, label)
@@ -426,7 +430,8 @@ def decide(cat, given, alone=False):
         return answer(head, lead + text + also(None, " The guidance above is about the type of product, not that symbol."))
     asks = []
     for i in choose:
-        codes = seals.options(cat, results[i]["ids"], results[i]["same"])
+        fits = seals.holding(cat, results[i]["ids"], first[i], second[i]) if _CUT.search(" ".join(seals.wording(found[i]))) else results[i]["ids"]
+        codes = seals.options(cat, fits, results[i]["same"])
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
@@ -473,5 +478,5 @@ def decide(cat, given, alone=False):
     food = not_kosher_food(product, kind, label)
     if food:
         return answer("❌ No hechsher found on this photo", NAMED_NOT_KOSHER % food)
-    claim = re.search(r"\bkosher\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
+    claim = re.search(r"\b(?:kosher|kasher|kascher|koscher|(?:casc?h|cach)ers?)\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
     return answer("❌ No hechsher found on this photo", say["no-symbol-found"] + (JUST_A_WORD if claim and seals.NOT_KOSHER not in clash else ""))

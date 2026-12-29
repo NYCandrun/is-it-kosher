@@ -262,6 +262,8 @@ def main():
         called = list(dict.fromkeys(n for r in (row, *(by_id[k] for k in every)) for n in names(r)))
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
              "basis": basis(ref, row), "names": [n for n in called if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
+        if a["status"] == "recommended" and "symbol" in a["card"]:      # said of one source; beside this headline it reads as the opposite
+            a["card"]["symbol"] = re.sub(r"\s*Identification only: .*?Ask a rabbi before relying on it\.", "", a["card"]["symbol"])
         if looks > 3:
             a["looks"] = looks
         if key in nameless:

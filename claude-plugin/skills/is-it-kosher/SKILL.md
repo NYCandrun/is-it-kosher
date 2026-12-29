@@ -46,7 +46,7 @@ Read `references/answers.md` before the first answer. In short:
 - **Respond to every hechsher in the picture, not only the first or the best one.** Say how many there are. Give the main answer, then one for each entry in `other_seals`, with its own headline and who recommends it, then each entry in `in_words`.
 - Give `headline`, then `say`, **word for word**. Then `recommended_by`, `about`, the label line and `source` if there are any, and `close`.
 - **Say who recommends it.** With every "Recommended", give `recommended_by` word for word. Then end with the question in `ask_link`. Give the links in `list_links` only when the person says yes, and only those links, each with its list's name.
-- **An Israeli hechsher that is on no list** gets its own answer: `say` tells what it is and to ask a rav, and `about` has a link to its website or to an official page. Give both, also for an entry in `in_words`.
+- **An answer with `about`** is for an Israeli hechsher that is on no list: `say` tells what it is and to ask a rav, and `about` has a link to its website or to an official page. Give both, also for an entry in `in_words`.
 - Add nothing of your own about an agency, a rabbi or a ruling, good or bad. If the person wants to know more, show what `more` holds, in its own words.
 - A symbol that is not recommended, or not found, does not make the food not kosher. Never say that it does.
 - Do not turn "Check needed" into a yes or a no.

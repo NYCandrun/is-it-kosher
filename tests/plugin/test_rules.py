@@ -93,17 +93,18 @@ class Known(unittest.TestCase):
         s.update(same=own, different=[c for c in out["seals"][0]["pictures"] if c not in own])
         self.assertTrue(headline(ask(s)).startswith("✅"))
 
-    def test_plain_k_only_after_the_real_seals(self):
-        """United Mehadrin prints a K in an oval: hold its picture against the photo before saying "plain K"."""
+    def test_a_k_in_an_oval_is_not_the_plain_k(self):
+        """United Mehadrin prints a K in an oval, and the ring of OK Kosher looks oval on a can: hold their pictures against the photo."""
         s = seal(letters="K", shape="oval")
-        out = ask(s)
-        self.assertEqual(out["next"], "compare")
-        shown = out["seals"][0]["pictures"]
-        self.assertEqual({CAT.by_picture[c] for c in shown}, {"united-mehadrin-kosher"})
-        self.assertEqual(headline(ask(dict(s, same=[], different=shown))), "❌ Not recommended — Plain K")
-        same = ask(dict(s, same=shown, different=[]))
-        self.assertEqual(same["next"], "ask")
-        self.assertEqual(CAT.by_picture[same["seals"][0]["pictures"][0]] if same["seals"] else "", "united-mehadrin-kosher")
+        shown = ask(s)["seals"][0]["pictures"]
+        self.assertEqual({CAT.by_picture[c] for c in shown}, {"united-mehadrin-kosher", "ok-kosher-certification"})
+        for key in ("united-mehadrin-kosher", "ok-kosher-certification"):
+            same = [c for c in shown if CAT.by_picture[c] == key][:1]
+            self.assertEqual(headline(ask(dict(s, same=same, different=[c for c in shown if c not in same]))), "✅ Recommended — " + CAT.agencies[key]["name"])
+        none = dict(s, same=[], different=shown)
+        self.assertEqual(ask(none)["next"], "ask")
+        self.assertTrue(headline(ask(dict(none, picked="none"))).startswith("⚠️"))
+        self.assertEqual(headline(ask(seal(letters="K", shape="none"))), "❌ Not recommended — Plain K")
 
     def test_real_seals(self):
         """Every real seal is known: never another agency's answer, and its own picture is there whenever we ask."""

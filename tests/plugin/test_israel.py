@@ -214,6 +214,14 @@ class Spelling(unittest.TestCase):
             with self.subTest(wording):
                 self.assertEqual(ids(wording), ("answer", [key]))
 
+    def test_a_name_in_full_stands_whatever_is_drawn_beside_it(self):
+        for mark in ("scroll", "ribbon", "usa-map"):
+            with self.subTest(mark):
+                self.assertEqual(ask("בהשגחת הרבנות מטה אשר", marks=[mark])["next"], "answer")
+                first = read("בהשגחת הרבנות מטה אשר כשר בכשרות מהודרת הרב …", marks=[mark])
+                out = answers.decide(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]})
+                self.assertEqual(out["ids"], ["rabbanut-mateh-asher"])
+
     def test_one_wrong_letter_in_mehadrin_keeps_the_place(self):
         for wording in ("הרבנות נהריה מהדרץ", "הרבנות נהריה מהדריו"):
             with self.subTest(wording):

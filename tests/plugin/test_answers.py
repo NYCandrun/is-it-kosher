@@ -2,6 +2,7 @@
 
     python3 tests/plugin/test_answers.py
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ def ask(*found, **given):
     given = dict({"photo": {"quality": "good"}, "product": "Crackers", "searched": True}, **given)
     given["seals"] = [{"first": s, "second": dict(s)} for s in found]
     out = answers.package(CAT, given)
-    if out["next"] in ("compare", "ask"):
+    while out["next"] in ("compare", "ask"):
         for q in out["seals"]:
             given["seals"][q["seal"] - 1].update({"same": q["pictures"][:1], "different": q["pictures"][1:]} if out["next"] == "compare" else {"picked": q["pictures"][0]})
         out = answers.package(CAT, given)
@@ -50,6 +51,35 @@ class Passover(unittest.TestCase):
                 self.assertIn(words + ", and the symbol was identified as OK Kosher", ask(OK, label=label, passover=True)["say"])
 
 
+    def test_kitniyot_is_about_passover_only(self):
+        say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="כשר לפסח לאוכלי קטניות")["say"]
+        for name in ("Star-K Kosher Certification", "cRc Chicago Rabbinical Council"):
+            self.assertRegex(say.split("For the rest of the year: ")[1], re.escape(name) + " is recommended")
+
+
+class CutOff(unittest.TestCase):
+    def test_only_pictures_that_hold_every_word_that_was_read(self):
+        for name in ("CONTROLE DU GRAND RABBINAT DE…", "Rabbinat de Par…", "Kosher Aust…"):
+            with self.subTest(name):
+                self.assertEqual(ask({"name": name, "shape": "circle"})["say"], answers.CUT_OFF)
+        seal = {"hebrew": "בהשגחת הבד״ץ ירושלם עדה החר…", "shape": "box"}
+        out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": seal, "second": dict(seal)}]})
+        self.assertEqual({CAT.by_picture[c] for c in out["seals"][0]["pictures"]}, {"beth-din-zedek-of-eda-hacharedith-of-jerusalem"})
+        self.assertTrue(ask({"hebrew": "בהשגחת בד״ץ מהדרין …", "shape": "circle", "marks": ["ribbon", "other"]})["headline"].endswith("Badatz Mehadrin"))
+
+    def test_special_production_is_no_name(self):
+        for hebrew in ("ייצור מיוחד בהשגחת בד״צ ״בית …״ … רבי עובדיה יוסף זצוק״ל", "בהשגחת בד״צ ״בית …״ … רבי עובדיה יוסף זצוק״ל"):
+            seal = {"hebrew": hebrew, "shape": "box"}
+            out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": seal, "second": dict(seal)}]})
+            self.assertEqual({CAT.by_picture[c] for c in out["seals"][0]["pictures"]}, {"badatz-beit-yosef"})
+
+    def test_a_line_that_names_nobody(self):
+        say = lambda line: answers.in_words(CAT, {"in_words": [line]})[0]["say"]
+        self.assertIn("The words do not show which agency it is.", say("Certified kosher by the Vaad"))
+        self.assertIn(answers.LINE_CUT_OFF, say("Under the supervision of"))
+        self.assertIn("The name does not match any agency on record.", say("Under the supervision of Rabbi A. Cohen, Leeds"))
+
+
 class NoSymbol(unittest.TestCase):
     def test_a_food_that_is_not_kosher(self):
         for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster")):
@@ -60,7 +90,8 @@ class NoSymbol(unittest.TestCase):
                 self.assertNotIn("which is not kosher", ask(product=product)["say"])
 
     def test_the_word_kosher_is_no_certification(self):
-        self.assertTrue(ask(label="100% Kosher")["say"].endswith(answers.JUST_A_WORD))
+        for label in ("100% Kosher", "Produits cachers", "Koscher"):
+            self.assertTrue(ask(label=label)["say"].endswith(answers.JUST_A_WORD))
         self.assertNotIn(answers.JUST_A_WORD, ask(product="Kosher salt", label="Kosher salt")["say"])
         self.assertNotIn(answers.JUST_A_WORD, ask(label="Non-kosher")["say"])
 
@@ -86,6 +117,10 @@ class SeveralSymbols(unittest.TestCase):
         say = lambda other: ask(OK, other)["say"]
         self.assertIn(answers.READ_SEAL, say({"name": "Vaad of Nowhere Springs", "shape": "circle"}))
         self.assertIn(answers.UNKNOWN_SEAL, say({"shape": "circle"}))
+
+    def test_a_letter_is_not_part_of_a_word_beside_it(self):
+        self.assertEqual(ask({"letters": "OK", "shape": "circle", "beside": "P", "status_words": "PARVE"})["on_the_label"], "P · PARVE")
+        self.assertEqual(ask({"letters": "OK", "shape": "circle", "beside": "PARVE", "status_words": "Kosher PARVE"})["on_the_label"], "Kosher PARVE")
 
     def test_what_is_printed_beside_each(self):
         kinds = (("Vaad of Nowhere Springs", "D"), ("Vaad of Elsewhere Falls", "Pareve"))
