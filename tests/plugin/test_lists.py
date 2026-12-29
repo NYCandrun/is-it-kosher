@@ -124,7 +124,8 @@ class ByName(unittest.TestCase):
         return json.loads(run.stdout)
 
     def test_a_second_name_gets_the_same_answer(self):
-        for words, name, head in (("Vaad Hakashrus of Kiryas Yoel", "KJK Kiryas Joel", "✅ Recommended"), ("KHC", "Friedlander", "✅ Recommended")):
+        for words, name, head in (("Vaad Hakashrus of Kiryas Yoel", "KJK Kiryas Joel", "✅ Recommended"), ("KHC", "Friedlander", "✅ Recommended"),
+                                  ("Manchester Shechita Board", "Manchester Beis Din", "✅ Recommended")):
             first = next(a for a in self.ask("agency", words)["agencies"] if a.get("also_listed_as"))
             self.assertTrue(first["headline"].startswith(head) and name in first["headline"], first["headline"])
         both = self.ask("agency", "Chug Chasam Sofer")["agencies"]
