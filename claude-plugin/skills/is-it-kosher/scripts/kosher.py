@@ -186,7 +186,7 @@ def drink(cat, a, files=LIQUOR):
     if whole:
         brand, version = drinks.split_name(entries, whole)
         if brand and not version:                               # "Heineken 0.0" is a brand of its own, and not a Heineken
-            entries = drinks.of_brand(entries, brand)
+            entries = drinks.of_brand(entries, brand) + drinks.same_name(entries, whole)
         elif not brand and files is LIQUOR:                     # it starts with no brand on the lists
             entries = drinks.same_name(entries, whole)
     q = {"brand": brand or whole, "version": version, "type": getattr(a, "type", "") or "",
@@ -203,8 +203,11 @@ def drink(cat, a, files=LIQUOR):
             q.update(brand=whole, version="")
             m, others = drinks.look_up(entries, q)
         elif set(drinks.sig(version)) <= drinks.TYPE_TOKENS - drinks.OTHER_DRINK:       # "Heineken 0.0 beer"
+            entries, version = drinks.of_brand(entries, brand), ""
             q.update(version="")
-            m, others = drinks.look_up(drinks.of_brand(entries, brand), q)
+            m, others = drinks.look_up(entries, q)
+    if whole and brand and not version and not m.get("matches") and not others and entries:     # the brand is listed, only not by itself
+        m = drinks.which(entries, q)
     found = m.get("matches", []) + others
     sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
@@ -223,11 +226,16 @@ def drink(cat, a, files=LIQUOR):
 def plain(cat, a):
     data = cat.load("plain-foods")
     hits = [h for h in foods.plain(data["items"], a.words) if foods.is_about(h, a.words)]
+    named = [i for i in data["items"] if re.fullmatch(i["pattern"], foods.norm(a.words))]      # "raw cashews" are raw nuts
+    hits = named + [h for h in hits if h not in named]
     if foods.is_fresh(cat.load("produce")["items"], a.words):       # by its own name: an orange is no orange pekoe
         fresh = [i for i in data["items"] if i["category"].startswith("Fresh")]
         hits = fresh[:1] + [h for h in hits if h not in fresh[:1] and h["category"] != "Drinks"]
     else:
-        hits.sort(key=lambda h: not foods.same_food(h, a.words))
+        hits.sort(key=lambda h: (h not in named, not foods.same_food(h, a.words)))
+        if hits and not named and not any(foods.covers_all(h, a.words) for h in hits):
+            return {"items": [{k: h[k] for k in ("name", "category", "conditions", "sources") if h.get(k)} for h in hits[:6]], "sources": data["sources"],
+                    "note": "This food is not on the list by its own name, so look for a reliable symbol on the package. The items here only share a word with it."}
     return {"items": [{k: h[k] for k in ("name", "category", "conditions", "sources") if h.get(k)} for h in hits[:6]],
             "sources": data["sources"], **({} if hits else {"note": "Not on the list of foods that usually need no symbol, so look "
                                            "for a reliable symbol on the package."})}

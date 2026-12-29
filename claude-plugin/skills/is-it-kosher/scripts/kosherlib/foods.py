@@ -66,11 +66,16 @@ def plain(items, q):
 
 def is_fresh(produce_items, q):
     """Is this the name of a fresh fruit or vegetable, and nothing more?"""
-    words = _words(" ".join(w for w in norm(q).split() if w not in _PLAIN_SKIP | {"fresh", "raw", "whole", "organic"}))
-    return bool(words) and any(words == _words(n) for i in produce_items if not _NOT_FRESH.match(i["name"])
-                               for n in [*re.sub(r"\([^)]*\)", " ", i["name"]).split("/"), *i["aka"]])
+    said = [w for w in norm(q).split() if w not in _PLAIN_SKIP | {"fresh", "raw", "whole", "organic"}]
+    if "mints" in said:                                         # candy
+        return False
+    # A name such as "Butter / Boston / Bibb lettuce" is no name of butter; the names of each kind stand beside it.
+    names = [_words(n) for i in produce_items if not _NOT_FRESH.match(i["name"])
+             for n in [*([] if "/" in i["name"] else [re.sub(r"\([^)]*\)", " ", i["name"])]), *i["aka"]]]
+    return any(words and _words(" ".join(words)) in names for words in (said, [w for w in said if w not in _COLORS]))
 
 
+_COLORS = set("green red yellow orange purple".split())
 _NOT_FRESH = re.compile("dry|dates|rice|quinoa|barley|flour|raisins|nuts|frozen|canned|pre-washed", re.I)
 
 
@@ -79,6 +84,12 @@ def is_about(item, q):
     own = norm(item["name"]) + " " + norm(item.get("keywords")) + " " + norm(item["category"])
     return any(_hit(w, own) for w in norm(q).split(" ") if len(w) > 1 and w not in _PLAIN_SKIP | _QUALIFIERS) or bool(
         set(norm(q).split(" ")) & _QUALIFIERS)
+
+
+def covers_all(item, q):
+    """Does this item's own name or key words hold every word that was asked?"""
+    own = norm(item["name"]) + " " + norm(item.get("keywords"))
+    return all(_hit(w, own) for w in norm(q).split(" ") if len(w) > 1 and w not in _PLAIN_SKIP | _QUALIFIERS)
 
 
 def same_food(item, q):
@@ -110,6 +121,9 @@ def produce(items, q):
     qw = [w for w in _words(q) if w not in _PRODUCE_SKIP]
     if not qw:
         return []
+    known = {w for it in items for n in [it["name"]] + it["aka"] for w in _words(n)}
+    if any(w in known - _COLORS for w in qw) and " ".join(qw) not in {" ".join(_words(n)) for it in items for n in [it["name"]] + it["aka"]}:
+        qw = [w for w in qw if w not in _COLORS]                # "green apples" are apples, and no green cabbage
     qn = " ".join(qw)
     if qn == "berry":
         return sorted((i for i in items if any(w.endswith("berry") for w in _words(i["name"]))),
@@ -124,7 +138,7 @@ def produce(items, q):
             best_hit = max(best_hit, hit)
             if nn == qn:
                 best = max(best, 100)
-            elif nn.startswith(qn) or qn.startswith(nn):
+            elif nn.startswith(qn) or (qn + " ").startswith(nn + " "):      # lemongrass is no lemon
                 best = max(best, 70)
             elif hit:
                 best = max(best, 30 + 10 * hit - abs(len(nw) - len(qw)))
@@ -426,7 +440,10 @@ def pas_yisroel(companies, product, maker="", label=""):
     """What the Kof-K list says about this product. Only for a package that carries the Kof-K seal."""
     prod, one = _company(product), _one(product)
     of = lambda said: next((c for c in companies if any(_company(a) in _company(said) for a in [c["company"]] + (c.get("aliases") or []))), None)
-    hit = (maker and of(maker)) or of(" ".join(x for x in (product, maker, label) if x))
+    # "H&S" and "Schmidt" as the maker of a bakery item are H&S Bakery and Schmidt Baking.
+    short = lambda c: re.sub(" (?:bakery|baking) $", " ", _company(c["company"]))
+    hit = (maker and (of(maker) or next((c for c in companies if short(c) not in (_company(c["company"]), " orthodox ")
+                                         and _company(maker).startswith(short(c))), None))) or of(" ".join(x for x in (product, maker, label) if x))
     if not hit:
         return ""
     src, name, rule = "Kof-K Pas Yisroel list (kof-k.org/pas-yisroel-list, retrieved Dec 20, 2026)", hit["company"], hit["rule"]

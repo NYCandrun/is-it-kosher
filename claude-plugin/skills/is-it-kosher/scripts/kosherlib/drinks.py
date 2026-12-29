@@ -555,7 +555,11 @@ def match(entries, q):
         return 1 if re.search(r"\b(original|plain|regular|classic)\b", e.get("version") or "", re.I | re.A) else 2
 
     order = sorted(scored, key=lambda x: (x[0] < 120, rank(x[1]), -x[0]))
-    return {"kind": "picker", "headline": "Which one matches yours?", "matches": [verdict_for(e, q) for _, e in order[:8]],
+    return which([e for _, e in order], q)
+
+
+def which(rows, q):
+    return {"kind": "picker", "headline": "Which one matches yours?", "matches": [verdict_for(e, q) for e in rows[:8]],
             "detail": "Close matches on the lists checked — tap the exact brand/version. If none matches yours (for "
                       "example the plain/original), do not pick a flavored variant — type the brand and type above, or ask "
                       "a rabbi."}
@@ -583,7 +587,7 @@ def of_brand(entries, brand):
 def same_name(entries, words):
     """Rows with exactly these words as brand and version, in whatever order."""
     want = set(sig(words)) - TYPE_TOKENS
-    return [e for e in entries if want and set(sig(e.get("brand")) + sig(_version(e))) - TYPE_TOKENS == want]
+    return [e for e in entries if want and set(sig(e.get("brand")) + sig(_version(e))) - TYPE_TOKENS == want and _parts(e)[0] != sig(words)]
 
 
 def with_names(entries):
