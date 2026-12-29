@@ -207,6 +207,9 @@ def private_text(bundle, shown):
 def israeli(agencies):
     """What the Israeli certifiers without a ruling are, for those that are on no list; and how to know a local rabbinate by its words."""
     table = json.loads((HERE / "israel.json").read_text("utf-8"))
+    card = next(a["card"] for a in agencies if a["status"] == "no-ruling" and a["id"].startswith("rabbanut-"))
+    agencies += [{"id": b["id"], "name": b["name"], "status": "no-ruling", "basis": [], "names": [b["name"]], "pictures": [],
+                  "card": {k: card[k] for k in ("badge", "alert", "note")}} for b in table["bodies"] if "name" in b]
     by_id, said = {a["id"]: a for a in agencies}, {b["id"]: b for b in table["bodies"]}
     for p in table["places"]:
         for key, level in ((p["id"], ""), (p.get("mehadrin"), "mehadrin level of the ")):

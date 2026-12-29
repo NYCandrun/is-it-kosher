@@ -2,11 +2,12 @@
 import re
 
 from . import drinks, foods, seals
-from .spelling import HEBREW, norm
+from .spelling import HEBREW, fold, norm
 
 ALSO = {"recommended": "also recommended", "not-recommended": "not recommended",
         "conflicting": "conflicting rulings — check needed", "one-product": "only approved for something specific — check needed",
-        "limited": "no ruling on record — check needed", "no-ruling": "no ruling on record — check needed"}
+        "limited": "no ruling on record — check needed", "no-ruling": "no ruling on record — check needed",
+        "no-picture": "no picture to compare — check needed"}
 UNKNOWN_SEAL = "another symbol that could not be identified from this photo"
 READ_SEAL = "another symbol, for which we have no ruling on record"
 WHICH = "Which symbol matches yours?"
@@ -155,44 +156,78 @@ def passover_line(says, seal_known, letter, text, without=False):
 def in_words(cat, given, spoken_for=()):
     """Supervision that the package states in words, without a symbol: what is on record for whoever it names. Not for an agency
     whose symbol is on the package as well: that one has its own answer."""
-    out = []
+    out, before = [], {}
     for line in lines_of(given):
-        line_ = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
-        named, says = in_a_line(cat, line_), ["The package says this in words, without a symbol to compare."]
-        tier = re.compile("mehadrin|מהדרין", re.I)
-        ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
-               if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
-        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line_):     # "Certified by KLBD"
-            word = word.upper()
-            if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
-                ids += [k for k in cat.carriers(word) if k not in ids]
-        if set(ids) & set(spoken_for):
+        parts = supervisors(cat, line)
+        ids = [k for _, those in parts for k in those]
+        if ids and tuple(ids) in before:            # the same line in another language
+            before[tuple(ids)]["line"] += " · " + line
             continue
-        if len(ids) > 1:
+        if ids and all(set(those) & set(spoken_for) for _, those in parts):
+            continue
+        parts = [(part, those) for part, those in parts if not set(those) & set(spoken_for)]
+        ids, says = [k for _, those in parts for k in those[:5]], ["The package says this in words, without a symbol to compare."]
+        if any(len(those) > 1 for _, those in parts):
             says.append("The words can fit more than one agency.")
-        for k in ids[:5]:
-            a = cat.agencies[k]
-            says.append(on_record(cat, k, a["name"]) or ("%s: %s %s" % (a["name"], a["israel"]["what"], ON_NO_LIST) if "israel" in a else
-                                                         "%s has no ruling on record." % a["name"]))
-        if any(cat.agencies[k]["status"] == "recommended" for k in ids[:5]):
+        for part, those in parts:
+            for k in those[:5]:
+                a = cat.agencies[k]
+                says.append(on_record(cat, k, a["name"]) or ("%s: %s %s" % (a["name"], a["israel"]["what"], ON_NO_LIST) if "israel" in a else
+                                                             "%s has no ruling on record." % a["name"]))
+            if not those:
+                says.append(("“%s”: " % part if len(parts) > 1 else "") + (
+                    LINE_CUT_OFF if _CUT.search(part) or _NO_NAME.search(part) else
+                    "The name does not match any agency on record. Ask a rabbi before relying on it." if cat.telling(norm(part)) else
+                    "The words do not show which agency it is. Ask a rabbi before relying on it."))
+        if any(cat.agencies[k]["status"] == "recommended" for k in ids):
             says.append("The words alone do not show who certified this package.")
-        if not ids:
-            says.append(LINE_CUT_OFF if _CUT.search(line) or _NO_NAME.search(line) else
-                        "The name does not match any agency on record. Ask a rabbi before relying on it." if cat.telling(norm(line)) else
-                        "The words do not show which agency it is. Ask a rabbi before relying on it.")
-        links = [read_about(cat, k) for k in ids[:5] if "israel" in cat.agencies[k]]
+        links = [read_about(cat, k) for k in ids if "israel" in cat.agencies[k]]
         out.append({"line": line, "say": " ".join(says), **({"about": links} if links else {})})
+        before[tuple(ids)] = out[-1]
     return out
 
 
-def in_a_line(cat, line):
+# "... of the Badatz of X and the Rabbinate of Y"
+_AND = re.compile(r"\s+(?:(?:and|et|y|und|&|\+)\s+(?=(?:(?:the|of|by|under|du|de|la|le|del|der|des|supervision|chief|local|grand)\s+)*"
+                  r"(?:rabb?i|rabb?an|rabb?in|badat|(?:beth?|beis|beit) din|va'?ad))|ו(?=[בה]?(?:ה?רבנות|ה?בד[\"״”'׳]*[ץצ]|ה?רב |ה?מועצה|השגחת|פיקוח|אישור)))", re.I)
+
+
+def supervisors(cat, line):
+    """[(words, agencies they can mean)], one for each supervisor that a line of words names."""
+    whole, mehadrin = named_by(cat, line), bool(_TIER.search(line))
+    parts = [(p.strip(), named_by(cat, p, mehadrin)) for p in _AND.split(line)]
+    found = [k for _, those in parts for k in those]
+    if len(parts) < 2 or not found or not set(whole) <= set(found) or len(whole) == 1 < max(len(those) for _, those in parts):
+        return [(line, whole)]
+    approval = [x for x in parts if x[1] and set(x[1]) <= {"chief-rabbinate-of-israel", "chief-rabbinate-import-approval-marking"}]     # beside a certifier
+    return [x for x in parts if x not in approval] or parts
+
+
+_TIER = re.compile("mehadrin|מהדרין", re.I)
+
+
+def named_by(cat, line, mehadrin=None):
+    line = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
+    named = in_a_line(cat, line, mehadrin)
+    ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
+           if k in named or mehadrin or _TIER.search(line) or not _TIER.search(cat.agencies[k]["name"])]
+    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
+        word = word.upper()
+        if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
+            ids += [k for k in cat.carriers(word) if k not in ids]
+    return ids
+
+
+def in_a_line(cat, line, mehadrin=None):
     """The agencies that a line of words names, without those it only resembles: there is no picture to rule them out."""
     out, said = {}, set(cat.telling(norm(line)))
-    for k, (others, doubtful) in cat.named(line).items():
+    folded = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
+    for k, (others, doubtful) in cat.named(line, mehadrin).items():
         if doubtful and cat.foreign(k, line):
             continue
-        if doubtful is False or k == "chief-rabbinate-of-israel":
-            others = [o for o in others if (said - cat.words_of[k]) & cat.words_of[o]]
+        name = min((n for n in map(folded, cat.agencies[k]["names"]) if n in folded(line) and n.count(" ") > 2), key=len, default="")
+        others = [o for o in others if (said - cat.words_of[k]) & cat.words_of[o] or doubtful and k != "chief-rabbinate-of-israel"
+                  and any(name in folded(n) for n in cat.agencies[o]["names"])]
         out[k] = (others, doubtful)
     return out
 
@@ -313,16 +348,18 @@ def decide(cat, given, alone=False):
     named = [r for r in results if r["state"] in ("found", "picked")]
     choose = [i for i, r in enumerate(results) if r["state"] == "choose"]
 
+    cut_off = lambda r: any(r is x and _CUT.search(" ".join(seals.wording(s))) for x, s in zip(results, found))
+
     def also(skip, tail):
         parts, seen = [], {skip}
-        for r in named:
-            if r["id"] not in seen:
+        for r in results:
+            if "id" in r and r["state"] != "look" and r["id"] not in seen:
                 seen.add(r["id"])
-                parts.append("%s (%s)" % (cat.agencies[r["id"]]["name"], ALSO["recommended" if is_green(r) else r["status"]
-                             if r["status"] != "recommended" else "no-ruling"]))
-        rest = [r for r in results if r["state"] not in ("found", "picked")]
+                status = "no-picture" if r["state"] == "no-picture" else "recommended" if is_green(r) else "no-ruling" if r["status"] == "recommended" else r["status"]
+                parts.append("%s (%s)" % (cat.agencies[r["id"]]["name"], ALSO[status]))
+        rest = [r for r in results if "id" not in r]
         if rest:
-            parts.append(UNKNOWN_SEAL if not all(r.get("read") for r in rest) else READ_SEAL)
+            parts.append(READ_SEAL if all(r.get("read") and not cut_off(r) for r in rest) else UNKNOWN_SEAL)
         return " Also on this package: %s.%s" % ("; ".join(parts), tail) if parts else ""
 
     def of(those):
@@ -332,8 +369,9 @@ def decide(cat, given, alone=False):
     def beside(numbers):
         """What is printed beside these seals."""
         printed = list(dict.fromkeys(x for i, (r, r2) in enumerate(zip(first, second), 1) if i in numbers
-                                     for x in (r["beside"] or r2["beside"], r["status"] or r2["status"]) if x))
-        printed = [x for x in printed if not any(x != y and re.search(r"(?<!\w)%s(?!\w)" % re.escape(x), y) for y in printed)]
+                                     for x in (r["beside"] or r2["beside"], r["status"] or r2["status"]) if re.search(r"[^\W\d]", x)))
+        holds = lambda y, x: re.search(r"(?<!\w)%s(?!\w)" % re.escape(x), y, re.I)
+        printed = [x for i, x in enumerate(printed) if not any(holds(y, x) and (j < i or not holds(x, y)) for j, y in enumerate(printed) if j != i)]
         return {"on_the_label": " · ".join(printed)} if printed else {}
 
     def answer(head, plain, source="", key=None, those=()):
@@ -366,7 +404,8 @@ def decide(cat, given, alone=False):
         result = {"next": "answer", "answer": out, "of": about, "ids": [r["id"] for i, r in enumerate(results, 1) if i in about and "id" in r]}
         if key:
             a = cat.agencies[key]
-            result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
+            alike = [c for i, s in enumerate(found, 1) if i in about for c in [*seals.known_codes(cat, s.get("same")), s.get("picked")]]
+            result["more"] = dict(a["card"], pictures=sorted(a["pictures"], key=lambda c: c not in alike), **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
                                   **({"also_listed_as": a["also"]} if "also" in a else {}))
         return result
 
@@ -382,8 +421,11 @@ def decide(cat, given, alone=False):
     rest_of_year = lambda rs: " That is about Passover only. For the rest of the year: " + " ".join(
         on_record(cat, k, cat.agencies[k]["name"]) for k in dict.fromkeys(r["id"] for r in rs)) if green else ""
     if green or maybe:
-        them = green or [results[i] for i in maybe]
-        if seals.kitniyot(either, passover):
+        them, legumes = green or [results[i] for i in maybe], seals.kitniyot(either, passover)
+        passover_only = set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}
+        if not green and passover_only and (legumes or clash):      # what holds for the rest of the year needs the picture
+            return compare
+        if legumes:
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says " + printed_kitniyot(seals.kitniyot_said(either)) + ", and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
@@ -392,7 +434,7 @@ def decide(cat, given, alone=False):
         if clash:
             other = [c for c in clash if c != seals.MILK]
             text = "We identified the symbol" + (", but " + " and ".join(other) + ". Ask a rabbi before relying on it." if other else ".")
-            if green and set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}:
+            if green and passover_only:
                 text += rest_of_year(them)
             return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""),
                           key=them[0]["id"], those=them)
@@ -430,7 +472,7 @@ def decide(cat, given, alone=False):
         return answer(head, lead + text + also(None, " The guidance above is about the type of product, not that symbol."))
     asks = []
     for i in choose:
-        fits = seals.holding(cat, results[i]["ids"], first[i], second[i]) if _CUT.search(" ".join(seals.wording(found[i]))) else results[i]["ids"]
+        fits = seals.holding(cat, results[i]["ids"], first[i], second[i]) if cut_off(results[i]) else results[i]["ids"]
         codes = seals.options(cat, fits, results[i]["same"])
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
@@ -458,14 +500,14 @@ def decide(cat, given, alone=False):
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     read = [r for r in results if r.get("read")]
-    if read and all(r.get("only_kosher") for r in read):
+    if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
-    cut = [r for r, s in zip(results, found) if _CUT.search(" ".join(seals.wording(s)))]
+    cut = [r for r in results if cut_off(r)]
     if cut and len(cut) == len(read or results):
         return answer("⚠️ Check needed", CUT_OFF, those=cut)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
-    if results and all(results[i] in results and len(HEBREW.findall(x["hebrew"])) >= 4 for i in choose for x in (first[i], second[i])) and choose:
+    if results and all(results[i] in results and (len(HEBREW.findall(x["hebrew"])) >= 4 or len(x["name"]) >= 4) for i in choose for x in (first[i], second[i])) and choose:
         return answer("⚠️ Check needed", NOT_SETTLED, those=[results[i] for i in choose])
     if results:
         return answer("⚠️ Check needed", say["check-unreadable"], those=results)

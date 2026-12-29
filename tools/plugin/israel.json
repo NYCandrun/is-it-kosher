@@ -1,5 +1,5 @@
 {
- "about": "Israel's local rabbinates, and Israeli certifiers that are on none of the lists: what each one is, and a page about it. Nothing here is a ruling. Every line was read on the page it names, never taken from a picture or from memory. \"on_a_list\": Kosharot's list names this rabbinate for some products, so its answer stays as it is.",
+ "about": "Israel's local rabbinates, and Israeli certifiers that are on none of the lists: what each one is, and a page about it. Nothing here is a ruling. Every line was read on the page it names, never taken from a picture or from memory. One with a \"name\" is in the plugin only. \"on_a_list\": Kosharot's list names this rabbinate for some products, so its answer stays as it is.",
  "checked": "2026-12-29",
  "sources": {
   "councils": "https://www.gov.il/BlobFolder/reports/supported-bodies/he/Supported_Bodies_1.4_MoazotDatiyot.pdf",
@@ -172,6 +172,7 @@
   {"id": "rabbanut-menahamiya", "name": "Menahamiya", "kind": "town", "hebrew": ["מנחמיה"], "english": ["Menahamiya"], "site": "https://emek-hamaayanot.md.gov.il/home/"}
  ],
  "bodies": [
+  {"id": "idf-rabbinate", "name": "Rabbinate of the Israel Defense Forces", "names": ["IDF Rabbinate", "Military Rabbinate of Israel", "הרבנות הצבאית", "הרבנות הצבאית הראשית"], "what": "This is the rabbinate of Israel's army. Under Israeli law, its chief rabbi, or a military rabbi whom the chief rabbi authorizes, gives the kosher certificates in the army.", "link": "https://www.gov.il/BlobFolder/legalinfo/rols_and_regulations/he/prohibition_of_raud_in_kashrut_law_1983_0.PDF"},
   {"id": "mks-mehadrin-kosher-services-yerushalayim", "what": "This is a private kosher supervision service in Jerusalem, headed by Rabbi Birnbaum.", "link": "https://royalpassover.com/kosher-certification/"},
   {"id": "matza-anash-rabbi-yisroel-yosef-hakohen-hendel", "what": "This is matzah supervised by Rabbi Yisroel Yosef Hendel, the rabbi of the Chabad community in Migdal HaEmek, Israel.", "link": "https://matzaman.co.il/pages/spelt-shmura-matza"},
   {"id": "badatz-ohr-hahidur", "what": "This is a private badatz in Israel, set up by Rabbi Reuven Elbaz in 2015.", "link": "https://en.wikipedia.org/wiki/Reuven_Elbaz"},

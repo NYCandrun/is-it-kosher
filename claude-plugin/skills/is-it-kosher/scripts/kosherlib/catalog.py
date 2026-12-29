@@ -3,6 +3,7 @@ import base64
 import json
 import re
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 from .israel import Rabbinates
@@ -39,6 +40,9 @@ STATUS_WORDS = [re.compile(p, re.I) for p in (
 # Words beside a whole name that never say it is someone else's; and places whose letters are no agency's letters there.
 IDLE = re.compile("de|del|du|des|since|est|(?:19|20)[0-9][0-9]|usa?|תחת|ישראל|ה?תש[א-ת]{1,2}")
 PLACES = {"uk", "ny", "nj"}
+# "Under the strict supervision of the ..." in French, Spanish, Portuguese, Italian, German and Dutch.
+UNDER = set("sous le les du des del stricte strict surveillance controle control bajo estricta estricto sob supervisao sotto stretta sorveglianza "
+            "controllo della unter aufsicht streng strenger der dem onder streng toezicht".split())
 # The same as words["generic"], in Russian: kosher, mehadrin, pareve, dairy, meat, Passover, product, for.
 RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
 
@@ -79,7 +83,8 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"בדצ", "ובהשגחת", "ירושלם"}      # other spellings of words that are there
+        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
+            "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל"}        # other spellings, and what is said after any rabbi's name
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
@@ -104,6 +109,7 @@ class Catalog:
                     elif n and re.search("[a-z]{2}|[\u05d0-\u05ea]{2}", n):
                         self.common.append(entry)       # "Orthodox Union", "UMK": only common words, or only letters
 
+        self.holders = Counter(w for mine in self.words_of.values() for w in mine)      # how many agencies have each word in their names
         self.seals, self.lettering, self._twins, self._lines = [], {}, {}, {}
         for s in self.load("real-seals"):
             words = self.wording(s)
@@ -321,9 +327,9 @@ class Catalog:
             return []
         scored = []
         for key, mine in self.words_of.items():
-            shared = sum(1 for w in words if w in mine or any(near(w, m) for m in mine))
-            if shared >= 2:
-                scored.append((-shared, len(mine), key))
+            shared = [w for w in words if w in mine or any(near(w, m) for m in mine)]
+            if len(shared) >= 2 and any(self.holders[w] <= 3 for w in shared):      # not only Yosef and Yitzchok
+                scored.append((-len(shared), len(mine), key))
         return [key for *_, key in sorted(scored)[:limit]]
 
     def carriers(self, code):

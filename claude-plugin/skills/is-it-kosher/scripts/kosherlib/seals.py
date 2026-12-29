@@ -34,7 +34,7 @@ def identify(cat, r):
     """Which agencies this one reading can be, and whether it is sure of one. "fits" holds those whose real seal is printed so."""
     real = cat.printed(r)
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
-    return dict(who_it_is(cat, r, real), fits=list(dict.fromkeys(fits)))
+    return dict(who_it_is(cat, r, real), fits=list(dict.fromkeys(fits)), named=list(cat.named((r["name"] + " " + r["hebrew"]).strip())))
 
 
 def who_it_is(cat, r, real):
@@ -127,6 +127,8 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
+    if not out["fits"] and not out["sure"] and not (first["registered"] or second["registered"]):      # its whole name is printed, with other words
+        out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]
     for k in ("beside", "bare"):
         out[k] = [x for x in dict.fromkeys([*a.get(k, []), *b.get(k, [])]) if x not in out["ids"]]
     return out
@@ -558,7 +560,7 @@ def holding(cat, ids, *readings):
         whole = " ".join(w for w in (r["name"] + " " + r["hebrew"]).split() if "…" not in w and ".." not in w)
         words = {t for t in cat.telling(norm(whole)) if len(t) > 2}
         out += cat.named(whole)
-        if any(sum(w in names for names in cat.words_of.values()) <= 5 for w in words):     # "Rabbinat de …" can be anyone's
+        if any(cat.holders[w] <= 5 for w in words):     # "Rabbinat de …" can be anyone's
             out += [k for k in ids if all(any(near(w, p) for p in printed[k]) for w in words)]
     return [k for k in ids if k in out]
 
@@ -641,7 +643,7 @@ def judge(cat, seal, photo, product_text):
         key, look = by_the_pictures(cat, found, same, different)
         if look:
             return {"state": "narrow", "pictures": look}
-        return is_it(key) if key else {"state": "choose", "ids": found["ids"], "same": same}
+        return is_it(key) if key else {"state": "choose", "ids": found.get("spoken") or found["ids"], "same": same}
     out, agency = is_it(key), cat.agencies[key]
     status = out["status"]
     also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
