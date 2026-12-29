@@ -287,5 +287,16 @@
   {"label": "Not mevushal Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
   {"label": "Kosher for Passover. Other flavors in this line may not be kosher for Passover; check each label.", "beside": "", "passover": "yes", "pareve_conflict": false},
   {"label": "Only natural ingredients Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
-  {"label": "No jelly Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false}
+  {"label": "No jelly Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "NOT / KOSHER FOR PASSOVER", "beside": "", "passover": "no", "pareve_conflict": false},
+  {"label": "NOT (certified for Passover)", "beside": "", "passover": "no", "pareve_conflict": false},
+  {"label": "Other flavors available Not Kosher for Passover", "beside": "", "passover": "no", "pareve_conflict": false},
+  {"label": "Other flavors are Kosher for Passover, this flavor is not Kosher for Passover", "beside": "", "passover": "no", "pareve_conflict": false},
+  {"label": "Our products bearing the letter P are certified for Passover", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Look for these words: Kosher for Passover", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Only bottles with a yellow cap are kosher for Passover", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Not to be sold separately Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "This wine is not mevushal This wine is kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "Best if used by date This product is Kosher for Passover", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "כשר לפסח מופק בתהליך כבישה קרה", "beside": "", "passover": "yes", "pareve_conflict": false}
 ]

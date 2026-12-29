@@ -33,7 +33,9 @@ This product is not independently verified as kosher for Passover|Not deemed kos
 This item is NOT, under any circumstances, suitable for Passover|Not guaranteed kosher for Passover|Not certified by us as kosher for Passover
 Not regarded as kosher for Passover|המוצר לא נחשב כשר לפסח|Passover use prohibited|Passover use is not permitted|Not labeled as kosher for Passover
 We cannot guarantee that this product is kosher for Passover|This product has never been verified to be kosher for Passover
-The OU does not certify this product for Passover|Avoid on Passover|None of our products are kosher for Passover|אינו מוגדר ככשר לפסח""")
+The OU does not certify this product for Passover|Avoid on Passover|None of our products are kosher for Passover|אינו מוגדר ככשר לפסח
+Other flavors are Kosher for Passover, this flavor is not Kosher for Passover|Other flavors available Not Kosher for Passover|Other sizes available Not for Passover
+While other flavors are kosher for Passover, this product is not kosher for Passover|לא הוכשר לפסח|אין אישור כשרות לפסח""")
 FOR_PASSOVER = rows("""Non-GMO Kosher for Passover|No preservatives. Kosher for Passover|No MSG, Kosher for Passover
 No artificial flavors Kosher for Passover|כשר לפסח ולכל ימות השנה|Kosher for Pesach|Certified for Passover
 Kosher all year including Passover|Kosher for Passover|Kosher L'Pesach|Kosher l’Pesach|Kosher le-Pesach|For Passover use
@@ -46,7 +48,12 @@ Look for the date on the lid. Kosher for Passover|כשר לפסח רק לאוכ�
 Our product is kosher for Passover|All our products are kosher for Passover|This item is approved for Passover|Not mevushal Kosher for Passover
 Does not contain gluten Kosher for Passover|This product is not dairy and is kosher for Passover|Only natural ingredients Kosher for Passover
 No jelly Kosher for Passover|Kosher for Passover Not for resale|Sugar not added Kosher for Passover|Kosher for Passover certification no. 123
-Not genetically modified. This wine is kosher for Passover|Kosher for Passover 2027|Kosher for Passover. Other flavors in this line may not be kosher for Passover; check each label|Kosher for Passover by the OU""")
+Not genetically modified. This wine is kosher for Passover|Kosher for Passover 2027|Kosher for Passover. Other flavors in this line may not be kosher for Passover; check each label|Kosher for Passover by the OU
+Not to be sold separately Kosher for Passover|Not sold separately~Kosher for Passover|Never frozen This product is certified Kosher for Passover
+Sediment is natural and does not affect the quality of the wine This wine is kosher for Passover|This wine is not mevushal This wine is kosher for Passover
+Honey is not recommended for infants under one year This honey is kosher for Passover|כשר לפסח מופק בתהליך כבישה קרה|כשר לפסח פג תוקף 12/2026
+נסו גם את המתכונים שלנו כשר לפסח|Best if used by date This product is Kosher for Passover|Refrigerate once opened This product is kosher for Passover
+Some separation is normal This product is Kosher for Passover|Made from select grapes, this wine is kosher for Passover""")
 UNCLEAR = rows("""|Passover|Passover recipes on our site|Kosher|Happy Pesach|פסח שמח|Kosher for Passover only when bearing OU-P
 Kosher for Passover if marked with a P|No MSG|לכל ימות השנה|Look for our other products certified for Passover
 Our other cookies are kosher for Passover|Kosher for Passover subject to rabbinical approval|OU-P required for Passover
@@ -58,7 +65,10 @@ Kosher for Passover - only with Passover seal|Kosher for Passover (when indicate
 Kosher for Passover certification pending|Certified for Passover in 2020 only|Only the original flavor is certified for Passover
 Seasonal version is kosher for Passover|Is this certified for Passover?|Some of our products are kosher for Passover|Kosher for Passover status unknown
 Not all flavors are kosher for Passover|If marked with a P this product is kosher for Passover|This product may be kosher for Passover
-Kosher for Passover certification has expired|Previously certified for Passover|Our matzah is certified for Passover""")
+Kosher for Passover certification has expired|Previously certified for Passover|Our matzah is certified for Passover
+Also try our other products: Egg Matzo, Matzo Meal, certified for Passover|Try our other mixes: Matzo Ball Mix, certified for Passover|Look for these words: Kosher for Passover
+Our products bearing the letter P are certified for Passover|Our products certified for Passover bear the OU-P symbol|Kosher for Passover claim is not valid
+Only bottles with a yellow cap are kosher for Passover|Not all sizes kosher for Passover|Only packages marked OU-P are kosher for Passover|נסו גם את עוגיות הקוקוס שלנו הכשרות לפסח""")
 KITNIYOT = rows("כשר לפסח לאוכלי קיטניות|לאוכלי ליפתית|לאוכלי לפתית|Contains kitniyos|For kitniyos eaters|לאוכלי קטניות|כשר לפסח לאוכלי קטניות|מכיל קטניות|Contains kitniyot|For kitniyot eaters|ללא גלוטן. מכיל קטניות")
 NO_KITNIYOT = rows("""לא מכיל קטניות|ללא קטניות|ללא חשש קטניות|אינו מכיל קטניות|no kitniyot|contains no kitniyot|kitniyot free|Kitniyot-free
 No chametz or kitniyot|No gebrokts or kitniyos|ללא שרויה וללא קטניות|ללא שרויה וקטניות|non-kitniyot|Does not contain kitniyot|For those who do not eat kitniyot|Without kitniyot""")
@@ -66,14 +76,16 @@ No chametz or kitniyot|No gebrokts or kitniyos|ללא שרויה וללא קטנ
 NOT_KOSHER = rows("""Not kosher|NOT KOSHER|Not certified kosher|This product is no longer kosher certified|Not under kosher supervision
 Not a kosher product|This product is not currently kosher|No kosher certification|Without kosher supervision|Non-kosher|This is not kosher
 This item isn't kosher|Contains non-kosher ingredients|לא כשר|אינו כשר|המוצר אינו כשר|המוצר אינו מאושר ככשר|ללא תעודת כשרות|ללא השגחת כשרות|אין למוצר תעודת כשרות
-Not deemed kosher|This product is not verified as kosher|Not, at present, kosher|Not guaranteed to be kosher|This product has never been kosher certified|לא נחשב כשר""")
+Not deemed kosher|This product is not verified as kosher|Not, at present, kosher|Not guaranteed to be kosher|This product has never been kosher certified|לא נחשב כשר|Other flavors are kosher but this product is not kosher""")
 NOT_VALID = rows("""OU symbol printed in error|The kosher symbol was printed by mistake|Unauthorized use of the OU symbol
 The OU certification has been revoked|The kosher certification was withdrawn|This product is not certified by the OU
 The Star-K symbol appears in error|No longer certified by the OU|This product is no longer certified by the Orthodox Union
 No longer under OU supervision|No longer OU certified|This product is not under OU supervision|The OU symbol on this label was printed in error|Not certified by the Orthodox Union
 The OU does not certify this product|The OU no longer certifies this product|The OU doesn't supervise this product|The OU mark is unauthorized
 The OU symbol is not authorized|Kosher certification has expired|Kosher certification suspended|Kosher certification pending
-The OU symbol should not appear on this product|OU certification was not renewed|The kosher symbol is counterfeit|Kosher status of this product has been revoked""")
+The OU symbol should not appear on this product|OU certification was not renewed|The kosher symbol is counterfeit|Kosher status of this product has been revoked
+While other products in this line are OU certified, this product is not certified by the OU|Other flavors available: Chocolate, Vanilla OU symbol printed in error
+The certification of this product by the Orthodox Union has been withdrawn""")
 STILL_KOSHER = rows("""Kosher|Certified kosher|Not kosher for Passover|Not certified kosher for Passover|אינו כשר לפסח|Contains no non-kosher ingredients
 Kosher. Not certified organic|Not certified by the USDA|Not approved by the FDA|Do not use if the seal is broken. Kosher|Not only kosher but vegan
 Best before date printed on lid|Kosher certification no. 123|No MSG. Kosher certified|No preservatives, kosher certified|כשר|לא מכיל גלוטן. כשר
@@ -82,6 +94,9 @@ Not made with non-kosher gelatin. Fish gelatin|Does not contain non-kosher ingre
 The OU does not certify this product for Passover|Organic certification pending. Kosher|The FDA does not certify this product. Kosher|Not dairy and is kosher
 Some of our other flavors are not kosher certified. Kosher|Kosher. Please check each carton, as some of our other flavors are not kosher|Fair Trade certification suspended. Kosher
 Other products in this line may not be kosher. OU
+Not sold separately Kosher|Not to be sold separately Kosher|Not individually labeled Kosher|Kosher certification by the OU Coupon not valid with other offers
+Kosher certification OU Patent pending|Kosher supervision by the OU Alcohol removed|Under the supervision of the OU skin removed|Under OU supervision Do not use if expired
+OU logo is not authorized for use by others|OU does not endorse other products
 Kosher certification does not expire|Kosher. Trademark not authorized for use on other goods|Not all flavors are organic. Kosher|OU Kosher. Do not use after date shown""")
 
 # None of these is evidence of dairy, of meat or of milk beside "Pareve".
@@ -179,16 +194,56 @@ class Passover(unittest.TestCase):
                 self.assertLess(time.time() - start, 1.5, bit)
 
 
+# Ordinary lines that say nothing about kosher, each with a "no", an "only" or an "if" of its own.
+AROUND = rows("""No artificial flavors or colors|No sugar added|Not from concentrate|Not a low calorie food|Never frozen|Do not refreeze|Do not use if safety seal is broken
+Not labeled for individual sale|Not to be sold separately|Keep refrigerated until ready to use|Once opened, consume within 5 days|Best if used by date on lid|Does not contain nuts
+Made in a facility that does not process peanuts|Without added salt|Sediment is natural and does not affect quality|Not recommended for infants under one year|Some settling may occur
+Only the finest ingredients|Questions or comments? Visit us online|If you are not satisfied, return for a refund|Organic certification by QAI|Patent pending|Alcohol removed|Skin removed
+Made from select grapes|Not mevushal|Not suitable for people with a nut allergy|This product is not a toy|Not tested on animals|Unsalted""")
+AROUND_HE = rows("""ללא חומרים משמרים|ללא תוספת סוכר|לא מכיל אגוזים|לא מיועד לתינוקות מתחת לגיל שנה|אין להקפיא שוב|אין לחמם במיקרוגל|פג תוקף 12/2026|חפשו אותנו בפייסבוק
+נסו גם את הטעמים האחרים שלנו|מיוצר בתהליך טבעי|לא מבושל|אין למכור בנפרד|לא לשימוש לאחר התאריך""")
+
+
+class AmongOtherLines(unittest.TestCase):
+    """The lines of a package, typed out with or without what separates them, change nothing about each other."""
+    def check(self, said, want, english, hebrew):
+        for lines, claims in ((AROUND, english), (AROUND_HE, hebrew)):
+            for line in lines:
+                for claim in claims:
+                    for by in (" ", ". ", ", "):
+                        for text in (line + by + claim, claim + by + line):
+                            with self.subTest(text):
+                                self.assertEqual(said(text), want)
+
+    def test_passover(self):
+        said = lambda t: (lambda x: "no" if x["not"] else "yes" if x["yes"] else "unclear")(seals.passover_words(t))
+        self.check(said, "yes", ["Kosher for Passover", "This product is kosher for Passover"], ["כשר לפסח"])
+        self.check(said, "no", ["Not for Passover use", "This product is not certified for Passover"], ["לא כשר לפסח"])
+
+    def test_kosher(self):
+        ou, said = read(letters="U", shape="circle"), lambda t: bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(out(t, ou)))
+        self.check(said, False, ["Certified kosher by the OU", "This product is certified kosher"], ["כשר בהשגחת הרבנות"])
+        self.check(said, True, ["This product is not kosher", "OU symbol printed in error", "Not certified by the OU"], ["מוצר זה אינו כשר"])
+
+    def test_mehadrin(self):
+        said = lambda t: seals.covers(Mehadrin.AGENCY, t)
+        self.check(said, True, ["Kosher Mehadrin"], ["כשר למהדרין"])
+        self.check(said, False, ["Not Mehadrin"], ["אינו כשר למהדרין"])
+
+
 class Mehadrin(unittest.TestCase):
     """The recommendation of some agencies holds for their mehadrin certification alone."""
     AGENCY = {"name": "Rabbanut Ariel", "basis": ["kosharot-mehadrin"]}
     SAID = rows("""Mehadrin|MEHADRIN|Kosher Mehadrin|Certified Mehadrin|כשר למהדרין|מהדרין|בהשגחת הרבנות, כשר למהדרין|Mehadrin supervision
         No preservatives. Mehadrin|Gluten free, not dairy, Mehadrin|Sugar free Mehadrin|ללא גלוטן כשר למהדרין|ללא סוכר למהדרין|לא חלבי, כשר למהדרין
-        לא מכיל גלוטן כשר למהדרין|Without added sugar Mehadrin|No MSG Mehadrin|Not from concentrate Mehadrin""")
+        לא מכיל גלוטן כשר למהדרין|Without added sugar Mehadrin|No MSG Mehadrin|Not from concentrate Mehadrin
+        כשר למהדרין מופק בתהליך כבישה קרה|כשר למהדרין פג תוקף 12/2026|חפשו אותנו בפייסבוק כשר למהדרין|Do not use if seal is broken Kosher Mehadrin
+        Once opened refrigerate Kosher Mehadrin|Other ingredients: salt, sugar Kosher Mehadrin|Not to be sold separately Kosher Mehadrin|Mehadrin available in 3 sizes""")
     DENIED = rows("""Not Mehadrin|Not certified as Mehadrin|This product is not currently certified Mehadrin|Not under Mehadrin supervision
         This item is not under a Mehadrin certification|Mehadrin certification pending|Mehadrin certification has expired|No longer certified Mehadrin
         Not a Mehadrin product|Standard certification only. Mehadrin available separately.|Non-Mehadrin|Isn't Mehadrin|Not considered Mehadrin
-        Without Mehadrin certification|Not kosher Mehadrin|Is this Mehadrin?|אינו מהדרין|לא למהדרין|ללא השגחת מהדרין|כשר, לא למהדרין|לא נחשב מהדרין|אינו כשר למהדרין""")
+        Without Mehadrin certification|Not kosher Mehadrin|Is this Mehadrin?|אינו מהדרין|לא למהדרין|ללא השגחת מהדרין|כשר, לא למהדרין|לא נחשב מהדרין|אינו כשר למהדרין
+        לא מיועד למהדרין|אינו ברמת מהדרין|Does not have Mehadrin certification|Not glatt Mehadrin|Not Badatz Mehadrin|Does not meet Mehadrin standards""")
 
     def test_wording(self):
         for texts, want in ((self.SAID, True), (self.DENIED, False), (["", "Kosher", "כשר"], False)):
