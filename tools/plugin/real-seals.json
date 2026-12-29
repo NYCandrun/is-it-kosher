@@ -301,5 +301,6 @@
 {"id": "prague-rabbinate", "letters": "", "shape": "circle", "star_points": 0, "marks": ["star"], "name": "ZIDOVSKA OBEC V PRAZE RABINAT", "hebrew": "רבנות ק״ק פראג"},
 {"id": "badatz-she-eris-yisroel", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת בד״ץ שארית ישראל מיסודו של הגרח״ש קרליץ זצוק״ל"},
 {"id": "badatz-beit-yosef", "letters": "", "shape": "other", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": "בהשגחת בד״צ בית יוסף בנשיאות מרן הראש״ל הגאון רבי עובדיה יוסף שליט״א", "sure": true},
-{"id": "badatz-chug-chatam-sofer-petach-tikva", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב", "sure": true}
+{"id": "badatz-chug-chatam-sofer-petach-tikva", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "מן המהדרין בהשגחת הבד״ץ חוג חתם סופר פתח תקוה הכשרות בפיקוח הרב", "sure": true},
+{"id": "rabbinat-hamburg", "letters": "HK", "shape": "double-circle", "star_points": 0, "marks": ["star"], "name": "UNDER THE SUPERVISION OF THE RABBINATE HAMBURG", "hebrew": "בהשגחת הרב דב לוי ברזילי - ראב״ד דק״ק המבורג כשר"}
 ]

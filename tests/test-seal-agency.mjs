@@ -141,6 +141,27 @@ for (const [name, other] of [['Yeshiva Kashrut (Sydney)', 'Kosher Authority of A
   ok([...agencies, ...notOnCrcList].some(r => nameOf(r) === other && !own.every(o => o === r)), `${other} has its own entry`);
   if (name !== other) { const got = ask(seal('', O, name.replace(/\s*\(.*\)$/, ''))); ok(!green.has(got.names[0]) || got.type === 'picker', `${name} is not ${got.names}`); }
 }
+// linked to another agency: the card and the answer say how, with that agency's own ruling, and nothing is lent
+const shown = html => html.replace(/<[^>]+>/g, '').replace(/&#39;|&#039;/g, "'").replace(/\s+/g, ' ');
+const LINKED = { 'Rabbinat Hamburg': ['SHK', 'There are conflicting rulings on SHK.'], 'Chabad Thessaloniki': ['BK Kosher (Balkan Kosher)', 'is not recommended.'],
+  'Rabbi Avraham Binyamin (Bombay)': ['Kosher Inspection Service', 'is not recommended.'], 'Sefer Torah-Kasher': ['Vaad Harabanim of Flatbush', 'is recommended (on the cRc acceptable list).'],
+  'Congregation Kesser Israel (Portland)': ['Oregon Kosher', 'is recommended (on the cRc acceptable list).'],
+  'Chabad Kraków': ['Rabbi Eliezer Gurary (Krakow)', 'is recommended (approved/recognized for import by the Chief Rabbinate of Israel'],
+  'Rabbi Moshe Dahan': ['Kosher Madrid', 'is recommended (approved/recognized for import by the Chief Rabbinate of Israel'], 'Vaad Hoeir of Columbus': ['Buckeye Kosher'],
+  "Vaad Ha'ir of Winnepeg": ['Western Kosher (WK)'], 'Chabad Marbella': ['Rabbi Mendy Attal (Chabad Marbella)'], 'Департамент Кашрута г. Одесса': ['Chabad of Odesa'],
+  'Rabbi Mordechai Kaplinsky': ['Rabbi Benjamin Kaplinsky'], 'Vaad Harabonim Lemeshmeret Hakashruth': ['CupK (Cup-K)'], 'Rabbi Asher Hachuel': ['SBD (Sephardic Bet Din)'] };
+ok([...agencies, ...notOnCrcList].filter(r => r.connectedTo).map(nameOf).sort().join() === Object.keys(LINKED).sort().join(), 'the linked entries are these fourteen');
+for (const [name, [other, ruling]] of Object.entries(LINKED)) {
+  const own = notOnCrcList.find(r => nameOf(r) === name), to = own.connectedTo;
+  const fits = [...agencies, ...notOnCrcList].filter(r => !r.sameSealAs && [nameOf(r), r.agency].includes(to.entry || to.name));
+  ok(fits.length === 1 && !fits[0].connectedTo && /^https?:/.test(to.source), `${name} leads to one entry, with a page`);
+  page.linked = own;
+  const card = shown(vm.runInContext('notOnCrcCard(NOT_ON_LIST.find(n => n.symbol === linked.symbol && n.connectedTo), {})', page));
+  ok(card.includes(`onnected with ${other}. ${to.how} `) && card.includes(ruling ? ruling : `${other} has no ruling on record either.`), `${name} names ${other} and its ruling`);
+  ok(card.includes('That is not a ruling on this symbol.') === !!ruling && /No ruling yet/.test(card), `${name} itself has no ruling`);
+}
+ok(!vm.runInContext('NOT_ON_LIST.some(n => !n.connectedTo && /connected-to/.test(notOnCrcCard(n, {})))', page), 'no other card names a linked agency');
+
 asks(seal('KJ', 'oval', 'RABBI BINYOMIN Y. EDERY KOSHER JAPAN', 'כשר'), 'KJ');
 asks(seal('KR', O), 'KR', 'KR (kR Kosher)', 'Chief Rabbinate of Russia');
 asks(seal('SKA', 'oval'), 'SKA', 'SKA (Sephardi Kashrut Authority)');
@@ -152,6 +173,10 @@ is(seal('', O, 'CHES KOSHER'), 'Ches Kosher');
 is(seal('', O, 'CHELKAS HAKASHRUS OF ZICHRON YAAKOV'), 'Chelkas Hakashrus of Zichron Yaakov');
 
 // one agency that fits, but is not certain, is shown as a question, never as "No match"
+{
+  const html = shown(screen(seal('HK', 'circle-double-wall', 'UNDER THE SUPERVISION OF THE RABBINATE HAMBURG', 'בהשגחת הרב דב לוי ברזילי - ראב"ד דק"ק המבורג כשר', 'star')).html);
+  ok(/⚠️ Check needed — Rabbinat Hamburg/.test(html) && html.includes('There are conflicting rulings on SHK. That is not a ruling on this symbol.'), 'the answer for the Hamburg seal names SHK');
+}
 function screen(s) {
   [page.seal] = processScanOut({ symbols: [s], sealCount: 1, labelText: '' }, { mode: 'read' }).symbols;
   return vm.runInContext('window._detectedSymbols = [seal]; window._labelText = ""; window._productInfo = {}; buildScanResult([], [])', page);
