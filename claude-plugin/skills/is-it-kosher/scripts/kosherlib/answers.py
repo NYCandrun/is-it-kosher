@@ -84,8 +84,8 @@ def needed(cat, given, product, kind, label):
     if said == "not-food":
         return {"non-food": "not-food", "mouth": "mouth"}.get(foods.not_food(items, product, kind), "unconfirmed"), None
     drink = drinks.requirement({"text": text}) if text.strip() else None
-    if drink and drink["requirement"] == "generally-not-required" and kind and not drinks.requirement({"text": kind}):
-        drink = None                                                    # brown sugar with bourbon is no bourbon
+    if drink and drink["requirement"] == "generally-not-required" and not drinks.is_a_spirit(product, kind):
+        drink = None                                                    # brown sugar with bourbon is no bourbon, and rye bread no whisky
     if drink and drink["requirement"] == "generally-not-required":      # the label can say grapes, milk, flavors or a sherry cask
         drink = drinks.requirement({"text": text + " " + _NOT_SAID.sub(" ", label)}) or dict(drink, requirement="required")
     if drink:

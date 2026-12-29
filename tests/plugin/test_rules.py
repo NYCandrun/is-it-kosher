@@ -483,6 +483,17 @@ class Known(unittest.TestCase):
                 got = headline(ask(product=product, label=label, needs_symbol=need, searched=True))
                 self.assertEqual(got == "ℹ️ Usually no hechsher needed", none_needed, (product, label, got))
 
+    def test_a_food_with_a_drink_in_its_name(self):
+        said = lambda product, kind: headline(ask(product=product, product_type=kind, needs_symbol="yes", searched=True))
+        for food in ("rye bread", "sourdough rye", "seeded rye", "rye crackers", "rye flour", "crispbread rye", "pasta sauce vodka", "scotch broth",
+                     "scotch eggs", "scotch bonnet sauce", "bourbon biscuits", "bourbon pecan pie", "irish whiskey marmalade"):
+            for product, kind in (("Some brand", food), (food, food), (food.title(), "")):
+                self.assertEqual(said(product, kind), "❌ No hechsher found on this photo", (product, kind))
+        for product, kind in (("Smirnoff", "vodka"), ("Smirnoff Vodka 750 ml", ""), ("Jim Beam", "Kentucky straight bourbon whiskey"),
+                              ("Old Overholt", "straight rye whiskey"), ("Glenfiddich 12 Year Old Single Malt Scotch Whisky", ""), ("Luksusowa", "potato vodka"),
+                              ("Bulleit", "rye whiskey, 90 proof")):
+            self.assertEqual(said(product, kind), "ℹ️ Usually no hechsher needed", (product, kind))
+
     def test_passover_and_milk_in_the_answer(self):
         line = lambda s=OU, **more: settle(seal(**s), passover=True, **more)["answer"]
         no = line(label="This is not a Kosher for Passover product")
