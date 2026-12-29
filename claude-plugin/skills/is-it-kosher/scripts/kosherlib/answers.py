@@ -116,7 +116,7 @@ def in_words(cat, given, spoken_for=()):
         tier = re.compile("mehadrin|מהדרין", re.I)
         ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
                if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
-        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\bunder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
+        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
             word = word.upper()
             if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
                 ids += [k for k in cat.carriers(word) if k not in ids]
@@ -182,7 +182,7 @@ def decide(cat, given, alone=False):
     found = seals_of(given)
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
     label = " · ".join(filter(None, [label, *lines_of(given)]))
-    passover, about = bool(given.get("passover")), " ".join((product, kind, label))
+    passover, about = bool(given.get("passover")), " · ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
     say = cat.sentences
 

@@ -132,7 +132,7 @@ _GREENS = (r"leafy|lettuce|\bkale\b|arugula|\brocket(?: leaves| salad)?(?= ?(?:$
            r"\b(?:bagged|garden|green|caesar|chopped|leaf) salad\b|\bcabbage\b|"
            r"\bchard\b|\b(?:bok|pak) cho[iy]\b|watercress|\bendives?\b|escarole|radicchio|mesclun|\bmache\b|"
            r"\b(?:fresh|baby|frozen|chopped|bunch(?:es)? of) (?:\w+ )?" + _HERBS + r"\b|\b" + _HERBS + r" (?:bunch|leaves)\b|\bfresh herbs\b|"
-           r"^ ?" + _HERBS + r" ?(?:$|·)|"             # the food itself, and no dill chips or spinach crackers
+           r"(?:^|· ?)" + _HERBS + r" ?(?:$|·)|"             # the food itself, and no dill chips or spinach crackers
            r"ירק עלים|ירוקים|\bחסה\b|\bרוקט\b|\bקייל\b|\bכרוב\b|עלי (?:בייבי|" + _HERBS_HE + r")|סלט (?:ירוק|עלים)|" + _HERBS_HE + r" (?:טרי|קפוא|שטוף|ארוז)|"
            r"(?:^|· ?)" + _HERBS_HE + r" ?(?:$|·)")
 _DATE_SPREADS = r"\bdates?[ -]+(?:spreads?|paste|syrup|honey)\b|\bsilan\b|ממרח תמרים|סילאן"

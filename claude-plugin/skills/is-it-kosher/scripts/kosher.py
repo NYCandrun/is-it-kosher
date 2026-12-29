@@ -181,10 +181,15 @@ def drink(cat, a, files=LIQUOR):
     if files not in _rows:
         _rows[files] = drinks.with_names(e for f in files for e in drinks.expand(cat.load(f)))
     entries = _rows[files]
-    brand, version, symbol = a.brand or "", a.version or "", getattr(a, "symbol", "") or ""
-    if not brand and not version:
-        brand, version = drinks.split_name(entries, a.words)
-    q = {"brand": brand or ("" if version else a.words), "version": version, "type": getattr(a, "type", "") or "",
+    brand, version = a.brand or "", a.version or ""
+    symbol, whole = getattr(a, "symbol", "") or "", "" if version else brand or a.words      # a name in one piece
+    if whole:
+        brand, version = drinks.split_name(entries, whole)
+        if brand and not version:                               # "Heineken 0.0" is a brand of its own, and not a Heineken
+            entries = drinks.of_brand(entries, brand)
+        elif not brand and files is LIQUOR:                     # it starts with no brand on the lists
+            entries = drinks.same_name(entries, whole)
+    q = {"brand": brand or whole, "version": version, "type": getattr(a, "type", "") or "",
          "symbolSeen": symbol, "passover": getattr(a, "passover", False), "today": a.today, "genericSign": getattr(a, "sign", False)}
     if symbol:
         if symbol not in _known:
@@ -193,9 +198,13 @@ def drink(cat, a, files=LIQUOR):
             _known[symbol] = drinks.known_symbol(q) or bool(whose) and all(x["status"] == "recommended" for x in whose)
         q["symbolKnown"] = _known[symbol]
     m, others = drinks.look_up(entries, q)
-    if not a.brand and not a.version and version and not m.get("matches") and not others:       # the "brand" was part of a flavor's name
-        q.update(brand=a.words, version="")
-        m, others = drinks.look_up(entries, q)
+    if whole and version and not m.get("matches") and not others:
+        if files is not LIQUOR:                                 # the "brand" was part of a flavor's name
+            q.update(brand=whole, version="")
+            m, others = drinks.look_up(entries, q)
+        elif set(drinks.sig(version)) <= drinks.TYPE_TOKENS - drinks.OTHER_DRINK:       # "Heineken 0.0 beer"
+            q.update(version="")
+            m, others = drinks.look_up(drinks.of_brand(entries, brand), q)
     found = m.get("matches", []) + others
     sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
