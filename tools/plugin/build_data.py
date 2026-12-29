@@ -218,7 +218,6 @@ def main():
     parts = [p for table in lookalikes.values() for cell in table.values() for p in (cell, *cell.get("marks", {}).values())]
     check(set(by_id) - set(again), lookalikes=[b for p in parts for b in p["bodies"]], real_seals=[s["id"] for s in seals],
           loose_names=[k for key, found in loose.items() for k in (key, *(b for ids in found.values() for b in ids))])
-    entry = {row.get("name") or row["symbol"]: again.get(key, key) for _, key, row in rows}
     nameless = {k: v for k, v in unidentified(rows, by_id).items() if again.get(k) not in v}
     for ref, key, row in rows:
         if key in again:                        # its names, seals and lists stand with the entry it repeats
@@ -253,7 +252,11 @@ def main():
             a["also"] = [by_id[k].get("name") or by_id[k]["symbol"] for k in every[1:]]
         if row.get("connectedTo"):              # linked to another agency, but not the same one: no ruling goes along
             to = row["connectedTo"]
-            a["connected"] = {"id": entry[to["name"]], "how": to["how"], "link": to["source"]}
+            other = [k for _, k, r in rows if k not in again and to.get("entry", to["name"]) in (r.get("name") or r["symbol"], r.get("agency"))]
+            if len(other) != 1:
+                raise SystemExit("agencies.json: connectedTo of %s names %d entries" % (key, len(other)))
+            a["connected"] = {"id": other[0], "name": to["name"], "how": to["how"], "link": to["source"],
+                              **({"probably": True} if to.get("probably") else {})}
         if key in loose:                        # names the app itself does not take as certain
             a["loose"] = dict(loose[key])
         hints = [n for n in a["names"] if n.lower() in HINTS]

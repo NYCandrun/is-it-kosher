@@ -144,9 +144,9 @@ def lists(cat, a):
         scope = x["who"].get(key)
         on = "; ".join(n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"]))
         if scope is None:
-            to = b.get("connected", {}).get("id")
+            to = b.get("connected")
             return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.") + (
-                " It is connected with %s, which is%s on this list." % (cat.agencies[to]["name"], "" if to in x["who"] else " not") if to else "")
+                " It is %sconnected with %s, which is%s on this list." % ("probably " if "probably" in to else "", to["name"], "" if to["id"] in x["who"] else " not") if to else "")
         also = b.get("also")
         return b["name"] + (" (%s)" % scope if scope else "") + (". Its other names here: %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
 

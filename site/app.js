@@ -2869,13 +2869,14 @@ function kosharotBadgeHtml(n) {
     : ' <span class="badge kosharot-badge">✓ Recommended by Kosharot</span>';
 }
 /* An entry that is linked to another agency but is not the same one says how, and what is on record for that
-   agency. connectedTo holds the agency's name, the reason and the page it was read on. The ruling is looked up
-   each time and is never lent to this entry. */
+   agency. connectedTo holds the agency's name (and its entry, where two have that name), the reason, the page it
+   was read on, and "probably" where no page says so outright. The ruling is looked up each time and is never lent
+   to this entry. */
 function connectionHtml(e) {
   const to = e && e.connectedTo;
-  const other = to && (JOINED.get(to.name.toUpperCase()) || [...AGENCIES, ...NOT_ON_LIST].find(x => (x.name || x.symbol) === to.name));
+  const other = to && [...AGENCIES, ...NOT_ON_LIST].find(x => [x.name || x.symbol, x.agency].includes(to.entry || to.name));
   if (!other) return '';
-  const name = bdi(other.name || other.symbol);
+  const name = bdi(to.name);
   const good = AGENCIES.includes(other) ? ['on the cRc acceptable list']
     : [...(generallyRecommended(other) ? ['a general ruling on record'] : []),
       ...(kosharotTier(other) && !kosharotLimited(other) ? ['on the Kosharot list'] : []),
@@ -2884,7 +2885,7 @@ function connectionHtml(e) {
     : other.groupVerdict === 'conflicting' ? 'There are conflicting rulings on ' + name + '.'
     : good.length ? name + ' is recommended (' + esc(good.join('; ')) + ').' : '';
   const page = safeUrl(to.source);
-  return `<p class="meta connected-to"><strong>Connected with ${name}.</strong> ${esc(to.how)} `
+  return `<p class="meta connected-to"><strong>${to.probably ? 'Probably connected' : 'Connected'} with ${name}.</strong> ${esc(to.how)} `
     + (ruling ? ruling + ' That is not a ruling on this symbol.' : name + ' has no ruling on record either.')
     + (page ? ` <a href="${esc(page)}" target="_blank" rel="noopener noreferrer">Source</a>` : '') + '</p>';
 }

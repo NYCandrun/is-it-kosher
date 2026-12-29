@@ -15635,7 +15635,12 @@
       "star"
      ]
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "SHK",
+    "how": "This is an older listing of Rabbi Dov-Levy Barsilay, who runs SHK. Hamburg has had another rabbi since.",
+    "source": "https://www.sh-kosher.de/"
+   }
   },
   {
    "symbol": "Kosher Certifications & Supervisions (KCS Netherlands)",
@@ -17920,7 +17925,12 @@
    "agency": "Chabad Thessaloniki, Thessaloniki, Greece — local supervision listed by Kosher Compass",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
-   "sourceUrl": "https://kosher-compass.com/en/agencies/"
+   "sourceUrl": "https://kosher-compass.com/en/agencies/",
+   "connectedTo": {
+    "name": "BK Kosher (Balkan Kosher)",
+    "how": "The same rabbis run both, from the same office.",
+    "source": "https://www.kosherdelight.com/Greece_Chabad.shtml"
+   }
   },
   {
    "symbol": "Communauté Israélite de Marrakech",
@@ -18226,7 +18236,12 @@
       "flame"
      ]
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "Buckeye Kosher",
+    "how": "The Columbus Vaad has called its kosher supervision Buckeye Kosher since 2013. This listing is older.",
+    "source": "https://buckeyekosher.org/"
+   }
   },
   {
    "symbol": "Chabad Lubavitch Arizona",
@@ -18418,7 +18433,13 @@
    "sourceUrl": "https://israel613.org/KosherSymbols.pdf",
    "aliases": [
     "Rabbi Avraham Binyamin"
-   ]
+   ],
+   "connectedTo": {
+    "name": "Kosher Inspection Service",
+    "how": "Rabbi Binyamin ran the Kosher Inspection Service of India in 2005, so this is probably his.",
+    "source": "https://kosherepicurean.blogspot.com/2005/08/kosher-inspection-service-india.html",
+    "probably": true
+   }
   },
   {
    "symbol": "Rabbanut Bnei Brak",
@@ -22267,7 +22288,13 @@
      "symbolDescription": "Logo/seal shown in KosherQuest kosher-symbol gallery under this name; exact graphic not text-described in source",
      "sourceUrl": "https://kosherquest.org/kosher-symbols/"
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "Rabbi Mendy Attal (Chabad Marbella)",
+    "how": "Both are listed for Chabad of Marbella, so they are probably the same.",
+    "source": "https://kosherwherever.com/hechsherim/",
+    "probably": true
+   }
   },
   {
    "symbol": "Chabad Madrid",
@@ -22319,7 +22346,12 @@
    "sourceUrl": "https://kosher-compass.com/en/cities/krakow/",
    "aliases": [
     "Chabad Lubawicz Kraków"
-   ]
+   ],
+   "connectedTo": {
+    "name": "Rabbi Eliezer Gurary (Krakow)",
+    "how": "Rabbi Eliezer Gurary gives this supervision.",
+    "source": "https://kosher-compass.com/en/cities/krakow/"
+   }
   },
   {
    "symbol": "Chief Rabbinate of Romania",
@@ -24397,7 +24429,12 @@
       "torah"
      ]
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "Vaad Harabanim of Flatbush",
+    "how": "This scroll is shown as the Vaad's symbol in a 2003 list. Newer lists show other seals.",
+    "source": "https://israel613.org/KosherSymbols.pdf"
+   }
   },
   {
    "symbol": "International Kosher Supervision (Dallas)",
@@ -24602,7 +24639,12 @@
    "sourceUrl": "https://docslib.org/download/3220857/kosher-symbols-when-these-are-on-the-outside-you-can-trust-whats-inside",
    "aliases": [
     "Congregation Kesser Israel"
-   ]
+   ],
+   "connectedTo": {
+    "name": "Oregon Kosher",
+    "how": "Older lists give Oregon Kosher this synagogue's address and rabbi.",
+    "source": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5030"
+   }
   },
   {
    "symbol": "Rabbi Judah Dardik",
@@ -24916,7 +24958,13 @@
    "sourceUrl": "http://www.chabad.odessa.ua/media/pdf/944/poKd9449113.pdf",
    "aliases": [
     "Odessa Kashrut Department"
-   ]
+   ],
+   "connectedTo": {
+    "name": "Chabad of Odesa",
+    "how": "This department's product list is on Chabad of Odesa's website, so it is probably theirs.",
+    "source": "http://www.chabad.odessa.ua/media/pdf/944/poKd9449113.pdf",
+    "probably": true
+   }
   },
   {
    "symbol": "Знак Кошер России",
@@ -27385,7 +27433,13 @@
      "letters": "BKN",
      "shape": "other"
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "Rabbi Benjamin Kaplinsky",
+    "how": "Both are listed with the same seal, but with different first names and addresses.",
+    "source": "https://www.vaad.org/new-york-brooklyn/rabbi-mordechai-kaplinsky/",
+    "probably": true
+   }
   },
   {
    "symbol": "GOK",
@@ -30162,7 +30216,12 @@
    "torahIndexNote": "TorahIndex (Olam Hatorah) kashrut index listing #5517: Rabbi Moshe Dahan / הרב משה בן דהאן - הרב הראשי של מדריד; head: not listed; Madrid 28010 Spain. Identification only — TorahIndex states it is not responsible for kashrut level; not an approval or recommendation.",
    "torahIndexCity": "Madrid 28010",
    "torahIndexCountryState": "Spain",
-   "torahIndexCategories": "Europe-Spain"
+   "torahIndexCategories": "Europe-Spain",
+   "connectedTo": {
+    "name": "Kosher Madrid",
+    "how": "He was the chief rabbi of Madrid's Jewish community, which runs Kosher Madrid, until 2025.",
+    "source": "https://koshermadrid.com/en/about-us/"
+   }
   },
   {
    "symbol": "Rabbi Moshe Nourollah - MKN",
@@ -30710,7 +30769,13 @@
      "letters": "WK",
      "shape": "box"
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "Western Kosher (WK)",
+    "entry": "Western Kosher (WK) in partnership with the Orthodox Union (OU), Winnipeg, Manitoba, Canada — Richard Stokoloff",
+    "how": "Western Kosher (WK) was formerly the Vaad Ha'ir of Winnipeg.",
+    "source": "https://www.kashrut.com/agencies/"
+   }
   },
   {
    "symbol": "Vaad Hakashrus Khal Yisroel Vienna",
@@ -30907,7 +30972,12 @@
      "printed": "Rabbi Israel Meyer Steinberg",
      "hebrew": "הרב ישראל מאיר הלוי שטיינברג"
     }
-   ]
+   ],
+   "connectedTo": {
+    "name": "CupK (Cup-K)",
+    "how": "Rabbi Israel Steinberg is named for both.",
+    "source": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=4903"
+   }
   },
   {
    "symbol": "zicron isral",
@@ -31209,7 +31279,12 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.kosherworld.app/places/avner-s-kosher-fish-market",
-   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market"
+   "catalogNote": "v237 wsD-14: catalogued unknown/Check from sourced listing (confidence strong); existence/listing is not approval, no green inference. Source: https://www.kosherworld.app/places/avner-s-kosher-fish-market",
+   "connectedTo": {
+    "name": "SBD (Sephardic Bet Din)",
+    "how": "Rabbi Hachuel is also named as one of the rabbis of SBD.",
+    "source": "https://apps.agriculture.ny.gov/FS/kosher-establishment-registrations.html"
+   }
   },
   {
    "symbol": "Rabbi Jonathan Watman",

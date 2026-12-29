@@ -49,11 +49,12 @@ def connected(cat, key):
     if not to:
         return {}
     other = cat.agencies[to["id"]]
-    ruled = RULED.get(other["status"], "%s has no ruling on record either.") % other["name"]
+    ruled = RULED.get(other["status"], "%s has no ruling on record either.") % to["name"]
     if other["status"] in RULED:
         by = cat.recommended_by(to["id"]).get("recommended_by", "") if other["status"] == "recommended" else ""
         ruled = " ".join(filter(None, (ruled, by, "That is not a ruling on this symbol.")))
-    return {"connected_to": {"say": "Connected with %s. %s %s" % (other["name"], to["how"], ruled), "link": to["link"]}}
+    return {"connected_to": {"say": "%s with %s. %s %s" % (
+        "Probably connected" if "probably" in to else "Connected", to["name"], to["how"], ruled), "link": to["link"]}}
 
 
 def needed(cat, given, product, kind, label):

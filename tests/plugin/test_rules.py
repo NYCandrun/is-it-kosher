@@ -326,6 +326,76 @@ class Known(unittest.TestCase):
         self.assertTrue(headline(out).startswith("✅"))
         self.assertIn("Triangle K (not recommended)", out["answer"]["say"])
 
+    def test_every_seal_gets_an_answer(self):
+        K3 = dict(letters="K", shape="triangle")
+        numbers = lambda out: sorted(out["seal"] + [n for p in out.get("other_seals", []) for n in p["seal"]])
+        out = settle(seal(beside="D", **OU), seal(**K3), seal(letters="", shape="circle"), seal(letters="K", shape="circle", beside="P"))
+        self.assertEqual((headline(out), out["seal"], numbers(out)), ("✅ Recommended — Orthodox Union", [1], [1, 2, 3, 4]))
+        weak, unread, ok = out["other_seals"]
+        self.assertEqual((weak["seal"], weak["headline"]), ([2], "❌ Not recommended — Triangle K"))
+        self.assertEqual((unread["seal"], unread["headline"]), ([3], "⚠️ Check needed"))
+        self.assertEqual((ok["seal"], ok["headline"]), ([4], "✅ Recommended — OK Kosher Certification"))
+        self.assertIn("cRc", ok["recommended_by"])
+        self.assertNotIn("recommended_by", weak)
+        self.assertEqual((out["answer"]["on_the_label"], ok["on_the_label"]), ("D", "P"))       # each its own letter
+        for part in out["other_seals"]:         # these are said once, for the package
+            self.assertFalse({"close", "passover", "ask_link"} & set(part), part["seal"])
+        # one agency twice is one answer; a single seal has no others
+        out = settle(seal(**OU), seal(**K3), seal(**OU))
+        self.assertEqual((out["seal"], [p["seal"] for p in out["other_seals"]]), ([1, 3], [[2]]))
+        self.assertFalse({"seal", "other_seals"} & set(settle(seal(**OU))))
+        # a recommended seal does not end the check of the next one, nor does it leave a question unasked
+        first = ask(seal(**OU), seal(letters="MK", shape="circle"))
+        self.assertEqual((first["next"], [s["seal"] for s in first["seals"]]), ("compare", [1, 2]))
+        out = settle(seal(**OU), seal(letters="MK", shape="circle"), real="orthodox-union")
+        self.assertEqual(headline(out), "✅ Recommended — Orthodox Union")
+        self.assertEqual([(p["seal"], p["next"], bool(p["pictures"])) for p in out["other_seals"]], [([2], "ask", True)])
+        # a warning about the package names every recommended symbol, and none is called recommended beside it
+        for more in (dict(label="Pareve. Contains: Milk"), dict(label="לאוכלי קטניות", passover=True)):
+            out = settle(seal(**OU), seal(letters="K", shape="circle"), seal(**K3), **more)
+            self.assertTrue(headline(out).startswith("⚠️ Check needed"), more)
+            self.assertEqual((out["seal"], [p["headline"] for p in out["other_seals"]]), ([1, 2], ["❌ Not recommended — Triangle K"]))
+        # the kind of food decides, and each symbol is still answered for
+        out = settle(seal(**K3), seal(letters="K", shape="none"), product="Table salt", needs_symbol="usually-not")
+        self.assertEqual((headline(out), out["seal"]), ("ℹ️ Usually no hechsher needed", []))
+        self.assertEqual([p["headline"] for p in out["other_seals"]], ["❌ Not recommended — Triangle K", "❌ Not recommended — Plain K"])
+
+    def test_no_seal_is_left_out(self):
+        """Any two of the seals people confuse, on one package: both numbers are answered for, and the main answer is one of theirs."""
+        kinds = [first for first, _ in SEALS.values()]
+        for a in kinds:
+            for b in kinds:
+                out = settle(seal(**a), seal(**b))
+                if out["next"] == "ask":        # nothing recommended yet, and a question comes first
+                    continue
+                with self.subTest(a=a, b=b):
+                    self.assertEqual(sorted(out["seal"] + [n for p in out.get("other_seals", []) for n in p["seal"]]), [1, 2])
+                    self.assertTrue(headline(out).startswith("✅") or not any(
+                        p.get("headline", "").startswith("✅") for p in out.get("other_seals", [])))
+
+    def test_connected_agencies(self):
+        """An agency linked to another says so, with that agency's own ruling, and keeps "no ruling" for itself."""
+        linked = {k: a["connected"] for k, a in CAT.agencies.items() if "connected" in a}
+        self.assertEqual(len(linked), 14)
+        for key, to in linked.items():
+            with self.subTest(key):
+                self.assertEqual(CAT.agencies[key]["status"], "no-ruling")
+                self.assertEqual(CAT.recommended_by(key), {})
+                self.assertNotIn("connected", CAT.agencies[to["id"]])
+                self.assertTrue(to["link"].startswith("http"))
+                said, status = answers.connected(CAT, key)["connected_to"]["say"], CAT.agencies[to["id"]]["status"]
+                self.assertIn("onnected with %s. " % to["name"], said)
+                self.assertEqual(status == "no-ruling", said.endswith("%s has no ruling on record either." % to["name"]))
+                self.assertEqual(status != "no-ruling", said.endswith("That is not a ruling on this symbol."))
+                if status == "recommended":
+                    self.assertIn(CAT.recommended_by(to["id"])["recommended_by"], said)
+        out = settle(seal(letters="HK", shape="double-circle", name="UNDER THE SUPERVISION OF THE RABBINATE HAMBURG",
+                          hebrew='בהשגחת הרב דב לוי ברזילי - ראב"ד דק"ק המבורג כשר', marks=["star"]))
+        self.assertEqual(headline(out), "⚠️ Check needed — Rabbinat Hamburg")
+        self.assertIn("There are conflicting rulings on SHK.", out["answer"]["connected_to"]["say"])
+        # two agencies have the letters WK; the one that is not recommended is not the one from Winnipeg
+        self.assertEqual(CAT.agencies["vaad-ha-ir-of-winnepeg"]["connected"]["id"], "wk-western-kosher-wk-in")
+
     def test_no_symbol_needed(self):
         need = dict(needs_symbol="usually-not", searched=True)
         self.assertEqual(headline(ask(product="Table salt", **need)), "ℹ️ Usually no hechsher needed")
