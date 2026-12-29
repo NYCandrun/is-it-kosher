@@ -60,4 +60,4 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 
 ## Which marks to report
 
-Report every kosher seal, each as its own entry, even one you cannot read (leave its letters empty). Leave out brand and importer logos, and organic, halal, vegan, gluten-free and recycling marks. If a line on the label says the product is supervised but you see no emblem, put that line in `label`.
+Report every kosher seal, each as its own entry, even one you cannot read (leave its letters empty). Some pictures have more than one, side by side or far apart: after you find one, look on. Leave out brand and importer logos, and organic, halal, vegan, gluten-free and recycling marks. If a line on the label says the product is supervised but you see no emblem, put that line in `label`.

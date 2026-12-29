@@ -39,6 +39,23 @@ def words_for(cat, key, status, picked=False):
     return texts["found"]
 
 
+RULED = {"recommended": "%s is recommended.", "not-recommended": "%s is not recommended.", "conflicting": "There are conflicting rulings on %s.",
+         "one-product": "%s is only approved for something specific.", "limited": "%s is recommended for some products only."}
+
+
+def connected(cat, key):
+    """The agency this one is linked to without being the same one: how, and what is on record for that agency. No ruling passes over."""
+    to = cat.agencies[key].get("connected")
+    if not to:
+        return {}
+    other = cat.agencies[to["id"]]
+    ruled = RULED.get(other["status"], "%s has no ruling on record either.") % other["name"]
+    if other["status"] in RULED:
+        by = cat.recommended_by(to["id"]).get("recommended_by", "") if other["status"] == "recommended" else ""
+        ruled = " ".join(filter(None, (ruled, by, "That is not a ruling on this symbol.")))
+    return {"connected_to": {"say": "Connected with %s. %s %s" % (other["name"], to["how"], ruled), "link": to["link"]}}
+
+
 def needed(cat, given, product, kind, label):
     """(yes, usually-not, not-food, mouth or unconfirmed, the kind of drink). What the reading claims must be true of the food named."""
     said, text = str(given.get("needs_symbol") or ""), product + " " + kind
@@ -69,10 +86,38 @@ def passover_line(text, seal_known, letter=False):
 
 
 def package(cat, given):
-    """What to do next, or the final answer, for what was read on a package."""
-    photo = given.get("photo") if isinstance(given.get("photo"), dict) else {}
+    """What to do next, or the final answer, for what was read on a package. With several seals, each of them gets an answer."""
+    out = decide(cat, given)
+    of, found = out.pop("of", []), seals_of(given)
+    if out["next"] != "answer" or len(found) < 2:
+        return out
+    rest = []
+    for i, s in enumerate(found, 1):
+        if i in of:
+            continue
+        one = decide(cat, dict(given, seals=[s]), alone=True)
+        if one["next"] == "answer":             # what is about the whole package is said once, in the main answer
+            part = {k: v for k, v in one["answer"].items() if k not in ("close", "passover", "ask_link")}
+            part.update({k: one[k] for k in ("read", "more") if k in one})
+        else:
+            part = {"next": "ask", **{k: one["seals"][0][k] for k in ("ask", "pictures")}, "say": one["say"], "do": one["do"]}
+        twin = next((p for p in rest if {k: v for k, v in p.items() if k != "seal"} == part), None)
+        if twin:
+            twin["seal"].append(i)
+        else:
+            rest.append({"seal": [i], **part})
+    return dict(out, seal=of, **({"other_seals": rest} if rest else {}))
+
+
+def seals_of(given):
     found = given.get("seals")
-    found = [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
+    return [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
+
+
+def decide(cat, given, alone=False):
+    """The next step or the answer. "of" holds the numbers of the seals it speaks for. Alone: one of several seals, for its own sake."""
+    photo = given.get("photo") if isinstance(given.get("photo"), dict) else {}
+    found = seals_of(given)
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
     passover, about = bool(given.get("passover")), " ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
@@ -125,8 +170,13 @@ def package(cat, given):
             parts.append(UNKNOWN_SEAL)
         return " Also on this package: %s.%s" % ("; ".join(parts), tail) if parts else ""
 
-    def answer(head, plain, source="", key=None):
-        printed = list(dict.fromkeys(x for r in first for x in (r["beside"], r["status"]) if x))
+    def of(those):
+        ids = [r["id"] for r in those if "id" in r]
+        return [i for i, r in enumerate(results, 1) if r in those or r["state"] in ("found", "picked") and r["id"] in ids]
+
+    def answer(head, plain, source="", key=None, those=()):
+        about = of(those)
+        printed = list(dict.fromkeys(x for i, r in enumerate(first, 1) if len(first) == 1 or i in about for x in (r["beside"], r["status"]) if x))
         out = {"headline": head, "say": plain}
         if printed:
             out["on_the_label"] = " · ".join(printed)
@@ -134,6 +184,8 @@ def package(cat, given):
                 for k in cat.agencies[key].get("same_seal", [])] if key else []
         if notes or same:
             out["note"] = "; ".join(notes + same)
+        if key:
+            out.update(connected(cat, key))
         if source and head.startswith("❌"):          # a list the symbol is on is not why it is not recommended
             out["also_on"] = source.replace("Source: ", "", 1)
         elif source:
@@ -148,14 +200,21 @@ def package(cat, given):
         out["close"] = cat.load("words")["close"]
         if "ask_link" in by:
             out["ask_link"], out["list_links"] = by["ask_link"], by["list_links"]
-        result = {"next": "answer", "answer": out}
+        result = {"next": "answer", "answer": out, "of": about}
         if key:
             a = cat.agencies[key]
             result["more"] = dict(a["card"], pictures=a["pictures"], **{k: a[k] for k in ("place", "link") if a.get(k)}, **cat.lists_of(key),
                                   **({"also_listed_as": a["also"]} if "also" in a else {}))
         return result
 
-    need, drink = needed(cat, given, product, kind, label)
+    need, drink = needed(cat, given, product, kind, label) if not alone else ("yes", None)
+    compare = {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in sorted(maybe + narrow)],
+               "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same "
+                     "letters, same outline, same wording and layout. Similar is not the same, and if you cannot tell, it is \"different\". "
+                     "Color, tilt, line thickness, a bend in the package and an added plant number or dairy or pareve wording are not "
+                     "differences. Put every code you looked at in \"same\" or \"different\" for that seal and run this again."}
+    if len(found) > 1 and (maybe or narrow):    # every seal gets an answer, so each one is held against its pictures first
+        return compare
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
     if green or maybe:
         them = green or [results[i] for i in maybe]
@@ -163,11 +222,12 @@ def package(cat, given):
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says לאוכלי קטניות / מכיל קטניות (for kitniyot eaters / contains kitniyot), and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
-                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it.", key=them[0]["id"])
+                          "do not eat kitniyot on Pesach — ask your rabbi before relying on it.", key=them[0]["id"], those=them)
         if clash:
             other = [c for c in clash if c != seals.MILK]
             text = "We identified the symbol" + (", but " + " and ".join(other) + ". Ask a rabbi before relying on it." if other else ".")
-            return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""), key=them[0]["id"])
+            return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""),
+                          key=them[0]["id"], those=them)
         past = seals.product_note(cat.load("product-answers"), product, label)
         if past:
             why = " · ".join(x for x in (past["product"] + (" (%s)" % past["date"] if past.get("date") else ""),
@@ -175,22 +235,18 @@ def package(cat, given):
             return answer("⚠️ Check needed — product note on record",
                           "The symbol on this package (" + names(them) + ") is recommended generally, but a product note on "
                           "record for this product says not recommended. Confirm the exact brand and version, or ask a rabbi "
-                          "before relying on it.", "Product note: " + why, them[0]["id"])
+                          "before relying on it.", "Product note: " + why, them[0]["id"], them)
     if green:
         r = green[0]
         w = words_for(cat, r["id"], r["status"], r["state"] == "picked")
         text = w["plain"] + also(r["id"], " The answer above is from the recommended symbol.")
         if need == "usually-not" and given.get("needs_symbol") == need:
             text += " Also, this type of product generally needs no hechsher if the usual conditions hold."
-        out = answer(w["head"], text, w.get("source", ""), r["id"])
+        out = answer(w["head"], text, w.get("source", ""), r["id"], [r])
         out["answer"]["why"] = w["why"]
         return out
     if maybe or narrow:
-        return {"next": "compare", "seals": [{"seal": i + 1, "pictures": results[i]["pictures"]} for i in sorted(maybe + narrow)],
-                "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same "
-                      "letters, same outline, same wording and layout. Similar is not the same, and if you cannot tell, it is \"different\". "
-                      "Color, tilt, line thickness, a bend in the package and an added plant number or dairy or pareve wording are not "
-                      "differences. Put every code you looked at in \"same\" or \"different\" for that seal and run this again."}
+        return compare
 
     no_symbol = (need == "not-food" and not choose) or (
         need == "usually-not" and not choose and not passover and not clash
@@ -222,19 +278,19 @@ def package(cat, given):
             text = (product + " " + kind + " " + label).lower()
             if r["id"] == "triangle-k" and re.search(r"\bprunes?\b|dried (apricots?|pears?|nectarines?|peaches?)\b", text) \
                     and not re.search("flavored|flavoured|with added|seasoned|sweetened|chocolate|yogurt", text):
-                return answer("⚠️ Check needed — Triangle K (exception may apply)", say["exception-prunes"], key=r["id"])
-            out = answer(w["head"], w["plain"] + also(r["id"], " That does not change the answer above."), w.get("source", ""), r["id"])
+                return answer("⚠️ Check needed — Triangle K (exception may apply)", say["exception-prunes"], key=r["id"], those=[r])
+            out = answer(w["head"], w["plain"] + also(r["id"], " That does not change the answer above."), w.get("source", ""), r["id"], [r])
             out["answer"]["why"] = w["why"]
             return out
     for r in results:
         if r["state"] == "no-picture":
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
-                          "We have no picture of this symbol to compare with yours. Ask a rabbi before relying on it.", key=r["id"])
-    read = [r["read"] for r in results if r.get("read")]
+                          "We have no picture of this symbol to compare with yours. Ask a rabbi before relying on it.", key=r["id"], those=[r])
+    read = [r for r in results if r.get("read")]
     if read:
-        return dict(answer("⚠️ Check needed", say["check-read-no-confirm"]), read=read)
+        return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
     if results:
-        return answer("⚠️ Check needed", say["check-unreadable"])
+        return answer("⚠️ Check needed", say["check-unreadable"], those=results)
     if need in NOT_EXEMPT:
         return answer("⚠️ Check needed", NOT_EXEMPT[need])
     if given.get("view") == "close-up":

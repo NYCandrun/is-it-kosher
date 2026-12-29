@@ -42,9 +42,10 @@ def seal(cat, a):
     if not isinstance(given, dict):
         return {"error": "The readings must be one JSON object."}
     out = answers.package(cat, given)
-    for part in out.get("seals", []):
+    for part in [*out.get("seals", []), *(p for p in out.get("other_seals", []) if p.get("next") == "ask")]:
         if a.out and isinstance(part, dict):
-            page = crop.sheet(cat, part["pictures"], a.out, "compare-%d.png" % part["seal"], out["next"] == "ask")
+            n = part["seal"] if isinstance(part["seal"], int) else part["seal"][0]
+            page = crop.sheet(cat, part["pictures"], a.out, "compare-%d.png" % n, "ask" in part)
             if page:
                 part["sheet"] = page
     return pictures_in(cat, out)
@@ -52,7 +53,8 @@ def seal(cat, a):
 
 def pictures_in(cat, out):
     """Gives each picture code its place on this disk."""
-    for part in [out.get("more") or {}, *out.get("seals", [])]:
+    others = out.get("other_seals", [])
+    for part in [out.get("more") or {}, *out.get("seals", []), *others, *(p.get("more", {}) for p in others)]:
         if isinstance(part, dict) and "pictures" in part:
             part["pictures"] = [{"number": i, "code": c, "file": str(cat.picture(c))}
                                 for i, c in enumerate(part["pictures"], 1)]
@@ -114,7 +116,7 @@ def agency(cat, a):
         x = cat.agencies[k]
         by = cat.recommended_by(k) if cat.agencies[k]["status"] == "recommended" else {}
         out.append({"headline": answers.words_for(cat, k, cat.agencies[k]["status"], True)["head"], **by, **cat.lists_of(k),
-                    **({"also_listed_as": x["also"]} if "also" in x else {}), "card": x["card"],
+                    **({"also_listed_as": x["also"]} if "also" in x else {}), **answers.connected(cat, k), "card": x["card"],
                     "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)}})
     res = {"found": len(ids), "agencies": [pictures_in(cat, {"more": x})["more"] for x in out]}
     if len(ids) > 1:
@@ -142,7 +144,9 @@ def lists(cat, a):
         scope = x["who"].get(key)
         on = "; ".join(n for n in cat.lists_of(key)["on_lists"] if not n.startswith(x["short"]))
         if scope is None:
-            return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.")
+            to = b.get("connected", {}).get("id")
+            return "%s is not on this list. %s" % (b["name"], "It is on: %s." % on if on else "It is not on any of the lists.") + (
+                " It is connected with %s, which is%s on this list." % (cat.agencies[to]["name"], "" if to in x["who"] else " not") if to else "")
         also = b.get("also")
         return b["name"] + (" (%s)" % scope if scope else "") + (". Its other names here: %s" % ", ".join(also) if also else "") + (". Also on: " + on if on else "")
 

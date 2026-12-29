@@ -2868,6 +2868,26 @@ function kosharotBadgeHtml(n) {
     ? ` <span class="badge unknown">Kosharot: ${esc(kosharotScopeLabel(n))}</span>`
     : ' <span class="badge kosharot-badge">✓ Recommended by Kosharot</span>';
 }
+/* An entry that is linked to another agency but is not the same one says how, and what is on record for that
+   agency. connectedTo holds the agency's name, the reason and the page it was read on. The ruling is looked up
+   each time and is never lent to this entry. */
+function connectionHtml(e) {
+  const to = e && e.connectedTo;
+  const other = to && (JOINED.get(to.name.toUpperCase()) || [...AGENCIES, ...NOT_ON_LIST].find(x => (x.name || x.symbol) === to.name));
+  if (!other) return '';
+  const name = bdi(other.name || other.symbol);
+  const good = AGENCIES.includes(other) ? ['on the cRc acceptable list']
+    : [...(generallyRecommended(other) ? ['a general ruling on record'] : []),
+      ...(kosharotTier(other) && !kosharotLimited(other) ? ['on the Kosharot list'] : []),
+      ...(sourceApprovedGeneral(other) ? sourceApprovalPhrases(other) : [])];
+  const ruling = other.groupVerdict === 'not-recommended' ? name + ' is not recommended.'
+    : other.groupVerdict === 'conflicting' ? 'There are conflicting rulings on ' + name + '.'
+    : good.length ? name + ' is recommended (' + esc(good.join('; ')) + ').' : '';
+  const page = safeUrl(to.source);
+  return `<p class="meta connected-to"><strong>Connected with ${name}.</strong> ${esc(to.how)} `
+    + (ruling ? ruling + ' That is not a ruling on this symbol.' : name + ' has no ruling on record either.')
+    + (page ? ` <a href="${esc(page)}" target="_blank" rel="noopener noreferrer">Source</a>` : '') + '</p>';
+}
 function notOnCrcCard(n, opts) {
   // Public wording only (no WhatsApp attribution); a product/wine-specific
   // approval is amber, never a green badge under a Check-needed headline
@@ -2937,6 +2957,7 @@ function notOnCrcCard(n, opts) {
     <p class="meta"><strong>Symbol:</strong> ${bdi(n.symbolDescription || '')}</p>
     <p class="meta"><strong>Agency behind it:</strong> ${bdi(n.agency || 'Not identified')}</p>
     <p>${esc(publicNote)}</p>
+    ${connectionHtml(n)}
     ${opts && opts.passoverLine && (kosharot || n.groupVerdict === 'recommended') ? passoverGenericLineHtml() : ''}
     ${kosharot ? `<p class="meta"><a href="${esc(safeUrl(n.kosharotSourceUrl) || 'https://www.kosharot.co.il/index2.php?id=281&lang=HEB')}" target="_blank" rel="noopener noreferrer">Kosharot recommended list (source)</a></p>${kosharotNote ? `<p class="meta">${esc(kosharotNote)}</p>` : ''}${n.sealDescriptor ? `<p class="meta"><strong>Seal:</strong> ${esc(n.sealDescriptor)}</p>` : ''}${n.referenceImageSource ? `<p class="meta">Reference seal image: ${esc(n.referenceImageSource)}</p>` : ''}` : ''}${sourceBadgesHtml(n, false, { noVerdictBadges: (kosharot || srcGeneral) && n.groupVerdict === 'unknown' })}
     ${safeUrl(n.sourceUrl) ? `<p class="meta"><a href="${esc(safeUrl(n.sourceUrl))}" target="_blank" rel="noopener noreferrer">Source / more info</a></p>` : ''}
@@ -17066,7 +17087,7 @@ window.submitPicker = function (btn) {
     ? '<ul class="outcome-list">' + outcomes.map(o =>
         `<li>${esc(o.head)}</li>`).join('') + '</ul>' : '';
   target.innerHTML = oneScanResponse(
-    `<article class="card verdict"><h3>${esc(head)}</h3><p class="plain-verdict"${shareAttrsHtml(shareWhy, shareSource)}>${esc(plain)}</p>${outcomeList}${factsHtml}${resultSourceLineHtml(shareSource)}${passoverLineHtml()}</article>`
+    `<article class="card verdict"><h3>${esc(head)}</h3><p class="plain-verdict"${shareAttrsHtml(shareWhy, shareSource)}>${esc(plain)}</p>${outcomes.map(o => connectionHtml(o.entry)).join('')}${outcomeList}${factsHtml}${resultSourceLineHtml(shareSource)}${passoverLineHtml()}</article>`
     + uploadedSymbolHtml({ matched: outcomes.map(o => o.matched) })
     + safetyNotesHtml({ alertEntries: outcomes.map(o => o.entry).filter(Boolean) })
     + pickerCorrectionBtn
@@ -17480,7 +17501,7 @@ function verdictCard(matches, symbolHits, decision) {
      data-share-* so Share/Copy still carry the scope caveat. */
   const sourceText = sourceStampText(dec).replace(/^Source:\s*/i, '');
   const factsOnly = facts.length ? `<p><strong>On the label: ${esc(facts.join(' · '))}</strong></p>` : '';
-  return `<article class="card verdict ${productTheme().cls}">${themePill()}<h3>${esc(v)}</h3><p class="plain-verdict"${shareAttrsHtml(why, sourceText)}>${esc(plain || why)}</p>${factsOnly}${resultSourceLineHtml(sourceText)}${passoverLineHtml()}${btn}<p class="ask-rav-line">When in doubt, ask your rabbi.</p></article>`;
+  return `<article class="card verdict ${productTheme().cls}">${themePill()}<h3>${esc(v)}</h3><p class="plain-verdict"${shareAttrsHtml(why, sourceText)}>${esc(plain || why)}</p>${notEntries.map(connectionHtml).join('')}${factsOnly}${resultSourceLineHtml(sourceText)}${passoverLineHtml()}${btn}<p class="ask-rav-line">When in doubt, ask your rabbi.</p></article>`;
 }
 
 /* Correction log (audit Dec 19): local-only, never read back into a
