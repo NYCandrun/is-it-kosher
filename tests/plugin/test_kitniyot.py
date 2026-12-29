@@ -142,6 +142,24 @@ class Answers(unittest.TestCase):
             self.assertTrue(out["headline"].startswith("⚠️"))
             self.assertIn("For Passover, rely only on the hechsher that covers it — for those who eat kitniyot.", out["passover"])
 
+    def test_a_p_beside_a_hechsher_that_leaves_passover_out(self):
+        ou_p, eidah = {**OU, "beside": "P"}, {"name": "Beth Din Zedek of Eda HaCharedith of Jerusalem", "shape": "other"}
+        for words in ("לא כולל פסח", "השגחת הבד״צ לא כולל פסח", "כשרות הבד״צ לא לפסח"):
+            for seal, label in (({**eidah, "beside": words}, ""), (eidah, words))[:1 if words.startswith("לא") else 2]:     # by itself it is said of the product
+                with self.subTest(words, label=label):
+                    out = answer(ou_p, seal, label=label)
+                    self.assertTrue(out["headline"].startswith("⚠️"))
+                    self.assertIn("For Passover, rely only on the hechsher that covers it (kitniyot not known)", out["passover"])
+                    self.assertNotIn("the package says it is not for Passover", out["say"])
+                    self.assertEqual("(Beth Din Zedek" in out["passover"], not label)
+        self.assertEqual(answer(ou_p, label="Not for Passover")["passover"], "label says NOT Kosher for Passover.")
+        self.assertIn("NOT Kosher", answer(ou_p, {**eidah, "beside": "Not for Passover"})["passover"])
+
+    def test_a_word_that_is_partly_cut_off(self):
+        for words in ("כשר לפסח ל[...]טניות", "כשר לפסח. …ניות בלבד", "Kosher for Passover. Contains Kitn…"):
+            with self.subTest(words):
+                self.assertIn("(kitniyot not known) — the label mentions kitniyot, but not plainly", answer(OU, label=words)["passover"])
+
     def test_the_ou_kitniyot_symbol(self):
         for more in ({"status_words": "Kitniyot"}, {"beside": "Kitniyot"}, {"status_words": "OU Kitniyot"}, {"beside": "P", "status_words": "Kitniyot"}):
             with self.subTest(more):

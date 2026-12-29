@@ -502,12 +502,22 @@ _ONE_HECHSHER = (r"\b(?:לא|אינו|אינה) כולל(?:ת)? (?:את )?(?:י�
 _SUPERVISION = r"(?:ה?השגחת|ה?השגחה|ה?הכשר|ה?בד[\W_]{0,2}[ץצ]|\bsupervision|\bcertification|\bhechsher|\bhashgacha)[^.·,]{0,40}?"
 
 
+def _of_the_badatz(text):
+    """"כשרות הבד״צ לא לפסח" is said of the badatz, not of the product."""
+    return re.sub(r"(\bה?בד[\W_]{0,2}[ץצ](?: [א-ת]+){0,3}) לא לפסח", r"\1 לא כולל פסח", plain_text(text))
+
+
+def beside_a_seal(words):
+    """The words in and around one seal: what they leave out, that hechsher leaves out."""
+    return re.sub(_ONE_HECHSHER, " השגחה לא כולל פסח ", _of_the_badatz(words))
+
+
 def leaves_out(text):
     """When a hechsher says that it does not cover Passover: "split" if the package also says that it is kosher for Passover, "one" if it
     says no more about Passover. Empty when the wording is about the product itself."""
     if not passover_words(text)["not"]:
         return ""
-    text = plain_text(text)
+    text = _of_the_badatz(text)
     rest = passover_words(re.sub(_ONE_HECHSHER, " , ", text))
     if rest["yes"] and not rest["not"]:
         return "split"

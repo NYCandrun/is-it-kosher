@@ -381,9 +381,9 @@ def decide(cat, given, alone=False):
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
     left_out = {seals.leaves_out(label + " · " + r) for r in readings or [""]}
-    who = [r["id"] for r, a, b in zip(results, first, second) if r["state"] in ("found", "picked") and all(seals.leaves_out(x["status"]) == "one" for x in (a, b))]
-    for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"},
-                        who=" and ".join(dict.fromkeys(cat.agencies[k]["name"] for k in who)))
+    its_own = lambda s: [seals.beside_a_seal(w) for w in seals.wording(s)]
+    who = [r["id"] for r, s in zip(results, found) if r["state"] in ("found", "picked") and all(seals.leaves_out(w) == "one" for w in its_own(s))]
+    for_passover["who"] = " and ".join(dict.fromkeys(cat.agencies[k]["name"] for k in who))
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
         notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
@@ -394,6 +394,9 @@ def decide(cat, given, alone=False):
         seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and (seals.says_ou_p(label) or kitniyot.is_ou_kitniyot(label)
                                                                                or all(kitniyot.is_ou_kitniyot(w, True) for w in seals.wording(s))))]
     letter = bool(marked)
+    if letter and {seals.leaves_out(" · ".join([label, *x])) for x in zip(*map(its_own, found))} == {"one"}:       # an OU-P beside a hechsher that leaves Passover out
+        left_out, clash = {"split"}, [seals.ONE_LEAVES_OUT if c == seals.NOT_FOR_PASSOVER else c for c in clash]
+    for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"})
     # the hechsherim that are printed as being for Passover themselves, and not for one that is over
     covering = [] if left_open else [r for r, s in zip(results, found) if not any(over(w) for w in seals.wording(s))
                                      and (r in marked or all(kitniyot.passover_said(w)["yes"] for w in seals.wording(s)))]

@@ -179,7 +179,8 @@ def who_eats(text):
 
 
 def mentioned(text):
-    return any(map(_kinds, _parts(text)))
+    """Whether it speaks of kitniyot at all, also where the word is partly cut off."""
+    return any(map(_kinds, _parts(text))) or bool(re.search(r"(?:…|\.\.|\])[ \]]*(?:ט?ניות|t?ni[yj]?o[ts])\b|\bקטני?[ \[]*(?:…|\.\.)|\bkitn[iyo]*[ \[]*(?:…|\.\.)", text, re.I))
 
 
 def is_ou_kitniyot(text, beside_ou=False):
