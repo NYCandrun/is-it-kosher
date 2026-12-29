@@ -137,7 +137,7 @@ class Catalog:
         words = {fold(t) for t in norm(r["name"] + " " + r["hebrew"]).split() if len(t) > 1 and not t.isdigit()}
         return {"he": {w for w in words if HEBREW.search(w)}, "en": {w for w in words if not HEBREW.search(w)}}
 
-    def printed(self, r):
+    def printed(self, r, any_letters=False):
         """Real seals this reading fits: {"named": by their wording, "bare": by letters, outline and marks, "partly": the rest}."""
         words = self.wording(r)
         said = words["he"] | words["en"]
@@ -158,7 +158,7 @@ class Catalog:
             here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
             most = lambda some, all_: bool(all_) and len(some) >= .75 * len(all_)
             full = any(most(here(x), s["words"][x]) and most(set(here(x)) & s["telling"], s["words"][x] & s["telling"]) for x in ("he", "en"))
-            if telling and full and loose and not extra and not strange and (r["letters"] == s["letters"] or s["id"] in mine):
+            if telling and full and loose and not extra and not strange and (any_letters or r["letters"] == s["letters"] or s["id"] in mine):
                 kind = "named"
             elif not telling and not s["telling"] and same and marks == set(s["marks"]) and r["letters"] == s["letters"]:
                 kind = "bare"

@@ -92,7 +92,7 @@ class Lists(unittest.TestCase):
                 self.assertIn(rows[key][1].get("name") or rows[key][1]["symbol"], x["who"][AGAIN[key]], x["id"])
             for key in set(x["who"]) - {AGAIN[k] for k in theirs & set(AGAIN)}:
                 self.assertFalse(x["who"][key].startswith("as "), (x["id"], key))
-        self.assertIn("(as Moscow Beth Din)", CAT.recommended_by("rabbinical-court-of-moscow")["recommended_by"])
+        self.assertIn("(as Moscow Beth Din; only in its own country, Russia)", CAT.recommended_by("rabbinical-court-of-moscow")["recommended_by"])
 
     def test_every_addition_says_where_it_was_seen(self):
         for m in MORE["marks"]:

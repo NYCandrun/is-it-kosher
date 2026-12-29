@@ -182,7 +182,7 @@ class Known(unittest.TestCase):
 
     def test_an_import_list_is_called_what_it_is(self):
         kmd = CAT.recommended_by("kmd")
-        self.assertTrue(kmd["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel."), kmd)
+        self.assertTrue(kmd["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel (only in its own country, Mexico). That import list is the only approval here;"), kmd)
         self.assertEqual((kmd["ask_link"], len(kmd["list_links"])), ("Do you want a link directly to the list?", 1))
 
     def test_what_real_packages_print(self):
@@ -200,7 +200,7 @@ class Known(unittest.TestCase):
         for reading, real, says in (
                 (dict(letters="EEK", shape="oval"), "eek", "recognize EEK for import (Aug 2026 list: Russia and Eastern Europe only). That is import recognition, not a recommendation."),
                 (dict(letters="K", shape="oval", name="CROATIA Chief rabbi Kotel Da-Don"), "croatia-kosher", "(Aug 2026 list: only in its own country, Croatia)"),
-                (dict(hebrew="בד״ץ בעלז", shape="circle"), "badatz-belz-israel", "KA Australia approves Badatz Belz Israel. The Chief Rabbinate of Israel does recognize")):
+                (dict(hebrew="בהשגחת הבד״ץ מחזיקי הדת", marks=["crown"]), "badatz-belz-israel", "KA Australia approves Badatz Belz Israel. The Chief Rabbinate of Israel does recognize")):
             with self.subTest(real):
                 out = settle(seal(**reading), real=real)["answer"]
                 self.assertEqual(out["headline"], "❌ Not recommended — " + CAT.agencies[real]["name"])
@@ -722,7 +722,9 @@ class NeverBreak(unittest.TestCase):
                 continue
             green += 1
             text = " ".join([p["product"], p["label"]] + [str(v) for s in p["seals"] for v in s["first"].values()])
-            self.assertNotRegex(p["label"], "Not kosher|kitniyot|Meat Dairy")
+            self.assertNotRegex(p["label"], "Not kosher|Meat Dairy")
+            if "kitniyot" in p["label"]:        # it is for some only, and the answer says so
+                self.assertIn("those who eat kitniyot", str(out["answer"]))
             self.assertFalse(p["passover"] and p["label"] == "Not for Passover")
             good = 0
             for s in p["seals"]:

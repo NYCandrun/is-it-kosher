@@ -93,6 +93,19 @@ class Passover(unittest.TestCase):
         self.assertEqual(ask(OK, label="לא כשר לפסח. קטניות", passover=True)["headline"], "⚠️ Check needed — OK Kosher Certification")
         out = ask({"letters": "K", "shape": "triangle"}, label="כשר לפסח קטניות", passover=True)
         self.assertEqual(out["headline"], "❌ Not recommended — Triangle K")
+        over = ask(OK, label="כשר לפסח תשפ״ה לאוכלי קטניות", passover=True)          # that Passover is past
+        self.assertEqual(over["headline"], head)
+        self.assertIn("The label names a Passover that is over", over["passover"])
+
+    def test_the_headline_names_the_hechsher_that_covers_passover(self):
+        star, ou = {"letters": "K", "shape": "star", "star_points": 5}, {"letters": "U", "shape": "circle"}
+        tail = " — kosher for Passover for those who eat kitniyot"
+        for ok, other, head in ((ou, dict(star, status_words="Kosher for Passover - Kitniyot"), "✅ Recommended — Star-K Kosher Certification" + tail),
+                                (dict(ou, status_words="Kosher for Passover - Kitniyot"), star, "✅ Recommended — Orthodox Union" + tail),
+                                (ou, {"letters": "K", "shape": "triangle", "status_words": "Kosher for Passover - Kitniyot"}, "✅ Recommended — Orthodox Union")):
+            out = ask(ok, other, passover=True)
+            self.assertEqual(out["headline"], head)
+            self.assertIn("for those who eat kitniyot", out["passover"])
 
     def test_kitniyot_is_about_passover_only(self):
         say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="לאוכלי קטניות")["say"]

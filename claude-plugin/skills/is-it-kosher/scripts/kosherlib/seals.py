@@ -37,7 +37,7 @@ def identify(cat, r):
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
     out = who_it_is(cat, r, real)
     if r["letters"] and not out["sure"] and not r["registered"]:    # the wording around an emblem says more than its letters, which can be misread
-        around = cat.printed(dict(r, letters=""))["named"]
+        around = cat.printed(dict(r, letters=""), any_letters=True)["named"]
         out["ids"], fits = [*around, *out["ids"]], [*around, *fits]
     return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=list(cat.named((r["name"] + " " + r["hebrew"]).strip())))
 

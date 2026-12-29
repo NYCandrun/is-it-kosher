@@ -475,14 +475,19 @@ def decide(cat, given, alone=False):
                           "record for this product says not recommended. Confirm the exact brand and version, or ask a rabbi "
                           "before relying on it.", "Product note: " + why, them[0]["id"], them)
     if green:
-        r = green[0]
+        r, tail = green[0], ""
+        if eats and passover and not alone:         # in the headline only beside a hechsher that covers Passover itself, or when no hechsher says so
+            its_own = {x.get("id") for x, s in zip(results, found) if all(seals.passover_words(w)["yes"] for w in seals.wording(s))}
+            r = next((x for x in green if x["id"] in its_own), r)
+            if (r["id"] in its_own or not its_own and not for_passover["split"]) and not dates.past_passover(either, given.get("today") or dates.today()):
+                tail = " — kosher for Passover for those who eat " + eats
         w = words_for(cat, r["id"], r["status"], r["state"] == "picked")
         text = w["plain"] + also(r["id"], " The answer above is from the recommended symbol.")
         if need == "usually-not" and given.get("needs_symbol") == need:
             text += " Also, this type of product generally needs no hechsher if the usual conditions hold."
         if eats and not passover and not alone:
             text += " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT)
-        out = answer(w["head"] + (" — kosher for Passover for those who eat " + eats if eats and passover and not alone else ""), text, w.get("source", ""), r["id"], [r])
+        out = answer(w["head"] + tail, text, w.get("source", ""), r["id"], [r])
         out["answer"]["why"] = w["why"]
         return out
     if maybe or narrow:
