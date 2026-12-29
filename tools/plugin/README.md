@@ -9,7 +9,7 @@ for t in test_rules test_labels test_lookup test_foods test_drinks test_lists te
 python3 tools/plugin/package.py        # the files to upload, in dist/
 ```
 
-- `list-additions.json`: agencies that a source's own list shows and the web app's data had missed. It only adds. Each entry names the list, its address and what was seen on it.
+- `list-additions.json`: agencies that a source's own list shows and the web app's data had missed. It only adds. Each entry names the list, its address and what was seen on it. It also holds names that agencies print and usual English spellings that the web app's data lacks (`names`), and the name to show where the app's is only a title (`shown`).
 - `israel.json`: Israel's local rabbinates, and Israeli certifiers that are on none of the lists: what each one is, and a page about it. Each was checked on the page it names. Nothing in it is a ruling.
 - `real-seals.txt`: how each seal is printed, read off its picture.
 - `label_rules.py`: copies the plugin's label rules into the web app. Run it after changing them.
