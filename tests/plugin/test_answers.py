@@ -38,6 +38,13 @@ class Passover(unittest.TestCase):
         self.assertIn("That is about Passover only. For the rest of the year: OK Kosher Certification is recommended.", out["say"])
         self.assertNotIn("rest of the year", ask(OK, label="Not kosher", passover=True)["say"])
 
+    def test_one_hechsher_that_leaves_passover_out(self):
+        out = ask(OK, label="פרווה. השגחת הבד״צ לא כולל פסח", passover=True)
+        self.assertIn("a hechsher on the package says that it does not cover Passover", out["passover"])
+        self.assertIn("one hechsher on the package says that it does not cover Passover", out["say"])
+        self.assertIn("For the rest of the year: OK Kosher Certification is recommended.", out["say"])
+        self.assertTrue(ask(OK, label="פרווה. השגחת הבד״צ לא כולל פסח")["headline"].startswith("✅ Recommended"))
+
     def test_what_the_label_says_of_kitniyot(self):
         for label, says in (("", "kitniyot status not stated"), ("Contains no kitniyot", "the label says it has no kitniyot"),
                             ("ללא קטניות", "the label says it has no kitniyot"), ("Contains soy", "kitniyot status not stated")):

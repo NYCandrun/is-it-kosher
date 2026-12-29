@@ -137,6 +137,7 @@
 {"id": "orthodox-rabbinical-council-of-british-columbia", "letters": "BCK", "shape": "box", "star_points": 0, "marks": [], "name": "", "hebrew": "", "sure": true},
 {"id": "orthodox-rabbinical-council-of-british-columbia", "letters": "BCK", "shape": "circle", "star_points": 0, "marks": [], "name": "Orthodox Rabbinical Council of British Columbia", "hebrew": "ועד הרבנים", "sure": true},
 {"id": "orthodox-rabbinical-council-of-british-columbia", "letters": "KV", "shape": "none", "star_points": 0, "marks": [], "name": "KOSHER CHECK", "hebrew": "", "sure": true},
+{"id": "orthodox-rabbinical-council-of-british-columbia", "letters": "K", "shape": "none", "star_points": 0, "marks": [], "name": "KOSHER CHECK", "hebrew": "", "sure": true},
 {"id": "orthodox-rabbinical-council-of-british-columbia", "letters": "", "shape": "box", "star_points": 0, "marks": [], "name": "KOSHER CHECK", "hebrew": "", "sure": true},
 {"id": "ottawa-vaad-hakashrut", "letters": "VH", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "", "sure": true},
 {"id": "ottawa-vaad-hakashrut", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE SUPERVISION OF THE OTTAWA VAAD HAKASHRUTH KOSHER", "hebrew": "", "sure": true},

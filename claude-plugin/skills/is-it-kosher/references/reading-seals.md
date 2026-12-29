@@ -36,7 +36,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 - `label_says`: what the wording on the package denies or leaves open, in whatever words or language it does so, also in a phrase that mixes Hebrew and English. Judge by the meaning, for the product in the photo, and list every one that is true. Otherwise leave it empty.
   - `not-kosher`: it says that this product is not kosher.
   - `not-certified`: it says that the symbol or its certification does not hold: denied, withdrawn, expired, not yet given, or printed by mistake.
-  - `not-for-passover`: it says that this product is not for Passover, or not certified for it. Not when only one hechsher leaves Passover out ("השגחת הבד״צ לא כולל פסח") and another on the package covers it: the program sees that in `label`.
+  - `not-for-passover`: it says that this product is not for Passover, or not certified for it. Not when it is only one hechsher that leaves Passover out ("השגחת הבד״צ לא כולל פסח"): copy that to `label`, and the program does the rest. That is not `passover-unclear` either.
   - `passover-unclear`: it speaks of Passover without saying plainly that this product is kosher for it: a condition such as "only when marked P", a question, a certification that is pending or ended, another product or flavor, or an ingredient of the Passover version only: "may contain soy (except in the kosher for Passover product)". Not when the package also says plainly that this product is kosher for Passover.
   - `not-mehadrin`: it says that this product is not mehadrin, or gives mehadrin only for another product, on a condition, or as pending or ended.
 
@@ -47,7 +47,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 **About each seal**
 
 - A seal may be as small as it likes, so long as you can read it. If it is too small or blurred for that, leave its letters empty. The answer then asks for a closer photo. A mark so blurred that it may not be a hechsher at all is not entered: say where it is and ask for a closer photo of that spot.
-- `letters`: every letter of the emblem, left to right, in capitals: `U`, `K`, `MK`, `CRC`. When small letters stand inside a big one, the big one comes first. Not the `D` or `P` beside it. A whole name is not letters.
+- `letters`: every letter of the emblem, left to right, in capitals: `U`, `K`, `MK`, `CRC`. When small letters stand inside a big one, the big one comes first. A check mark is not a letter. Not the `D` or `P` beside it. A whole name is not letters.
 - `shape`: the outline around the letters. One of `none`, `circle`, `double-circle`, `square`, `box`, `oval`, `triangle`, `star`, `diamond`, `hexagon`, `shield`, `heart`, `scroll`, `tablet`, `rosette`, `globe`, `map`, `other`.
 - `star_points`: count them: `5` or `6`. `-1` if you cannot. `0` for other shapes.
 - `marks`: extra parts of the emblem. From: `hebrew-ring`, `flag-blocks`, `hebrew-letter-shape`, `dots`, `gallows-stroke`, `crown`, `heart`, `scroll`, `ribbon`, `globe`, `usa-map`, `peru-map`, `map`, `leaf`, `wheat`, `grapes`, `stem`, `stripes`, `wax-edge`, `menorah`, `building`, `palm`, `star`, `other`. Put `other` for a drawing that is not on this list; never for a number, or for writing you cannot read.

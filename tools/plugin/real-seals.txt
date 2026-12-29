@@ -141,6 +141,7 @@ kosher-supervisors-of-wisconsin | KSW | circle | KOSHER SUPERVISORS OF WISCONSIN
 orthodox-rabbinical-council-of-british-columbia | BCK | box
 orthodox-rabbinical-council-of-british-columbia | BCK | circle | Orthodox Rabbinical Council of British Columbia | ועד הרבנים
 orthodox-rabbinical-council-of-british-columbia | KV | none | KOSHER CHECK
+orthodox-rabbinical-council-of-british-columbia | K | none | KOSHER CHECK
 orthodox-rabbinical-council-of-british-columbia | | box | KOSHER CHECK
 ottawa-vaad-hakashrut | VH | circle
 ottawa-vaad-hakashrut | | circle | UNDER THE SUPERVISION OF THE OTTAWA VAAD HAKASHRUTH KOSHER

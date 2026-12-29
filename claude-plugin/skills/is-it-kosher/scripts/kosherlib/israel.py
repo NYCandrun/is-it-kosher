@@ -38,7 +38,7 @@ class Rabbinates:
         names = "(%s)(?= |$)" % any_of(self.of_name).replace("|אזור|", "|אזור(?=$| (?:רב|כשר|מהדרינ|למהדרינ|בהשגחת)(?: |$))|")
         office, between, around = r"ו?[הלבמש]?%s" % any_of(OFFICE), r"(?: ו?[הלב]?%s)*" % any_of(BETWEEN), any_of(AROUND)
         self.printed = re.compile("(?:^| )%s%s ו?[לב]?ה?%s" % (office, between, names))
-        self.turned = re.compile("^(?:{0} )*{1}(?: {0})* {2}(?: {0})*$".format(around, names, office))      # a ring read from its middle
+        self.turned = re.compile("^(?:{0} )*(?:ה?רב(?: \\S+){{1,3}}? )?{1}(?: {0})* {2}(?: {0})*$".format(around, names, office))      # a ring read from its middle
         self.english = re.compile("(?:^| )%s%s %s(?! of israel)(?= |$)" % (names, between, any_of(o for o in OFFICE if o.isascii())))
         self.place = re.compile("(?:^| )[לב]?ה?" + names)
 

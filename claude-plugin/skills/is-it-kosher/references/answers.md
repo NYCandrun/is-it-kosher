@@ -4,7 +4,7 @@
 
 1. `headline`, in bold, with its symbol.
 2. `say`, word for word.
-   When it says "the one shown here", show the agency's picture under it: the first of `pictures` in `more`.
+   When it says "the one shown here" or "if it matches yours", show the agency's picture under it: the first of `pictures` in `more`.
 3. `recommended_by`, if there is one, word for word: who recommends the symbol. When it says that an import list is the only approval, never leave that out, nor the sentence after it.
 4. "On the label:" and `on_the_label`, if there is one: what is printed beside the seal. `D` is dairy, `DE` made on dairy equipment, `M` meat. `P` is Passover beside the OU, OK, STAR-K, KOF-K and COR seals; beside any other seal, do not say what it means. If it is in a language the person does not read, say what it says. A line such as "not for Passover" matters: never leave it out. Then `note`, if there is one.
 5. `connected_to`, if there is one: its `say`, word for word. It names an agency this one is linked to, and what the lists say about that agency. It is never a ruling on this symbol. Give its `link` when the person asks where that comes from.
@@ -16,7 +16,7 @@
 
 `why` and `more` are for the person who asks why, or who asks about the agency. Give them in their own words, whole sentences only. `more` holds the agency's card (`notes`, or `badge`, `alert`, `symbol`, `agency` and `note`), its place, its link and its pictures. If the card has an `alert`, show it with every answer other than "Recommended", even if nobody asks.
 
-If the package says that something must still be done with the food, such as checking or sifting it, tell the person. Also when it says that a hechsher counts only together with something else, such as a hologram sticker ("בצירוף מדבקת הולוגרמה").
+If the package says that something must still be done with the food, such as checking or sifting it, tell the person. Also when it says that a hechsher counts only together with something else, such as a hologram sticker ("בצירוף מדבקת הולוגרמה"), or that the food has milk powder from non-Jewish milk ("אבקת חלב נכרי").
 
 If the person writes in another language, translate faithfully and add nothing.
 

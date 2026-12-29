@@ -35,7 +35,7 @@ _NOT_SAID = re.compile(r"\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\
 _PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)?\b|\b(?:salted|smoked|cured|marinated|candied|roasted|electrolytes?|enhanced)\b")
 _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
                         r"gelatine?|wine)\b")
-CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a photo of the whole symbol, or ask a rabbi."
+CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
 NOT_SETTLED = "We could read the wording on this symbol, but not settle whose symbol it is. Ask a rabbi before relying on it."
 LINE_CUT_OFF = "Only part of the name can be read in this photo. Take a photo of the whole line, or ask a rabbi."
 _CUT = re.compile(r"…|\.\.")
@@ -144,6 +144,9 @@ def passover_line(says, seal_known, letter, text, without=False):
     if says.get("split"):
         return ("the package says both. One hechsher on it does not cover Passover, and other wording says Kosher for Passover. For Passover, rely only "
                 "on the hechsher that covers it" + kitniyot)
+    if says.get("one"):
+        return ("a hechsher on the package says that it does not cover Passover, and no Kosher for Passover wording was read, so it is not confirmed "
+                "for Pesach. Look for כשר לפסח on the package or ask a rabbi.")
     if says["not"]:
         return "label says NOT Kosher for Passover."
     if says["yes"] or letter:
@@ -207,11 +210,11 @@ _TIER = re.compile("mehadrin|מהדרין", re.I)
 
 
 def named_by(cat, line, mehadrin=None):
-    line = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
-    named = in_a_line(cat, line, mehadrin)
+    joined = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
+    named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
            if k in named or mehadrin or _TIER.search(line) or not _TIER.search(cat.agencies[k]["name"])]
-    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
+    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", joined):     # "Certified by KLBD"
         word = word.upper()
         if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
             ids += [k for k in cat.carriers(word) if k not in ids]
@@ -340,7 +343,8 @@ def decide(cat, given, alone=False):
     for_passover = seals.together(seals.passover_words, label, readings)
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
-    for_passover["split"] = not left_open and all(seals.passover_split(label + " · " + r) for r in readings or [""])
+    left_out = {seals.leaves_out(label + " · " + r) for r in readings or [""]}
+    for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"})
     without = all(seals.without_kitniyot(label + " · " + r) for r in readings or [""])
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]

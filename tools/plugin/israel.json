@@ -1,5 +1,5 @@
 {
- "about": "Israel's local rabbinates, and Israeli certifiers that are on none of the lists: what each one is, and a page about it. Nothing here is a ruling. Every line was read on the page it names, never taken from a picture or from memory. One with a \"name\" is in the plugin only. \"on_a_list\": Kosharot's list names this rabbinate for some products, so its answer stays as it is.",
+ "about": "Israel's local rabbinates, and Israeli certifiers that are on none of the lists: what each one is, and a page about it. Nothing here is a ruling. Every line was read on the page it names, never taken from a picture or from memory. One with \"new\" is in the plugin only, under that name. \"on_a_list\": Kosharot's list names this rabbinate for some products, so its answer stays as it is.",
  "checked": "2026-12-29",
  "sources": {
   "councils": "https://www.gov.il/BlobFolder/reports/supported-bodies/he/Supported_Bodies_1.4_MoazotDatiyot.pdf",
@@ -9,6 +9,7 @@
   "kosher symbols the Chief Rabbinate recognizes": "https://matchilim.kosharot.co.il/kosher-symbols.html"
  },
  "places": [
+  {"id": "rabbanut-lekashrut-artzit", "new": "Rabbanut LeKashrut Artzit (national)", "name": "the national kashrut rabbinate", "kind": "national", "hebrew": ["ארצית"], "english": ["National", "Artzit"], "on_a_list": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB", "mehadrin": "rabbanut-lekashrut-artzit-mehadrin", "listed": "https://www.idi.org.il/religion-and-state/2024/?chapter=58140"},
   {"id": "rabbanut-jerusalem", "name": "Jerusalem", "kind": "town", "hebrew": ["ירושלים"], "english": ["Jerusalem", "Yerushalayim"], "on_a_list": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB", "rabbis": ["שלמה משה עמאר"], "mehadrin": "rabanut-yerushalayim-mehadrin", "mehuderet": "rabbanut-yerushalayim-mehuderet", "site": "https://rabanut.org.il/"},
   {"id": "rabbanut-tel-aviv-yafo", "name": "Tel Aviv-Yafo", "kind": "town", "hebrew": ["תל אביב יפו", "תל אביב"], "english": ["Tel Aviv", "Tel Aviv-Yafo", "Tel Aviv-Jaffa"], "short": ["ת״א"], "rabbis": ["יעקב רוזה"], "mehadrin": "rabbanut-tel-aviv-mehadrin", "site": "https://rabanut.co.il/"},
   {"id": "rabbanut-haifa", "name": "Haifa", "kind": "town", "hebrew": ["חיפה"], "english": ["Haifa"], "rabbis": ["יצחק לוי"], "site": "https://haifa.md.gov.il/home/"},
@@ -172,10 +173,11 @@
   {"id": "rabbanut-menahamiya", "name": "Menahamiya", "kind": "town", "hebrew": ["מנחמיה"], "english": ["Menahamiya"], "site": "https://emek-hamaayanot.md.gov.il/home/"}
  ],
  "names": {
-  "badatz-chug-chatam-sofer-petach-tikva": {"names": ["בד\"צ חתם סופר פתח תקווה"], "listed": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB"}
+  "badatz-chug-chatam-sofer-petach-tikva": {"names": ["בד\"צ חתם סופר פתח תקווה"], "listed": "https://www.kosharot.co.il/index2.php?id=281&lang=HEB"},
+  "badatz-vaadat-mehadrin-tnuva": {"names": ["ועדת מהדרין בראשות הגאון הרב מרדכי גרוס", "ועדת מהדרין בראשות הגאון רבי מרדכי גרוס"], "listed": "https://asif.co.il/wp-content/uploads/2025/09/3.-11-17.pdf"}
  },
  "bodies": [
-  {"id": "idf-rabbinate", "name": "Rabbinate of the Israel Defense Forces", "names": ["IDF Rabbinate", "Military Rabbinate of Israel", "הרבנות הצבאית", "הרבנות הצבאית הראשית"], "what": "This is the rabbinate of Israel's army. Under Israeli law, its chief rabbi, or a military rabbi whom the chief rabbi authorizes, gives the kosher certificates in the army.", "link": "https://www.gov.il/BlobFolder/legalinfo/rols_and_regulations/he/prohibition_of_raud_in_kashrut_law_1983_0.PDF"},
+  {"id": "idf-rabbinate", "new": "Rabbinate of the Israel Defense Forces", "names": ["IDF Rabbinate", "Military Rabbinate of Israel", "הרבנות הצבאית", "הרבנות הצבאית הראשית"], "what": "This is the rabbinate of Israel's army. Under Israeli law, its chief rabbi, or a military rabbi whom the chief rabbi authorizes, gives the kosher certificates in the army.", "link": "https://www.gov.il/BlobFolder/legalinfo/rols_and_regulations/he/prohibition_of_raud_in_kashrut_law_1983_0.PDF"},
   {"id": "mks-mehadrin-kosher-services-yerushalayim", "what": "This is a private kosher supervision service in Jerusalem, headed by Rabbi Birnbaum.", "link": "https://royalpassover.com/kosher-certification/"},
   {"id": "matza-anash-rabbi-yisroel-yosef-hakohen-hendel", "what": "This is matzah supervised by Rabbi Yisroel Yosef Hendel, the rabbi of the Chabad community in Migdal HaEmek, Israel.", "link": "https://matzaman.co.il/pages/spelt-shmura-matza"},
   {"id": "badatz-ohr-hahidur", "what": "This is a private badatz in Israel, set up by Rabbi Reuven Elbaz in 2015.", "link": "https://en.wikipedia.org/wiki/Reuven_Elbaz"},

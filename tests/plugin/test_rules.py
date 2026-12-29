@@ -703,7 +703,7 @@ class NeverBreak(unittest.TestCase):
                     agency = CAT.agencies[a["ids"][0]]
                 else:                           # several fit: one picture alone is the same, and both readings fit that seal
                     hits = {CAT.by_picture[c] for c in s["same"]} & set(a["fits"]) & set(b["fits"])
-                    if not hits and all(not s[k].get("letters") and s[k].get("shape") not in ("star", "triangle", "diamond", "heart", "map", "globe") for k in ("first", "second")):
+                    if not hits and all(not s[k].get("letters") and s[k].get("shape") not in seals.DRAWN for k in ("first", "second")):
                         hits = {CAT.by_picture[c] for c in s["same"]} & set(a["named"]) & set(b["named"])      # words only, with its whole name
                     agency = CAT.agencies[min(hits)] if hits else {"pictures": [], "status": ""}
                 spelled = not agency["pictures"] and a.get("spelled") and b.get("spelled")

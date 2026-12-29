@@ -62,6 +62,9 @@ def who_it_is(cat, r, real):
     return dict(out, sure=False, beside=[], ids=union(named, real["bare"], out["ids"], real["partly"] if len(out["ids"]) < 8 and not squeezed else []))
 
 
+DRAWN = ("star", "triangle", "diamond", "heart", "map", "globe")        # outlines that are part of a seal, not a frame around its words
+
+
 def by_name(cat, r):
     """The same from the recorded names and look-alike letters alone."""
     wording = (r["name"] + " " + r["hebrew"]).strip()
@@ -85,11 +88,11 @@ def by_name(cat, r):
             if key in lettered:
                 doubts = doubts if sure and not strangers else union(lettered, doubts)
                 doubts = [] if sure and lettered == [key] and not strangers else doubts
-            elif r["letters"] in cat.lookalikes or not own:
+            elif r["letters"] in cat.lookalikes or not own and doubtful is not None:
                 doubts = union(lettered, doubts, [key])
         else:
             outline = cat.outlined(r["shape"], r["star_points"], r["marks"])
-            if outline is not None and key not in outline and doubtful is not None:
+            if outline is not None and key not in outline and doubtful is not None and (cat.agencies[key]["pictures"] or r["shape"] in DRAWN):
                 doubts = union(doubts, [key])
         out.update(sure=not doubts, ids=union([key], doubts), spelled=" " in norm(wording) and len(norm(wording)) >= 10)
     elif named:
@@ -127,7 +130,7 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
-    wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in ("star", "triangle", "diamond", "heart", "map", "globe")
+    wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
     if not out["fits"] and not out["sure"] and wording(first) and wording(second):      # a seal of words that holds its whole name
         out["fits"] = out["spoken"] = [k for k in a["named"] if k in b["named"] and cat.agencies[k]["pictures"]]
     for k in ("beside", "bare"):
@@ -380,7 +383,7 @@ def conflicts(label, seals, passover):
     if has(raw) and has(r"\bmevushal\b|מבושל", re.sub(raw, " ", text)):
         out.append("the package says both mevushal and not mevushal")
     if passover_words(text)["not"]:
-        (out if passover else notes).append(ONE_LEAVES_OUT if passover_split(text) else NOT_FOR_PASSOVER)
+        (out if passover else notes).append(ONE_LEAVES_OUT if leaves_out(text) else NOT_FOR_PASSOVER)
     if has(r"\b(?:cholov|chalav|chalev)[\s-]+stam\b"):
         notes.append("the package says cholov stam")
     return out, notes
@@ -489,10 +492,19 @@ _ONE_HECHSHER = (r"\b(?:לא|אינו|אינה) כולל(?:ת)? (?:את )?(?:י�
                  r"\b(?:not|does not) (?:including|include|cover(?:ing)?) (?:passover|pesach)\b")
 
 
-def passover_split(text):
-    """Whether one hechsher leaves Passover out while the package also says that it is kosher for Passover."""
-    rest = passover_words(re.sub(_ONE_HECHSHER, " , ", plain_text(text)))
-    return passover_words(text)["not"] and rest["yes"] and not rest["not"]
+_SUPERVISION = r"(?:ה?השגחת|ה?השגחה|ה?הכשר|ה?בד[\W_]{0,2}[ץצ]|\bsupervision|\bcertification|\bhechsher|\bhashgacha)[^.·,]{0,40}?"
+
+
+def leaves_out(text):
+    """When a hechsher says that it does not cover Passover: "split" if the package also says that it is kosher for Passover, "one" if it
+    says no more about Passover. Empty when the wording is about the product itself."""
+    if not passover_words(text)["not"]:
+        return ""
+    text = plain_text(text)
+    rest = passover_words(re.sub(_ONE_HECHSHER, " , ", text))
+    if rest["yes"] and not rest["not"]:
+        return "split"
+    return "" if passover_words(re.sub(_SUPERVISION + "(?:" + _ONE_HECHSHER + ")", " , ", text))["not"] else "one"
 
 
 # Each of these says on its own site that a P beside its seal means Passover.

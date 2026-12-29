@@ -298,12 +298,14 @@ KOSHER PASSOVER PARVE KITNIOT|CACHER LE PESSAH PAS DE KITNIOT|PAREVE MEHADRIN FO
                 with self.subTest(text):
                     self.assertEqual(TwoLanguages.said(text), want)
 
-    def test_one_hechsher_leaves_passover_out_and_another_covers_it(self):
-        for text, both in (("בהשגחת הבד״צ ירושלם. השגחת הבד״צ לא כולל פסח. כשר לפסח לאוכלי קטניות, בד״צ בית יוסף", True),
-                           ("כשר לפסח בהשגחת הרבנות. לימות השנה הרגילים בלבד ולא לפסח, הרב לנדא", True), ("Supervision does not include Passover. Kosher for Passover, OU-P", True),
-                           ("השגחת הבד״צ לא כולל פסח", False), ("Not for Passover. כשר לפסח", False), ("השגחת הבד״צ לא כולל פסח. לא כשר לפסח", False), ("כשר לפסח", False)):
+    def test_a_hechsher_that_leaves_passover_out(self):
+        for text, what in (("בהשגחת הבד״צ ירושלם. השגחת הבד״צ לא כולל פסח. כשר לפסח לאוכלי קטניות, בד״צ בית יוסף", "split"),
+                           ("כשר לפסח בהשגחת הרבנות. לימות השנה הרגילים בלבד ולא לפסח, הרב לנדא", "split"), ("Supervision does not include Passover. Kosher for Passover, OU-P", "split"),
+                           ("השגחת הבד״צ לא כולל פסח", "one"), ("כשר פרווה. השגחת הבד\"ץ אינה כוללת פסח", "one"), ("Our certification does not cover Passover", "one"),
+                           ("השגחת הבד״צ לא כולל פסח. לא כשר לפסח", ""), ("Not for Passover. כשר לפסח", ""), ("כשר לכל ימות השנה לא כולל פסח", ""),
+                           ("כשר לימות השנה בלבד", ""), ("Not for Passover", ""), ("כשר לפסח", "")):
             with self.subTest(text):
-                self.assertEqual(seals.passover_split(text), both)
+                self.assertEqual(seals.leaves_out(text), what)
 
     def test_marked_pareve(self):
         for alarm, texts in (

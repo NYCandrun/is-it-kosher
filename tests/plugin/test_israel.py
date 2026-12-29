@@ -183,6 +183,15 @@ class Answers(unittest.TestCase):
                                     "in_words": ["בהשגחת הרבנות אילת", "Under the supervision of the Rabbinate of Eilat"]})["in_words"]
         self.assertEqual([x["line"] for x in out], ["בהשגחת הרבנות אילת · Under the supervision of the Rabbinate of Eilat"])
 
+    def test_a_name_that_many_have(self):
+        for line in ("בהשגחת מחלקת הכשרות", "בהשגחת ועדת מהדרין", "בהשגחת הרב מרדכי גרוס", "Under the supervision of the Vaad HaRabonim"):
+            with self.subTest(line):
+                self.assertRegex(in_a_line(line)["say"], "The (words do not show which agency it is|name does not match any agency on record).")
+                self.assertEqual(ids(line)[1] or [], [])
+        self.assertIn("Badatz Vaadat Mehadrin Tnuva is recommended.", in_a_line("בהשגחת ועדת מהדרין תנובה")["say"])
+        self.assertIn("U.O.R.K.", in_a_line("Under the supervision of U.O.R.K. United Orthodox Rabbinic Kashruth")["say"])
+        self.assertIn("C.I.O.P.", in_a_line("Supervised by C.I.O.P.")["say"])
+
     def test_the_army(self):
         for text in ("בפיקוח הרבנות הצבאית", "Military Rabbinate of Israel"):
             with self.subTest(text):

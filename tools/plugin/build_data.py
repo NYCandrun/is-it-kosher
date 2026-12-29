@@ -56,7 +56,10 @@ def basis(ref, row):
 
 # "WARNING/UNAUTHORIZED USE: Rabbi ..." is a remark in front of a name. What is left without a name is no name.
 REMARK = re.compile(r"^(?:[A-Z][A-Z/ ]{3,}|(?i:warning|defunct|current status unverified)[^:]*):\s*")
-NO_NAME = re.compile(r"(?:UNVERIFIED[A-Z/ ]*|INDEPENDENT|PRIVATE|LOCAL|WARNING|company|defunct rival authority)", re.I)
+NO_NAME = re.compile(r"(?:UNVERIFIED[A-Z/ ]*|INDEPENDENT|PRIVATE|LOCAL|WARNING|company|defunct rival authority"
+                     # Many have such a name: "the kashrut department", "the mehadrin committee", a rabbi who heads two of them.
+                     "|מחלקת הכשרות|ועדת מהדרין|Vaad Mehadrin Council|הרב מרדכי גרוס|Vaad HaRabonim|Va'ad Ha'Kashrut|Congregation Beth Israel"
+                     "|Local rabbinate / religion division|ועד הכשרות של ה)", re.I)
 
 # A place or an ordinary word. Alone it is no more than a hint, and the picture has to settle it.
 HINTS = set("""rabbanut emet menora masorti elad megillot consistoire cochin boquete hillside kostanay palolem langerhuize industrial
@@ -208,8 +211,8 @@ def israeli(agencies):
     """What the Israeli certifiers without a ruling are, for those that are on no list; and how to know a local rabbinate by its words."""
     table = json.loads((HERE / "israel.json").read_text("utf-8"))
     card = next(a["card"] for a in agencies if a["status"] == "no-ruling" and a["id"].startswith("rabbanut-"))
-    agencies += [{"id": b["id"], "name": b["name"], "status": "no-ruling", "basis": [], "names": [b["name"]], "pictures": [],
-                  "card": {k: card[k] for k in ("badge", "alert", "note")}} for b in table["bodies"] if "name" in b]
+    agencies += [{"id": b["id"], "name": b["new"], "status": "no-ruling", "basis": [], "names": [b["new"]], "pictures": [],
+                  "card": {k: card[k] for k in ("badge", "alert", "note")}} for b in table["bodies"] + table["places"] if "new" in b]
     by_id, said = {a["id"]: a for a in agencies}, {b["id"]: b for b in table["bodies"]}
     for p in table["places"]:
         for key, level in ((p["id"], ""), (p.get("mehadrin"), "mehadrin level of the ")):
