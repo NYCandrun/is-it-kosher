@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "claude-plugin/skills/is-it-kosher/scripts"))
 from kosherlib import seals  # noqa: E402
 
-RULES = ("NO_EVIDENCE NOT_PAREVE PAREVE DAIRY_SAID MEAT_SAID LISTED DAIRY NO_KITNIYOT NOT_PASSOVER YEAR_ONLY NO_CHAMETZ ONLY_WHEN "
+RULES = ("NO_EVIDENCE NOT_PAREVE PAREVE DAIRY_SAID MEAT_SAID LISTED DAIRY NO_KITNIYOT NOT_PASSOVER YEAR_ONLY NO_CHAMETZ OTHER_GOODS ONLY_WHEN "
          "YES_PASSOVER").split()
 FILES = [ROOT / "site/app.js", ROOT / "site/netlify/functions/verdict.mjs"]
 

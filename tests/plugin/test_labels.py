@@ -46,7 +46,7 @@ Look for the date on the lid. Kosher for Passover|כשר לפסח רק לאוכ�
 Our product is kosher for Passover|All our products are kosher for Passover|This item is approved for Passover|Not mevushal Kosher for Passover
 Does not contain gluten Kosher for Passover|This product is not dairy and is kosher for Passover|Only natural ingredients Kosher for Passover
 No jelly Kosher for Passover|Kosher for Passover Not for resale|Sugar not added Kosher for Passover|Kosher for Passover certification no. 123
-Not genetically modified. This wine is kosher for Passover|Kosher for Passover 2027|Kosher for Passover by the OU""")
+Not genetically modified. This wine is kosher for Passover|Kosher for Passover 2027|Kosher for Passover. Other flavors in this line may not be kosher for Passover; check each label|Kosher for Passover by the OU""")
 UNCLEAR = rows("""|Passover|Passover recipes on our site|Kosher|Happy Pesach|פסח שמח|Kosher for Passover only when bearing OU-P
 Kosher for Passover if marked with a P|No MSG|לכל ימות השנה|Look for our other products certified for Passover
 Our other cookies are kosher for Passover|Kosher for Passover subject to rabbinical approval|OU-P required for Passover
@@ -73,13 +73,15 @@ The Star-K symbol appears in error|No longer certified by the OU|This product is
 No longer under OU supervision|No longer OU certified|This product is not under OU supervision|The OU symbol on this label was printed in error|Not certified by the Orthodox Union
 The OU does not certify this product|The OU no longer certifies this product|The OU doesn't supervise this product|The OU mark is unauthorized
 The OU symbol is not authorized|Kosher certification has expired|Kosher certification suspended|Kosher certification pending
-The OU symbol should not appear on this product|OU certification was not renewed|The kosher symbol is counterfeit""")
+The OU symbol should not appear on this product|OU certification was not renewed|The kosher symbol is counterfeit|Kosher status of this product has been revoked""")
 STILL_KOSHER = rows("""Kosher|Certified kosher|Not kosher for Passover|Not certified kosher for Passover|אינו כשר לפסח|Contains no non-kosher ingredients
 Kosher. Not certified organic|Not certified by the USDA|Not approved by the FDA|Do not use if the seal is broken. Kosher|Not only kosher but vegan
 Best before date printed on lid|Kosher certification no. 123|No MSG. Kosher certified|No preservatives, kosher certified|כשר|לא מכיל גלוטן. כשר
 OU certified. Do not use if printed seal is missing|No artificial flavors Kosher|Not a source of fiber. Kosher|Free of non-kosher ingredients|Not kosher-for-Passover
 Not made with non-kosher gelatin. Fish gelatin|Does not contain non-kosher ingredients|We do not use non-kosher ingredients|Not certified by the OU for Passover
 The OU does not certify this product for Passover|Organic certification pending. Kosher|The FDA does not certify this product. Kosher|Not dairy and is kosher
+Some of our other flavors are not kosher certified. Kosher|Kosher. Please check each carton, as some of our other flavors are not kosher|Fair Trade certification suspended. Kosher
+Other products in this line may not be kosher. OU
 Kosher certification does not expire|Kosher. Trademark not authorized for use on other goods|Not all flavors are organic. Kosher|OU Kosher. Do not use after date shown""")
 
 # None of these is evidence of dairy, of meat or of milk beside "Pareve".

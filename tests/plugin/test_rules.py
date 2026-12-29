@@ -693,10 +693,55 @@ class NeverBreak(unittest.TestCase):
                     agency = CAT.agencies[min(hits)] if hits else {"pictures": [], "status": ""}
                 spelled = not agency["pictures"] and a.get("spelled") and b.get("spelled")
                 matched = spelled or set(s["same"]) & set(agency["pictures"]) and not set(s["same"]) - set(agency["pictures"])
-                fits = agency["status"] in ("recommended", "limited") and seals.covers(agency, text, "")
+                fits = agency["status"] in ("recommended", "limited") and seals.covers(agency, text)
                 good += bool(matched and fits and not s["first"].get("registered"))
             self.assertGreater(good, 0, json.dumps([out['answer'], p], ensure_ascii=False))
         return green
+
+    def test_what_never_creates_a_yes(self):
+        with ProcessPoolExecutor(4) as pool:
+            done = [sum(x) for x in zip(*pool.map(never_a_yes, range(10, 14)))]
+        for n in done:
+            self.assertGreater(n, 60, done)     # each kind of yes must come up
+
+    def never_a_yes(self, seed):
+        """The order of the two readings changes nothing, and neither a denial nor less evidence turns an answer into a yes."""
+        self.codes, self.rows = list(CAT.lookalikes), list(CAT.agencies.values())
+        self.pictures = list(CAT.by_picture)
+        rnd, count = random.Random(seed), [0, 0, 0]
+        words = ["", "", "Kosher for Passover", "כשר לפסח", "Not for Passover", "Mehadrin", "כשר למהדרין", "Not Mehadrin", "Not kosher", "Kosher for Passover certification pending"]
+        mehadrin = [k for k, a in CAT.agencies.items() if a["basis"] == ["kosharot-mehadrin"] and "ehadrin" not in a["name"] and a["pictures"]]
+        yes = lambda out: (headline(out).startswith("✅"), str(out.get("answer", {}).get("passover")).startswith("Kosher for Passover"))
+        said = lambda out: (headline(out), out.get("answer", {}).get("passover"))
+        for _ in range(600):
+            if rnd.random() < .6:               # a seal that both readings know
+                key = rnd.choice(["orthodox-union", "ok-kosher-certification", rnd.choice(mehadrin)])
+                r = {"orthodox-union": dict(OU), "ok-kosher-certification": dict(letters="K", shape="circle")}.get(key) or dict(name=CAT.agencies[key]["name"], shape="circle")
+                near = seals.look_beside(CAT, key, seals.clean(r), [])[1]
+                p = {"photo": PHOTO, "product": "Cookies", "seals": [{"first": dict(r), "second": dict(r), "same": CAT.agencies[key]["pictures"], "different": near}]}
+            else:
+                key, p = "", self.package(rnd)
+            p.update(passover=rnd.random() < .6, label=rnd.choice(words + [""] * 6))
+            for s in p["seals"]:
+                for k in ("first", "second"):
+                    if s[k] and rnd.random() < .7:
+                        s[k]["status_words"] = rnd.choice(words)
+                if s["second"] and rnd.random() < .6:
+                    s["second"]["status_words"] = s["first"].get("status_words", "")
+            out = answers.package(CAT, p)
+            green, passover = yes(out)
+            count = [count[0] + green, count[1] + passover, count[2] + (green and key in mehadrin)]
+            if all(s["second"] for s in p["seals"]):
+                swapped = dict(p, seals=[dict(s, first=s["second"], second=s["first"]) for s in p["seals"]])
+                self.assertEqual(said(answers.package(CAT, swapped)), said(out), json.dumps(p, ensure_ascii=False))
+            for denied in answers.LABEL_SAYS:
+                more = yes(answers.package(CAT, dict(p, label_says=[denied])))
+                self.assertFalse(more[0] and not green or more[1] and not passover, (denied, p))
+            self.assertEqual(yes(answers.package(CAT, dict(p, label_says=["passover-unclear"]))), (green, False), p)
+            self.assertFalse(yes(answers.package(CAT, dict(p, label_says=["not-kosher"])))[0] or yes(answers.package(CAT, dict(p, label_says=["not-certified"])))[0], p)
+            less = yes(answers.package(CAT, dict(p, seals=[{k: v for k, v in s.items() if k != "same"} for s in p["seals"]])))
+            self.assertFalse(less[0] and not green, p)
+        return count
 
     def test_nonsense_is_refused(self):
         rnd = random.Random(4)
@@ -706,7 +751,7 @@ class NeverBreak(unittest.TestCase):
             if rnd.random() < .5:
                 s["first"] = {k: rnd.choice(junk) for k in ("letters", "shape", "marks", "star_points", "name", "hebrew", "beside")}
                 s["second"] = {k: rnd.choice(junk) for k in ("letters", "shape", "marks", "star_points", "name", "hebrew", "beside")}
-            p = {k: rnd.choice(junk) for k in ("photo", "product", "label", "passover", "needs_symbol", "searched", "view")}
+            p = {k: rnd.choice(junk) for k in ("photo", "product", "label", "label_says", "passover", "needs_symbol", "searched", "view")}
             p["seals"] = rnd.choice([[s], [s, s], rnd.choice(junk)])
             out = answers.package(CAT, p)
             self.assertFalse(headline(out).startswith("✅"), json.dumps(p))
@@ -714,6 +759,10 @@ class NeverBreak(unittest.TestCase):
 
 def random_packages(seed):
     return NeverBreak().random_packages(seed)
+
+
+def never_a_yes(seed):
+    return NeverBreak().never_a_yes(seed)
 
 
 if __name__ == "__main__":

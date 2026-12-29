@@ -95,13 +95,12 @@ def needed(cat, given, product, kind, label):
     return "usually-not" if plain else "yes", None
 
 
-def passover_line(text, seal_known, letter=False, either=""):
-    says = seals.passover_words(text)
-    if says["not"] or seals.passover_words(either)["not"]:
+def passover_line(says, seal_known, letter, text):
+    if says["not"]:
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
         return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search(r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(either or text)), re.I)
+            " — kitniyot noted; ask your rabbi." if re.search(r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I)
             else " — kitniyot status not stated; ask your rabbi if that matters.")
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
@@ -176,12 +175,17 @@ def seals_of(given):
     return [s for s in found if isinstance(s, dict)] if isinstance(found, list) else []
 
 
+# What Claude understood the label to deny, in words that the rules for wording know. It only ever makes an answer more careful.
+LABEL_SAYS = {"not-kosher": "Not kosher", "not-certified": "Not certified by the OU", "not-for-passover": "Not for Passover", "not-mehadrin": "Not Mehadrin"}
+
+
 def decide(cat, given, alone=False):
     """The next step or the answer. "of" holds the numbers of the seals it speaks for. Alone: one of several seals, for its own sake."""
     photo = given.get("photo") if isinstance(given.get("photo"), dict) else {}
     found = seals_of(given)
     product, kind, label = (str(given.get(k) or "") for k in ("product", "product_type", "label"))
-    label = " · ".join(filter(None, [label, *lines_of(given)]))
+    meant = given.get("label_says") if isinstance(given.get("label_says"), list) else [given.get("label_says")]
+    label = " · ".join(filter(None, [label, *lines_of(given), *(LABEL_SAYS[k] for k in LABEL_SAYS if k in meant)]))
     passover, about = bool(given.get("passover")), " · ".join((product, kind, label))
     first = [seals.clean(s.get("first")) for s in found]
     say = cat.sentences
@@ -196,7 +200,7 @@ def decide(cat, given, alone=False):
             if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
-                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, ""):
+                if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s)):
                     status = "limited"
                 r = {"state": "picked", "id": key, "status": status}
         results.append(r)
@@ -223,12 +227,15 @@ def decide(cat, given, alone=False):
             return r["status"] == "recommended"
         return r["state"] == "picked" and words_for(cat, r["id"], r["status"], True)["plain"] == say["picker-selected-recommended"]
 
-    printed_on = lambda reads: " · ".join([label] + [x for r in reads for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x])
-    wording, either = printed_on(first), printed_on(first + second)     # a warning counts when one of the two readings saw it
+    readings = [" · ".join(x) for x in zip(*map(seals.wording, found))]         # what each of the two readings saw on all the seals
+    either = " · ".join([label, *readings])
     green = [r for r in results if is_green(r)]
     maybe = [i for i, r in enumerate(results) if r["state"] == "look"]
     narrow = [i for i, r in enumerate(results) if r["state"] == "narrow"]
     clash, notes = seals.conflicts(label, first + second, passover)
+    for_passover = seals.together(seals.passover_words, label, readings)
+    left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
+    for_passover["yes"] = for_passover["yes"] and not left_open
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
         notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
@@ -272,9 +279,9 @@ def decide(cat, given, alone=False):
         elif source:
             out["source"] = source
         if passover:
-            out["passover"] = passover_line(wording, bool(named or maybe), any(
-                r["state"] in ("found", "picked") and (seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union"
-                                                       and seals.says_ou_p(label)) for r, s in zip(results, found)), either)
+            letter = not left_open and any(r["state"] in ("found", "picked") and (
+                seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and seals.says_ou_p(label)) for r, s in zip(results, found))
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either)
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -347,9 +354,8 @@ def decide(cat, given, alone=False):
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
-        no = seals.passover_words(either)["not"]
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST, **({"note": "; ".join(notes)} if notes else {}),
-                **({"passover": "label says NOT Kosher for Passover." if no else "The Passover answer depends on which symbol this is."} if passover else {}),
+                **({"passover": "label says NOT Kosher for Passover." if for_passover["not"] else "The Passover answer depends on which symbol this is."} if passover else {}),
                 "close": cat.load("words")["close"],
                 "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
                       "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
