@@ -10,7 +10,7 @@
    "labelText", "product" and "productType". An answer is
    {type: agency|not|picker|unknown, cands: [{ref: "a12"|"n345", green: bool}]},
    where ref is the row in site/data/agencies.json (a = agencies, n = notOnCrcList).
-   The app is served with list-additions.json and same-agency.json applied; site/ itself is never changed. */
+   The app is served with list-additions.json applied; site/ itself is never changed. */
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';

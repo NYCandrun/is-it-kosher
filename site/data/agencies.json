@@ -232,7 +232,8 @@
    "akoMember": true,
    "chiefRabbinateImport2026": true,
    "symbolImages": [
-    "symbols/variants/ksa-photo-v179.jpg"
+    "symbols/variants/ksa-photo-v179.jpg",
+    "symbols/seal-hunt-ksa-kosher-supervision-associates.jpg"
    ],
    "symbolImageNote": "v179 wsB: photo variant cropped from existing labeled photo source/media/IMG-20251031-WA0055 (La Brea pretzel buns, boxed KSA); identification/picker only, verdict unchanged.",
    "printedSeals": [
@@ -254,6 +255,10 @@
      "letters": "KSA",
      "shape": "other",
      "hebrew": "כשר למהדרין"
+    },
+    {
+     "letters": "KSA",
+     "shape": "other"
     }
    ]
   },
@@ -13970,10 +13975,7 @@
    "sourceUrl": "https://kosher-compass.com/en/cities/budapest/",
    "aliases": [
     "Beth Din Tzedek of the Chareidi Communities of Budapest"
-   ],
-   "symbolImage": "symbols/seal-hunt-beth-din-tzedek-budapest-jpg.jpg",
-   "symbolImageSource": "Seal hunt Dec 23 2026 (rank 211): Official EMIH site header logo; Beth Din is EMIH's court under Rabbi Oberlander (Carmel etc. supervised by it per multiple guides). Source: https://emih.org/",
-   "symbolImageNote": "Visually read: gold winged emblem over EMIH. CAVEAT: parent EMIH community logo, not a proven Beth Din package seal; MAOIH/Hanna, Chug Chatam Sofer, Israeli Chabad House marks rejected. deferred-domain-approval: koser.hu certificate page. Status unchanged unknown; no approval inferred."
+   ]
   },
   {
    "symbol": "DMT Oslo",
@@ -18258,20 +18260,12 @@
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "http://origin.library.constantcontact.com/download/get/file/1104263747211-519/Beth_El_kashrut.pdf",
-   "symbolImage": "symbols/seal-hunt-ksa-kosher-supervision-associates.jpg",
-   "symbolImageSource": "https://kosherquest.org/kosher-symbols/",
-   "symbolImageNote": "Seal hunt Dec 23 2026 rank 248: KosherQuest California-section tile labelled KSA, image https://kosherquest.org/uploads/2015/08/Screen-Shot-2015-08-11-at-10.10.19-PM.png; Kosher Compass agencies page: KSA (Kosher Supervision of America), symbol on label, ksakosher.org; search snippet ties KSA/Los Angeles to Rabbi Binyomin Lisbon, matching queue row. Stylized Hebrew-style letters KSA, visually verified; same mark on product-logo tile. Name-variant caveat: queue says \"Kosher Supervision Associates of America\", current body styles itself Kosher Supervision of America (KSA); same initials/city/rabbi. Package symbol. Verdict unknown unchanged; no approval inferred.",
-   "sameSealAs": "Kosher Supervision of America",
-   "sameSealProof": {
-    "reason": "Same KSA lettering, same rabbi, Binyomin Lisbon, who founded it, same city.",
-    "url": "https://www.ksakosher.org/about-ksa/"
-   },
-   "printedSeals": [
-    {
-     "letters": "KSA",
-     "shape": "other"
-    }
-   ]
+   "connectedTo": {
+    "name": "Kosher Supervision of America",
+    "how": "Rabbi Binyomin Lisbon of Los Angeles, who is named here, founded Kosher Supervision of America (KSA).",
+    "source": "https://www.ksakosher.org/about-ksa/",
+    "probably": true
+   }
   },
   {
    "symbol": "Kosher Overseers of America",
@@ -18282,8 +18276,8 @@
    "sourceUrl": "http://origin.library.constantcontact.com/download/get/file/1104263747211-519/Beth_El_kashrut.pdf",
    "sameSealAs": "Half Moon K",
    "sameSealProof": {
-    "reason": "Kosher Overseers used the Half Moon K; same head.",
-    "url": "https://www.koshernexus.org/2008/10/half-moon-k-now-part-of-the-ou/"
+    "reason": "Kosher Overseers of America is the Half Moon K; same head.",
+    "url": "https://www.koshernexus.org/2006/10/and-now-for-the-rest-of-the-story/"
    }
   },
   {
@@ -24206,14 +24200,18 @@
   {
    "symbol": "Local Rabbanut Rio de Janeiro (Tzippel)",
    "symbolDescription": "No pack symbol described; restaurant certificate/supervision only, named as Local Rabbanut / Rabbino Natanel Tzippel.",
-   "agency": "Rabbinato do Rio de Janeiro / Local Rabbanut, Rio de Janeiro, Brazil — Rabbi Natanel Tzippel; supervises Shaq Shuq glatt meat restaurant (Copacabana) and other Rio places; distinct from BDK do Brasil and São Paulo Beit Yaacov already in database",
+   "agency": "Local Rabbanut, Rio de Janeiro, Brazil — Rabbi Natanel Tzippel; supervises Shaq Shuq glatt meat restaurant (Copacabana) and other Rio places; distinct from BDK do Brasil and São Paulo Beit Yaacov already in database",
    "groupVerdict": "unknown",
    "groupNote": "Not on the cRc list, and no ruling in our WhatsApp group yet — ask the group / your rabbi before relying on it.",
    "sourceUrl": "https://www.gokosher.com/en/f95303",
    "aliases": [
-    "Rabbinato do Rio de Janeiro / Local Rabbanut",
     "Local Rabbanut Rio de Janeiro"
-   ]
+   ],
+   "sameSealAs": "Kolel Rio / Rabbi Netanel Tzippel",
+   "sameSealProof": {
+    "reason": "The restaurant listed under this name shows a certificate signed by Rabbi Netanel Tzippel, who leads Kolel Rio.",
+    "url": "https://quegostoso.tur.br/2025/02/21/shakshuka-do-shaq-shuq-rj-poderia-melhorar/"
+   }
   },
   {
    "symbol": "Rabbinate of Livorno",
@@ -25983,12 +25981,7 @@
    "sourceUrl": "https://www.gokosher.com/en/f95303",
    "aliases": [
     "Kolel Rio"
-   ],
-   "sameSealAs": "Local Rabbanut Rio de Janeiro (Tzippel)",
-   "sameSealProof": {
-    "reason": "Same Rabbi Natanel Tzippel in Rio de Janeiro and the same restaurant.",
-    "url": "https://www.gokosher.com/en/f95303"
-   }
+   ]
   },
   {
    "symbol": "Comunidad Israelita de Barcelona (Rav Samuel Garzón)",
@@ -29273,11 +29266,14 @@
    "torahIndexCity": "Budapest 1052",
    "torahIndexCountryState": "Hungary",
    "torahIndexCategories": "Europe-Hungary",
-   "sameSealAs": "Beth Din Tzedek of Budapest",
-   "sameSealProof": {
-    "reason": "Same Rabbi Baruch Oberlander, same community and city.",
-    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5245"
-   }
+   "connectedTo": {
+    "name": "Beth Din Tzedek of Budapest",
+    "how": "Rabbi Baruch Oberlander is named for both. EMIH itself is a wider Jewish federation.",
+    "source": "https://www.kosherdelight.com/HungaryKashrutAuthorities.shtml"
+   },
+   "symbolImage": "symbols/seal-hunt-beth-din-tzedek-budapest-jpg.jpg",
+   "symbolImageSource": "Seal hunt Dec 23 2026 (rank 211): Official EMIH site header logo; Beth Din is EMIH's court under Rabbi Oberlander (Carmel etc. supervised by it per multiple guides). Source: https://emih.org/",
+   "symbolImageNote": "Visually read: gold winged emblem over EMIH. CAVEAT: parent EMIH community logo, not a proven Beth Din package seal; MAOIH/Hanna, Chug Chatam Sofer, Israeli Chabad House marks rejected. deferred-domain-approval: koser.hu certificate page. Status unchanged unknown; no approval inferred."
   },
   {
    "symbol": "First Roumanian - American Congregation",
@@ -30598,10 +30594,11 @@
    "torahIndexImageWatermark": "Faint oval swoosh overlay across image; seal shape/letters generally readable but not a clean reference — descriptor/identification use only.",
    "torahIndexCleanedImage": "symbols/cleaned/tri-county-vaad-hakashruth.jpg",
    "torahIndexCleanedNote": "Cleaned from watermarked TorahIndex image — identification only",
-   "sameSealAs": "Cherry-K / Cherry K",
-   "sameSealProof": {
-    "reason": "Same rabbi and address; Tri-County is the earlier name, Cherry-K the present one.",
-    "url": "http://www.torahindex.com/EN/Inst/institutionsDetail.aspx?index=2&instID=5713"
+   "connectedTo": {
+    "name": "Cherry-K / Cherry K",
+    "how": "Rabbi Ephraim Epstein is named for both. Cherry K may be the newer name of the same vaad.",
+    "source": "https://www.rabbiscanrun.org/rabbi-epstein",
+    "probably": true
    },
    "printedSeals": [
     {

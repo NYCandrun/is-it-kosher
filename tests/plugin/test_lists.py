@@ -132,22 +132,21 @@ class ByName(unittest.TestCase):
         self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 1)
 
     def test_every_repeat_is_found_under_its_agency(self):
-        """81 entries repeat another one. Each name leads to the one entry, which says that name too, with every list of both."""
+        """91 entries repeat another one. Each name leads to the one entry, which says that name too, with every list of both."""
         names = {key: row.get("name") or row["symbol"] for _, key, row in appdata.rows()}
-        self.assertEqual(len(AGAIN), 81)
+        self.assertEqual(len(AGAIN), 91)
         for key, first in AGAIN.items():
             self.assertNotIn(key, CAT.agencies)
             self.assertIn(names[key], CAT.agencies[first]["also"])
             self.assertIn(first, kosher.asked(CAT, names[key]), names[key])
 
     def test_unproven_repeats_stay_apart(self):
-        """Pairs the app joins though no page says so outright, and pairs that are two agencies: each keeps its own answer."""
+        """Pairs that are two agencies, or that no page shows to be one: each keeps its own answer."""
         names = {row.get("name") or row["symbol"]: key for _, key, row in appdata.rows()}
-        for pair in json.loads((ROOT / "tools/plugin/same-agency.json").read_text("utf-8"))["not_proven"]:
-            self.assertIn(names[pair[0]], CAT.agencies, pair)
         for name in ("Yeshiva Kashrut (Sydney)", "Sydney Beth Din (kashrut)", "Mizrachi Kashrut", "Badatz Rabbinical Centre of Europe – EK",
                      "Congregation Kesser Israel (Portland)", "KR (kR Kosher)", "Chabad Thessaloniki", "Rabbi Avraham Binyamin (Bombay)",
-                     "Rabbinat Hamburg", "SKA (Sephardi Kashrut Authority)"):
+                     "Rabbinat Hamburg", "SKA (Sephardi Kashrut Authority)", "Kosher Supervision Associates of America",
+                     "EMIH Kehal Adas Shomrei Torah", "Tri-County Vaad Hakashruth", "Rabinato do Rio de Janeiro"):
             a = CAT.agencies[names[name]]
             self.assertEqual((a["status"], a.get("also")), ("no-ruling", None), name)
 
