@@ -147,7 +147,7 @@ const LINKED = { 'Rabbinat Hamburg': ['SHK', 'There are conflicting rulings on S
   'Rabbi Avraham Binyamin (Bombay)': ['Kosher Inspection Service', 'is not recommended.'], 'Sefer Torah-Kasher': ['Vaad Harabanim of Flatbush', 'is recommended (on the cRc acceptable list).'],
   'Congregation Kesser Israel (Portland)': ['Oregon Kosher', 'is recommended (on the cRc acceptable list).'],
   'Chabad Kraków': ['Rabbi Eliezer Gurary (Krakow)', 'is recommended (approved/recognized for import by the Chief Rabbinate of Israel'],
-  'Rabbi Moshe Dahan': ['Kosher Madrid', 'is recommended (approved/recognized for import by the Chief Rabbinate of Israel'], 'Vaad Hoeir of Columbus': ['Buckeye Kosher'],
+  'Rabbi Moshe Dahan': ['Kosher Madrid'], 'Vaad Hoeir of Columbus': ['Buckeye Kosher'],
   "Vaad Ha'ir of Winnepeg": ['Western Kosher (WK)'], 'Chabad Marbella': ['Rabbi Mendy Attal (Chabad Marbella)'], 'Департамент Кашрута г. Одесса': ['Chabad of Odesa'],
   'Rabbi Mordechai Kaplinsky': ['Rabbi Benjamin Kaplinsky'], 'Vaad Harabonim Lemeshmeret Hakashruth': ['CupK (Cup-K)'], 'Rabbi Asher Hachuel': ['SBD (Sephardic Bet Din)'] };
 ok([...agencies, ...notOnCrcList].filter(r => r.connectedTo).map(nameOf).sort().join() === Object.keys(LINKED).sort().join(), 'the linked entries are these fourteen');
