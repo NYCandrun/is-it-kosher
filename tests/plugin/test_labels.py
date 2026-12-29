@@ -251,7 +251,8 @@ class TwoLanguages(unittest.TestCase):
                 ("no", """Not for פסח|Not לפסח|לא for Passover|Kosher, not l'Pesach|Kosher לא לפסח|Kosher all year except פסח|Kosher כל השנה חוץ מ-Pesach|Contains חמץ
 Kosher year round, not Pesachdik"""),
                 ("unclear", """Kosher l'Pesach only with sticker|Kosher l'Pesach רק אם מוטבע|כשר לפסח only when marked P|Kosher l'pesach certification pending|כשר לפסח certification pending
-Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are kosher l'pesach|Kosher for Passover only when bearing כשר לפסח|Look for כשר לפסח|בעבר kosher l'Pesach"""),
+Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are kosher l'pesach|Kosher for Passover only when bearing כשר לפסח|Look for כשר לפסח|בעבר kosher l'Pesach
+כשר לפסח – certification pending|Kosher for Passover – ממתין לאישור|Maybe kosher l'Pesach|אולי כשר לפסח|Vanilla pudding mix. Also available: lemon flavor, כשר לפסח"""),
                 ("yes", """Kosher for Passover / כשר לפסח|Kosher Lepesach לאוכלי קטניות|ללא גלוטן Kosher L'Pesach|No preservatives כשר לפסח|לא מבושל Kosher for Passover
 כשר לפסח See our recipes online|Not to be sold separately כשר לפסח""")):
             for text in rows(texts):
@@ -261,7 +262,7 @@ Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are k
     def test_kosher(self):
         ou = read(letters="U", shape="circle")
         for denied, texts in (
-                (True, "Not כשר|לא kosher|אינו kosher|This product is not כשר|Not kosher / לא כשר|No hechsher|ללא hechsher|Without השגחה|OU symbol בטעות"),
+                (True, "Not כשר|לא kosher|אינו kosher|This product is not כשר|Not kosher / לא כשר|No hechsher|ללא hechsher|Without השגחה|OU symbol בטעות|Lo kasher|Eino kosher|Treif"),
                 (False, """Not כשר לפסח|לא kosher for Passover|Not kosher lePesach|Not kosher Pesach|ללא גלוטן Kosher|כשר, not dairy|No hechsher needed|לא מבושל Kosher|No sugar added כשר""")):
             for text in rows(texts):
                 with self.subTest(text):
@@ -269,7 +270,7 @@ Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are k
 
     def test_mehadrin(self):
         for yes, texts in ((True, "Kosher l'mehadrin|כשר Mehadrin|Kosher למהדרין|No preservatives כשר למהדרין|ללא סוכר Mehadrin"),
-                           (False, "Not למהדרין|לא Mehadrin|Not kosher למהדרין|אינו kosher mehadrin|לא kosher l'mehadrin|כשר, not mehadrin|Lo mehadrin")):
+                           (False, "Not למהדרין|לא Mehadrin|Not kosher למהדרין|אינו kosher mehadrin|לא kosher l'mehadrin|כשר, not mehadrin|Lo mehadrin|כשר למהדרין only with the Badatz sticker|Mehadrin רק עם מדבקה|Also try our mehadrin halva")):
             for text in rows(texts):
                 with self.subTest(text):
                     self.assertEqual(seals.covers(Mehadrin.AGENCY, text), yes)

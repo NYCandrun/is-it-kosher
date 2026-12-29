@@ -316,5 +316,11 @@
   {"label": "Kasher l'Pesah", "beside": "", "passover": "yes", "pareve_conflict": false},
   {"label": "Kosher לפסח", "beside": "", "passover": "yes", "pareve_conflict": false},
   {"label": "ללא גלוטן Kosher L'Pesach", "beside": "", "passover": "yes", "pareve_conflict": false},
-  {"label": "No preservatives כשר לפסח", "beside": "", "passover": "yes", "pareve_conflict": false}
+  {"label": "No preservatives כשר לפסח", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "כשר לפסח – certification pending", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Kosher for Passover – ממתין לאישור", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Butter cookies. Try our matzah too – כשר לפסח!", "beside": "", "passover": "unknown", "pareve_conflict": false},
+  {"label": "Cholov Yisroel, Kosher L'Peisach, מכיל חלב", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "KASHER LE-PESAH, ללא סוכר, NOT A LOW CALORIE FOOD", "beside": "", "passover": "yes", "pareve_conflict": false},
+  {"label": "Eino kasher l'Pesach", "beside": "", "passover": "no", "pareve_conflict": false}
 ]
