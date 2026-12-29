@@ -200,13 +200,14 @@ class Known(unittest.TestCase):
         for reading, real, says in (
                 (dict(letters="EEK", shape="oval"), "eek", "recognize EEK for import (Aug 2026 list: Russia and Eastern Europe only). That is import recognition, not a recommendation."),
                 (dict(letters="K", shape="oval", name="CROATIA Chief rabbi Kotel Da-Don"), "croatia-kosher", "(Aug 2026 list: only in its own country, Croatia)"),
-                (dict(hebrew="בהשגחת הבד״ץ מחזיקי הדת", marks=["crown"]), "badatz-belz-israel", "KA Australia approves Badatz Belz Israel. The Chief Rabbinate of Israel does recognize")):
+                (dict(hebrew="בהשגחת הבד״ץ מחזיקי הדת", marks=["crown"]), "badatz-belz-israel", "KA Australia approves Badatz Belz Israel; that does not change the answer above. The Chief Rabbinate of Israel does recognize")):
             with self.subTest(real):
                 out = settle(seal(**reading), real=real)["answer"]
                 self.assertEqual(out["headline"], "❌ Not recommended — " + CAT.agencies[real]["name"])
                 self.assertIn(says, out["say"])
         russia = settle(seal(letters="KR", shape="circle", name="KOSHER RUSSIA", hebrew="כשר רוסיה"), real="chief-rabbinate-of-russia")["answer"]
         self.assertTrue(russia["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel (only in its own country, Russia). That import list is the only approval here;"))
+        self.assertEqual(CAT.elsewhere("nwk-north-west-kosher", "NWK"), "The Chief Rabbinate of Israel had NWK on its 2017 import list, and not on the Aug 2026 one. That was import recognition, not a recommendation.")
         plain = settle(seal(letters="BK", marks=["crown"], name="KOSHER"), real="bk-kosher-balkan-kosher")["answer"]
         self.assertEqual(plain["say"], "We identified the symbol, and it is not recommended. Do not rely on it.")
 

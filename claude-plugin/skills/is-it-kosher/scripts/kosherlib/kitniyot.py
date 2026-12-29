@@ -12,6 +12,7 @@ _WORDS = (
     (r"\blegumes? (eaters?|consumers?)\b", r"kitniyot \1"),
     (r"(אוכלי|מכילה?) (?:שמן )?(?:לי?פתית|קנולה)", r"\1 canola"),
     (r"(אוכלי|מכילה?) שמן kitniyot", r"\1 kitniyot"),
+    (r"\bl[e']{0,2}[ -]?h?o[a-z]{0,3}l(?:ei|ey|e|i|im)[ -]kitniyot", "for @eaters"),      # "Le'ochlei kitniyot"
     (r"\b(?:(?:do|does|did)(?: not|n't)|don't|doesn't|never|ne|no|not) (?:eat|consum|consom|us|mang|com)[a-z]*(?: pas)?(?: any| des| de| les)? kitniyot|"
      r"\b(?:refrain|avoid|abstain)(?:s|ing)?(?: from)?(?: eating| consuming| using)?(?: any)? kitniyot|"
      r"ש?(?:לא|אינו|אינה|אינם|אינן) ?ל?אוכל(?:ת|ים|ות|י)? kitniyot|ה?נמנע(?:ים|ת|ות)? מ(?:אכילת)? ?kitniyot|נוהג(?:ים|ת|ות)? ב?איסור (?:ב )?kitniyot", "@abstainers"),

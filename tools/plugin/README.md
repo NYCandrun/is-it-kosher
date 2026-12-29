@@ -5,7 +5,7 @@
 ```
 python3 tools/plugin/harvest.py        # look-alike letters, names and real seals (needs node and Playwright)
 python3 tools/plugin/build_data.py     # data and pictures
-for t in test_rules test_labels test_lookup test_foods test_drinks test_lists test_israel test_answers test_alone compare_seals compare_labels compare_drinks compare_foods; do python3 tests/plugin/$t.py; done
+for t in test_rules test_labels test_lookup test_foods test_drinks test_lists test_israel test_answers test_kitniyot test_alone compare_seals compare_labels compare_drinks compare_foods; do python3 tests/plugin/$t.py; done
 python3 tools/plugin/package.py        # the files to upload, in dist/
 ```
 

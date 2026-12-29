@@ -222,12 +222,13 @@ class Catalog:
         out = []
         by = [short for k, (short, _) in on.items() if k not in ("crc", "group", "kosharot", "ako") and not k.startswith("chief")]
         if by:
-            out.append("%s approve%s %s." % (" and ".join(by), "" if len(by) > 1 else "s", name))
-        year = "Aug 2026" if "chief2026" in on else "2017" if "chief2017" in on else ""
-        if year:
-            limit = [x for x in on.get("chief2026", ("", ""))[1].split("; ") if x and not x.startswith("as ")]
-            out.append("The Chief Rabbinate of Israel does recognize %s for import (%s list%s). That is import recognition, not a recommendation."
-                       % (name, year, ": " + limit[0] if limit else ""))
+            out.append("%s approve%s %s; that does not change the answer above." % (" and ".join(by), "" if len(by) > 1 else "s", name))
+        if "chief2026" in on:
+            limit = [x for x in on["chief2026"][1].split("; ") if x and not x.startswith("as ")]
+            out.append("The Chief Rabbinate of Israel does recognize %s for import (Aug 2026 list%s). That is import recognition, not a recommendation."
+                       % (name, ": " + limit[0] if limit else ""))
+        elif "chief2017" in on:
+            out.append("The Chief Rabbinate of Israel had %s on its 2017 import list, and not on the Aug 2026 one. That was import recognition, not a recommendation." % name)
         if "ako" in on:
             out.append("%s is an AKO member; membership is not a recommendation." % name)
         return " ".join(out)

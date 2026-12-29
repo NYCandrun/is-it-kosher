@@ -62,8 +62,8 @@ class Passover(unittest.TestCase):
         self.assertTrue(ask(OK, label="פרווה. השגחת הבד״צ לא כולל פסח")["headline"].startswith("✅ Recommended"))
 
     def test_what_the_label_says_of_kitniyot(self):
-        for label, says in (("", "kitniyot status not stated"), ("Contains no kitniyot", "the label says it has no kitniyot"),
-                            ("ללא קטניות", "the label says it has no kitniyot"), ("Contains soy", "kitniyot status not stated")):
+        for label, says in (("", "(kitniyot not known) — the label does not say whether it has any"), ("Contains no kitniyot", "the label says it has no kitniyot"),
+                            ("ללא קטניות", "the label says it has no kitniyot"), ("Contains soy", "(kitniyot not known) — the label does not say whether it has any")):
             with self.subTest(label):
                 self.assertIn(says, ask(OK, label="Kosher for Passover. " + label, passover=True)["passover"])
 
@@ -85,10 +85,11 @@ class Passover(unittest.TestCase):
                 out = ask(OK, label=label)                      # not asked about Passover
                 self.assertEqual(out["headline"], head)
                 self.assertIn("On Passover it is only for those who eat " + who, out["say"])
-        for label in ("כשר לפסח ללא קטניות", "כשר לפסח ללא חשש קטניות", "Kosher for Passover. No kitniyot", "Kosher for Passover, kitniyot free", "כשר לפסח", "כשר לפסח. מכיל סויה"):
+        for label, tail in (("כשר לפסח ללא קטניות", ", no kitniyot"), ("כשר לפסח ללא חשש קטניות", ", no kitniyot"), ("Kosher for Passover. No kitniyot", ", no kitniyot"),
+                            ("Kosher for Passover, kitniyot free", ", no kitniyot"), ("כשר לפסח", " (kitniyot not known)"), ("כשר לפסח. מכיל סויה", " (kitniyot not known)")):
             with self.subTest(label):
                 out = ask(OK, label=label, passover=True)
-                self.assertEqual(out["headline"], head)
+                self.assertEqual(out["headline"], head + " — kosher for Passover" + tail)
                 self.assertNotIn("those who eat", " ".join(map(str, out.values())))
         self.assertEqual(ask(OK, label="לא כשר לפסח. קטניות", passover=True)["headline"], "⚠️ Check needed — OK Kosher Certification")
         out = ask({"letters": "K", "shape": "triangle"}, label="כשר לפסח קטניות", passover=True)
