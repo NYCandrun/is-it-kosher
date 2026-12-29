@@ -116,9 +116,12 @@ def not_kosher_food(product, kind, label):
     return ""
 
 
+_WINE = re.compile(r"(?<![א-ת])(?:ה?יין|יינות|מיץ ענבים)(?![א-ת])|\b(?:vin|vino|vinho|wein|вино)\b", re.I)
 NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
 NOT_ITS_PASSOVER = " That wording stands with %s, not with %s."
-_BEST_OF_GRADES = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin", re.I)      # a grade, and also the name of a hechsher
+# Words that name nobody and hold what is also the name of a hechsher ("this is kosher"), or a rabbi who only is to be asked.
+_NAMES_NOBODY = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin|(?<![א-ת])זה (?=כשר)|\bkfp\b|\bunder (?:the )?(?:(?:strict|constant|close|full|rabbinic|rabbinical|orthodox) )*supervision\b(?! (?:of|by)\b)|"
+                           r"\b(?:consult|ask|contact)(?: with)? (?:\w+ ){0,3}(?:rabbi|rav|rabbinate)\b", re.I)
 _SUPERVISED = re.compile(r"בהשגחת|בפיקוח|באישור|הרב |(?<![א-ת])[הב]?רבנות|בד[\W_]{0,2}[ץצ]|\b(?:supervis\w+|certified by|hashgacha|under the|rabbi|rabbinate|beth din|beis din|surveillance|contr[oô]le|vaad)\b", re.I)
 
 
@@ -162,12 +165,12 @@ def past_passover(text, now=None):
     return " The label names a Passover that is over, %s: ask a rabbi whether that still counts." % over if over else ""
 
 
-def passover_line(says, seal_known, letter, text, now=None, eats="", whose=""):
-    """"eats": what those whom it is for eat, or "none" for no kitniyot in it. "whose": the hechsher that the wording is of, where it is another one."""
+def passover_line(says, seal_known, letter, text, over="", eats="", whose=""):
+    """"eats": what those whom it is for eat, or "none" for no kitniyot in it. "whose": the hechsher that the wording is of, where it is another one. "over": what past_passover says."""
     about = " — the label says it has no kitniyot." if eats == "none" else " — for those who eat %s. %s" % (eats, NOT_ALL_EAT) if eats else " (kitniyot not known) — " + (
         "the label mentions kitniyot, but not plainly; ask your rabbi." if kitniyot.mentioned(text)
         else "the label does not say whether it has any; ask your rabbi if that matters.")
-    about += whose + past_passover(text, now)
+    about += whose + over
     if says.get("split"):
         return ("the package says both. One hechsher on it does not cover Passover%s, and other wording says Kosher for Passover. For Passover, rely "
                 "only on the hechsher that covers it" % (" (%s)" % says["who"] if says.get("who") else "") + about)
@@ -365,6 +368,9 @@ def decide(cat, given, alone=False):
             return r["status"] == "recommended"
         return r["state"] == "picked" and words_for(cat, r["id"], r["status"], True)["plain"] == say["picker-selected-recommended"]
 
+    # The year on a wine is its vintage. For Passover it is as good in later years.
+    wine = (drinks.requirement({"text": product + " " + kind}) or {}).get("category") in ("wine-liqueur", "grape-juice") or _WINE.search(product + " " + kind)
+    over = lambda text: "" if wine else past_passover(text, given.get("today"))
     readings = [" · ".join(x) for x in zip(*map(seals.wording, found))]         # what each of the two readings saw on all the seals
     either = " · ".join([label, *readings])
     green = [r for r in results if is_green(r)]
@@ -389,9 +395,9 @@ def decide(cat, given, alone=False):
                                                                                or all(kitniyot.is_ou_kitniyot(w, True) for w in seals.wording(s))))]
     letter = bool(marked)
     # the hechsherim that are printed as being for Passover themselves, and not for one that is over
-    covering = [] if left_open else [r for r, s in zip(results, found) if not any(past_passover(w, given.get("today")) for w in seals.wording(s))
+    covering = [] if left_open else [r for r, s in zip(results, found) if not any(over(w) for w in seals.wording(s))
                                      and (r in marked or all(kitniyot.passover_said(w)["yes"] for w in seals.wording(s)))]
-    eats = kitniyot.who_eats(either)
+    eats = said_of_kitniyot = kitniyot.who_eats(either)
     if eats != "none" and (clash or for_passover["not"] or not for_passover["yes"] and not letter):
         eats = ""                               # "no kitniyot" holds whatever else the package says
 
@@ -439,7 +445,7 @@ def decide(cat, given, alone=False):
         if source and not (head.startswith("❌") and "import" in source):     # a list the symbol is on is not why it is not recommended
             out["source"] = source
         if passover:
-            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, given.get("today"), eats, whose_passover(key))
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, over(either), said_of_kitniyot, whose_passover(key))
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -459,8 +465,9 @@ def decide(cat, given, alone=False):
         mine = {key, *cat.twins(key)} if key else set()
         if not key or left_open or for_passover["not"] or for_passover["split"] or any(r.get("id") in mine for r in covering):
             return ""
-        said = [x.strip() for x in [*lines_of(given), *re.split(r"[.;·\n]", str(given.get("label") or ""))] if kitniyot.passover_said(x)["yes"]]
-        spoken = [x for x in said if _SUPERVISED.search(x) or named_by(cat, _BEST_OF_GRADES.sub(" ", x))]
+        label = re.split(r"(?<!(?<!\w)[A-Za-zא-ת])\.|[;·\n]", str(given.get("label") or ""))             # "Rabbi A. Cohen" is one name
+        said = [x.strip() for x in [*lines_of(given), *label] if kitniyot.passover_said(x)["yes"]]
+        spoken = [x for x in said for names in [_NAMES_NOBODY.sub(" ", x)] if _SUPERVISED.search(names) or named_by(cat, names)]
         if any(mine & {k for _, ids in supervisors(cat, x) for k in ids} for x in spoken):
             return ""
         theirs = " · ".join(norm(w) for r, s in zip(results, found) if r in covering for w in seals.wording(s))
@@ -510,14 +517,14 @@ def decide(cat, given, alone=False):
         r, tail = green[0], ""
         if passover and not alone:
             r = next((x for x in green if x in covering), None) or next((x for x in green if not whose_passover(x["id"])), r)
-            if (for_passover["yes"] or letter) and not for_passover["not"] and not whose_passover(r["id"]) and not past_passover(either, given.get("today")):
+            if (for_passover["yes"] or letter) and not for_passover["not"] and not whose_passover(r["id"]) and not over(either):
                 tail = " — kosher for Passover" + {"none": ", no kitniyot", "": " (kitniyot not known)"}.get(eats, " for those who eat " + eats)
         w = words_for(cat, r["id"], r["status"], r["state"] == "picked")
         text = w["plain"] + also(r["id"], " The answer above is from the recommended symbol.")
         if need == "usually-not" and given.get("needs_symbol") == need:
             text += " Also, this type of product generally needs no hechsher if the usual conditions hold."
         if eats not in ("", "none") and not passover and not alone:
-            text += " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT) + past_passover(either, given.get("today"))
+            text += " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT) + over(either)
         out = answer(w["head"] + tail, text, w.get("source", ""), r["id"], [r])
         out["answer"]["why"] = w["why"]
         return out
@@ -544,7 +551,7 @@ def decide(cat, given, alone=False):
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST, **({"note": "; ".join(notes)} if notes else {}),
-                **({"passover": passover_line(for_passover, False, False, either, given.get("today")) if for_passover["not"] else "The Passover answer depends on which symbol this is."} if passover else {}),
+                **({"passover": passover_line(for_passover, False, False, either) if for_passover["not"] else "The Passover answer depends on which symbol this is."} if passover else {}),
                 "close": cat.load("words")["close"],
                 "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
                       "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
