@@ -54,7 +54,7 @@ def pictures_in(cat, out):
     """Gives each picture code its place on this disk."""
     for part in [out.get("more") or {}, *out.get("seals", [])]:
         if isinstance(part, dict) and "pictures" in part:
-            part["pictures"] = [{"number": i, "code": c, "file": str(cat.folder / "seals" / (c + ".webp"))}
+            part["pictures"] = [{"number": i, "code": c, "file": str(cat.picture(c))}
                                 for i, c in enumerate(part["pictures"], 1)]
     return out
 
@@ -237,7 +237,7 @@ def mark(cat, a):
 
 
 def picture(cat, a):
-    return {"pictures": [{"code": c, "file": str(cat.folder / "seals" / (c + ".webp"))} for c in a.codes if c in cat.by_picture]}
+    return {"pictures": [{"code": c, "file": str(cat.picture(c))} for c in a.codes if c in cat.by_picture]}
 
 
 def about(cat, a):

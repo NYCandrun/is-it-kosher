@@ -1,6 +1,8 @@
 """The bundled agencies, and finding which of them a seal reading could be."""
+import base64
 import json
 import re
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -106,7 +108,7 @@ def outline(r):
 class Catalog:
     def __init__(self, folder=None):
         self.folder = Path(folder or Path(__file__).resolve().parents[2])
-        self._files = {}
+        self._files, self._unpacked = {}, None
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
@@ -139,6 +141,17 @@ class Catalog:
             words = self.wording(s)
             self.seals.append(dict(s, words=words, telling=set(self.telling(" ".join(norm(s[k]) for k in ("name", "hebrew"))))))
             self.lettering.setdefault(s["letters"], []).append(self.seals[-1])
+
+    def picture(self, code):
+        """Where a seal picture is on this disk. The .skill file holds them all in one file, so there each is first written to a new folder."""
+        path = self.folder / "seals" / (code + ".webp")
+        if path.is_file():
+            return path
+        self._unpacked = self._unpacked or Path(tempfile.mkdtemp(prefix="kosher-seals-"))
+        path = self._unpacked / (code + ".webp")
+        if not path.is_file():
+            path.write_bytes(base64.b64decode(self.load("seal-pictures")[code]))
+        return path
 
     def looks(self, key):
         """The pictures to hold against a photo: the agency's first three, and one of each other entry it is listed under."""
