@@ -64,7 +64,7 @@ SEALS = {
     "plain K": (dict(letters="K", shape="none"), "❌ Not recommended — Plain K"),
     "K in a triangle": (dict(letters="K", shape="triangle"), "❌ Not recommended — Triangle K"),
     "K on two tablets": (dict(letters="K", shape="tablet"), "❌ Not recommended — Tablet-K"),
-    "K in a shield": (dict(letters="K", shape="shield"), "⚠️ Check needed — Metropolitan Kashruth Council of Michigan"),
+    "K in a shield": (dict(letters="K", shape="shield"), "ask"),        # more than one agency has one
     "Kosher Balkan": (dict(shape="circle", name="UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN"), "❌ Not recommended — BK Kosher (Balkan Kosher)"),
     "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "ask"),        # Gesher K, or nobody we know
     "K in a star, points not counted": (dict(letters="K", shape="star", star_points=-1), "ask"),
@@ -340,7 +340,8 @@ class Known(unittest.TestCase):
             with self.subTest(key):
                 out = settle(seal(**first), real=key)
                 self.assertTrue(headline(out).endswith(" — " + CAT.agencies[key]["name"]), headline(out))
-        self.assertEqual(headline(settle(seal(letters="K", shape="shield"), real="nobody")), "❌ Not recommended — Plain K")
+        for key in ("metropolitan-kashruth-council-of-michigan", "kosher-technical-konsultants"):
+            self.assertEqual(headline(settle(seal(letters="K", shape="shield"), real=key)), "⚠️ Check needed — " + CAT.agencies[key]["name"])
 
     def test_ou_kitniyot(self):
         label = "OU Kitniyot: Acceptable for those who consume kitniyot on Passover"

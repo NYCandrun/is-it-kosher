@@ -604,7 +604,8 @@ def decide(cat, given, alone=False):
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     for i, r in enumerate(results):
         ids = seals.by_letters(cat, found[i]) if r["state"] in ("choose", "unknown") else []
-        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids) or ids and not any(cat.agencies[k]["pictures"] for k in ids):
+        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids) or ids and not any(cat.agencies[k]["pictures"] for k in ids) \
+                and (len(first[i]["letters"]) < 2 or any(cat.is_called(k, first[i]["letters"]) for k in ids)):
             them = {k: in_full(cat, k) for k in ids}
             known = [n for n in them.values() if n]
             theirs = set(cat.agencies[ids[0]]["pictures"])

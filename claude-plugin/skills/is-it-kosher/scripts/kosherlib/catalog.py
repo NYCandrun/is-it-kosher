@@ -388,6 +388,10 @@ class Catalog:
         named = [self.agencies[key]["name"], *self.agencies[key]["names"]]
         return any(code in re.split("[^A-Z]+", n.upper()) for n in named) or any(s["id"] == key for s in self.lettering.get(code, ()))
 
+    def is_called(self, key, code):
+        """Whether the letters are its name or start one, or stand alone in brackets in one: a town's or a school's letters are not."""
+        return any(re.search(r"^%s\b|\(%s\)" % (code, code), re.sub(r"[.-]", "", n), re.I) for n in [self.agencies[key]["name"], *self.agencies[key]["names"]])
+
     def owners(self, code):
         """Every agency that uses these letters, whichever record says so: the look-alike table, its names or its printed seal."""
         if self._capitals is None:
