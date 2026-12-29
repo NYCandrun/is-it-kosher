@@ -37,6 +37,10 @@ def ask(wording, **more):
     return answers.package(CAT, dict({"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first)}]}, **more))
 
 
+def in_a_line(text):
+    return answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [], "in_words": [text]})["in_words"][0]
+
+
 class Table(unittest.TestCase):
     def test_only_certifiers_on_no_list(self):
         listed = {i for p in TABLE["places"] if "on_a_list" in p for i in (p["id"], p.get("mehadrin"), p.get("mehuderet")) if i}
@@ -141,13 +145,52 @@ class Answers(unittest.TestCase):
             self.assertTrue(ask("Rabbanut " + name)["answer"]["headline"].startswith("⚠️ Check needed"), name)
 
     def test_in_words_without_a_symbol(self):
-        line = lambda text: answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [], "in_words": [text]})["in_words"][0]
-        eilat = line("כשר בהשגחת הרבנות אילת")
+        eilat = in_a_line("כשר בהשגחת הרבנות אילת")
         self.assertIn("Rabbanut Eilat: This is the local rabbinate of Eilat", eilat["say"])
         self.assertIn("Ask your rav", eilat["say"])
         self.assertEqual(eilat["about"][0]["link"], PLACES["rabbanut-eilat"]["site"])
-        self.assertIn("Rabbanut Ashdod has no ruling on record.", line("כשר בהשגחת הרבנות אשדוד")["say"])
-        self.assertIn("Kosharot recommends only the mehadrin level of Rabbanut Afula.", line("כשר בהשגחת הרבנות עפולה")["say"])
+        self.assertIn("Rabbanut Ashdod has no ruling on record.", in_a_line("כשר בהשגחת הרבנות אשדוד")["say"])
+        self.assertIn("Kosharot recommends only the mehadrin level of Rabbanut Afula.", in_a_line("כשר בהשגחת הרבנות עפולה")["say"])
+
+    def test_words_that_name_someone_else(self):
+        out = in_a_line("CACHER LE PESSAH SOUS SURVEILLANCE DE LA KEHILAT HA' HAREDIM C.I.O.P. PARIS")
+        self.assertIn("Kosher Supervision (C.I.O.P.) is recommended.", out["say"])
+        self.assertNotIn("Charedim (wine)", out["say"])
+        self.assertIn("Charedim (wine)", in_a_line("Supervised by Badatz Charedim")["say"])
+        for line in ("כשר חלבי בהשגחת הרבנות הראשית לישראל, הרב וייטמן", "Under the supervision of the Chief Rabbinate of Israel", "באישור הרה״ר לישראל", "ובאישור הרה\"ר לישראל"):
+            with self.subTest(line):
+                self.assertEqual(in_a_line(line)["say"], "The package says this in words, without a symbol to compare. Chief Rabbinate of Israel has no ruling on record.")
+
+    def test_a_line_that_is_cut_off(self):
+        for line in ("בהשגחת הרבנות הראשית ...", "כשר חלבי בהשגחת …נות הראשית לישראל", "כשר פרווה בהשגחת", "Kosher Parve (Mehadrin) under the supe", "under the supervision of the"):
+            with self.subTest(line):
+                self.assertTrue(in_a_line(line)["say"].endswith(answers.LINE_CUT_OFF))
+        self.assertIn("does not match any agency", in_a_line("בהשגחת הרב פלוני בן אלמוני")["say"])
+        self.assertIn("Rabbanut Eilat", in_a_line("כשר בהשגחת הרבנות אילת ...")["say"])
+
+    def test_a_seal_that_is_cut_off(self):
+        out = ask("בהשגחת הרב אלמ…")["answer"]
+        self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.CUT_OFF))
+        self.assertEqual(ask("Rabbi Zebr...")["answer"]["say"], answers.CUT_OFF)
+        self.assertIn("ruling on record", ask("בהשגחת הרב פלוני בן אלמוני")["answer"]["say"])
+
+    def test_words_read_but_not_settled(self):
+        self.assertEqual(ask("כשרה למהדרין הרבנות שמואל אליהו", shape="circle", marks=["crown"])["answer"]["say"], answers.NOT_SETTLED)
+
+    def test_belz_by_its_wording(self):
+        for wording in ("בהשגחת הבד״ץ מחזיקי הדת", "בהשגחת הבד״צ מחזיקי הדת"):
+            step = ask(wording, shape="oval", marks=["crown"])
+            self.assertEqual(step["next"], "compare")
+            self.assertEqual({CAT.by_picture[c] for c in step["seals"][0]["pictures"]}, {"badatz-belz-israel"})
+
+    def test_both_spellings_of_badatz(self):
+        names = [(k, n) for k, a in CAT.agencies.items() for n in (a["name"], *a["names"]) if re.search("בד[\"״]?[צץ]", n) and not re.search("[a-z]", n, re.I)]
+        self.assertGreater(len(names), 60)
+        for key, name in names:
+            for spelling in ("בד״ץ", "בד״צ", "הבד״ץ", "הבד״צ"):
+                wording = re.sub("ה?בד[\"״]?[צץ]", spelling, name)
+                with self.subTest(wording):
+                    self.assertEqual(seals.identify(CAT, seals.clean(read(wording)))["ids"][:1], [key])
 
     def test_beside_a_recommended_seal(self):
         eda = read("בהשגחת הבד״ץ של העדה החרדית ירושלים", shape="other")

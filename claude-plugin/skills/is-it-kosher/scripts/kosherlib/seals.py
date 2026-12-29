@@ -551,8 +551,8 @@ def product_note(notes, product, label):
 
 def options(cat, ids, same=()):
     """Pictures for the person to choose from, at most eight, the ones that looked the same first."""
-    out = []
-    for key in ids:
+    out = list(cat.looks(ids[0])) if len(ids) == 1 else []
+    for key in ids if len(ids) > 1 else ():
         codes = cat.agencies[key]["pictures"]
         if codes:
             out.append(next((c for c in codes if c in same), codes[0]))

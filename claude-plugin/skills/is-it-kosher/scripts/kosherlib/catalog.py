@@ -79,7 +79,7 @@ class Catalog:
         info, words = self.load("agencies"), self.load("words")
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
-        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"הבדץ", "בדצ", "הבדצ"}        # בד״ץ and בד״צ are one word
+        self.generic = set(words["generic"]) | set(words["genericHebrew"]) | {"בדצ", "ובהשגחת"}        # בד״ץ and בד״צ are one word
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
@@ -138,12 +138,13 @@ class Catalog:
         telling = {t for t in self.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} & said
         shape, marks = outline(r), {m for m in r["marks"] if SAME_AS_SHAPE.get(m) != SHAPES.get(r["shape"])}
         out, close = {"named": [], "bare": [], "partly": []}, {}
-        for s in self.lettering.get(r["letters"], ()) if r["letters"] else self.seals:
+        mine = self.codes.get(r["letters"].lower(), ())     # "C.I.O.P." within the wording was read as the letters
+        for s in [*self.lettering.get(r["letters"], ()), *(s for s in self.lettering[""] if s["id"] in mine)] if r["letters"] else self.seals:
             theirs, about = s["words"]["he"] | s["words"]["en"], self.words_of[s["id"]]
             if not r["letters"] and not telling & (s["telling"] | about):
                 continue
             strange = {t for t in said if t not in theirs and t not in PLAIN and not any(near(t, w) for w in theirs)}
-            if strange & telling - about:
+            if any(len(t) > 2 for t in strange & telling - about):
                 continue                        # it names something this seal does not
             line, extra = outline(s), marks - set(s["marks"])
             same = shape == line or {shape, line} == {"none", "other"} and len(r["letters"]) != 1
@@ -151,9 +152,9 @@ class Catalog:
             here = lambda script: [w for w in s["words"][script] if any(near(w, t) for t in words[script])]
             most = lambda some, all_: bool(all_) and len(some) >= .75 * len(all_)
             full = any(most(here(x), s["words"][x]) and most(set(here(x)) & s["telling"], s["words"][x] & s["telling"]) for x in ("he", "en"))
-            if telling and full and loose and not extra and not strange and r["letters"] == s["letters"]:
+            if telling and full and loose and not extra and not strange and (r["letters"] == s["letters"] or s["id"] in mine):
                 kind = "named"
-            elif not telling and not s["telling"] and same and marks == set(s["marks"]):
+            elif not telling and not s["telling"] and same and marks == set(s["marks"]) and r["letters"] == s["letters"]:
                 kind = "bare"
             elif loose:
                 kind = "partly"
@@ -162,10 +163,12 @@ class Catalog:
             if s["id"] not in out[kind]:
                 out[kind].append(s["id"])
             if kind == "partly":                # the nearest first: the same words, then the same outline
-                close[s["id"]] = min(close.get(s["id"], (9,)), (bool(said) != bool(theirs) or said != theirs and not telling, shape != line))
+                close[s["id"]] = min(close.get(s["id"], (9,)), (len(strange), bool(said) != bool(theirs) or said != theirs and not telling, shape != line))
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
         out["partly"].sort(key=close.get)
+        if len(said) > 3 and out["partly"] and not close[out["partly"][0]][0]:      # one has every word that was read: not the others
+            out["partly"] = [k for k in out["partly"] if not close[k][0]]
         return out
 
     def drawn(self, key, r):
@@ -209,7 +212,7 @@ class Catalog:
     def recommended_by(self, key):
         """Who stands behind a "Recommended", in words, and the direct links to their lists.
         Membership is no approval, and an import list is named as what it is."""
-        by, imports, links = [], [], []
+        by, imports, links, beef = [], [], [], []
         for x in self.load("lists"):
             if "who" not in x or key not in x["who"] or x["id"] == "ako":
                 continue
@@ -218,13 +221,14 @@ class Catalog:
             elif x["id"].startswith("chief"):
                 imports.append(x["who"][key])
             else:
-                by.append(x["short"] + (" (%s)" % x["who"][key] if x["who"][key] else ""))
+                (beef if "beef only" in x["who"][key] else by).append(x["short"] + (" (%s)" % x["who"][key] if x["who"][key] else ""))
             link = x.get("links", {}).get(key) or x.get("link")
             if link and not x.get("link_gone"):
                 links.append({"list": x["short"], "link": link})
         recognized = "recognized for import by the Chief Rabbinate of Israel" + "".join(" (%s)" % s for s in imports[:1] if s)
+        by, beef = (by, beef) if by else (beef, [])
         if by:
-            text = "Recommended by: " + ", ".join(by) + "." + (" Also %s." % recognized if imports else "")
+            text = "Recommended by: " + ", ".join(by) + "." + "".join(" Also on this list: %s." % b for b in beef) + (" Also %s." % recognized if imports else "")
         elif imports:
             text = "R" + recognized[1:] + ". That import list is the only approval here; no other list in this plugin recommends it. " \
                    "Some rabbinic authorities do not rely on this list."

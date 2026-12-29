@@ -10,6 +10,7 @@ def norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "").lower()) if not "\u0300" <= c <= "\u036f")
     s = re.sub("[\u0591-\u05c7]", "", s.replace("\u05be", " "))
     s = re.sub("[\"״׳'’`]", "", s)
+    s = re.sub("(?<![א-ת])([ובלמ]*)הרהר(?![א-ת])", r"\1הרבנות הראשית", s)            # הרה״ר
     return " ".join(re.sub("[^a-z0-9\u0590-\u05ff\u0400-\u04ff]+", " ", s).split())
 
 

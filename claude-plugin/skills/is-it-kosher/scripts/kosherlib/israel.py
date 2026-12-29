@@ -1,7 +1,7 @@
 """Israel's local rabbinates, by what is printed: a word for the office beside the name of the place, or the place with its own rabbi."""
 import re
 
-from .spelling import fold, norm
+from .spelling import fold, near, norm
 
 OFFICE = ("רבנות", "מועצה דתית", "מחלקת כשרות", "אגף כשרות", "rabbanut", "rabanut", "rabbinate", "rabinate", "rabbinat", "religious council")
 BETWEEN = ("ראשית", "מקומית", "אזורית", "מחוזית", "עירונית", "של", "עיר", "קודש", "קדש", "עיהק", "מועצה", "דתית", "כשרות", "מחלקת", "מהדרין", "למהדרין",
@@ -15,7 +15,7 @@ LEVELS = {"mehadrin": re.compile("mehadrin|מהדרין", re.I), "mehuderet": re
 
 
 def folded(text):
-    return " ".join({"ק": "קרית", "עלית": "עילית"}.get(w, w) for w in map(fold, norm(text).split()))
+    return " ".join({"ק": "קרית", "עלית": "עילית"}.get(w, w) for w in map(fold, norm(text).replace("q", "k").split()))      # Ashqelon
 
 
 def any_of(texts):
@@ -52,8 +52,10 @@ class Rabbinates:
 
     def level(self, key, wording, mehadrin=None):
         """The entry for the level that is printed; the rabbinate's own when there is none. "mehadrin": whether the seal says so, when that is known."""
+        misread = any(m not in w and near(w, m) for w in map(fold, norm(wording).split()) for m in map(fold, ("mehadrin", "מהדרין")))
         for name, rx in LEVELS.items():
-            if key in self.levels[name] and (rx.search(wording) if name != "mehadrin" or mehadrin is None else mehadrin):
+            if key in self.levels[name] and (
+                    rx.search(wording) if name != "mehadrin" else misread or (rx.search(wording) if mehadrin is None else mehadrin)):
                 return self.levels[name][key]
         return key
 

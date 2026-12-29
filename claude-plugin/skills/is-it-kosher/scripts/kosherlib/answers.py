@@ -2,6 +2,7 @@
 import re
 
 from . import drinks, foods, seals
+from .spelling import HEBREW, norm
 
 ALSO = {"recommended": "also recommended", "not-recommended": "not recommended",
         "conflicting": "conflicting rulings — check needed", "one-product": "only approved for something specific — check needed",
@@ -33,6 +34,11 @@ _NOT_SAID = re.compile(r"\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\
 _PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)?\b|\b(?:salted|smoked|cured|marinated|candied|roasted|electrolytes?|enhanced)\b")
 _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
                         r"gelatine?|wine)\b")
+CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a photo of the whole symbol, or ask a rabbi."
+NOT_SETTLED = "We could read the wording on this symbol, but not settle whose symbol it is. Ask a rabbi before relying on it."
+LINE_CUT_OFF = "Only part of the name can be read in this photo. Take a photo of the whole line, or ask a rabbi."
+_CUT = re.compile(r"…|\.\.")
+_NO_NAME = re.compile(r"(?:בהשגחת|בפיקוח|באישור|supervision(?: of(?: the)?)?|certified by(?: the)?|under(?: the)?(?: sup\w*)?)[ .,:]*$", re.I)
 ON_NO_LIST = "It is not on any of the lists here, so we cannot say it is recommended. Ask your rav before relying on it."
 NOT_EXEMPT = {
     "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
@@ -151,11 +157,12 @@ def in_words(cat, given, spoken_for=()):
     whose symbol is on the package as well: that one has its own answer."""
     out = []
     for line in lines_of(given):
-        named, says = cat.named(line), ["The package says this in words, without a symbol to compare."]
+        line_ = re.sub(r"\b(?:[A-Z]\.){2,}[A-Z]?\b", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P."
+        named, says = in_a_line(cat, line_), ["The package says this in words, without a symbol to compare."]
         tier = re.compile("mehadrin|מהדרין", re.I)
         ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
                if k in named or tier.search(line) or not tier.search(cat.agencies[k]["name"])]
-        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line):     # "Certified by KLBD"
+        for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER ))[A-Z]{2}\b", line_):     # "Certified by KLBD"
             word = word.upper()
             if word not in ("KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
                 ids += [k for k in cat.carriers(word) if k not in ids]
@@ -170,9 +177,22 @@ def in_words(cat, given, spoken_for=()):
         if any(cat.agencies[k]["status"] == "recommended" for k in ids[:5]):
             says.append("The words alone do not show who certified this package.")
         if not ids:
-            says.append("The name does not match any agency on record. Ask a rabbi before relying on it.")
+            says.append(LINE_CUT_OFF if _CUT.search(line) or _NO_NAME.search(line) else
+                        "The name does not match any agency on record. Ask a rabbi before relying on it.")
         links = [read_about(cat, k) for k in ids[:5] if "israel" in cat.agencies[k]]
         out.append({"line": line, "say": " ".join(says), **({"about": links} if links else {})})
+    return out
+
+
+def in_a_line(cat, line):
+    """The agencies that a line of words names, without those it only resembles: there is no picture to rule them out."""
+    out, said = {}, set(cat.telling(norm(line)))
+    for k, (others, doubtful) in cat.named(line).items():
+        if doubtful and cat.foreign(k, line):
+            continue
+        if doubtful is False or k == "chief-rabbinate-of-israel":
+            others = [o for o in others if (said - cat.words_of[k]) & cat.words_of[o]]
+        out[k] = (others, doubtful)
     return out
 
 
@@ -435,8 +455,13 @@ def decide(cat, given, alone=False):
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
+    cut = [r for r, s in zip(results, found) if _CUT.search(" ".join(seals.wording(s)))]
+    if cut and len(cut) == len(read or results):
+        return answer("⚠️ Check needed", CUT_OFF, those=cut)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
+    if results and all(results[i] in results and len(HEBREW.findall(x["hebrew"])) >= 4 for i in choose for x in (first[i], second[i])) and choose:
+        return answer("⚠️ Check needed", NOT_SETTLED, those=[results[i] for i in choose])
     if results:
         return answer("⚠️ Check needed", say["check-unreadable"], those=results)
     if need in NOT_EXEMPT:
