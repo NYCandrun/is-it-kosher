@@ -66,6 +66,9 @@ def norm(s):
     return " ".join(re.sub("[^a-z0-9\u0590-\u05ff\u0400-\u04ff]+", " ", s).split())
 
 
+CITY_RABBINATE = re.compile(r"\bה?רבנות ה?(?:ראשית|מקומית)(?: ו?ה?מועצה ה?דתית)? (?!ל?ישראל\b)")
+
+
 def fold(t):
     """One spelling for the usual ways of writing the same word (Yosef/Yossef, הרבנות/רבנות)."""
     if HEBREW.search(t):
@@ -271,7 +274,12 @@ class Catalog:
 
     def named(self, wording):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
-        n = norm(wording)
+        found = self.named_in(norm(wording))
+        if set(found) <= {"rabbanut-local-rabbinate-israel"}:              # "the Chief Rabbinate, Haifa" is the rabbinate of Haifa
+            found = self.named_in(CITY_RABBINATE.sub("רבנות ", norm(wording))) or found
+        return found
+
+    def named_in(self, n):
         if n in ("חתם סופר", "chatam sofer", "chasam sofer"):
             return {}
         folded, telling_words = " %s " % " ".join(fold(t) for t in n.split()), self.telling(n)
