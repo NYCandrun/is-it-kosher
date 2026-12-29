@@ -145,7 +145,7 @@ _ASIDE = r"(?:,[^,.;·]{1,40},)?"                                       # "not, 
 _LAPSED = r"(?:pending|awaited|expired|lapsed|revoked|suspended|withdrawn|terminated|cancell?ed|discontinued|rescinded|refused|denied)"
 _NOT_HE = r"(?:מיועד|מיועדת|הוכשר|הוכשרה|אישור|ברמת|ברמה|נחשב|נחשבת|מוגדר|מוגדרת|מסומן|מסומנת|מאושר|מאושרת|מתאים|מתאימה|ראוי|מומלץ|להיחשב|תחת|בהשגחת|השגחת|תעודת|כרגע|כיום|כעת|עדיין|עוד|יותר)"
 _MEHADRIN = r"(?:\b(?:le|la|l')?[ -]?mehadrin\b|מהדרין)"
-_KIND = r"(?: (?:pareve|parve|dairy|meat))*"
+_KIND = r"(?: (?:pareve|parve|dairy|meat|c?halavi|bass?ari|glatt|(?:le|la|l')?[ -]?mehadrin))*"
 _IF = (r"(?:(?:but |only )*(?:when|if(?! you(?:'re| are)\b)|unless|until|where)|only (?:with|in|as|by)|as (?:marked|indicated|labell?ed|stamped|noted)|"
        r"with (?:a |the )?(?:special|sticker|stamp|label|seal)|(?:is )?(?:subject to|pending|provided|depending))\b")
 _STATUS = r"(?:certification|supervision|status|approval|claim)"
@@ -159,9 +159,15 @@ _NOT_MEHADRIN = (
     r"(?:\bהאם\b|\bבעבר\b|\bלשעבר\b)[^.;·!?]{0,40}מהדרין|מהדרין ?[?]")
 
 
+# Mehadrin is also a brand: "Mehadrin Medjool Dates" says who grew them.
+_FRUIT_BRAND = (r"\b(kosher |glatt |badatz |not )?mehadrin(?= (?:tnuport|exports?|ltd)\b|(?: \w+){0,3}? (?:medj[ou]+l|deglet|dates|avocados?|oranges?|grapefruits?|"
+                r"pomelos?|clementines?|mandarins?|mangos?|mangoes|pomegranates?|persimmons?|sweet potato(?:es)?)\b)")
+
+
 def mehadrin_words(text):
     """Whether the wording says that this product is mehadrin, or that it is not."""
     text = plain_text(text)
+    text = re.sub(_FRUIT_BRAND, lambda m: m[0] if m[1] else " ", text)
     return {"not": bool(re.search(_NOT_MEHADRIN, text)), "yes": bool(re.search(_MEHADRIN, text))}
 
 
@@ -201,6 +207,11 @@ NO_EVIDENCE = (
     r"machinery|factory)\b" + _REST, r"\b(?:shared|same|common|dairy|meat) (?:equipment|facility|machinery|lines?)\b" + _REST,
     r"\b(?:עלול|עלולה|עלולים|עשוי|עשויה|יתכן|ייתכן) (?:להכיל|ומכיל|שמכיל)" + _REST, r"\b(?:עקבות|שאריות)\b" + _REST,
     r"\b(?:מיוצר|מיוצרת|יוצר|נארז|נארזת)\b[^.;·]{0,60}?\b[בהל]?(?:מפעל|קו|ציוד|מתקן)\b" + _REST,
+    r"\b[בהלמ]?(?:קו|ייצור|יצור)(?: (?:ייצור|יצור|אריזה))? חלבי(?:ת)?\b", 
+    # In a list of nuts, פיסטוק חלבי is the pistachio, named after Aleppo (חלב). Anywhere else חלבי is dairy.
+    r"[,(:] ?ו?פיסטוק חלבי\b|\b(?:שקדים|אגוזים|בוטנים|קשיו|לוז) ופיסטוק חלבי\b|\bפיסטוק חלבי(?= ?[,)])",
+    r"\b(?:fabrique|produit|emballe|conditionne|elabore)e?s?\b[^.;·]{0,60}?\b(?:environnement|atelier|usine|lignes?|site|equipements?)\b" + _REST,
+    r"\b(?:redefine|beyond|impossible) meat\b|\bnew meat(?= ?(?:[*™]|redefine))|\b(?:seasoning|marinating|grilling|coating|frying) (?:of )?meats?\b",
     r"\b(?:directions?|instructions?|preparation|to prepare|serving suggestions?)\b" + _REST,
     r"\b(?:serve|served|enjoy|goes|great|perfect|delicious|ideal|adds flavou?r)(?: \w+){0,3}? (?:with|after|before|in|on|over|to)\b" + _REST,
     r"\b(?:stir|mix|add|pour|whisk|blend|combine|dissolve)\b[^.;·,]{0,40}?\b(?:" + _MILKY + r"|(?:ground |minced |cooked )?meat)\b",
@@ -214,7 +225,7 @@ NO_EVIDENCE = (
     r"\b(?:sans|pas de) (?:lait|lactose|produits laitiers)\b|\blaits? (?:de |d')?(?:coco|soja|soya|riz|avoine|amandes?|cajou)\b|"
     r"\bbeurre (?:de |d')?(?:cacao|arachides?|karite|amandes?)\b",
     r"\b(?:coconut|almond|soya?|oat|rice|cashew|hazelnut|hemp|pea|macadamia|walnut|pistachio|flax|peanut|cocoa|cacao|shea|apple|"
-    r"nut|seed|sunflower|sesame|pumpkin|mango|banana|quinoa|pecan|chickpea|cookie|vegan|vegetable|plant(?:[ -]based)?|imitation)[ -]*(?:seed )?"
+    r"nut|nougat|seed|sunflower|sesame|pumpkin|mango|banana|quinoa|pecan|chickpea|cookie|vegan|vegetable|plant(?:[ -]based)?|imitation)[ -]*(?:seed )?"
     r"(?:" + _MILKY + r"|meat)s?\b(?: powder)?", r"\b(?:vegetarian|veggie|mock|faux|fake) meats?\b",
     r"\bmeat(?:,? ?(?:and|or|&|,) ?\w+)*[ -]*(?:substitutes?|alternatives?|analogues?|replacements?|replacers?|tenderi[sz]ers?|seasonings?|rubs?|marinades?)\b",
     r"\bfor (?:(?:both|all|your|any|use|with|on|red|grilling|\w+ (?:and|or|&)|\w+,) )*(?:meats?|dairy)\b(?:,? (?:and |or |& )?(?:meats?|dairy|poultry|fish)\b)*",
@@ -224,11 +235,11 @@ NO_EVIDENCE = (
     r"\b" + _MILKY + r"[ -]*(?:substitutes?|alternatives?|replacements?|replacers?)\b",
     r"\bcream of (?:tartar|coconut|wheat|rice)\b|\bcream[ -](?:soda|crackers?|fillings?|style)\b|\bbutter (?:beans?|lettuce)\b|\bmilk thistle\b",
     r"\b(?:milk|butter|cream|cheese)(?: (?:and|&) \w+)? flavou?r(?:s|ed|ing)?\b",
-    r"\bתחלי(?:ף|פי) חלב\b|\b(?:חלב|חמאת|קרם|שמנת|משקה) (?:קוקוס|שקדים|סויה|שיבולת שועל|אורז|קשיו|אגוזים|בוטנים|קקאו|שומשום|צמחית?)\b")
+    r"\bתחלי(?:ף|פי) חלב\b|\bחמאת (?:מוצקי )?ה?קקאו|\b(?:חלב|חמאת|קרם|שמנת|משקה) (?:קוקוס|שקדים|סויה|שיבולת שועל|אורז|קשיו|אגוזים|בוטנים|קקאו|שומשום|צמחית?)\b")
 NOT_PAREVE = r"\b(?:non|not|no)[ -]*(?:pareve|parve|parev)\b|\b(?:לא|אינו|אינה) פרווה"
 PAREVE = r"\b(?:pareve|parve|parev)\b|פרווה"
-DAIRY_SAID = r"\b(?:dairy|chalav|cholov)\b|חלבי|\b(?:ou|ok|crc|cor|kof-k|star-k|kosher)-d\b|\bkosher d\b"
-MEAT_SAID = r"\b(?:meat|glatt|fleishig)\b|בשרי"
+DAIRY_SAID = r"\b(?:dairy|chalav|cholov)\b|\b[ובהל]?חלבי(?:ת|ים|ות)?\b|\b(?:ou|ok|crc|cor|kof-k|star-k|kosher)-d\b|\bkosher d\b"
+MEAT_SAID = r"\b(?:meat|glatt|fleishig)\b|\b[ובהל]?בשרי(?:ת|ים|ות)?\b"
 LISTED = (r"\b(?:contains?|contient|allergens?|allergenes?|allergy (?:advice|information)|ingredients?|ingr|made with|ה?מ?רכיבים|"
           r"אלרגנים|מכיל(?:ה|ים)?)\b((?:(?!\.(?: |$))[^·])*)")
 DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfat|butter ?oil|cheeses?|cream|butter|yogh?urt|ghee|"
@@ -238,11 +249,14 @@ DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfa
 # Many labels mix Hebrew, English and Hebrew in English letters: "Not כשר לפסח", "לא kosher l'Pesach". The rules read one language each,
 # so these pairs, in this order, put the words where two languages meet into one of them. What group 1 holds stays.
 ONE_LANGUAGE = (
-    (r"\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|paysach)\b", "pesach"),
-    (r"\bpour (?:la |le )?pesach\b|\bl[aei]?pesach\b|\bl[ei]?[-' ]+pesach\b|\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\b", "for pesach"),
+    (r"\bכשל ?[\"'״׳]{1,2} ?פ\b", "כשר לפסח"),
+    (r"\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|pass?ah|paysach)\b", "pesach"),
+    (r"\b(?:pour (?:la |le )?|fur |fuer )pesach\b|\bl[aei]?pesach\b|\bl[ei]?[-' ]+pesach\b|\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\b", "for pesach"),
     (r"\bkasher\b", "kosher"),
-    (r"\b(?:cacher|cachere|kascher|casher|koscher)(?=" + _KIND + r" (?:for (?:passover|pesach)|(?:for ל?|ל)פסח)\b)", "kosher"),
+    (r"\b(l[ae]|l')?m[ae]h[ae]drine?\b", "mehadrin"),
+    (r"\b(?:cacher|cachere|kascher|casher|koscher)(?=" + _KIND + r" (?:for (?:passover|pesach)|(?:for ל?|ל)פסח|pesach)\b)", "kosher"),
     (r"(\b(?:not|non|never|isn't) kosher )(?=(?:passover|pesach)\b)", "for "),
+    (r"(\bkosher" + _KIND + r" )(?=(?:passover|pesach)\b(?! (?:recipes?|foods?|products?|items?|meals?|guides?|information|info|lists?|stores?|catering|hotels?|vacations?|holidays?|season|seder|\d)))", "for "),
     (r"\bכשר(?:ה|ים|ות)?(?=" + _KIND + r" for (?:passover|pesach)\b)", "kosher"),
     (r"(\b(?:kosher|certified|approved|suitable)" + _KIND + r" )(?:for ל?|ל)פסח\b", "for passover"),
     (r"(\b(?:except|excluding|including|other than|apart from|for|on|during)(?: for)?[ -]+)[לב]?ה?פסח\b", "passover"),
@@ -273,7 +287,7 @@ def plain_text(text):
     text = re.sub(r"\bno\.? ?(?=\d)", "number ", re.sub(r"\s+", " ", re.sub("[\u200b-\u200f\u2060\ufeff]", "", text)))
     text = re.sub(r"\bnot ?[:(/|\"“—–]+ ?", "not ", text)          # "NOT / KOSHER FOR PASSOVER": a line break or a bracket ends nothing
     text = re.sub(r"\b(vit|st|fl|oz|incl|approx|min|max)\. ", r"\1 ", text)
-    text = re.sub(r"\b(that|which) (?:also )?contains?\b", r"\1 has", text)
+    text = re.sub(r"\b(that|which|qui) (?:also )?(?:contains?|contien(?:t|nent))\b", r"\1 has", text)
     for rx, words in ONE_LANGUAGE:
         text = re.sub(rx, lambda m: (m.re.groups and m[1] or "") + words, text)
     return text
@@ -296,7 +310,7 @@ _NOT_KOSHER = (
     r"\b(?:not(?! only\b)|never|no longer|cannot|[a-z]+n't)" + _ASIDE + r"(?: (?:a|an|the|be|been|being|to|as|at|by us|under|any|now|present|yet|longer|"
     + _JUDGED + r"))* kosher\b(?![ -](?:for|on|l'|le|li)\b)|"
     r"\bnon[- ]kosher\b|\btr[ea][iy]fa?\b|\bטרפה\b|\bטריפה\b|\bטרף\b|\b(?:no|without|lacks) (?:any |a |valid )*(?:kosher (?:certification|supervision|approval|status|symbol|hechsher)|hechsher|hashgacha)\b(?! (?:is )?(?:needed|required|necessary)\b)|"
-    r"\b(?:לא|אינו|אינה|אינם|אינן|איננו|איננה)(?: (?:מוצר|" + _NOT_HE + r"))* כ?כשר(?:ה|ים|ות)?(?! ?לפסח)(?![א-ת])|"
+    r"\b(?:לא|אינו|אינה|אינם|אינן|איננו|איננה)(?: (?:מוצר|" + _NOT_HE + r"))* כ?כשר(?:ה|ים|ות)?(?! ?ל?(?:פסח|מהדרין))(?![א-ת])|"
     r"\b(?:ללא|בלי|אין)(?: (?:למוצר|לו|כל|שום))* (?:תעודת |השגחת |הכשר )?(?:כשרות|הכשר|השגחה)\b")
 _OTHER_MARKS = r"\b(?:organic|vegan|halal|gmo|trade|gluten[- ]free|sustainab\w+|carbon|fsc|rainforest alliance) certif\w+"
 # AGENCY stands for the agencies with a well-known name and for whoever's symbol is on the package.
@@ -339,6 +353,7 @@ def conflicts(label, seals, passover):
     of_kosher = re.sub(_OTHER_MARKS, " , ", re.sub(OTHER_GOODS, " . ", text))
     dairy, meat = dairy or bool(beside & {"D", "D-P", "DP"}), meat or bool(beside & {"MEAT", "GLATT", "M"})
     out, notes = [], []
+    of_kosher = re.sub(r"\b(?:להשאיר|להניח|לעזוב|דולק(?:ים|ת)?|ילד(?:ים)?|תינוק(?:ות)?|פעוט(?:ות)?)\b[^.;·]{0,40}?ללא השגחה\b(?: [א-ת]+)?", " ", of_kosher)     # unattended
     if has(_NOT_KOSHER, re.sub(r"\b(?:no|not|never|without|free of|free from|zero|[a-z]+n't)(?: \w+){0,4}? non[- ]kosher\b", " ", of_kosher)):
         out.append(NOT_KOSHER)
     names = [re.escape(plain_text(x)) + r"\b" for r in seals for x in (r["letters"], r["name"]) if len(x) > 1]
@@ -381,7 +396,7 @@ _PESACH = r"(?:passover|pesach|paques?)\b"
 NOT_PASSOVER = (
     r"\b(?:(?:not(?! only\b)|n0t|n o t|no|non|pas|never|without|cannot|can'?t|(?:is|are|was|were|does|do|has|have|should|must)n'?t|unsuitable|unfit|"
     r"forbidden|prohibited|avoid)" + _ASIDE + r"(?:[ -]+(?:" + _JUDGED + r"|longer|yet|suitable|intended|meant|valid|acceptable|appropriate|"
-    r"recommended|permitted|allowed|certify|approve|endorse|supervise|recommend|us|kosher" + _KIND + r"|cacher|cachere|kascher|casher|for|pour|as|use|used|using|eat|eaten|"
+    r"recommended|permitted|allowed|certify|approve|endorse|supervise|recommend|us|kosher" + _KIND + r"|mehadrin|cacher|cachere|kascher|casher|for|pour|as|use|used|using|eat|eaten|"
     r"consume|consumed|consumption|only|or|at|over|kasher|a|an|the|la|to|be|been|it|is|this|product|on|during|in|by|under|holiday|week|of|include|includes|"
     r"otherwise|always|also|even|now|present|time|moment|any|circumstances|fact|way|means|actuellement|certifie|certifiee|approuve|adapte|convient|"
     r"including|cover|supervision|certification|ou|ok|cor|crc|star|kof|k|orthodox|union|rabbinate))*|"
@@ -390,17 +405,30 @@ NOT_PASSOVER = (
     r"\b(?:as|be|is|are) (?:" + _JUDGED + r" )?(?:kosher|certified|approved|suitable|acceptable|fit)[ -]for[ -](?:use (?:on|during) )?(?:the )?" + _PESACH
     + r"|\b(?:passover|pesach) (?:(?:use|consumption) (?:is )?|is )(?:strictly )?(?:not (?:permitted|allowed|recommended|approved|advised)|prohibited|forbidden)\b"
     r"|\b(?:passover|pesach) (?:use )?(?:is )?(?:not included|excluded)\b|\bfor (?:passover|pesach) ?[:?-] ?not?(?= ?(?:[.,;·]|$))",
-    r"(?:\b[וש]?(?:לא|בלתי|אינו|אינה|אינם|איננו|איננה|ללא|אין|בלי|אסור|אסורה)(?: (?:" + _NOT_HE + r"|ככשר|כשר|כשרה|כשרים|"
+    r"(?:\b[וש]?(?:לא|בלתי|אינו|אינה|אינם|איננו|איננה|ללא|אין|בלי|אסור|אסורה)(?: (?:" + _NOT_HE + r"|מדובר|ככשר|כשר|כשרה|כשרים|"
     r"כשרות|בכשרות|בחזקת|המוצר|מוצר|במוצר|זה|כולל|כוללת|לשימוש|בשימוש|להשתמש|לאכילה|באכילה|לאכול|לצריכה|גם|בימי|לימי|ימי|בחג|לחג|חג|"
     r"בשום|אופן|מקרה|בהכרח))* ?|"
     r"\b(?:חוץ מ|למעט |פרט ל|מלבד |להוציא )-?(?:ימי |חג )?)[לב]?ה?פסח")
+# "May contain soy (except in the product that is kosher for Passover)": an ingredient of another version, no claim about this one.
+PASSOVER_NOTE = (
+    r"(?:\bלמעט |\bפרט ל|\bחוץ מ|\bמלבד )(?:[^ ()]+ ){0,3}?ב?(?:ה?מוצר(?:ים)?|גרסה|כשרות)(?: ה?כשר(?:ה|ים)?)? ל?פסח|"
+    r"[(*\"“:] ?ב(?:מוצר(?:ים)?|גרסה|כשרות)(?: ה?כשר(?:ה|ים)?)? ל?פסח|\bבמוצר(?:ים)? ה?כשר(?:ים)? לפסח ?[:–—-]|"
+    r"\bבכשרות ל?פסח ?[:.–—-]* ?(?:e ?-? ?)?\d|\b(?:(?:לא|אינו|אינה|אינם|אינן) )?כלול(?:ה|ים|ות)? ב(?:מוצר|גרסה|כשרות)(?: ה?כשר(?:ה)?)? ל?פסח|"
+    r"\bמוצר(?:ים)? ה?כשר(?:ים)? לפסח (?:לא|אינו|אינם) מכיל(?:ים)?|"
+    r"\( ?לא בפסח ?\)?(?= ?,)|\d{3}[a-z]?(?: ?- ?e| e)? ?\( ?לא בפסח ?\)|[–—-] ?לא בפסח ?\)|\b(?:מכילה?|אלרגנים)\b[^.;·]{0,120}?\( ?לא בפסח ?\)|"
+    r"\b(?:לא|אינו|אינה|אינם|אינן) (?:נוגד(?:ת|ים|ות)?|סותר(?:ת|ים|ות)?) (?:את )?ה?כשרות(?: ה?מוצר)?(?: ל| ב| )?פסח|"
+    r"\b(?:do|does)(?: not|n't) (?:contradict|affect|change|negate) (?:the |its )?(?:kashrut\w*|kashrus|kosher status|kosher certification)(?: of (?:the|this) product)? (?:for|on|during) (?:passover|pesach)\b|"
+    r"\bn'influe(?:nt)? pas sur (?:la |le )?(?:cach|cash|kash)e?r[a-z]+ (?:(?:du produit|de|a|for) )*pesach\b|"
+    r"\b(?:except|excluding|other than|but not)(?: (?:in|for|the|products?|items?|versions?))* kosher for (?:passover|pesach) (?:products?|items?|versions?|editions?|production)\b|"
+    r"\([^().]{0,20}\b(?:in|during|on) (?:the )?(?:kosher for |jewish )?(?:passover|pesach)(?: (?:products?|versions?|season|production))? ?[:=–—-][^()]{0,60}|"
+    r"(?:\)|\d%?|\bsoy|\bgluten|\bwheat|\bmustard|\bstarch|\bgum) ?-? ?\( ?not (?:in|during) (?:passover|pesach) ?\)")
 YEAR_ONLY = r"\bfor year[- ]round use only\b|\byear[- ]round (?:use )?only\b|לימות השנה בלבד|\bcontains cha?o?metz\b|\b(?:product|item) is cha?o?metz\b(?![ -]free)|\bמכיל(?:ה)? חמץ\b"
 NO_CHAMETZ = r"\b(?:לא|אינו|אינה) מכיל(?:ה)? חמץ\b"
 # "Other flavors may not be kosher": what is denied of other products is no denial of this one.
 OTHER_GOODS = (r"(?:^|[.;·!?]|\b(?:as|while|because|since|although|but)\b) ?(?:(?:our|all|the|some|many|most|of) )*other (?:flavou?rs?|varieties|products?|items?|sizes?|packages?|versions?)"
                r"(?: in (?:this|the|our) \w+)? (?:are|is|do|does|may|might)(?:n't| not)(?: \w+){0,2}? (?:kosher|certified)(?:[ -]for[ -](?:passover|pesach))?\b")
 # A condition, a question, a claim that lapsed or is awaited, or talk of other products: no claim about this one.
-_CLAIM = r"\b(?:kosher|certified|approved|suitable)" + _KIND + r"[ -]for[ -](?:use (?:on|during) )?(?:passover|pesach)\b"
+_CLAIM = r"\b(?:kosher|certified|approved|suitable|mehadrin)" + _KIND + r"[ -]for[ -](?:use (?:on|during) )?(?:passover|pesach)\b"
 ONLY_WHEN = (
     r"\bfor (?:passover|pesach)(?: use)?[ :,(–—-]+(?:" + _IF + r"|(?:see|check|(?:please )?(?:consult|ask|contact))\b)(?:[^.;·]{0,60}?\bkosher[ -]for[ -](?:passover|pesach)\b)?|"
     r"\bfor (?:passover|pesach)(?:[ ,(–—:-]+(?:certification|supervision|status|approval|use))?(?:[ ,(–—:-]+(?:is|has|was|been|still|now|currently))*[ ,(–—:-]+(?:" + _LAPSED
@@ -417,19 +445,30 @@ ONLY_WHEN = (
     r"לפסח[^.;·!?]{0,30}(?:(?:בהליכי|בתהליך) (?:אישור|קבלה|קבלת|חידוש|רישוי)|ממתי(?:ן|נה) לאישור|בוטלה?\b|הושעתה\b)|"
     r"לפסח[ ,(–—-]+(?:(?:רק|אך ורק) (?!ל)|(?:בצירוף|בתנאי|כאשר|אם)\b|כש(?!ר))(?:[^.;·]{0,60}?כשר(?:ה|ים|ות)? לפסח)?")
 YES_PASSOVER = (
-    r"\b(?:kosher|certified|approved|suitable|acceptable)" + _KIND + r"[ -]for[ -](?:use (?:on|during) )?(?:the )?(?:passover|pesach)\b|"
+    r"\b(?:kosher|certified|approved|suitable|acceptable|mehadrin)" + _KIND + r"[ -]for[ -](?:use (?:on|during) )?(?:the )?(?:passover|pesach)\b|"
     r"\b(?:passover|pesach) use\b|\b(?:including|incl\.?|includes) (?:passover|pesach)\b|"
-    r"כשר(?:ה|ים|ות)?(?: (?:למהדרין|מהדרין|פרווה|חלבי|בשרי))* לפסח|כולל(?:ת)? פסח|כשר(?:ה)? לכל (?:ימות )?השנה (?:וגם |ו)ל?פסח|"
+    r"כשר(?:ה|ים|ות)?(?: (?:למהדרין|מהדרין|פרווה|חלבי|בשרי))* לפסח|\bמאושר(?:ת|ים|ות)?(?: לשימוש)? לפסח\b|\bייצור מיוחד לפסח\b|כולל(?:ת)? פסח|כשר(?:ה)? לכל (?:ימות )?השנה (?:וגם |ו)ל?פסח|"
     r"\b(?:cacher|cachere|kascher|casher|kasher) pour (?:la )?paques?\b")
 
 
 def passover_words(text):
     """Whether the wording says for Passover, or not. A negated phrase never counts as a yes."""
-    text = re.sub(OTHER_GOODS, " . ", plain_text(text))
+    text = re.sub(PASSOVER_NOTE, " , ", re.sub(OTHER_GOODS, " . ", plain_text(text)))
     no = any(re.search(rx, text) for rx in NOT_PASSOVER) or bool(re.search(YEAR_ONLY, re.sub(NO_CHAMETZ, " ", text)))
     for rx in (*NOT_PASSOVER, ONLY_WHEN):
         text = re.sub(rx, " , ", text)
     return {"not": no, "yes": bool(re.search(YES_PASSOVER, text))}
+
+
+# "השגחת הבד״צ לא כולל פסח" speaks for one hechsher only. Another one on the same package may cover Passover.
+_ONE_HECHSHER = (r"\b(?:לא|אינו|אינה) כולל(?:ת)? (?:את )?(?:ימי |חג )?ה?פסח|\bלימות השנה(?: הרגילים)?(?: בלבד(?:,? ו?לא לפסח)?|,? ו?לא לפסח)|"
+                 r"\b(?:not|does not) (?:including|include|cover(?:ing)?) (?:passover|pesach)\b")
+
+
+def passover_split(text):
+    """Whether one hechsher leaves Passover out while the package also says that it is kosher for Passover."""
+    rest = passover_words(re.sub(_ONE_HECHSHER, " , ", plain_text(text)))
+    return passover_words(text)["not"] and rest["yes"] and not rest["not"]
 
 
 # Each of these says on its own site that a P beside its seal means Passover.

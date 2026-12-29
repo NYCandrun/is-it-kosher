@@ -276,6 +276,59 @@ Is it kosher l'pesach?|Look for our Kosher L'Pesach line|Our other flavors are k
                     self.assertEqual(seals.covers(Mehadrin.AGENCY, text), yes)
 
 
+class RealPackages(unittest.TestCase):
+    """Lines as they are printed on packages in the shops."""
+    PASSOVER = {
+        # an ingredient of the Passover version says nothing of this package
+        "unclear": """מכיל סויה (למעט במוצר כשר לפסח)|מידע על אלרגנים: עלול להכיל סויה (למעט במוצר כשר לפסח) וסלרי.|מעכב חמצון: 316-E (בכשרות לפסח: 301-E).
+מוצר כשר לפסח אינו מכיל ויטמין D|ויטמינים (למעט ויטמין D במוצר כשר לפסח), מפוסטר|חומר משמר (E202). במוצר כשר לפסח: לוקוסט בין גאם|(רכיב זה אינו כלול בכשרות לפסח)
+מיץ לימון מרוכז (0.3%) (לא בפסח), מייצבים|hydrolyzed vegetable protein (soy)-(not during Passover)), spices|antioxidant: E-316 (during Passover: E-301)
+May contain traces of soy - (not during Passover) and celery.|protéines de soja (pas pendant pessah), épices|hydrolyzed soy protein (for jewish Passover: yeast extract)
+הערת אלרגנים אינה נוגדת את כשרות המוצר לפסח.|The allergen information does not contradict the kashrut for Passover.|May contain soy (except in the Kosher for Passover product)
+Kosher Passover recipes at our site""",
+        "yes": """כשל"פ חלבי|כשל״פ תשפ״ו|מאושר לפסח, מאושר מטעם הבד״צ|ייצור מיוחד לפסח בהשגחת הבד״צ|Cacher Halavi Pessah Kitniot|Cacher Parvé pour Passah|Kosher Parvé Pessah Kitniot|KOSCHER FÜR PESSACH
+KOSHER PASSOVER PARVE KITNIOT|CACHER LE PESSAH PAS DE KITNIOT|PAREVE MEHADRIN FOR PASSOVER SPECIAL PRODUCTION|כשר פרווה לפסח מהדרין ייצור מיוחד|כשר לפסח. מכיל סויה (לא בפסח), סוכר
+כשר לפסח באישור הרבנות. הערת אלרגנים אינה נוגדת את כשרות המוצר לפסח.|Kosher for Passover for "Mehli Kitniot"|כשר לפסח תמידי""",
+        "no": """חמץ NOT FOR USE ON PASSOVER|השגחת הבד״צ לא כולל פסח|לא מאושר לפסח|לא כשל"פ|Non cacher pour Pessah|Not kosher Passover|אין מדובר במוצר כשר לפסח|Kosher Parve, not mehadrin for Passover
+לימות השנה הרגילים בלבד ולא לפסח|כשר (לא לפסח)|Kosher (not for Passover)|Kosher parve (not for Passover)|לא כשר לפסח - חמץ|NOT FOR PASSOVER USE"""}
+
+    def test_passover(self):
+        for want, texts in self.PASSOVER.items():
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(TwoLanguages.said(text), want)
+
+    def test_one_hechsher_leaves_passover_out_and_another_covers_it(self):
+        for text, both in (("בהשגחת הבד״צ ירושלם. השגחת הבד״צ לא כולל פסח. כשר לפסח לאוכלי קטניות, בד״צ בית יוסף", True),
+                           ("כשר לפסח בהשגחת הרבנות. לימות השנה הרגילים בלבד ולא לפסח, הרב לנדא", True), ("Supervision does not include Passover. Kosher for Passover, OU-P", True),
+                           ("השגחת הבד״צ לא כולל פסח", False), ("Not for Passover. כשר לפסח", False), ("השגחת הבד״צ לא כולל פסח. לא כשר לפסח", False), ("כשר לפסח", False)):
+            with self.subTest(text):
+                self.assertEqual(seals.passover_split(text), both)
+
+    def test_marked_pareve(self):
+        for alarm, texts in (
+                (False, """כשר פרווה. מיוצר על קו חלבי שהוכשר לפרווה|כשר פרווה. הוכשר לפרווה לאחר ייצור חלבי|כשר פרווה. מתחלבים (לציטין סויה)|כשר פרווה. שמנים, חומרים מתחלבים (E471)
+כשר פרווה. מכיל שומשום, קשיו, פיסטוק חלבי, עלול להכיל גלוטן|כשר פרווה. מכיל שקדים ופיסטוק חלבי|פרווה. רכיבים: שוקולד מריר (עיסת קקאו, חמאת מוצקי הקקאו)|Parve. Redefine Meat
+Kosher Parve. Ingredients: nougat cream (sugar, hazelnuts), cereals|Cacher Parve. Fabriqué dans un environnement qui contient du lait.|פרווה. תבלין להשריית בשרים
+Produced on a production line which produces also products that contain milk solids. The line was supervised for Parve production.|Parve. For seasoning meat & vegetables"""),
+                (True, "כשר פרווה. שוקולד פיסטוק חלבי|כשר פרווה. גלידת פיסטוק חלבי|כשר פרווה. חלבי|כשר פרווה. אבקת חלב נוכרי|Pareve. Dairy|פרווה. בשרי|Parve. Contains: milk")):
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(any("pareve" in x.lower() for x in out(text)), alarm)
+
+    def test_not_kosher(self):
+        for denied, texts in ((False, "אין להשאיר את הנרות דולקים ללא השגחה|אין להשאיר ילדים ללא השגחה|לא כשר למהדרין"), (True, "ללא השגחה|מוצר ללא השגחת כשרות|לא כשר")):
+            for text in rows(texts):
+                with self.subTest(text):
+                    self.assertEqual(seals.NOT_KOSHER in out(text), denied)
+
+    def test_mehadrin_is_also_a_brand_of_fruit(self):
+        for text, yes in (("Mehadrin Medjool Dates, Product of Israel", False), ("Mehadrin avocados", False), ("Medjool dates. Kosher LeMehadrin", True),
+                          ("KOSHER LEMAHADRIN", True), ("GLATT KACHER LAMEHADRINE", True), ("CACHER LE MEHADRINE", True), ("תמר מג׳הול כשר למהדרין", True)):
+            with self.subTest(text):
+                self.assertEqual(seals.covers(Mehadrin.AGENCY, text), yes)
+
+
 class Mehadrin(unittest.TestCase):
     """The recommendation of some agencies holds for their mehadrin certification alone."""
     AGENCY = {"name": "Rabbanut Ariel", "basis": ["kosharot-mehadrin"]}

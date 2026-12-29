@@ -96,12 +96,16 @@ def needed(cat, given, product, kind, label):
 
 
 def passover_line(says, seal_known, letter, text):
+    kitniyot = " — kitniyot noted; ask your rabbi." if re.search(
+        r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I) else \
+        " — kitniyot status not stated; ask your rabbi if that matters."
+    if says.get("split"):
+        return ("the package says both. One hechsher on it does not cover Passover, and other wording says Kosher for Passover. For Passover, rely only "
+                "on the hechsher that covers it" + kitniyot)
     if says["not"]:
         return "label says NOT Kosher for Passover."
     if (says["yes"] or letter) and seal_known:
-        return "Kosher for Passover wording read on the label" + (
-            " — kitniyot noted; ask your rabbi." if re.search(r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I)
-            else " — kitniyot status not stated; ask your rabbi if that matters.")
+        return "Kosher for Passover wording read on the label" + kitniyot
     return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
             "a rabbi.")
 
@@ -236,6 +240,7 @@ def decide(cat, given, alone=False):
     for_passover = seals.together(seals.passover_words, label, readings)
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
+    for_passover["split"] = not left_open and all(seals.passover_split(label + " · " + r) for r in readings or [""])
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
         notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
@@ -355,7 +360,7 @@ def decide(cat, given, alone=False):
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
         return {"next": "ask", "seals": asks, "say": NO_CLOSEST, **({"note": "; ".join(notes)} if notes else {}),
-                **({"passover": "label says NOT Kosher for Passover." if for_passover["not"] else "The Passover answer depends on which symbol this is."} if passover else {}),
+                **({"passover": passover_line(for_passover, False, False, either) if for_passover["not"] else "The Passover answer depends on which symbol this is."} if passover else {}),
                 "close": cat.load("words")["close"],
                 "do": "Show the person the sheet (or the pictures, numbered), with no agency names, and ask. Put the code they choose in "
                       "\"picked\" for that seal (\"none\" if none matches exactly) and run this again."}
