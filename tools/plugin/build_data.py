@@ -204,6 +204,23 @@ def private_text(bundle, shown):
     return bad
 
 
+def israeli(agencies):
+    """What the Israeli certifiers without a ruling are, for those that are on no list; and how to know a local rabbinate by its words."""
+    table = json.loads((HERE / "israel.json").read_text("utf-8"))
+    by_id, said = {a["id"]: a for a in agencies}, {b["id"]: b for b in table["bodies"]}
+    for p in table["places"]:
+        for key, level in ((p["id"], ""), (p.get("mehadrin"), "mehadrin level of the ")):
+            if key and "on_a_list" not in p:
+                said[key] = {"what": "This is the %s%s rabbinate of %s, an official rabbinate in Israel and not a private agency." % (
+                    level, "local" if p["kind"] == "town" else "regional", p["name"]), "link": p.get("site") or p["listed"], "website": "site" in p}
+    for key, x in said.items():
+        a = by_id[key]
+        if a["status"] == "no-ruling":
+            a["israel"], a["link"] = {"what": x["what"], **({"website": True} if x.get("website") else {})}, x["link"]
+    keep = ("id", "hebrew", "english", "short", "rabbis", "mehadrin", "mehuderet")
+    return [{k: p[k] for k in keep if k in p} for p in table["places"]]
+
+
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("--without", action="append", default=[], choices=["kosharot", "community"])
@@ -299,6 +316,7 @@ def main():
                         for m in appdata.load("non-hechsher-symbols.json")],
     }
     data["lists"] = the_lists(app, rows, again)
+    data["israel"] = israeli(agencies)
     for f in DRINK_FILES:
         data[f] = {k: v for k, v in appdata.load(f + ".json").items() if k != "auditNote"}
     lists = json.loads(subprocess.run(["node", str(HERE / "export_lists.mjs"), str(appdata.SITE)], capture_output=True,

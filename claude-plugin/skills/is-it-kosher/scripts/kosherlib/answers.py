@@ -33,6 +33,7 @@ _NOT_SAID = re.compile(r"\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\
 _PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)?\b|\b(?:salted|smoked|cured|marinated|candied|roasted|electrolytes?|enhanced)\b")
 _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
                         r"gelatine?|wine)\b")
+ON_NO_LIST = "It is not on any of the lists here, so we cannot say it is recommended. Ask your rav before relying on it."
 NOT_EXEMPT = {
     "mouth": "This goes in the mouth, is swallowed, or is medicine/a supplement — those are not treated like ordinary non-food items. "
              "Ask a rabbi (especially for Pesach) before relying on it without certification.",
@@ -43,6 +44,12 @@ NOT_EXEMPT = {
 def words_for(cat, key, status, picked=False):
     """The answer for one agency: headline, plain sentence, reason, source."""
     agency, words = cat.agencies[key], cat.load("words")
+    if "israel" in agency:
+        return {"head": words["noRuling"]["found"]["head"].replace("{name}", agency["name"]), "plain": "%s %s %s" % (
+            "You picked this symbol. If it matches yours exactly:" if picked else "We identified the symbol.", agency["israel"]["what"], ON_NO_LIST)}
+    if higher_level(cat, key) and not picked:
+        return {"head": words["noRuling"]["found"]["head"].replace("{name}", agency["name"]), "plain": cat.sentences["check-limited-level"],
+                "why": on_record(cat, key, agency["name"]) + " Ask a rabbi before relying on it."}
     if "answer" not in agency:
         return {k: v.replace("{name}", agency["name"]) for k, v in words["noRuling"]["picked" if picked else "found"].items()}
     texts = agency["answer"]
@@ -59,9 +66,17 @@ RULED = {"recommended": "%s is recommended.", "not-recommended": "%s is not reco
          "one-product": "%s is only approved for something specific.", "limited": "%s is recommended for some products only."}
 
 
+def higher_level(cat, key):
+    """Whether only the mehadrin level of this Israeli rabbinate is recommended."""
+    agency, upper = cat.agencies[key], cat.rabbinates.levels["mehadrin"].get(key)
+    return agency["basis"] == ["kosharot-mehadrin"] and agency["status"] == "limited" or bool(upper) and cat.agencies[upper]["status"] == "recommended"
+
+
 def on_record(cat, key, name):
     """What is on record for an agency, in a sentence. Nothing when there is no ruling."""
     status = cat.agencies[key]["status"]
+    if higher_level(cat, key):
+        return "Kosharot recommends only the mehadrin level of %s." % name
     by = cat.recommended_by(key).get("recommended_by") if status == "recommended" else None
     return " ".join(filter(None, (RULED[status] % name, by))) if status in RULED else ""
 
@@ -159,13 +174,21 @@ def in_words(cat, given, spoken_for=()):
             says.append("The words can fit more than one agency.")
         for k in ids[:5]:
             a = cat.agencies[k]
-            says.append(on_record(cat, k, a["name"]) or "%s has no ruling on record." % a["name"])
+            says.append(on_record(cat, k, a["name"]) or ("%s: %s %s" % (a["name"], a["israel"]["what"], ON_NO_LIST) if "israel" in a else
+                                                         "%s has no ruling on record." % a["name"]))
         if any(cat.agencies[k]["status"] == "recommended" for k in ids[:5]):
             says.append("The words alone do not show who certified this package.")
         if not ids:
             says.append("The name does not match any agency on record. Ask a rabbi before relying on it.")
-        out.append({"line": line, "say": " ".join(says)})
+        links = [read_about(cat, k) for k in ids[:5] if "israel" in cat.agencies[k]]
+        out.append({"line": line, "say": " ".join(says), **({"about": links} if links else {})})
     return out
+
+
+def read_about(cat, key):
+    """A page about an Israeli certifier that is on no list: its own website where it has one."""
+    a = cat.agencies[key]
+    return {"say": "The website of %s:" % a["name"] if "website" in a["israel"] else "More about %s:" % a["name"], "link": a["link"]}
 
 
 def lines_of(given):
@@ -312,6 +335,8 @@ def decide(cat, given, alone=False):
             out["note"] = "; ".join(notes + same)
         if key:
             out.update(connected(cat, key))
+            if "israel" in cat.agencies[key]:
+                out["about"] = read_about(cat, key)
         if source and head.startswith("❌"):          # a list the symbol is on is not why it is not recommended
             out["also_on"] = source.replace("Source: ", "", 1)
         elif source:
@@ -410,7 +435,7 @@ def decide(cat, given, alone=False):
                     and not re.search("flavored|flavoured|with added|seasoned|sweetened|chocolate|yogurt", text):
                 return answer("⚠️ Check needed — Triangle K (exception may apply)", say["exception-prunes"], key=r["id"], those=[r])
             out = answer(w["head"], w["plain"] + also(r["id"], " That does not change the answer above."), w.get("source", ""), r["id"], [r])
-            out["answer"]["why"] = w["why"]
+            out["answer"].update({"why": w["why"]} if "why" in w else {})
             return out
     for r in results:
         if r["state"] == "no-picture":

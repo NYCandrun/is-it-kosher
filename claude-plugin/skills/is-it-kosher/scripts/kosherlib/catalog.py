@@ -3,11 +3,11 @@ import base64
 import json
 import re
 import tempfile
-import unicodedata
 from pathlib import Path
 
-HEBREW = re.compile("[\u0590-\u05ff]")
-FINALS = str.maketrans("ךםןףץ", "כמנפצ")
+from .israel import Rabbinates
+from .spelling import HEBREW, fold, near, norm
+
 SHAPES = {"none": "none", "circle": "circle-single-ring", "double-circle": "circle-double-wall", "square": "square",
           "box": "box", "oval": "oval", "triangle": "triangle", "star": "star", "diamond": "diamond",
           "hexagon": "hexagon", "shield": "shield", "heart": "heart", "scroll": "scroll", "tablet": "tablet",
@@ -60,43 +60,6 @@ def split_status(text):
     return " ".join(words).strip(" -–—,;:|/"), found
 
 
-def norm(s):
-    s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "").lower()) if not "\u0300" <= c <= "\u036f")
-    s = re.sub("[\u0591-\u05c7]", "", s.replace("\u05be", " "))
-    s = re.sub("[\"״׳'’`]", "", s)
-    return " ".join(re.sub("[^a-z0-9\u0590-\u05ff\u0400-\u04ff]+", " ", s).split())
-
-
-CITY_RABBINATE = re.compile(r"\bה?רבנות ה?(?:ראשית|מקומית)(?: ו?ה?מועצה ה?דתית)? (?!ל?ישראל\b)")
-
-
-def fold(t):
-    """One spelling for the usual ways of writing the same word (Yosef/Yossef, הרבנות/רבנות)."""
-    if HEBREW.search(t):
-        if len(t) >= 4 and t.startswith("ה"):
-            t = t[1:]
-        return re.sub(r"(.)\1+", r"\1", t.translate(FINALS))
-    if len(t) <= 3:
-        return t
-    for a, b in (("ch", "h"), ("kh", "h"), ("tz", "ts"), ("sh", "s"), ("ph", "f"), ("y", "i")):
-        t = t.replace(a, b)
-    if len(t) > 4:                              # KSSA is not a way to write KSA
-        t = re.sub(r"([bcdfgklmnprstz])\1+", r"\1", t)
-    return re.sub("h$", "", t)
-
-
-def near(a, b):
-    """The same word but for one letter."""
-    if a == b:
-        return True
-    if min(len(a), len(b)) < (4 if HEBREW.search(a) else 6) or abs(len(a) - len(b)) > 1:
-        return False
-    i = 0
-    while i < min(len(a), len(b)) and a[i] == b[i]:
-        i += 1
-    return a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
-
-
 # Outlines that look alike in print; the ones in DISTINCT are part of what the seal is.
 CLASS = {"double-circle": "circle", "square": "box"}
 PLAIN = {"kosher", "koser", "כשר"}      # printed around any seal
@@ -118,6 +81,7 @@ class Catalog:
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"])
         self.lookalikes = self.load("lookalikes")
+        self.rabbinates = Rabbinates(self.load("israel"))
         self.by_picture = {code: a["id"] for a in info["agencies"] for code in a["pictures"]}
         self.phrases, self.words_of, self.common, self.codes = {}, {}, [], {}
         for a in info["agencies"]:
@@ -273,12 +237,19 @@ class Catalog:
         """The folded words that can tell one agency from another ("kosher" and "rabbi" cannot)."""
         return [fold(t) for t in normed.split() if len(t) > 1 and t not in self.generic and not RUSSIAN.match(t)]
 
-    def named(self, wording):
-        """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only."""
+    def named(self, wording, mehadrin=None):
+        """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only.
+        Not doubtful but None for a local rabbinate of Israel: what else is printed there does not make it anyone else's."""
         found = self.named_in(norm(wording))
-        if set(found) <= {"rabbanut-local-rabbinate-israel"}:       # "the Chief Rabbinate, Haifa" is the rabbinate of Haifa
-            found = self.named_in(CITY_RABBINATE.sub("רבנות ", norm(wording))) or found
-        return found
+        others = {k: v for k, v in found.items() if k not in self.rabbinates.ids}
+        by_office, by_rabbi = self.rabbinates.find(wording)
+        places = by_office or ([] if others else by_rabbi)
+        if not places:
+            return found
+        for key in places:                      # "Badatz BeHiddur HaKashrut, Rabbinate of Netanya" has its own entry
+            if not any(words <= self.words_of[k] for k in others for words in self.rabbinates.words[key]):
+                others[self.rabbinates.level(key, wording, mehadrin)] = ([], None)
+        return others
 
     def named_in(self, n):
         if n in ("חתם סופר", "chatam sofer", "chasam sofer"):

@@ -49,7 +49,8 @@ def who_it_is(cat, r, real):
               if named and k != named[0] and k not in cat.twins(named[0]) and telling <= cat.words_of[k]]
     exact = lambda k: len(telling & (cat.words_of[k] | {w for s in cat.seals if s["id"] == k for w in s["telling"]}))
     rivals += [k for k in out["ids"] if named and k != named[0] and exact(k) >= exact(named[0]) and k not in cat.twins(named[0])]
-    if len(named) == 1 and not rivals and not (out["sure"] and out["ids"] != named):    # the wording of one real seal
+    # The wording of one real seal. A local rabbinate named beside it gives its approval.
+    if len(named) == 1 and not rivals and not (out["sure"] and out["ids"] != named and out["ids"][0] not in cat.rabbinates.ids):
         beside = [k for k in union(out["ids"], real["bare"], real["partly"]) if k != named[0] and k not in cat.twins(named[0])]
         return {"sure": True, "ids": named, "beside": beside, "spelled": out.get("spelled") and out["ids"] == named}
     if not out["sure"] and not named and len(real["bare"]) == 1 and real.get("sure") == real["bare"]:
@@ -63,7 +64,8 @@ def who_it_is(cat, r, real):
 def by_name(cat, r):
     """The same from the recorded names and look-alike letters alone."""
     wording = (r["name"] + " " + r["hebrew"]).strip()
-    named = cat.named(wording)
+    says = mehadrin_words(" · ".join((wording, r["status"], r["beside"])))
+    named = cat.named(wording, says["yes"] and not says["not"])
     sure, lettered = cat.lettered(r["letters"], r["shape"], r["star_points"], r["marks"]) if r["letters"] else (False, [])
     extra = re.sub(r"\bכשר\b", "", r["hebrew"]).strip()     # "kosher" names nobody
     if r["registered"] or (extra and r["letters"] in ("K", "OK", "KP", "OKP", "U", "OU")):
@@ -72,13 +74,16 @@ def by_name(cat, r):
     union = lambda *lists: list(dict.fromkeys(k for ids in lists for k in ids))
     if len(named) == 1:
         key, (others, doubtful) = next(iter(named.items()))
-        doubts = union(cat.strangers(key, wording), others, [key] if doubtful or cat.foreign(key, wording) else [])
+        strangers = cat.strangers(key, wording)
+        if doubtful is None:                    # a local rabbinate: its rabbi and address are printed too, but someone with a ruling still counts
+            strangers = [k for k in cat.strangers(key, cat.rabbinates.rest(key, wording)) if cat.agencies[k]["status"] != "no-ruling" and k not in cat.rabbinates.ids]
+        doubts = union(strangers, others, [key] if doubtful or doubtful is not None and cat.foreign(key, wording) else [])
         if r["letters"]:
             # The name must belong to the letters in this outline, or to letters the agency writes itself.
             own = any(re.sub("[^A-Z]", "", n.upper()) == r["letters"] for n in cat.agencies[key]["names"])
             if key in lettered:
-                doubts = doubts if sure and not cat.strangers(key, wording) else union(lettered, doubts)
-                doubts = [] if sure and lettered == [key] and not cat.strangers(key, wording) else doubts
+                doubts = doubts if sure and not strangers else union(lettered, doubts)
+                doubts = [] if sure and lettered == [key] and not strangers else doubts
             elif r["letters"] in cat.lookalikes or not own:
                 doubts = union(lettered, doubts, [key])
         else:
