@@ -174,16 +174,23 @@ def lists(cat, a):
     return out
 
 
-_rows = {}
+_rows, _known = {}, {}
 
 
 def drink(cat, a, files=LIQUOR):
     if files not in _rows:
         _rows[files] = drinks.with_names(e for f in files for e in drinks.expand(cat.load(f)))
     entries = _rows[files]
-    q = {"brand": a.brand or ("" if a.version else a.words), "version": a.version or "", "type": getattr(a, "type", "") or "",
-         "symbolSeen": getattr(a, "symbol", "") or "", "passover": getattr(a, "passover", False), "today": a.today,
-         "genericSign": getattr(a, "sign", False)}
+    brand, version, symbol = a.brand or "", a.version or "", getattr(a, "symbol", "") or ""
+    if not brand and not version:
+        brand, version = drinks.split_name(entries, a.words)
+    q = {"brand": brand or ("" if version else a.words), "version": version, "type": getattr(a, "type", "") or "",
+         "symbolSeen": symbol, "passover": getattr(a, "passover", False), "today": a.today, "genericSign": getattr(a, "sign", False)}
+    if symbol:
+        if symbol not in _known:
+            whose = asked(cat, symbol)[:1]
+            _known[symbol] = bool(whose) and cat.agencies[whose[0]]["status"] == "recommended"
+        q["symbolKnown"] = _known[symbol]
     m, others = drinks.look_up(entries, q)
     found = m.get("matches", []) + others
     sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))

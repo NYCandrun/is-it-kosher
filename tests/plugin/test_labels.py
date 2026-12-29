@@ -48,14 +48,14 @@ non-kitniyot|Does not contain kitniyot|For those who do not eat kitniyot|Without
 
 NOT_KOSHER = rows("""Not kosher|NOT KOSHER|Not certified kosher|This product is no longer kosher certified|Not under kosher supervision
 Not a kosher product|This product is not currently kosher|No kosher certification|Without kosher supervision|Non-kosher|This is not kosher
-This item isn't kosher|לא כשר|אינו כשר|המוצר אינו כשר|המוצר אינו מאושר ככשר|ללא תעודת כשרות|ללא השגחת כשרות|אין למוצר תעודת כשרות""")
+This item isn't kosher|Contains non-kosher ingredients|לא כשר|אינו כשר|המוצר אינו כשר|המוצר אינו מאושר ככשר|ללא תעודת כשרות|ללא השגחת כשרות|אין למוצר תעודת כשרות""")
 NOT_VALID = rows("""OU symbol printed in error|The kosher symbol was printed by mistake|Unauthorized use of the OU symbol
 The OU certification has been revoked|The kosher certification was withdrawn|This product is not certified by the OU
 The Star-K symbol appears in error|Not certified by the Orthodox Union""")
 STILL_KOSHER = rows("""Kosher|Certified kosher|Not kosher for Passover|Not certified kosher for Passover|אינו כשר לפסח|Contains no non-kosher ingredients
 Kosher. Not certified organic|Not certified by the USDA|Not approved by the FDA|Do not use if the seal is broken. Kosher|Not only kosher but vegan
 Best before date printed on lid|Kosher certification no. 123|No MSG. Kosher certified|No preservatives, kosher certified|כשר|לא מכיל גלוטן. כשר
-OU certified. Do not use if printed seal is missing|No artificial flavors Kosher|Not a source of fiber. Kosher""")
+OU certified. Do not use if printed seal is missing|No artificial flavors Kosher|Not a source of fiber. Kosher|Free of non-kosher ingredients|Not kosher-for-Passover""")
 
 # None of these is evidence of dairy, of meat or of milk beside "Pareve".
 CLEAR = rows("""Non-dairy|Nondairy creamer|dairy free|Dairy-Free|contains no dairy|not dairy|no meat|meat free|meat substitute|meatless

@@ -152,13 +152,13 @@ class ByName(unittest.TestCase):
 
     def test_ches_k_is_a_name_of_two(self):
         found = kosher.asked(CAT, "Ches-K")
-        for key in ("ches-kosher", "ches-k"):
+        for key in ("ches-kosher", "chelkas-hakashrus-of-zichron-yaakov"):
             self.assertIn(key, found)
             self.assertIn("ches k", {norm(n) for n in [*CAT.agencies[key]["names"], *CAT.agencies[key].get("loose", {})]}, key)
 
     def test_the_agency_asked_for_comes_first(self):
         """Its whole name is in the question: another agency with some of the same words comes after it."""
-        for name, key in (("Kosher Certified South Africa", "kcsa"), ("CHES K", "ches-k"), ("KC", "kc"), ("MK", "mk"), ("KCS", "kcs"),
+        for name, key in (("Kosher Certified South Africa", "kcsa"), ("CHES K", "chelkas-hakashrus-of-zichron-yaakov"), ("KC", "kc"), ("MK", "mk"), ("KCS", "kcs"),
                           ("Garelik Kosher Certification Agency", "gk-garelik-kosher"), ("Certified Kosher C-K", "certified-kosher-c-k"),
                           ("The Diamond - K", "diamond-k"), ("Kosher Certification Service", "kosher-certification-service"), ("OU", "orthodox-union")):
             for words in ("%s", "is %s reliable", "what is the %s symbol"):

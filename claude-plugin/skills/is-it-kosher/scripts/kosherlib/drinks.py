@@ -76,7 +76,15 @@ def symbol_gate_ok(entry, q):
         return True
     if entry.get("hashgacha"):
         return symbol_matches(entry["hashgacha"], q.get("symbolSeen"))
-    return norm(q.get("symbolSeen")) not in ("", "k", "plain k")
+    return known_symbol(q)
+
+
+def known_symbol(q):
+    """The row asks for a kosher symbol without saying whose: only one that is known to be reliable will do, not any word."""
+    if "symbolKnown" in q:
+        return bool(q["symbolKnown"])
+    seen = norm(_strip_suffix(q.get("symbolSeen"), SUFFIX_SEEN))
+    return any(seen in names or seen.replace(" ", "") in names for names in SYMBOL_NAMES.values())
 
 
 WILDCARD = re.compile(r"^(all|assorted|any)( varieties| flavors| versions)?$")
@@ -247,7 +255,9 @@ def verdict_for(entry, q):
                          "bottle/package for a reliable hechsher.")
         ride = extra and not re.search("when bearing", extra, re.I)
         return out("recommended", "Recommended — dairy" if dairy else "Recommended",
-                   f"Certified by {hashgacha or org}, listed by {org}{'; dairy' if dairy else ''}."
+                   (f"Listed by {org} when bearing a kosher symbol (agency not named); symbol seen: {q.get('symbolSeen')}"
+                    if entry.get("symbolRequired") and not hashgacha else f"Certified by {hashgacha or org}, listed by {org}")
+                   + ("; dairy" if dairy else "") + "."
                    + (" Note: " + re.sub(r"^note:\s*", "", note, flags=re.I) if ride else ""))
     return check(f'{org} lists this as "{rec or "Other"}"{tail}.')
 
@@ -540,6 +550,19 @@ def match(entries, q):
             "detail": "Close matches on the lists checked — tap the exact brand/version. If none matches yours (for "
                       "example the plain/original), do not pick a flavored variant — type the brand and type above, or ask "
                       "a rabbi."}
+
+
+def split_name(entries, words):
+    """(brand, the rest) of a name given in one piece: the longest listed brand in it. ("", "") when it holds none, or nothing else."""
+    said, best = sig(words), []
+    for e in _candidates(entries, {"brand": words}):
+        brand = _parts(e)[0]
+        if len(brand) > len(best) and any(said[i:i + len(brand)] == brand for i in range(len(said))):
+            best = brand
+    rest = list(said)
+    for word in best:
+        rest.remove(word)
+    return (" ".join(best), " ".join(rest)) if best and rest else ("", "")
 
 
 def with_names(entries):
