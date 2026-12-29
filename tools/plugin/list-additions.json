@@ -1,5 +1,10 @@
 {
- "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows.",
+ "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, where the app has no such name.",
+ "names": {
+  "chief-rabbinate-of-russia": ["КОШЕР РОССИЯ", "Kosher Russia", "כשר רוסיה"],
+  "eek": ["East European Kosher Certification"],
+  "bk-kosher-balkan-kosher": ["Kosher Balkan", "Rabbi Yoel Kaplan"]
+ },
  "marks": [
   {
    "list": "Chief Rabbinate of Israel, recognized for import, August 2026",

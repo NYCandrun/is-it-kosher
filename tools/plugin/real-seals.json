@@ -322,5 +322,7 @@
 {"id": "crown-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["crown"], "name": "", "hebrew": ""},
 {"id": "samech-k", "letters": "K", "shape": "other", "star_points": 0, "marks": ["hebrew-letter-shape"], "name": "", "hebrew": ""},
 {"id": "pure-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
-{"id": "half-moon-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""}
+{"id": "half-moon-k", "letters": "K", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "bk-kosher-balkan-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN", "hebrew": ""},
+{"id": "bk-kosher-balkan-kosher", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN Rav Hamachshir Chief Rabbi of Albania and Montenegro", "hebrew": ""}
 ]

@@ -131,6 +131,9 @@ def the_lists(app, rows, again):
         for first in {again[key] for key in on_it if key in again}:
             as_named = " and ".join(called[key] for key in sorted(on_it, key=lambda k: k != first) if again.get(key, key) == first)
             x["who"][first] = "; ".join(filter(None, (x["who"][first], "as " + as_named)))
+        if x["id"] == "chief2026":
+            for key, (_, limit) in json.loads((HERE / "import-limits.json").read_text("utf-8"))["limits"].items():
+                x["who"][key] = "; ".join(filter(None, (x["who"][key], limit)))
         if x["id"] == "kosharot":
             x["links"] = {key: pages[key] for key in x["who"] if key in pages}
         if x["id"] in DEAD_LINKS:
@@ -240,6 +243,7 @@ def main():
     agencies, jobs, used, no_ruling = [], [], set(), {}
     rows, again = appdata.rows(), appdata.repeats()
     by_id = {key: row for _, key, row in rows}
+    printed = json.loads((HERE / "list-additions.json").read_text("utf-8"))["names"]
     seals = json.loads((HERE / "real-seals.json").read_text("utf-8"))
     tablets = lookalikes["K"]["tablet"]
     for p in (tablets, *tablets["marks"].values()):         # the app takes a K on two tablets for a plain K
@@ -270,7 +274,7 @@ def main():
             codes.append(code)
             looks += not later
             jobs.append((code, src))
-        called = list(dict.fromkeys(n for r in (row, *(by_id[k] for k in every)) for n in names(r)))
+        called = list(dict.fromkeys([*(n for r in (row, *(by_id[k] for k in every)) for n in names(r)), *printed.get(key, [])]))
         a = {"id": key, "name": row.get("name") or row["symbol"], "status": STATUSES[app["statuses"][ref]],
              "basis": basis(ref, row), "names": [n for n in called if n not in loose.get(key, {})], "pictures": codes, "card": app["cards"][ref]}
         if a["status"] == "recommended" and "symbol" in a["card"]:      # said of one source; beside this headline it reads as the opposite

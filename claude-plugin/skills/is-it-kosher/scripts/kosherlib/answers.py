@@ -15,6 +15,9 @@ IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
 SHOWN = "Just make sure the symbol on your package matches the one shown here exactly."
 NO_PICTURE = "We have no picture of this symbol to compare with yours."
+LETTERS_OF, LETTERS_KNOWN = "The letters on this symbol are those of %s.", "The letters %s are on record for a symbol whose agency is not known."
+NO_PICTURE_OF_IT = "We have no picture of it to compare with yours, so this is not certain. Ask a rabbi before relying on it."
+OTHER_PICTURE = "The picture we have of it did not match yours, so this is not certain. Ask a rabbi before relying on it."
 ONLY_WORDS = ("⚠️ Check needed — supervision in words, no symbol", "The package says in words who supervises it, but we did not find a kosher "
               "symbol in this photo. Check the back of the package for the symbol, or ask a rabbi.")
 ONLY_KOSHER = ("The symbol says only that the product is kosher. That word does not say who certified it. Look for another symbol on the package, "
@@ -75,8 +78,17 @@ def on_record(cat, key, name):
     status = cat.agencies[key]["status"]
     if status == "limited" and cat.agencies[key]["basis"] == ["kosharot-mehadrin"]:
         return "Kosharot recommends only the mehadrin level of %s." % name
-    by = cat.recommended_by(key).get("recommended_by") if status == "recommended" else None
+    by = cat.recommended_by(key).get("recommended_by") if status == "recommended" else cat.elsewhere(key, name) if status in RULED else None
     return " ".join(filter(None, (RULED[status] % name, by))) if status in RULED else ""
+
+
+def in_full(cat, key):
+    """An agency's name; where that is only letters, with what they stand for. Nothing when nobody knows whose the letters are."""
+    a = cat.agencies[key]
+    if not re.fullmatch("[A-Z]+", a["name"]):
+        return a["name"]
+    full = next((n for n in a["names"] if n.upper() != a["name"] and not HEBREW.search(n)), "")
+    return full if a["name"] in full else "%s (%s)" % (a["name"], full) if full else "" if "not verified" in a["card"].get("agency", "") else a["name"]
 
 
 def connected(cat, key):
@@ -100,6 +112,9 @@ def not_kosher_food(product, kind, label):
         if m:
             return m[1]
     return ""
+
+
+NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
 
 
 def printed_kitniyot(words):
@@ -136,9 +151,9 @@ def needed(cat, given, product, kind, label):
     return "usually-not" if plain else "yes", None
 
 
-def passover_line(says, seal_known, letter, text, without=False, now=None):
-    """"without": the label, or each reading, says that there is no kitniyot in it."""
-    kitniyot = " — kitniyot noted; ask your rabbi." if re.search(
+def passover_line(says, seal_known, letter, text, without=False, now=None, eats=""):
+    """"without": the label, or each reading, says that there is no kitniyot in it. "eats": what those whom it is for eat."""
+    kitniyot = " — for those who eat %s. %s" % (eats, NOT_ALL_EAT) if eats else " — kitniyot noted; ask your rabbi." if re.search(
         r"kitniy?o[ts]\b|קי?טניו?ת|(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I) else \
         " — the label says it has no kitniyot." if without else " — kitniyot status not stated; ask your rabbi if that matters."
     over = dates.past_passover(text, now or dates.today())
@@ -359,6 +374,9 @@ def decide(cat, given, alone=False):
         notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
     named = [r for r in results if r["state"] in ("found", "picked")]
     choose = [i for i, r in enumerate(results) if r["state"] == "choose"]
+    letter = not left_open and (seals.for_kitniyot_eaters(either) or any(r["state"] in ("found", "picked") and (
+        seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and seals.says_ou_p(label)) for r, s in zip(results, found)))
+    eats = seals.who_eats(either) if (for_passover["yes"] or letter) and not for_passover["not"] and not clash else ""
 
     cut_off = lambda r: any(r is x and _CUT.search(" ".join(seals.wording(s))) for x, s in zip(results, found))
 
@@ -390,6 +408,8 @@ def decide(cat, given, alone=False):
         about = of(those)
         if key and not cat.agencies[key]["pictures"]:
             plain = plain.replace(SHOWN, NO_PICTURE)
+        if key and cat.agencies[key]["status"] in ("not-recommended", "conflicting", "one-product"):
+            plain = " ".join(filter(None, (plain, cat.elsewhere(key, cat.agencies[key]["name"]))))
         out = {"headline": head, "say": plain, **beside(about if len(first) > 1 else [1])}
         same = ["the same seal is also on record without a name: " + words_for(cat, k, cat.agencies[k]["status"], True)["head"]
                 for k in cat.agencies[key].get("same_seal", [])] if key else []
@@ -399,14 +419,10 @@ def decide(cat, given, alone=False):
             out.update(connected(cat, key))
             if "israel" in cat.agencies[key]:
                 out["about"] = read_about(cat, key)
-        if source and head.startswith("❌"):          # a list the symbol is on is not why it is not recommended
-            out["also_on"] = source.replace("Source: ", "", 1)
-        elif source:
+        if source and not (head.startswith("❌") and "import" in source):     # a list the symbol is on is not why it is not recommended
             out["source"] = source
         if passover:
-            letter = not left_open and any(r["state"] in ("found", "picked") and (
-                seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and seals.says_ou_p(label)) for r, s in zip(results, found))
-            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, without, given.get("today"))
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, without, given.get("today"), eats)
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -437,7 +453,7 @@ def decide(cat, given, alone=False):
         passover_only = set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}
         if not green and passover_only and (legumes or clash):      # what holds for the rest of the year needs the picture
             return compare
-        if legumes:
+        if legumes and not eats:
             return answer("⚠️ Check needed — kitniyot wording on the label",
                           "The label says " + printed_kitniyot(seals.kitniyot_said(either)) + ", and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
@@ -464,7 +480,9 @@ def decide(cat, given, alone=False):
         text = w["plain"] + also(r["id"], " The answer above is from the recommended symbol.")
         if need == "usually-not" and given.get("needs_symbol") == need:
             text += " Also, this type of product generally needs no hechsher if the usual conditions hold."
-        out = answer(w["head"], text, w.get("source", ""), r["id"], [r])
+        if eats and not passover and not alone:
+            text += " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT)
+        out = answer(w["head"] + (" — kosher for Passover for those who eat " + eats if eats and passover and not alone else ""), text, w.get("source", ""), r["id"], [r])
         out["answer"]["why"] = w["why"]
         return out
     if maybe or narrow:
@@ -511,6 +529,15 @@ def decide(cat, given, alone=False):
         if r["state"] == "no-picture":
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
+    for i, r in enumerate(results):
+        ids = seals.by_letters(cat, first[i], second[i]) if r["state"] in ("choose", "unknown") else []
+        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids):
+            them = {k: in_full(cat, k) for k in ids}
+            known = [n for n in them.values() if n]
+            ruled = [on_record(cat, k, n or "that symbol") or (n or "that symbol") + " has no ruling on record." for k, n in them.items()]
+            return answer("⚠️ Check needed" + (" — it may be " + known[0] if len(ids) == len(known) == 1 else ""), " ".join(
+                [LETTERS_OF % " or ".join(known)] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
+                + [x[0].upper() + x[1:] for x in ruled] + [OTHER_PICTURE if cat.agencies[ids[0]]["pictures"] else NO_PICTURE_OF_IT]), those=[r])
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)

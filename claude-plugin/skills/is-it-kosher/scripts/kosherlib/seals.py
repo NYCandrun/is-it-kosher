@@ -35,7 +35,11 @@ def identify(cat, r):
     """Which agencies this one reading can be, and whether it is sure of one. "fits" holds those whose real seal is printed so."""
     real = cat.printed(r)
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
-    return dict(who_it_is(cat, r, real), fits=list(dict.fromkeys(fits)), named=list(cat.named((r["name"] + " " + r["hebrew"]).strip())))
+    out = who_it_is(cat, r, real)
+    if r["letters"] and not out["sure"] and not r["registered"]:    # the wording around an emblem says more than its letters, which can be misread
+        around = cat.printed(dict(r, letters=""))["named"]
+        out["ids"], fits = [*around, *out["ids"]], [*around, *fits]
+    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=list(cat.named((r["name"] + " " + r["hebrew"]).strip())))
 
 
 def who_it_is(cat, r, real):
@@ -416,6 +420,23 @@ def kitniyot_said(text):
     return m[0] if m else ""
 
 
+_EATS = (r"\b[kq]itn[iy]{1,3}o(?:th?|s)\b|" + _KITNIYOT_HE + r"|\b(?:eats?|eating|consum(?:e|es|ing)|use|for|contains) legumes\b|\blegumes? (?:eaters|consumers)\b")
+_EATS_NONE = (r"\b(?:not|n't|no|never|without)\b[^.;·,]{0,20}\b(?:legumes|[kq]itn[iy]{1,3}o(?:th?|s))\b|"
+              r"\b[לוש]{0,3}(?:לא|אינו|אינה|אינם|אינן) ל?אוכל(?:ת|ים|ות|י)? " + _KITNIYOT_HE)
+
+
+def who_eats(text):
+    """What a person must eat on Passover for a label that is kosher for Passover: "kitniyot", "canola", or nothing that it says."""
+    text = re.sub(_EATS_NONE, " , ", re.sub(NO_KITNIYOT, " , ", plain_text(text)))
+    return "kitniyot" if re.search(_EATS, text) else "canola" if re.search(r"(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", text) else ""
+
+
+def for_kitniyot_eaters(text):
+    """Whether the label says itself that those who eat kitniyot may use this on Passover, as the "OU Kitniyot" symbol does."""
+    return bool(re.search(r"\bo\.?u\.?[ -]*" + _KITNIYOT + r"|\b(?:consume|eat|use) " + _KITNIYOT + r" (?:on|during|for) (?:passover|pesach)\b|\bpassover ?[(:,–—-]+ ?" + _KITNIYOT,
+                          re.sub(_EATS_NONE, " , ", re.sub(NO_KITNIYOT, " , ", plain_text(text)))))
+
+
 def without_kitniyot(text):
     """Whether the label says that there is no kitniyot in it, and nothing says otherwise."""
     text = plain_text(text)
@@ -581,6 +602,18 @@ def holding(cat, ids, *readings):
     return [k for k in ids if k in out]
 
 
+def by_letters(cat, *readings):
+    """The agencies these letters are known to stand for, when no picture shows whose symbol it is: those without a picture, or the only one."""
+    first, second = readings
+    code = first["letters"]
+    if len(code) < 2 or code != second["letters"] or first["registered"] or second["registered"]:
+        return []
+    words = {t for r in readings for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} - {fold(code.lower())}
+    family = list(dict.fromkeys([*cat.family(code), *cat.codes.get(code.lower(), [])]))
+    every = [k for k in family if words <= cat.words_of[k] and cat.drawn(k, first) and cat.goes_by(k, code) and k not in ("plain-k", "united-states-k")]
+    return [k for k in every if not cat.agencies[k]["pictures"]] or (every if len(every) == 1 and (len(code) > 2 or family == every) else [])
+
+
 def options(cat, ids, same=()):
     """Pictures for the person to choose from, at most eight, the ones that looked the same first."""
     out = list(cat.looks(ids[0])) if len(ids) == 1 else []
@@ -669,7 +702,7 @@ def judge(cat, seal, photo, product_text):
                               and cat.agencies[b]["status"] == "recommended"]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
-        and agency["pictures"] and all(c in different for c in cat.looks(key)) and not set(same) & set(different) else None
+        and (agency["pictures"] or key == "plain-k") and all(c in different for c in cat.looks(key)) and not set(same) & set(different) else None
     rivals = [cat.agencies[b]["pictures"][0] for b in rivals if cat.agencies[b]["pictures"]][:5]
     if status != "recommended" and rivals:
         # Real seals look like this one too: "not recommended" only after holding their pictures against it.

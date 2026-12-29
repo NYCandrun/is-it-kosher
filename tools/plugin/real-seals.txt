@@ -330,3 +330,5 @@ crown-k | K | other | | כשר למהדרין | crown
 samech-k | K | other | | | hebrew-letter-shape
 pure-k | K | other
 half-moon-k | K | other
+bk-kosher-balkan-kosher | | circle | UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN
+bk-kosher-balkan-kosher | | circle | UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN Rav Hamachshir Chief Rabbi of Albania and Montenegro

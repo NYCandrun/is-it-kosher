@@ -169,7 +169,8 @@ class Catalog:
             if s["id"] not in out[kind]:
                 out[kind].append(s["id"])
             if kind == "partly":                # the nearest first: the same words, then the same outline
-                close[s["id"]] = min(close.get(s["id"], (9,)), (len(strange), bool(said) != bool(theirs) or said != theirs and not telling, shape != line))
+                close[s["id"]] = min(close.get(s["id"], (9,)), (len(strange), bool(said) != bool(theirs) or said != theirs and not telling, shape != line,
+                                                                         len(marks ^ set(s["marks"]))))
             if kind == "bare" and s.get("sure") and said == theirs:
                 out.setdefault("sure", []).append(s["id"])
         out["partly"].sort(key=close.get)
@@ -214,6 +215,22 @@ class Catalog:
                 scope = x["who"].get(key)
                 (off if scope is None else on).append(x["short"] + (" (%s)" % scope if scope else ""))
         return {"on_lists": on, "not_on_lists": off}
+
+    def elsewhere(self, key, name):
+        """For an agency with another ruling than "recommended": the lists that do have it, in sentences. None of them changes the ruling."""
+        on = {x["id"]: (x["short"], x["who"][key]) for x in self.load("lists") if key in x.get("who", {})}
+        out = []
+        by = [short for k, (short, _) in on.items() if k not in ("crc", "group", "kosharot", "ako") and not k.startswith("chief")]
+        if by:
+            out.append("%s approve%s %s." % (" and ".join(by), "" if len(by) > 1 else "s", name))
+        year = "Aug 2026" if "chief2026" in on else "2017" if "chief2017" in on else ""
+        if year:
+            limit = [x for x in on.get("chief2026", ("", ""))[1].split("; ") if x and not x.startswith("as ")]
+            out.append("The Chief Rabbinate of Israel does recognize %s for import (%s list%s). That is import recognition, not a recommendation."
+                       % (name, year, ": " + limit[0] if limit else ""))
+        if "ako" in on:
+            out.append("%s is an AKO member; membership is not a recommendation." % name)
+        return " ".join(out)
 
     def recommended_by(self, key):
         """Who stands behind a "Recommended", in words, and the direct links to their lists.
@@ -345,6 +362,11 @@ class Catalog:
             if hits:
                 return hits
         return self.family(code)
+
+    def goes_by(self, key, code):
+        """Whether the agency itself uses these letters, in its name or on its seal."""
+        named = [self.agencies[key]["name"], *self.agencies[key]["names"]]
+        return any(code in re.split("[^A-Z]+", n.upper()) for n in named) or any(s["id"] == key for s in self.lettering.get(code, ()))
 
     def family(self, code):
         """Every agency the letters can stand for, in any shape, the most usual first."""

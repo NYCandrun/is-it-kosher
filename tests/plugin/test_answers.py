@@ -68,16 +68,73 @@ class Passover(unittest.TestCase):
                 self.assertIn(says, ask(OK, label="Kosher for Passover. " + label, passover=True)["passover"])
 
     def test_the_kitniyot_wording_is_quoted(self):
-        for label, words in (("כשר לפסח לאוכלי קטניות", "(for kitniyot eaters / contains kitniyot)"), ("כשר לפסח לאוכלי לפתית", "לאוכלי לפתית (for those who eat canola)"),
+        for label, words in (("לאוכלי קטניות", "(for kitniyot eaters / contains kitniyot)"), ("לאוכלי לפתית", "לאוכלי לפתית (for those who eat canola)"),
                              ("מכיל קנולה", "מכיל קנולה (contains canola)")):
             with self.subTest(label):
                 self.assertIn(words + ", and the symbol was identified as OK Kosher", ask(OK, label=label, passover=True)["say"])
 
+    def test_kosher_for_those_who_eat_kitniyot(self):
+        head = "✅ Recommended — OK Kosher Certification"
+        for label, who in (("כשר לפסח קטניות", "kitniyot"), ("כשר לפסח לאוכלי קטניות", "kitniyot"), ("כשר לפסח. מכיל קטניות", "kitniyot"), ("קטניות. כשר לפסח תשפ״ז", "kitniyot"),
+                           ("Kosher for Passover - Kitniyot", "kitniyot"), ("Kosher for Passover for kitniyot eaters", "kitniyot"), ("Kosher for Passover. Contains kitniyos", "kitniyot"),
+                           ("כשר לפסח לאוכלי לפתית", "canola"), ("כשר לפסח לאוכלי קטניות ולפתית", "kitniyot")):
+            with self.subTest(label):
+                out = ask(OK, label=label, passover=True)
+                self.assertEqual(out["headline"], head + " — kosher for Passover for those who eat " + who)
+                self.assertTrue(out["passover"].startswith("Kosher for Passover wording read on the label — for those who eat %s." % who), out["passover"])
+                out = ask(OK, label=label)                      # not asked about Passover
+                self.assertEqual(out["headline"], head)
+                self.assertIn("On Passover it is only for those who eat " + who, out["say"])
+        for label in ("כשר לפסח ללא קטניות", "כשר לפסח ללא חשש קטניות", "Kosher for Passover. No kitniyot", "Kosher for Passover, kitniyot free", "כשר לפסח", "כשר לפסח. מכיל סויה"):
+            with self.subTest(label):
+                out = ask(OK, label=label, passover=True)
+                self.assertEqual(out["headline"], head)
+                self.assertNotIn("those who eat", " ".join(map(str, out.values())))
+        self.assertEqual(ask(OK, label="לא כשר לפסח. קטניות", passover=True)["headline"], "⚠️ Check needed — OK Kosher Certification")
+        out = ask({"letters": "K", "shape": "triangle"}, label="כשר לפסח קטניות", passover=True)
+        self.assertEqual(out["headline"], "❌ Not recommended — Triangle K")
 
     def test_kitniyot_is_about_passover_only(self):
-        say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="כשר לפסח לאוכלי קטניות")["say"]
+        say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="לאוכלי קטניות")["say"]
         for name in ("Star-K Kosher Certification", "cRc Chicago Rabbinical Council"):
             self.assertRegex(say.split("For the rest of the year: ")[1], re.escape(name) + " is recommended")
+
+
+class NoPicture(unittest.TestCase):
+    """A symbol whose letters are on record, when no picture of it is there or matches."""
+
+    def none(self, **first):
+        given = {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first), "different": list(CAT.by_picture)}]}
+        out = answers.package(CAT, given)
+        if out["next"] == "ask":
+            given["seals"][0]["picked"] = "none"
+            out = answers.package(CAT, given)
+        return out["answer"]
+
+    def test_what_is_on_record_is_told(self):
+        for letters, name, says in (("KCJ", "KCJ Kosher", "KCJ Kosher is not recommended."), ("AK", "AK (grape juice)", "is not recommended."), ("IKU", "IKU Italy", "There are conflicting rulings on IKU Italy."),
+                                    ("KLF", "KLF (Rabbinat Loubavitch de France)", "for import (Aug 2026 list: only in its own country, France)"), ("WK", "WK (Western Kosher)", "That symbol is not recommended."),
+                                    ("KJ", "", "The letters KJ are on record for a symbol whose agency is not known. That symbol is not recommended.")):
+            with self.subTest(letters):
+                out = self.none(letters=letters)
+                self.assertTrue(out["headline"].startswith("⚠️ Check needed"), out)
+                self.assertEqual("The letters on this symbol are those of %s." % name in out["say"], bool(name), out)
+                self.assertIn(says, out["say"])
+                self.assertIn(answers.NO_PICTURE_OF_IT, out["say"])
+        for first in (dict(letters="BK"), dict(letters="KKY"), dict(letters="KCJ", name="Vaad of Springfield"), dict(letters="K")):       # others use these letters too
+            self.assertNotIn("letters", self.none(**first)["say"])
+
+    def test_the_only_one_with_these_letters(self):
+        out = self.none(letters="EEK", shape="oval", name="KOSHER")
+        self.assertEqual(out["headline"], "⚠️ Check needed — it may be EEK (East European Kosher Certification)")
+        self.assertIn("EEK (East European Kosher Certification) is not recommended. The Chief Rabbinate of Israel does recognize", out["say"])
+
+    def test_letters_alone_never_recommend(self):
+        for a in CAT.agencies.values():
+            for letters in {re.sub("[^A-Z]", "", n) for n in a["names"] if re.fullmatch("[A-Z.]{2,6}", n)}:
+                out = self.none(letters=letters)
+                if a["status"] == "recommended":
+                    self.assertFalse(out["headline"].startswith("✅"), (letters, out["headline"]))
 
 
 class CutOff(unittest.TestCase):
