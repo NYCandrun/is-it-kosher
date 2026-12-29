@@ -676,8 +676,7 @@ def by_the_pictures(cat, found, same, different):
 def more_than(cat, key, read):
     """Whether the seal says more than this agency's name and place: then the name alone does not show whose it is."""
     said = read["name"] + " " + read["hebrew"]
-    own = cat.words_of[key] | set(cat.telling(norm(str(cat.agencies[key].get("place") or ""))))
-    return bool(set(cat.telling(norm(said))) - own) or any(c.isalpha() and not re.match("[\u0000-\u024f\u0400-\u04ff\u0590-\u05ff]", c) for c in said)
+    return bool(set(cat.telling(norm(said))) - cat.own_words(key)) or any(c.isalpha() and not re.match("[\u0000-\u024f\u0400-\u04ff\u0590-\u05ff]", c) for c in said)
 
 
 def wording(seal):
@@ -702,6 +701,9 @@ def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
     if not all(c in same + different for c in pictures):    # "Badatz Mehadrin" is on many seals: only the picture tells whose this one is
         return {"state": "narrow", "pictures": pictures}
     return {"state": "unknown", "read": said(first).strip() or first["letters"], "titles": True}
+
+
+APPROVED = ("recommended", "import-only")       # only for a seal that matches the picture
 
 
 def judged(cat, seal, photo, product_text, of_others):
@@ -734,12 +736,12 @@ def judged(cat, seal, photo, product_text, of_others):
     status = out["status"]
     also = list(dict.fromkeys(cat.by_picture[c] for c in same if cat.by_picture[c] != key))
     rivals = found["bare"] + [b for b in found["beside"] if (len(first["letters"]) > 1 or cat.same_frame(b, first)) and b in found["fits"]
-                              and cat.agencies[b]["status"] == "recommended"]
+                              and cat.agencies[b]["status"] in APPROVED]
     # The photo is held against others too. When theirs alone is the same, and the letters fit it, it is theirs.
     theirs = also[0] if also and also[0] in found["fits"] and all(k in cat.twins(also[0]) for k in also[1:]) \
         and (agency["pictures"] or key == "plain-k") and all(c in different for c in cat.looks(key)) and not set(same) & set(different) else None
     rivals = [cat.agencies[b]["pictures"][0] for b in rivals if cat.agencies[b]["pictures"]][:5]
-    if status != "recommended" and rivals:
+    if status not in APPROVED and rivals:
         # Real seals look like this one too: "not recommended" only after holding their pictures against it.
         shown = rivals
         if not all(c in same + different for c in shown):
@@ -748,10 +750,10 @@ def judged(cat, seal, photo, product_text, of_others):
             return is_it(theirs)
         if any(c not in different for c in shown):
             return {"state": "choose", "ids": list(dict.fromkeys(also + [key])), "same": same}
-    if status != "recommended" and key != "plain-k" and any(c in different for c in agency["pictures"]) \
+    if status not in APPROVED and key != "plain-k" and any(c in different for c in agency["pictures"]) \
             and not any(c in same for c in agency["pictures"]):
         return {"state": "choose", "ids": found["ids"], "same": same}
-    if status != "recommended":
+    if status not in APPROVED:
         return out
     # A name in print is not the seal: where there is a picture, only a seal that matches it can be recommended.
     own, others = look_beside(cat, key, first, found["bare"] + found["beside"][:3])

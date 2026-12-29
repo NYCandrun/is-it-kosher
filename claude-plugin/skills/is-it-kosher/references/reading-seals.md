@@ -54,7 +54,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 - `marks`: extra parts of the emblem. From: `hebrew-ring`, `flag-blocks`, `hebrew-letter-shape`, `dots`, `gallows-stroke`, `crown`, `heart`, `scroll`, `ribbon`, `globe`, `usa-map`, `peru-map`, `map`, `leaf`, `wheat`, `grapes`, `stem`, `stripes`, `wax-edge`, `menorah`, `building`, `palm`, `star`, `other`. Put `other` for a drawing that is not on this list; never for a number, or for writing you cannot read.
 - `name`: English, Russian or other words in the emblem, all but the Hebrew, and any number in it, such as the plant number `112` under the letters. `hebrew`: Hebrew words in the emblem.
 - `beside`: a `D`, `P`, `DE` or `M`, or a word such as `Pareve`, right next to the emblem. The French word "de" and the edge of a cut-off word are not such letters.
-- `status_words`: product wording around it, such as `Kosher for Passover`, `DAIRY / LAITIER` or `חלבי`, also when it is arched over the seal. It is not part of the seal.
+- `status_words`: product wording around it, such as `Kosher for Passover`, `DAIRY / LAITIER` or `חלבי`, also when it is arched over the seal. It is not part of the seal. Wording on the same sticker or in the same frame as one seal goes here, for that seal, and not in `label`: "Kosher for Passover" on the sticker of one hechsher does not speak for the other hechsher on the package.
 - `registered`: `true` if it is only ® or ©, not a seal.
 
 ## What decides between look-alikes

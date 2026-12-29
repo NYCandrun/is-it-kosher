@@ -123,6 +123,18 @@ class Passover(unittest.TestCase):
             self.assertEqual(out["headline"], head)
             self.assertIn("for those who eat kitniyot", out["passover"])
 
+    def test_passover_printed_with_another_hechsher(self):
+        ou, other = {"letters": "U", "shape": "circle"}, {"shape": "circle", "hebrew": "הרב כהן כשר לפסח"}
+        out = ask(ou, other, label="Kosher for Passover", passover=True)
+        self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
+        self.assertIn(answers.OF_ANOTHER_SYMBOL % "Orthodox Union", out["passover"])
+        for seals, label in (((ou,), "Kosher for Passover"), ((dict(ou, beside="P"), other), "Kosher for Passover"), ((dict(ou, status_words="Kosher for Passover"), other), ""),
+                             ((ou, {"letters": "K", "shape": "triangle"}), "Kosher for Passover")):
+            with self.subTest(seals=seals):
+                out = ask(*seals, label=label, passover=True)
+                self.assertIn("Orthodox Union — kosher for Passover", out["headline"])
+                self.assertNotIn(answers.OF_ANOTHER_SYMBOL % "Orthodox Union", out["passover"])
+
     def test_kitniyot_is_about_passover_only(self):
         say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="לאוכלי קטניות")["say"]
         for name in ("Star-K Kosher Certification", "cRc Chicago Rabbinical Council"):
@@ -153,13 +165,36 @@ class NoPicture(unittest.TestCase):
         for first in (dict(letters="BK"), dict(letters="KCJ", name="Vaad of Springfield"), dict(letters="K")):       # others use these letters too
             self.assertNotIn("letters", self.none(**first)["say"])
 
+    def test_two_certifiers_in_one_line(self):
+        line = "Certified kosher for Passover by O.K. Kosher, New York and Badats Igud Harabonim, Manchester"
+        self.assertEqual([k for _, there in answers.supervisors(CAT, line) for k in there], ["ok-kosher-certification", "bir-badatz-iggud-rabbonim"])
+        self.assertIn("Some rabbinic authorities do not rely on that import list", answers.in_words(CAT, {"in_words": ["Certified by Kentucky Kosher International"]})[0]["say"])
+
+    def test_the_seals_that_packages_carry(self):
+        for key, seal, head in (
+                ("siks", dict(letters="K", shape="oval", marks=["dots"]), "⚠️ Check needed — SIKS"),
+                ("vaad-kashrut-hague-kosher-certification-europe", dict(shape="oval", hebrew="פינחס אברהם מייערס כשר למהדרין אבד״ק האג חופ״ק אנטווערפען"), "ℹ️ Approved for import"),
+                ("vaad-kashrut-hague-kosher-certification-europe", dict(shape="oval", hebrew="פינחס אברהם מייערס כשר למהדרין אב״ד בד״צ כשרות האג"), "ℹ️ Approved for import"),
+                ("rabbi-moshe-seckbach", dict(letters="S", hebrew="כשר לפסח למהדרין בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים", marks=["hebrew-ring"]), "✅ Recommended — Rabbi Moshe Seckbach"),
+                ("rabbi-h-weinberger", dict(shape="oval", hebrew="הלל וויינבערגער אבד״ק סערדאהעלי דיין ומו״צ דק״ק ניטרא"), "⚠️ Check needed — Rabbi H. Weinberger"),
+                ("klbd-london-beis-din", dict(letters="KLBD", shape="circle", hebrew="בהשגחת הבד״ץ דקהילה קדושה לונדון והמדינה"), "✅ Recommended"),
+                ("new-square-beth-din-of-kashrus", dict(letters="NSKC", shape="diamond", hebrew="בהשגחת בד״ץ לעניני כשרות דשיכון סקווירא"), "✅ Recommended"),
+                ("kosher-miami-dade-vaad", dict(letters="KM", shape="double-circle", hebrew="בהשגחת ועד הכשרות דמיאמי"), "✅ Recommended")):
+            with self.subTest(key):
+                self.assertTrue(looking_for(key, **seal)[0]["headline"].startswith(head), looking_for(key, **seal)[0]["headline"])
+        father = {"letters": "S", "shape": "circle", "hebrew": "כשר למהדרין בהשגחת הרב מרדכי זעקבאך"}
+        self.assertFalse(looking_for("nobody", **father)[0]["headline"].startswith("✅"))
+        self.assertIn("rav-avraham-dov-auerbach-tiberias", CAT.named("הרב א.ד. אוירבך אב״ד טבריה"))
+        noted = {CAT.by_picture[c] for a in CAT.agencies.values() if a.get("printed_also") for c in a["pictures"]}
+        self.assertEqual(noted, {"rabbi-moshe-seckbach"})
+
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
         self.assertEqual(out["headline"], "⚠️ Check needed — it may be EEK (East European Kosher Certification)")
         self.assertIn("EEK (East European Kosher Certification) is not recommended. The Chief Rabbinate of Israel does recognize", out["say"])
 
     def test_a_name_or_letters_that_no_picture_shows(self):
-        for seal, name, says in ((dict(letters="KKY", shape="circle"), "Kentucky Kosher International", "That import list is the only approval here"), (dict(letters="CUPK"), "CupK (Cup-K)", "has no ruling on record"),
+        for seal, name, says in ((dict(letters="KKY", shape="circle"), "Kentucky Kosher International", "No list here recommends Kentucky Kosher International. The Chief Rabbinate of Israel does recognize"), (dict(letters="CUPK"), "CupK (Cup-K)", "has no ruling on record"),
                                  (dict(letters="K", shape="square"), "Square K / NSK", "is not recommended"), (dict(shape="box", hebrew="כשר למהדרין בהשגחת הרב מאיר אלול"), "Rav Meir Elul", "is not recommended")):
             with self.subTest(name):
                 out = self.none(**seal)
@@ -264,6 +299,16 @@ class Names(unittest.TestCase):
                 self.assertNotIn("more than one agency", said(line))
         self.assertIn("OK Kosher Certification is recommended", said("OK-certified"))
         self.assertIn("Kitniyot", said("OU Kitniyot"))
+        for line in ("Certified kosher for Passover by O.K. Kosher, New York", "בהשגחת ועד הכשרות או.קיי"):
+            self.assertIn("OK Kosher Certification is recommended", said(line))
+        for line in ("Certifié par Orthodox Union", "Certifié casher par l'Orthodox Union", "Certificado por Orthodox Union", "O.U Certified", "O.U. Certified", "OU, New York",
+                     "Certified by the Orthodox Union, New York, USA"):
+            with self.subTest(line):
+                self.assertIn("Orthodox Union is recommended", said(line))
+                self.assertNotIn("more than one agency", said(line))
+        for line in ("Under the supervision of the Orthodox Community of Springfield Union", "Union of Orthodox Rabbis", "Under supervision of Rabbi O.K. Smith", "Supervised by Rabbi J.K. Cohen"):
+            with self.subTest(line):
+                self.assertNotRegex(said(line), "is recommended|has no ruling")
         for line in ("EU certified organic", "US Kosher"):
             self.assertIn("does not match any agency on record", said(line))
 
@@ -317,10 +362,10 @@ class Titles(unittest.TestCase):
 
 class NoSymbol(unittest.TestCase):
     def test_a_food_that_is_not_kosher(self):
-        for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster")):
+        for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster"), ("Smoked oysters", "oysters"), ("Oyster sauce", "oyster")):
             with self.subTest(product):
                 self.assertEqual(ask(product=product)["say"], answers.NAMED_NOT_KOSHER % food)
-        for product in ("Imitation crab", "Oyster mushrooms", "Vegan pork strips", "Rub for pork", "Crab apple jelly", "Oyster crackers"):
+        for product in ("Imitation crab", "Oyster mushrooms", "Vegan pork strips", "Rub for pork", "Crab apple jelly", "Oyster crackers", "Boneless chicken oyster thighs", "Turkey oysters", "Beef oyster blade", "Oyster Bay wine", "Lobster mushrooms"):
             with self.subTest(product):
                 self.assertNotIn("which is not kosher", ask(product=product)["say"])
 
@@ -379,7 +424,7 @@ class SmallRules(unittest.TestCase):
         self.assertIn("Also on this list: Kosharot (Pesach beef list — imported beef only).", by)
         for key, agency in CAT.agencies.items():
             if agency["status"] == "recommended":
-                self.assertRegex(CAT.recommended_by(key).get("recommended_by", "Recommended by: x"), r"^Recogni[sz]ed for import by |^Recommended by: [^ .]")
+                self.assertRegex(CAT.recommended_by(key).get("recommended_by", "Recommended by: x"), r"^Recommended by: [^ .]")
 
     def test_the_letters_of_a_seal_read_in_its_wording(self):
         for name in ("C.I.O.P.", "CIOP"):

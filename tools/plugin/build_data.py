@@ -88,7 +88,8 @@ def seal_pictures(key, row):
     """[(code, file, how many come before it)] for the seals of one entry. The code stays the same when the entry is joined to another."""
     pics = [str(appdata.SITE / p) for p in appdata.pictures(row)]
     main = HERE / "extra-pictures" / (key + ".webp")        # the picture the app shows first, by a link
-    pics = [str(main)] * main.is_file() + pics
+    more = HERE / "extra-pictures" / (key + ".2.webp")      # another seal of the same agency
+    pics = ([str(main)] * main.is_file() + pics)[:4 - more.is_file()] + [str(more)] * more.is_file()
     return [(hashlib.sha1(("%s %d" % (key, i)).encode()).hexdigest()[:6], src, i) for i, src in enumerate(pics[:4])]
 
 
@@ -97,6 +98,10 @@ ALONE = [("in this app", "here"), ("paraphrased in app;", "paraphrased;")]
 
 
 DEAD_LINKS = {"Kansas City Vaad"}      # the page is gone (checked 2026-12-28), so the link is not offered to people
+
+
+# cRc and STAR-K, whose lists of foods without a symbol these are, ask that nothing is added and that the food is not from Israel.
+PLAIN_FOODS = ("when they are made in the US or Canada with nothing added", "when nothing is added and they are not from Israel")
 
 
 def names_it(list_id, ref, row):
@@ -141,6 +146,17 @@ def the_lists(app, rows, again):
     for k, statuses in (("not-recommended", ["not-recommended", "conflicting"]), ("unknown", ["no-ruling"])):
         out.append(dict(words[k], id=k, short=words[k]["name"], status=statuses))
     return out
+
+
+def import_only(agencies, lists):
+    """Agencies that no list recommends, and that the Chief Rabbinate of Israel recognizes for import: that is their answer, and not "Recommended"."""
+    approving = [x["who"] for x in lists if "who" in x and x["id"] != "ako" and not x["id"].startswith("chief")]
+    for a in agencies:
+        if a["status"] == "recommended" and not any(a["id"] in who for who in approving):
+            a["status"] = "import-only"
+            del a["answer"]
+            a["card"] = {k: t.replace("✓ Recommended — approved", "Approved").replace("Recommended because it is approved", "It is approved")
+                         if isinstance(t, str) else t for k, t in a["card"].items()}
 
 
 def unidentified(rows, by_id):
@@ -244,7 +260,7 @@ def main():
     rows, again = appdata.rows(), appdata.repeats()
     by_id = {key: row for _, key, row in rows}
     added = json.loads((HERE / "list-additions.json").read_text("utf-8"))
-    printed, shown = added["names"], added["shown"]
+    printed, shown, otherwise = added["names"], added["shown"], added["printed_also"]
     seals = json.loads((HERE / "real-seals.json").read_text("utf-8"))
     tablets = lookalikes["K"]["tablet"]
     for p in (tablets, *tablets["marks"].values()):         # the app takes a K on two tablets for a plain K
@@ -314,6 +330,8 @@ def main():
         if key in shown:
             a["answer"] = json.loads(json.dumps(a["answer"]).replace(json.dumps(a["name"])[1:-1], shown[key]))
             a["name"] = shown[key]
+        if key in otherwise:
+            a["printed_also"] = otherwise[key]
         if row.get("kosharotLimits") and any(b.startswith("kosharot") for b in a["basis"]):
             a["limits"] = row["kosharotLimits"]
         if ref[0] == "a":
@@ -332,7 +350,7 @@ def main():
         "agencies": {"crcChecked": meta["retrieved"], "crcUrl": meta["sourceUrl"], "agencies": agencies},
         "lookalikes": lookalikes,
         "real-seals": seals,
-        "words": {"sentences": app["sentences"], "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
+        "words": {"sentences": {k: t.replace(*PLAIN_FOODS) for k, t in app["sentences"].items()}, "noRuling": no_ruling["answer"], "close": app["answers"]["a0"]["found"]["close"],
                   "generic": app["generic"], "genericHebrew": app["genericHebrew"],
                   "caveats": [c for c in meta["caveats"] if not re.search("hot-linked|symbol images", c, re.I)]},
         "pas-yisroel": appdata.load("kofk-pas-yisroel.json")["companies"],
@@ -341,6 +359,7 @@ def main():
                         for m in appdata.load("non-hechsher-symbols.json")],
     }
     data["lists"] = the_lists(app, rows, again)
+    import_only(agencies, data["lists"])
     data["israel"] = israeli(agencies)
     for f in DRINK_FILES:
         data[f] = {k: v for k, v in appdata.load(f + ".json").items() if k != "auditNote"}
@@ -367,7 +386,7 @@ def main():
         for code, blob in pool.map(picture, jobs, chunksize=20):
             (SKILL / "seals" / (code + ".webp")).write_bytes(blob)
     size = {f: sum(p.stat().st_size for p in (SKILL / f).iterdir()) / 1e6 for f in ("data", "seals")}
-    count = {s: sum(a["status"] == s for a in agencies) for s in STATUSES.values()}
+    count = {s: sum(a["status"] == s for a in agencies) for s in (*STATUSES.values(), "import-only")}
     print("%d agencies %s, %d pictures; data %.1f MB, pictures %.1f MB" % (len(agencies), count, len(jobs), size["data"], size["seals"]))
 
 

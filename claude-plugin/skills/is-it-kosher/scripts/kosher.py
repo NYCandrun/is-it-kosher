@@ -57,7 +57,8 @@ def pictures_in(cat, out):
     others = out.get("other_seals", [])
     for part in [out.get("more") or {}, *out.get("seals", []), *others, *(p.get("more", {}) for p in others)]:
         if isinstance(part, dict) and "pictures" in part:
-            part["pictures"] = [{"number": i, "code": c, "file": str(cat.picture(c))}
+            also = lambda c: cat.agencies[cat.by_picture[c]].get("printed_also")
+            part["pictures"] = [{"number": i, "code": c, "file": str(cat.picture(c)), **({"note": also(c)} if also(c) else {})}
                                 for i, c in enumerate(part["pictures"], 1)]
     return out
 
@@ -158,8 +159,10 @@ def agency(cat, a):
     out = []
     for k in ids[:8]:
         x = cat.agencies[k]
-        by = cat.recommended_by(k) if cat.agencies[k]["status"] == "recommended" else {}
-        out.append({"headline": answers.words_for(cat, k, cat.agencies[k]["status"], True)["head"], **by, **cat.lists_of(k),
+        by = cat.recommended_by(k) if x["status"] in ("recommended", "import-only") else {}
+        if x["status"] == "import-only":
+            by["say"] = "%s %s" % (answers.on_record(cat, k, "it"), answers.SOME_DO_NOT_RELY)
+        out.append({"headline": answers.words_for(cat, k, x["status"], True)["head"], **by, **cat.lists_of(k),
                     **({"also_listed_as": x["also"]} if "also" in x else {}), **answers.connected(cat, k), "card": x["card"],
                     "pictures": x["pictures"], **{f: x[f] for f in ("place", "link") if x.get(f)},
                     **({"say": "%s %s" % (x["israel"]["what"], answers.ON_NO_LIST), "about": answers.read_about(cat, k)} if "israel" in x else {})})

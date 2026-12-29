@@ -71,7 +71,7 @@ SEALS = {
     "MK": (dict(letters="MK", shape="circle"), "ask"),
     "KMD": (dict(letters="KMD", shape="none"), "ask"),
     "KMD, Mexico Kosher": (dict(letters="KMD", shape="oval", name="MEXICO KOSHER"),       # Miami's says KM or KDM
-                           "✅ Recommended — approved/recognized for import by the Chief Rabbinate of Israel (Aug 2026 list) (KMD)"),
+                           "ℹ️ Approved for import by the Chief Rabbinate of Israel, not on a list that recommends it — KMD"),
     "bare Badatz": (dict(hebrew="בד״ץ"), "⚠️ Check needed"),
     "bare Chatam Sofer": (dict(hebrew="חתם סופר"), "ask"),
     "registered sign": (dict(letters="U", shape="circle", registered=True), "ask"),
@@ -180,10 +180,27 @@ class Known(unittest.TestCase):
                 for x in out.get("list_links", []):
                     self.assertTrue(x["link"].startswith("http") and "hbha.edu" not in x["link"], x)
 
-    def test_an_import_list_is_called_what_it_is(self):
-        kmd = CAT.recommended_by("kmd")
-        self.assertTrue(kmd["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel (only in its own country, Mexico). That import list is the only approval here;"), kmd)
+    def test_the_import_list_is_no_recommendation(self):
+        kmd = settle(seal(letters="KMD", shape="oval", name="MEXICO KOSHER"))["answer"]
+        self.assertEqual(kmd["say"], "We identified the symbol. No list here recommends it. The Chief Rabbinate of Israel does recognize it for import (Aug 2026 list: "
+                         "only in its own country, Mexico). That is import recognition, not a recommendation. " + answers.SOME_DO_NOT_RELY)
+        self.assertNotIn("recommended_by", kmd)
         self.assertEqual((kmd["ask_link"], len(kmd["list_links"])), ("Do you want a link directly to the list?", 1))
+        lists = {x["id"]: x["who"] for x in CAT.load("lists") if "who" in x and x["id"] != "ako"}
+        for key, a in CAT.agencies.items():
+            on = {name for name, who in lists.items() if key in who}
+            if a["status"] in ("recommended", "import-only"):
+                self.assertEqual(a["status"] == "import-only", on <= {"chief2026", "chief2017"}, key)
+            if a["status"] == "import-only":
+                self.assertIn("chief2026", on)
+                self.assertNotRegex(" ".join(map(str, a["card"].values())), r"✓ Recommended|Recommended because", key)
+        both = settle(seal(**OU), seal(letters="KMD", shape="oval", name="MEXICO KOSHER"))
+        self.assertEqual(headline(both), "✅ Recommended — Orthodox Union")
+        self.assertIn("KMD (approved for import by the Chief Rabbinate of Israel, not recommended by a list here)", both["answer"]["say"])
+        label = settle(seal(letters="KMD", shape="oval", name="MEXICO KOSHER"), label="Not kosher for Passover", passover=True)
+        self.assertNotIn("✅", headline(label))
+        pesach = settle(seal(letters="KMD", shape="oval", name="MEXICO KOSHER"), label="Kosher for Passover. Kitniyot", passover=True)["answer"]
+        self.assertIn("for those who eat kitniyot", pesach["passover"])
 
     def test_what_real_packages_print(self):
         cor = settle(seal(letters="COR", shape="oval", name="112", hebrew="כשר"))         # a plant number is no reason to ask
@@ -206,7 +223,8 @@ class Known(unittest.TestCase):
                 self.assertEqual(out["headline"], "❌ Not recommended — " + CAT.agencies[real]["name"])
                 self.assertIn(says, out["say"])
         russia = settle(seal(letters="KR", shape="circle", name="KOSHER RUSSIA", hebrew="כשר רוסיה"), real="chief-rabbinate-of-russia")["answer"]
-        self.assertTrue(russia["recommended_by"].startswith("Recognized for import by the Chief Rabbinate of Israel (only in its own country, Russia). That import list is the only approval here;"))
+        self.assertTrue(russia["headline"].startswith("ℹ️ Approved for import by the Chief Rabbinate of Israel, not on a list that recommends it — "))
+        self.assertIn("(Aug 2026 list: only in its own country, Russia)", russia["say"])
         self.assertEqual(CAT.elsewhere("nwk-north-west-kosher", "NWK"), "The Chief Rabbinate of Israel had NWK on its 2017 import list, and not on the Aug 2026 one. That was import recognition, not a recommendation.")
         plain = settle(seal(letters="BK", marks=["crown"], name="KOSHER"), real="bk-kosher-balkan-kosher")["answer"]
         self.assertEqual(plain["say"], "We identified the symbol, and it is not recommended. Do not rely on it.")
@@ -662,7 +680,7 @@ class Known(unittest.TestCase):
 
     def test_every_agency_answers_by_its_ruling(self):
         starts = {"recommended": "✅ Recommended", "not-recommended": "❌ Not recommended", "conflicting": "⚠️ Conflicting rulings",
-                  "one-product": "⚠️ Check needed", "limited": "⚠️ Check needed", "no-ruling": "⚠️ Check needed"}
+                  "one-product": "⚠️ Check needed", "limited": "⚠️ Check needed", "no-ruling": "⚠️ Check needed", "import-only": "ℹ️ Approved for import"}
         for key, a in CAT.agencies.items():
             self.assertTrue(answers.words_for(CAT, key, a["status"])["head"].startswith(starts[a["status"]]), key)
 

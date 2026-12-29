@@ -96,7 +96,7 @@ class Catalog:
         self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
             "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
         self.titles = {fold(w) for w in self.generic} - NAMING | {fold(w) for w in (
-            "bdz badatz tzedek tzedeck zedek zedeck tsedek hatzedek rav rabbinic harabonim harabanim harabbonim horabonim horabbonim rabbonim mehadrine lemehadrin hamehadrin min "
+            "bdz badatz tzedek tzedeck zedek zedeck tsedek hatzedek rav dayan rabbinic harabonim harabanim harabbonim horabonim horabbonim rabbonim mehadrine lemehadrin hamehadrin min "
             "בד ביד בידצ בדצ הבדצ הצדק הבית המהדרין מן השגחה ההשגחה של הועד וועד הרבנים כשרה").split()}
         self.lookalikes = self.load("lookalikes")
         self.rabbinates = Rabbinates(self.load("israel"))
@@ -243,12 +243,12 @@ class Catalog:
         elif "chief2017" in on:
             out.append("The Chief Rabbinate of Israel had %s on its 2017 import list, and not on the Aug 2026 one. That was import recognition, not a recommendation." % name)
         if "ako" in on:
-            out.append("%s is an AKO member; membership is not a recommendation." % name)
+            out.append("%s is an AKO member; membership is not a recommendation." % (name[0].upper() + name[1:]))
         return " ".join(out)
 
     def recommended_by(self, key):
-        """Who stands behind a "Recommended", in words, and the direct links to their lists.
-        Membership is no approval, and an import list is named as what it is."""
+        """Who stands behind a "Recommended", in words, and the direct links to their lists. Only links for an agency that is on
+        nothing but the import list. Membership is no approval."""
         by, imports, links, beef = [], [], [], []
         for x in self.load("lists"):
             if "who" not in x or key not in x["who"] or x["id"] == "ako":
@@ -264,14 +264,8 @@ class Catalog:
                 links.append({"list": x["short"], "link": link})
         recognized = "recognized for import by the Chief Rabbinate of Israel" + "".join(" (%s)" % s for s in imports[:1] if s)
         by, beef = (by, beef) if by else (beef, [])
-        if by:
-            text = "Recommended by: " + ", ".join(by) + "." + "".join(" Also on this list: %s." % b for b in beef) + (" Also %s." % recognized if imports else "")
-        elif imports:
-            text = "R" + recognized[1:] + ". That import list is the only approval here; no other list in this plugin recommends it. " \
-                   "Some rabbinic authorities do not rely on this list."
-        else:
-            return {}
-        return {"recommended_by": text, **({"ask_link": "Do you want a link directly to the list%s?" % ("s" if len(links) > 1 else ""),
+        text = "Recommended by: " + ", ".join(by) + "." + "".join(" Also on this list: %s." % b for b in beef) + (" Also %s." % recognized if imports else "")
+        return {**({"recommended_by": text} if by else {}), **({"ask_link": "Do you want a link directly to the list%s?" % ("s" if len(links) > 1 else ""),
                                             "list_links": links} if links else {})}
 
     def telling(self, normed):
@@ -360,9 +354,13 @@ class Catalog:
         stray = set(self.telling(norm(wording))) - self.words_of[key]
         return [k for k, theirs in self.words_of.items() if k != key and len(stray & theirs) >= 2] if len(stray) > 1 else []
 
-    def foreign(self, key, wording):
+    def own_words(self, key):
+        """The telling words of its names, and those of its place."""
+        return self.words_of[key] | set(self.telling(norm(str(self.agencies[key].get("place") or ""))))
+
+    def foreign(self, key, wording, own=None):
         """Whether at least two telling words are printed that are not in this agency's names: maybe someone else's seal."""
-        return len({w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - self.words_of[key]) >= 2
+        return len({w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - (own or self.words_of[key])) >= 2
 
     def outlined(self, shape, star_points, marks):
         """Agencies that a telling outline (triangle, star, map, scroll) can stand for; None for other outlines."""

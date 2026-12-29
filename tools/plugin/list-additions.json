@@ -1,5 +1,5 @@
 {
- "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, or a usual English spelling of its name, where the app has no such name. \"shown\": the name to show, where the app's is only a title.",
+ "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, or a usual English spelling of its name, where the app has no such name. \"shown\": the name to show, where the app's is only a title. \"printed_also\": another way in which the seal in the picture is printed.",
  "names": {
   "chief-rabbinate-of-russia": ["КОШЕР РОССИЯ", "Kosher Russia", "כשר רוסיה"],
   "eek": ["East European Kosher Certification"],
@@ -10,12 +10,22 @@
   "badatz-belz-israel": ["Badatz Belz"],
   "badatz-she-eris-yisroel": ["Badatz Sheerit Israel", "Badatz Sheerit Yisrael", "Badatz Shearit Israel", "Badatz Shearit Yisrael"],
   "badatz-agudat-israel": ["Badatz Agudas Yisroel"],
-  "rabbi-chaim-yitzchok-eizik-landau": ["Rabbi Landau Bnei Brak", "Rav Landau Bnei Brak", "Rabbi Landa Bnei Brak", "Rav Landa Bnei Brak", "Badatz Landa"],
+  "rabbi-chaim-yitzchok-eizik-landau": ["Rabbi Landau Bnei Brak", "Rav Landau Bnei Brak", "Rabbi Landa Bnei Brak", "Rav Landa Bnei Brak", "Badatz Landa", "חיים יצחק אייזיק לנדא", "משה יהודא ליב לנדא"],
   "badatz-mehadrin": ["Badatz Rubin"],
   "chug-chasam-sofer": ["Chatam Sofer Bnei Brak", "Chasam Sofer Bnei Brak"],
+  "vaad-kashrut-hague-kosher-certification-europe": ["פינחס אברהם מייערס", "פנחס אברהם מייערס", "Rabbi Pinchas Avraham Meyers"],
+  "rabbi-moshe-seckbach": ["הרב משה חיים זעקבאך", "הרב משה זעקבאך", "הרב מרדכי זעקבאך ובנו הרב משה חיים"],
+  "rabbi-mordechai-seckbach": ["הרב מרדכי זעקבאך"],
+  "rabbi-h-weinberger": ["הלל וויינבערגער"],
+  "kehilla-kosher-heart-k-igud-hakashrus-of-los-angeles": ["איגוד הכשרות לאס אנדזשעלעס", "אברהם שלמה הלוי טייכמאן"],
+  "rav-avraham-dov-auerbach-tiberias": ["הרב א.ד. אוירבך"],
+  "ok-kosher-certification": ["או.קיי"],
+  "bir-badatz-iggud-rabbonim": ["Badatz Igud Harabonim Manchester", "Igud Harabonim Manchester"],
+  "kosher-miami-dade-vaad": ["ועד הכשרות ד׳מיאמי"],
   "badatz-chug-chatam-sofer-petach-tikva": ["Badatz Chatam Sofer Petach Tikva", "Badatz Chasam Sofer Petach Tikva"]
  },
  "shown": {"badatz-mehadrin": "Badatz Mehadrin (Rabbi Rubin)"},
+ "printed_also": {"rabbi-moshe-seckbach": "The same seal is also printed without the lace and the circle, in a ring of Hebrew words that names הרב משה חיים. The S, the כ at its top and the K at its foot are the same."},
  "marks": [
   {
    "list": "Chief Rabbinate of Israel, recognized for import, August 2026",

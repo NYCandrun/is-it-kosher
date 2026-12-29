@@ -1,4 +1,4 @@
-# How seals are really printed: each line is read off the pictures bundled for that agency, at full size. Wording
+# How seals are really printed: each line is read off the pictures bundled for that agency, at full size, or off a package. Wording
 # that cannot be read there is left out. The Hamburg seal is read off the
 # picture its entry links to. harvest.py asks the app about each one and makes real-seals.json.
 #
@@ -343,3 +343,19 @@ hawaii-kosher | K | none | KOSHER | | palm
 irvine-vaad-hakashrus | K | none | | | palm
 palm-k | K | other | KEYS KOSHER UNDER THE SUPERVISION OF RABBI YAAKOV ZUCKER | תחת השגחת הרב יעקב צוקער | palm
 kosher-technical-konsultants | K | shield
+vaad-kashrut-hague-kosher-certification-europe | | oval | | פינחס אברהם מייערס אבד״ק האג חופ״ק אנטווערפען יצ״ו
+vaad-kashrut-hague-kosher-certification-europe | | oval | | פינחס אברהם מייערס אב״ד בד״צ כשרות האג
+rabbi-moshe-seckbach | S | circle
+rabbi-moshe-seckbach | S | none | | | hebrew-ring
+rabbi-moshe-seckbach | SK | none | | | hebrew-ring
+rabbi-moshe-seckbach | SK | none | | בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים | hebrew-ring
+rabbi-mordechai-seckbach | | circle | | בהשגחת הרב מרדכי זעקבאך אב״ד דק״ק שטראסבורק
+siks | K | oval
+siks | K | oval | | | dots
+siks | SIKS | oval
+rabbi-h-weinberger | | oval | | הלל וויינבערגער אבד״ק סערדאהעלי דיין ומו״צ דק״ק ניטרא מאונט קיסקא
+klbd-london-beis-din | KLBD | circle | | בהשגחת הבד״ץ דקהילה קדושה לונדון והמדינה
+new-square-beth-din-of-kashrus | NSKC | diamond | | בהשגחת בד״ץ לעניני כשרות דשיכון סקווירא יע״א
+kosher-miami-dade-vaad | KM | double-circle | | בהשגחת ועד הכשרות ד׳מיאמי
+kehilla-kosher-heart-k-igud-hakashrus-of-los-angeles | | circle | | איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר
+rav-avraham-dov-auerbach-tiberias | | other | | הרב א.ד. אוירבך אב״ד טבריה עוף טוב
