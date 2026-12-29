@@ -249,7 +249,7 @@ DAIRY = (r"\b(?:milk|milkfat|whey|casein|caseinates?|lactose|buttermilk|butterfa
 # Many labels mix Hebrew, English and Hebrew in English letters: "Not כשר לפסח", "לא kosher l'Pesach". The rules read one language each,
 # so these pairs, in this order, put the words where two languages meet into one of them. What group 1 holds stays.
 ONE_LANGUAGE = (
-    (r"\bכשל ?[\"'״׳]{1,2} ?פ\b", "כשר לפסח"),
+    (r"\bכשל(?: ?[\"'״׳]{1,2} ?)?פ\b", "כשר לפסח"),
     (r"\b(l[aei]?)?(?:pes(?:ah|akh|sach|sah|sa'h|sa'ch|aj)|pe[iy]sa(?:h|ch|kh)|pass?ah|paysach)\b", "pesach"),
     (r"\b(?:pour (?:la |le )?|fur |fuer )pesach\b|\bl[aei]?pesach\b|\bl[ei]?[-' ]+pesach\b|\b(?:pesach|passover)di(?:k|g|ck|ge|ke)\b", "for pesach"),
     (r"\bkasher\b", "kosher"),
@@ -304,6 +304,8 @@ def dairy_and_meat(text):
 
 
 NOT_KOSHER = "the package says it is not kosher"
+NOT_FOR_PASSOVER = "the package says it is not for Passover"
+ONE_LEAVES_OUT = "one hechsher on the package says that it does not cover Passover"
 NOT_VALID = "the package says that the symbol or its certification is not valid"
 _AGENCY = r"o\.?u\b|orthodox union|ok\b|star[ -]?[kd]\b|kof[ -]?k\b|crc\b|cor\b|klbd\b"
 _NOT_KOSHER = (
@@ -369,7 +371,7 @@ def conflicts(label, seals, passover):
     if has(raw) and has(r"\bmevushal\b|מבושל", re.sub(raw, " ", text)):
         out.append("the package says both mevushal and not mevushal")
     if passover_words(text)["not"]:
-        (out if passover else notes).append("the package says it is not for Passover")
+        (out if passover else notes).append(ONE_LEAVES_OUT if passover_split(text) else NOT_FOR_PASSOVER)
     if has(r"\b(?:cholov|chalav|chalev)[\s-]+stam\b"):
         notes.append("the package says cholov stam")
     return out, notes
@@ -390,6 +392,19 @@ def kitniyot(text, passover=False):
         return True
     return bool(re.search(r"(?:לאוכלי|מכילה?) (?:" + _KITNIYOT_HE + r"|לי?פתית|קנולה)|"
                           r"\b(?:for|contains) " + _KITNIYOT + r"|\b" + _KITNIYOT + r" eaters\b", text, re.I))
+
+
+def kitniyot_said(text):
+    """The words that show who may eat this on Passover: "for kitniyot eaters", "contains canola". Empty when none do."""
+    m = re.search(r"\b(?:כשר לפסח )?(?:לאוכלי|מכילה?) (?:" + _KITNIYOT_HE + r"|לי?פתית|קנולה)|\b(?:for|contains) " + _KITNIYOT + r"(?: eaters\b)?",
+                  re.sub(NO_KITNIYOT, " , ", plain_text(text)))
+    return m[0] if m else ""
+
+
+def without_kitniyot(text):
+    """Whether the label says that there is no kitniyot in it, and nothing says otherwise."""
+    text = plain_text(text)
+    return bool(re.search(NO_KITNIYOT, text)) and not re.search(_KITNIYOT + "|" + _KITNIYOT_HE + "|לי?פתית|קנולה", re.sub(NO_KITNIYOT, " , ", text))
 
 
 _PESACH = r"(?:passover|pesach|paques?)\b"
@@ -580,6 +595,9 @@ def wording(seal):
     return [" · ".join(x for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x) for r in map(clean, (seal.get("first"), seal.get("second")))]
 
 
+_JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "koscher", "certified", "100", "כשר", "כשרה", "כשרות"}
+
+
 def judge(cat, seal, photo, product_text):
     """One seal: what it is and what may be said about it."""
     first = clean(seal.get("first"))
@@ -588,9 +606,9 @@ def judge(cat, seal, photo, product_text):
     second = clean(seal["second"])
     found = compare_reads(cat, first, second)
     if not found["ids"]:
-        read = first["letters"] or first["name"] or first["hebrew"]
-        return {"state": "unknown", "read": " ".join(x for x in (first["letters"], first["name"], first["hebrew"]) if x)
-                if read else ""}
+        words = [set(norm(" ".join((r["letters"], r["name"], r["hebrew"]))).split()) for r in (first, second)]
+        return {"state": "unknown", "read": " ".join(x for x in (first["letters"], first["name"], first["hebrew"]) if x),
+                **({"only_kosher": True} if words[0] and all(w <= _JUST_KOSHER for w in words) else {})}
     same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
     key = found["ids"][0]
 

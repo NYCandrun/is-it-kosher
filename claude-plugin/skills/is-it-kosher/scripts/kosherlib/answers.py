@@ -7,6 +7,7 @@ ALSO = {"recommended": "also recommended", "not-recommended": "not recommended",
         "conflicting": "conflicting rulings — check needed", "one-product": "only approved for something specific — check needed",
         "limited": "no ruling on record — check needed", "no-ruling": "no ruling on record — check needed"}
 UNKNOWN_SEAL = "another symbol that could not be identified from this photo"
+READ_SEAL = "another symbol, for which we have no ruling on record"
 WHICH = "Which symbol matches yours?"
 IS_THIS = "Is this your symbol?"
 NO_CLOSEST = "If none of these matches exactly, do not pick the closest one."
@@ -14,6 +15,14 @@ SHOWN = "Just make sure the symbol on your package matches the one shown here ex
 NO_PICTURE = "We have no picture of this symbol to compare with yours."
 ONLY_WORDS = ("⚠️ Check needed — supervision in words, no symbol", "The package says in words who supervises it, but we did not find a kosher "
               "symbol in this photo. Check the back of the package for the symbol, or ask a rabbi.")
+ONLY_KOSHER = ("The symbol says only that the product is kosher. That word does not say who certified it. Look for another symbol on the package, "
+               "or ask a rabbi.")
+JUST_A_WORD = " The word “kosher” on the label does not say who certified it."
+NAMED_NOT_KOSHER = "We did not find a kosher symbol in this photo, and the label names %s, which is not kosher."
+_NOT_KOSHER_FOOD = re.compile(r"\b(pork|lard|shrimps?|prawns?|lobsters?|crabmeat|crabs?(?! ?apples?)|clams?|oysters?(?! ?(?:mushrooms?|crackers?))|mussels?|"
+                              r"scallops?|squid|calamari|octopus)\b(?! ?(?:-|flavou?r|style|seasoning|boil|free|substitute|alternative))")
+_NOT_THE_FOOD = re.compile(r"\b(?:no|not|non|without|free of|free from|never|imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|for|like|with)[ -]+(?:\w+[ -]+){0,2}?"
+                           r"(?=(?:pork|lard|shrimp|prawn|lobster|crab|clam|oyster|mussel|scallop|squid|calamari|octopus))\w+")
 _SEAL_WORDING = re.compile(
     r"cholov\s*yisroel|chalav\s*yisrael|chalev\s*yisroel|חלב ישראל|pas\s*yisroel|פת ישראל|bishul\s*yisroel|בישול ישראל|"
     r"בהשגחת|כשר למהדרין|מהדרין|כשרות|certified\s+kosher|kosher\s+certified|kosher\s+certification|glatt\s+kosher|"
@@ -68,6 +77,25 @@ def connected(cat, key):
         "Probably connected" if "probably" in to else "Connected", to["name"], to["how"], ruled), "link": to["link"]}}
 
 
+def not_kosher_food(product, kind, label):
+    """Pork or shellfish that the package names as the food itself or among its ingredients. Empty when it names none."""
+    said = seals.plain_text(label)
+    for rx in seals.NO_EVIDENCE:
+        said = re.sub(rx, " , ", said)
+    for text in (seals.plain_text(product), seals.plain_text(kind), *(m[1] for m in re.finditer(seals.LISTED, said))):
+        m = _NOT_KOSHER_FOOD.search(_NOT_THE_FOOD.sub(" ", text))
+        if m:
+            return m[1]
+    return ""
+
+
+def printed_kitniyot(words):
+    """What the label says of kitniyot, as it is printed, and in English."""
+    if re.search("לי?פתית|קנולה", words):
+        return words + (" (for those who eat canola)" if "לאוכלי" in words else " (contains canola)")
+    return "לאוכלי קטניות / מכיל קטניות (for kitniyot eaters / contains kitniyot)"
+
+
 def something_added(food, label):
     """Whether the label says that this plain food has something in it, or was treated, that its name does not tell."""
     food, said = seals.plain_text(food), _NOT_SAID.sub(" ", label)
@@ -95,10 +123,11 @@ def needed(cat, given, product, kind, label):
     return "usually-not" if plain else "yes", None
 
 
-def passover_line(says, seal_known, letter, text):
+def passover_line(says, seal_known, letter, text, without=False):
+    """"without": the label, or each reading, says that there is no kitniyot in it."""
     kitniyot = " — kitniyot noted; ask your rabbi." if re.search(
-        r"kitniy?o[ts]\b|קי?טניו?ת|לאוכלי (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I) else \
-        " — kitniyot status not stated; ask your rabbi if that matters."
+        r"kitniy?o[ts]\b|קי?טניו?ת|(?:לאוכלי|מכילה?) (?:לי?פתית|קנולה)", re.sub(seals.NO_KITNIYOT, " ", seals.plain_text(text)), re.I) else \
+        " — the label says it has no kitniyot." if without else " — kitniyot status not stated; ask your rabbi if that matters."
     if says.get("split"):
         return ("the package says both. One hechsher on it does not cover Passover, and other wording says Kosher for Passover. For Passover, rely only "
                 "on the hechsher that covers it" + kitniyot)
@@ -107,8 +136,8 @@ def passover_line(says, seal_known, letter, text):
     if says["yes"] or letter:
         return "Kosher for Passover wording read on the label" + kitniyot + (
             "" if seal_known else " No symbol was confirmed that stands behind it, so it is not confirmed for Pesach.")
-    return ("not confirmed for Pesach — the verdict above is year-round only. Look for כשר לפסח on the package or ask "
-            "a rabbi.")
+    return ("not confirmed for Pesach%s. Look for כשר לפסח on the package or ask a rabbi."
+            % (" — the verdict above is year-round only" if seal_known else ""))
 
 
 def in_words(cat, given, spoken_for=()):
@@ -242,6 +271,7 @@ def decide(cat, given, alone=False):
     left_open = "passover-unclear" in meant or bool({seals.NOT_KOSHER, seals.NOT_VALID} & set(clash))      # then no wording is a yes for Passover
     for_passover["yes"] = for_passover["yes"] and not left_open
     for_passover["split"] = not left_open and all(seals.passover_split(label + " · " + r) for r in readings or [""])
+    without = all(seals.without_kitniyot(label + " · " + r) for r in readings or [""])
     if alone:                                   # what the label says of the whole package is said once, in the main answer
         whole = seals.conflicts(label, [], passover)[1]
         notes = [n for n in notes if n not in whole or n in seals.conflicts("", first + second, passover)[1]]
@@ -255,8 +285,9 @@ def decide(cat, given, alone=False):
                 seen.add(r["id"])
                 parts.append("%s (%s)" % (cat.agencies[r["id"]]["name"], ALSO["recommended" if is_green(r) else r["status"]
                              if r["status"] != "recommended" else "no-ruling"]))
-        if any(r["state"] not in ("found", "picked") for r in results):
-            parts.append(UNKNOWN_SEAL)
+        rest = [r for r in results if r["state"] not in ("found", "picked")]
+        if rest:
+            parts.append(UNKNOWN_SEAL if not all(r.get("read") for r in rest) else READ_SEAL)
         return " Also on this package: %s.%s" % ("; ".join(parts), tail) if parts else ""
 
     def of(those):
@@ -267,6 +298,7 @@ def decide(cat, given, alone=False):
         """What is printed beside these seals."""
         printed = list(dict.fromkeys(x for i, (r, r2) in enumerate(zip(first, second), 1) if i in numbers
                                      for x in (r["beside"] or r2["beside"], r["status"] or r2["status"]) if x))
+        printed = [x for x in printed if not any(x != y and x in y for y in printed)]
         return {"on_the_label": " · ".join(printed)} if printed else {}
 
     def answer(head, plain, source="", key=None, those=()):
@@ -287,7 +319,7 @@ def decide(cat, given, alone=False):
         if passover:
             letter = not left_open and any(r["state"] in ("found", "picked") and (
                 seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and seals.says_ou_p(label)) for r, s in zip(results, found))
-            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either)
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, without)
         by = cat.recommended_by(key) if key and head.startswith("✅") else {}
         if by:
             out["recommended_by"] = by["recommended_by"]
@@ -314,12 +346,14 @@ def decide(cat, given, alone=False):
         them = green or [results[i] for i in maybe]
         if seals.kitniyot(either, passover):
             return answer("⚠️ Check needed — kitniyot wording on the label",
-                          "The label says לאוכלי קטניות / מכיל קטניות (for kitniyot eaters / contains kitniyot), and the symbol "
+                          "The label says " + printed_kitniyot(seals.kitniyot_said(either)) + ", and the symbol "
                           "was identified as " + names(them) + ". That is not a plain Recommended verdict: Ashkenazim generally "
                           "do not eat kitniyot on Pesach — ask your rabbi before relying on it.", key=them[0]["id"], those=them)
         if clash:
             other = [c for c in clash if c != seals.MILK]
             text = "We identified the symbol" + (", but " + " and ".join(other) + ". Ask a rabbi before relying on it." if other else ".")
+            if green and set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}:
+                text += " That is about Passover only. For the rest of the year: " + on_record(cat, them[0]["id"], cat.agencies[them[0]["id"]]["name"])
             return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""),
                           key=them[0]["id"], those=them)
         past = seals.product_note(cat.load("product-answers"), product, label)
@@ -383,6 +417,8 @@ def decide(cat, given, alone=False):
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     read = [r for r in results if r.get("read")]
+    if read and all(r.get("only_kosher") for r in read):
+        return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
     if results:
@@ -393,4 +429,8 @@ def decide(cat, given, alone=False):
         return answer(*ONLY_WORDS)
     if given.get("view") == "close-up":
         return answer("⚠️ Check needed — symbol could not be read", say["check-closeup-zero"])
-    return answer("❌ No hechsher found on this photo", say["no-symbol-found"])
+    food = not_kosher_food(product, kind, label)
+    if food:
+        return answer("❌ No hechsher found on this photo", NAMED_NOT_KOSHER % food)
+    claim = re.search(r"\bkosher\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
+    return answer("❌ No hechsher found on this photo", say["no-symbol-found"] + (JUST_A_WORD if claim and seals.NOT_KOSHER not in clash else ""))
