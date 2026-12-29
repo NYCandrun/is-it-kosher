@@ -131,9 +131,9 @@ class ByName(unittest.TestCase):
         self.assertEqual(sum(a["headline"].startswith("⚠️ Conflicting rulings") for a in both), 1)
 
     def test_every_repeat_is_found_under_its_agency(self):
-        """80 entries repeat another one. Each name leads to the one entry, which says that name too, with every list of both."""
+        """81 entries repeat another one. Each name leads to the one entry, which says that name too, with every list of both."""
         names = {key: row.get("name") or row["symbol"] for _, key, row in appdata.rows()}
-        self.assertEqual(len(AGAIN), 80)
+        self.assertEqual(len(AGAIN), 81)
         for key, first in AGAIN.items():
             self.assertNotIn(key, CAT.agencies)
             self.assertIn(names[key], CAT.agencies[first]["also"])
