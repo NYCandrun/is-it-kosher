@@ -127,13 +127,13 @@ class Passover(unittest.TestCase):
         ou, other = {"letters": "U", "shape": "circle"}, {"shape": "circle", "hebrew": "הרב פלוני מזוטרא כשר לפסח"}
         out = ask(ou, other, label="Kosher for Passover", passover=True)
         self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
-        self.assertIn(answers.OF_ANOTHER_SYMBOL % "Orthodox Union", out["passover"])
+        self.assertIn(answers.OF_ANOTHER % ("Another symbol on the package has Passover wording of its own", "Orthodox Union"), out["passover"])
         for seals, label in (((ou,), "Kosher for Passover"), ((dict(ou, beside="P"), other), "Kosher for Passover"), ((dict(ou, status_words="Kosher for Passover"), other), ""),
                              ((ou, {"letters": "K", "shape": "triangle"}), "Kosher for Passover")):
             with self.subTest(seals=seals):
                 out = ask(*seals, label=label, passover=True)
                 self.assertIn("Orthodox Union — kosher for Passover", out["headline"])
-                self.assertNotIn(answers.OF_ANOTHER_SYMBOL % "Orthodox Union", out["passover"])
+                self.assertNotIn(answers.OF_ANOTHER % ("Another symbol on the package has Passover wording of its own", "Orthodox Union"), out["passover"])
 
     def test_kitniyot_is_about_passover_only(self):
         say = ask({"letters": "K", "shape": "star", "star_points": 5}, {"letters": "CRC", "name": "Chicago Rabbinical Council", "shape": "triangle"}, label="לאוכלי קטניות")["say"]
@@ -151,6 +151,25 @@ class NoPicture(unittest.TestCase):
             given["seals"][0]["picked"] = "none"
             out = answers.package(CAT, given)
         return out["answer"]
+
+    def test_who_a_line_of_words_names(self):
+        named = lambda line: [k for _, there in answers.supervisors(CAT, line) for k in there]
+        for key, lines in {
+                "orthodox-union": ("Certified by the Orthodox Union…", "Certified by the OU...", "Certificado por OU", "Certifié par l'OU", "Certificato da OU", "Certificado por la OU", "O.U. Certified", "OU, New York", "בהשגחת OU"),
+                "ok-kosher-certification": ("Certifié par OK", "Certificado por O.K.", "Certified kosher by O.K. Kosher, New York"),
+                "kof-k-kosher-supervision": ("Kof-K, New York",), "manchester-beis-din": ("Manchester Beth Din...", "Made in the U.K. under the supervision of the Manchester Beth Din"),
+                "kosher-miami-dade-vaad": ("Certified by Kosher Miami, Miami Beach, Florida", "Certified by Kosher Miami, Florida", "Certifié par Kosher Miami"),
+                "bir-badatz-iggud-rabbonim": ("Rabbi O.Y. Westheim - Manchester", "Rav O.Y. WESTHEIM, Dayan à Manchester"), "rabbi-menachem-meir-weissmandel": ("Rabbi Weissmandel, Monsey, NY",),
+                "gateshead-kashrus-authority": ("Gateshead Kashrus Authority",), "kosher-supervision-c-i-o-p": ("C.I.O.P. Paris", "בהשגחת הרב הגאון מוהר״ר מרדכי ראטטענבערג שליט״א אב״ד דאגודת הקהילות וקהלת החרדים פאריס"),
+                "badatz-beit-yosef": ("פסח כשל״פ רבנות ובדץ בית יוסף לאוכלי קטניות בלבד",)}.items():
+            for line in lines:
+                with self.subTest(line):
+                    self.assertEqual(named(line), [key])
+        for line in ("Under the supervision of Dayan Schneebalg, Manchester", "Under the supervision of Rav Rosen, Monsey, New York", "Under the supervision of the New Square Vaad, Monsey, New York", "Rabbi Cohen, Gateshead",
+                     "Kosher certified by the Beth Din, Sunderland. Made in the U.K.", "Under the supervision of R.K. Cohen, Brooklyn", "Under the supervision of B.D. Povarsky", "Supervised by A.K. Rosen, Vienna",
+                     "Under the supervision of O.K. Rosen, Brooklyn", "Supervised by the R.C. of Greater Washington"):
+            with self.subTest(line):
+                self.assertEqual(named(line), [])
 
     def test_what_is_on_record_is_told(self):
         for letters, name, says in (("KCJ", "", "The letters KCJ are on record for a symbol whose agency is not known. That symbol is not recommended."), ("AK", "", "That symbol is not recommended."), ("IKU", "IKU Italy", "There are conflicting rulings on IKU Italy."),
@@ -182,11 +201,34 @@ class NoPicture(unittest.TestCase):
                 ("kosher-miami-dade-vaad", dict(letters="KM", shape="double-circle", hebrew="בהשגחת ועד הכשרות דמיאמי"), "✅ Recommended")):
             with self.subTest(key):
                 self.assertTrue(looking_for(key, **seal)[0]["headline"].startswith(head), looking_for(key, **seal)[0]["headline"])
-        father = {"letters": "S", "shape": "circle", "hebrew": "כשר למהדרין בהשגחת הרב מרדכי זעקבאך"}
-        self.assertFalse(looking_for("nobody", **father)[0]["headline"].startswith("✅"))
         self.assertIn("rav-avraham-dov-auerbach-tiberias", CAT.named("הרב א.ד. אוירבך אב״ד טבריה"))
         noted = {CAT.by_picture[c] for a in CAT.agencies.values() if a.get("printed_also") for c in a["pictures"]}
         self.assertEqual(noted, {"rabbi-moshe-seckbach"})
+
+    def test_two_rabbis_with_the_same_seal(self):
+        """Only the name in it tells the seal of Rabbi Moshe Seckbach from that of his father, whatever is called the same or picked."""
+        ring = lambda words, **more: dict({"letters": "S", "shape": "none", "marks": ["hebrew-ring"], "hebrew": words}, **more)
+        father, son = "בהשגחת הרב מרדכי זעקבאך", "בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים"
+        def says(first, second=None):
+            given = {"photo": {"quality": "good"}, "product": "Wine", "searched": True, "seals": [{"first": first, "second": dict(second or first)}]}
+            out = answers.package(CAT, given)
+            while out["next"] in ("compare", "ask"):
+                s, codes = given["seals"][0], out["seals"][0]["pictures"]
+                his = [c for c in codes if CAT.by_picture[c] == "rabbi-moshe-seckbach"]
+                if out["next"] == "compare":
+                    s.update(same=s.get("same", []) + his, different=s.get("different", []) + [c for c in codes if c not in his])
+                else:
+                    s["picked"] = (his or ["none"])[0]
+                out = answers.package(CAT, given)
+            return out["answer"]
+        for words in (father, father + " אב״ד דק״ק שטראסבורק", "כשר למהדרין בהשגחת הרה״ג מרדכי זעקבאך", "בהשגחת הגאון ר׳ מרדכי זעקבאך"):
+            for shape in ({}, {"shape": "circle", "marks": []}):
+                self.assertEqual(says(ring(words, **shape))["headline"], "⚠️ Check needed — Rabbi Mordechai Seckbach", words)
+        for first, second in ((ring("בהשגחת הרב מרדכי …"),) * 2, (ring(""),) * 2, (ring(father), ring("בהשגחת הרב מרדכי …")), (ring(son), ring(father)), (ring("", shape="circle"), {"letters": "S", "shape": "circle"})):
+            out = says(first, second)
+            self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.CUT_OFF), first)
+        for mark in (ring(son), ring("בהשגחת הרב מרדכי … ובנו הרב משה חיים …", letters="SK"), {"letters": "S", "shape": "circle"}, {"letters": "S", "shape": "circle", "hebrew": "כ"}):
+            self.assertEqual(says(mark)["headline"], "✅ Recommended — Rabbi Moshe Seckbach", mark)
 
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
@@ -362,10 +404,10 @@ class Titles(unittest.TestCase):
 
 class NoSymbol(unittest.TestCase):
     def test_a_food_that_is_not_kosher(self):
-        for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster"), ("Smoked oysters", "oysters"), ("Oyster sauce", "oyster")):
+        for product, food in (("Smoked pork sausage", "pork"), ("Shrimp chips", "shrimp"), ("Lobster bisque", "lobster"), ("Smoked oysters", "oysters"), ("Oyster sauce", "oyster sauce"), ("Beef oyster sauce", "oyster sauce"), ("Oyster fillets", "oyster"), ("Oysters in shell", "oysters")):
             with self.subTest(product):
                 self.assertEqual(ask(product=product)["say"], answers.NAMED_NOT_KOSHER % food)
-        for product in ("Imitation crab", "Oyster mushrooms", "Vegan pork strips", "Rub for pork", "Crab apple jelly", "Oyster crackers", "Boneless chicken oyster thighs", "Turkey oysters", "Beef oyster blade", "Oyster Bay wine", "Lobster mushrooms"):
+        for product in ("Imitation crab", "Oyster mushrooms", "Vegan pork strips", "Rub for pork", "Crab apple jelly", "Oyster crackers", "Boneless chicken oyster thighs", "Turkey oysters", "Chicken thigh oyster", "Vegetarian oyster sauce", "Oyster shell calcium", "Beef oyster blade", "Oyster Bay wine", "Lobster mushrooms"):
             with self.subTest(product):
                 self.assertNotIn("which is not kosher", ask(product=product)["say"])
 

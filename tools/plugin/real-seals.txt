@@ -346,8 +346,6 @@ kosher-technical-konsultants | K | shield
 vaad-kashrut-hague-kosher-certification-europe | | oval | | פינחס אברהם מייערס אבד״ק האג חופ״ק אנטווערפען יצ״ו
 vaad-kashrut-hague-kosher-certification-europe | | oval | | פינחס אברהם מייערס אב״ד בד״צ כשרות האג
 rabbi-moshe-seckbach | S | circle
-rabbi-moshe-seckbach | S | none | | | hebrew-ring
-rabbi-moshe-seckbach | SK | none | | | hebrew-ring
 rabbi-moshe-seckbach | SK | none | | בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים | hebrew-ring
 rabbi-mordechai-seckbach | | circle | | בהשגחת הרב מרדכי זעקבאך אב״ד דק״ק שטראסבורק
 siks | K | oval

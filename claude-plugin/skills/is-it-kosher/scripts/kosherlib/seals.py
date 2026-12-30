@@ -36,8 +36,7 @@ def identify(cat, r):
     real = cat.printed(r)
     fits = [] if r["registered"] else [k for kind in ("named", "bare", "partly") for k in real[kind]]
     out = who_it_is(cat, r, real)
-    whose = cat.named((r["name"] + " " + r["hebrew"]).strip())
-    named, plainly = list(whose), [k for k, (others, doubtful) in whose.items() if not others and doubtful is False]
+    named = list(cat.named((r["name"] + " " + r["hebrew"]).strip()))
     if r["letters"] and not out["sure"] and not r["registered"]:    # the wording around an emblem says more than its letters, which can be misread
         around = cat.printed(dict(r, letters=""), any_letters=True)["named"]
         out["ids"], fits = [*around, *out["ids"]], [*around, *fits]
@@ -46,7 +45,7 @@ def identify(cat, r):
             out.update(ids=theirs + out["ids"] if out.get("guess") else out["ids"] + theirs, guess=out.get("guess", False) and not theirs)
     elif len(r["letters"]) > 1 and not named and not r["registered"]:           # sure of one, but others use the letters too
         out["owners"] = cat.owners(r["letters"])
-    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named, plainly=plainly)
+    return dict(out, ids=list(dict.fromkeys(out["ids"])), fits=list(dict.fromkeys(fits)), named=named)
 
 
 def who_it_is(cat, r, real):
@@ -142,7 +141,6 @@ def compare_reads(cat, first, second):
         out["sure"] = not hebrew or same_wording(first, second)
         out["spelled"] = bool(a.get("spelled") and b.get("spelled")) and not hebrew
     out["fits"] = [k for k in a["fits"] if k in b["fits"]]
-    out["plainly"] = [k for k in a["plainly"] if k in b["plainly"]]
     cut_off = all("…" in r["name"] + r["hebrew"] for r in (first, second))
     out["guess"] = bool(a.get("guess") and b.get("guess")) and (cut_off or not out["fits"])
     wording = lambda r: not r["registered"] and not r["letters"] and r["shape"] not in DRAWN
@@ -563,6 +561,17 @@ def passover_letter(key, seal):
     return key in PASSOVER_P and all(isinstance(seal.get(k), dict) and shows(seal[k]) for k in ("first", "second"))
 
 
+def bare_passover(seal, letter=False):
+    """Which of the two readings have just "Passover" or לפסח beside the seal (with "letter", also a P that is not for pareve)."""
+    out = []
+    for r in (clean(seal.get(k)) for k in ("first", "second")):
+        printed = r["beside"] + "·" + r["status"]
+        pareve = re.search(r"\b(?:pareve|parve|parev)\b|פרווה|פאר(?:ע)?ווע", printed, re.I)
+        said = {" ".join(x.split()) for x in re.split("[·,;/|()]", printed)}
+        out.append(any(re.fullmatch(r"(?:for )?(?:passover|pesach)|(?:ל|של )?פסח|כל[\"״]פ" + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I) for x in said))
+    return out
+
+
 _NOTE_SKIP = set("""the and with without kosher certified organic natural flavor flavors flavoured flavored product food frozen
     fresh traditional style brand new all for from in of a an by s""".split())
 
@@ -672,8 +681,6 @@ def by_the_pictures(cat, found, same, different):
         return None, shown
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
     one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
-    if one and found["plainly"] and not set(found["plainly"]) & {hits[0], *cat.twins(hits[0])}:      # the seal says somebody else's name
-        one = False
     return (hits[0] if one else None), []
 
 
@@ -694,6 +701,14 @@ _JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "kos
 def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
     """One seal: what it is and what may be said about it. "of_others": the lines of the text that name another hechsher than this one."""
     out, first, second = judged(cat, seal, photo, product_text, of_others), clean(seal.get("first")), clean(seal.get("second"))
+    ids = {"found": [out.get("id")], "choose": out.get("ids")}.get(out["state"], [])
+    others = {k: whose for k in ids if (whose := not_his(cat, k, seal)) is not None}
+    if whose := next(filter(None, others.values()), ""):
+        return {"state": "found", "id": whose, "status": cat.agencies[whose]["status"]}
+    if others and (len(others) == len(ids) or cut_off(first) or cut_off(second) or not (first["name"] + first["hebrew"]).strip()):
+        return {"state": "unknown", "read": first["hebrew"] or first["name"] or first["letters"] or "?", "closer": True}
+    if others:
+        out["ids"] = [k for k in ids if k not in others]
     said = lambda r: r["name"] + " " + r["hebrew"]
     if out["state"] in ("read-again", "look", "narrow") or out.get("only_kosher") or not all(
             r["letters"] in ("", "BDZ") and cat.only_titles(said(r) if said(r).strip() else r["letters"]) for r in (first, second)):
@@ -708,6 +723,24 @@ def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
 
 
 APPROVED = ("recommended", "import-only")       # only for a seal that matches the picture
+
+
+def cut_off(read):
+    return "…" in read["name"] + read["hebrew"] or ".." in read["name"] + read["hebrew"]
+
+
+def not_his(cat, key, seal):
+    """For a seal that someone else also printed, with only the name in it to tell them apart: None when it can be this one's,
+    otherwise whose it is, or "" when the name cannot be read. A seal without wording is told by its picture."""
+    rule = cat.agencies[key].get("must_say")
+    reads = [clean(seal.get(k)) for k in ("first", "second")]
+    words = [{fold(w) for w in norm(r["name"] + " " + r["hebrew"]).split()} for r in reads]
+    worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for w in words[0] | words[1])
+    his = [bool(said & {fold(w) for w in rule["words"]}) for said in words] if rule and worded else [True]
+    if all(his):
+        return None
+    unclear = any(his) or any(map(cut_off, reads))
+    return next((k for w, k in rule["otherwise"].items() if not unclear and all(fold(w) in said for said in words)), "")
 
 
 def judged(cat, seal, photo, product_text, of_others):

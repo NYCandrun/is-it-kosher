@@ -29,7 +29,8 @@ ONLY_KOSHER = ("The symbol says only that the product is kosher. That word does 
 JUST_A_WORD = " The word “kosher” on the label does not say who certified it."
 NAMED_NOT_KOSHER = "We did not find a kosher symbol in this photo, and the label names %s, which is not kosher."
 _NOT_KOSHER_FOOD = re.compile(r"\b(pork|lard|shrimps?|prawns?|lobsters?(?! ?mushrooms?)|crabmeat|crabs?(?! ?apples?)|clams?|"
-                              r"(?<!chicken )(?<!turkey )(?<!poultry )oysters?(?! ?(?:mushrooms?|crackers?|thighs?|cuts?|steaks?|blades?|fillets?|roasts?|bay|shells?|plants?|kni(?:fe|ves)))|mussels?|"
+                              r"(?<!vegetarian )oyster(?: flavou?red)? sauce|(?<!chicken )(?<!turkey )(?<!poultry )(?<!beef )(?<!lamb )(?<!duck )(?<!veal )(?<!thigh )(?<!vegetarian )"
+                              r"oysters?(?! ?(?:mushrooms?|crackers?|thighs?|cuts?|steaks?|blades?|bay(?! of)|shell calcium|plants?|kni(?:fe|ves)))|mussels?|"
                               r"scallops?|squid|calamari|octopus)\b(?! ?(?:-|flavou?r|style|seasoning|boil|free|substitute|alternative))")
 _NOT_THE_FOOD = re.compile(r"\b(?:no|not|non|without|free of|free from|never|imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|for|like|with)[ -]+(?:\w+[ -]+){0,2}?"
                            r"(?=(?:pork|lard|shrimp|prawn|lobster|crab|clam|oyster|mussel|scallop|squid|calamari|octopus))\w+")
@@ -135,7 +136,7 @@ def not_kosher_food(product, kind, label):
 _WINE = re.compile(r"(?<![א-ת])(?:ה?יין|יינות|מיץ ענבים)(?![א-ת])|\b(?:vin|vino|vinho|wein|вино)\b", re.I)
 NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
 NOT_ITS_PASSOVER = " That wording stands with %s, not with %s."
-OF_ANOTHER_SYMBOL = " Another symbol on the package has Passover wording of its own, and nothing shows that %s stands behind it for Passover too: ask a rabbi."
+OF_ANOTHER = " %s, and nothing shows that %s stands behind it for Passover too: ask a rabbi."
 # Words that name nobody and hold what is also the name of a hechsher ("this is kosher"), or a rabbi who only is to be asked.
 _NAMES_NOBODY = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin|(?<![א-ת])זה (?=כשר)|\bkfp\b|\bunder (?:the )?(?:(?:strict|constant|close|full|rabbinic|rabbinical|orthodox) )*supervision\b(?! (?:of|by)\b)|"
                            r"\b(?:consult|ask|contact)(?: with)? (?:\w+ ){0,3}(?:rabbi|rav|rabbinate)\b", re.I)
@@ -294,10 +295,12 @@ def in_a_line(cat, line, mehadrin=None):
     folded = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
     for k, (others, doubtful) in cat.named(line, mehadrin).items():
         title, own = cat.by_title(k, line), cat.own_words(k)
-        if title == "alone" or doubtful and not title and cat.foreign(k, line, 1 if said & cat.words_of[k] <= cat.town(k) else 2, own | cat.titles):
+        name_itself = said & cat.words_of[k] - cat.titles - cat.town(k)
+        if title == "alone" or doubtful and not title and cat.foreign(k, line, 2 if name_itself else 1, own | cat.titles):
             gone.add(k)                         # "Rabbi Cohen, Manchester" is not the agency of that town
             continue
         name = min((n for n in map(folded, cat.agencies[k]["names"]) if n in folded(line) and n.count(" ") > 2), key=len, default="")
+        others = [o for o in others if not name_itself or (said - cat.titles - cat.town(k)) & cat.words_of[o]]
         others = [o for o in others if (said - own) & cat.words_of[o] or doubtful and k != "chief-rabbinate-of-israel"
                   and any(name in folded(n) for n in cat.agencies[o]["names"])]
         out[k] = (others, doubtful)
@@ -392,7 +395,7 @@ def decide(cat, given, alone=False):
         if pick.lower() == "none":                          # the person has the package, and says that no picture matches
             r = {"state": "unknown", "read": "", "none": True}
         elif pick and (nothing or r["state"] == "choose"):  # only an answer to the question about this seal, or for one that cannot be read
-            if pick in cat.by_picture and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
+            if pick in cat.by_picture and seals.not_his(cat, cat.by_picture[pick], s) is None and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s), of_others(key)):
@@ -458,13 +461,15 @@ def decide(cat, given, alone=False):
         left_out = {"split"}
     for_passover.update(split=not left_open and left_out == {"split"}, one=left_out == {"one"})
     # the hechsherim that are printed as being for Passover themselves; "current": not for one that is over
-    covering = [] if left_open else [r for r, s in zip(results, found) if r in marked or all(kitniyot.passover_said(w)["yes"] for w in seals.wording(s))]
+    wording = lambda s, letter=False: [kitniyot.passover_said(w)["yes"] or bare for w, bare in zip(seals.wording(s), seals.bare_passover(s, letter))]
+    covering = [] if left_open else [r for r, s in zip(results, found) if r in marked or all(wording(s))]
+    bearing = [r for r, s in zip(results, found) if r in covering or not left_open and any(wording(s, True))]      # by one reading, or with a P that may mean it
     current = [r for r, s in zip(results, found) if r in covering and not any(over(w) for w in seals.wording(s))]
     eats = said_of_kitniyot = kitniyot.who_eats(either)
     if eats != "none" and (clash or for_passover["not"] or not for_passover["yes"] and not letter):
         eats = ""                               # "no kitniyot" holds whatever else the package says
 
-    cut_off = lambda r: any(r is x and _CUT.search(" ".join(seals.wording(s))) for x, s in zip(results, found))
+    cut_off = lambda r: r.get("closer") or any(r is x and _CUT.search(" ".join(seals.wording(s))) for x, s in zip(results, found))
 
     def also(skip, tail):
         parts, seen = [], {skip}
@@ -526,7 +531,7 @@ def decide(cat, given, alone=False):
     def whose_passover(key):
         """When the Passover wording is another hechsher's: a sentence that says so."""
         mine = {key, *cat.twins(key)} if key else set()
-        if not key or left_open or for_passover["not"] and not for_passover["split"] or any(r.get("id") in mine for r in covering):
+        if not key or left_open or for_passover["not"] and not for_passover["split"] or any(r.get("id") in mine for r in bearing):
             return ""
         said = [x for x in statements if kitniyot.passover_said(x)["yes"]]
         spoken = [x for x in said for names in [_NAMES_NOBODY.sub(" ", x)] if _SUPERVISED.search(names) or named_by(cat, names)]
@@ -534,7 +539,8 @@ def decide(cat, given, alone=False):
             return ""
         theirs = " · ".join(norm(w) for r, s in zip(results, found) if r in covering for w in seals.wording(s))
         if any(x not in spoken and norm(x) not in theirs for x in said) or not covering and not spoken:      # the label says it of the product
-            return OF_ANOTHER_SYMBOL % cat.agencies[key]["name"] if covering else ""
+            other = "Another symbol on the package has Passover wording of its own" if bearing else "The package names in words who supervises it for Passover" if spoken else ""
+            return OF_ANOTHER % (other, cat.agencies[key]["name"]) if other else ""
         names = list(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in covering if "id" in r))
         return NOT_ITS_PASSOVER % (" and ".join(names) if names else "another symbol on the package" if covering else "the supervision that the package names in words", cat.agencies[key]["name"])
 
@@ -549,6 +555,7 @@ def decide(cat, given, alone=False):
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
     rest_of_year = lambda rs: " That is about Passover only. For the rest of the year: " + " ".join(
         on_record(cat, k, cat.agencies[k]["name"]) for k in dict.fromkeys(r["id"] for r in rs)) if approved else ""
+    only_some_eat = "" if eats in ("", "none") or passover or alone else " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT) + over(either)
     if approved or maybe:
         them, legumes = approved or [results[i] for i in maybe], seals.kitniyot(either, passover) and not kitniyot.not_of_this(either)
         passover_only = set(clash) <= {seals.NOT_FOR_PASSOVER, seals.ONE_LEAVES_OUT}
@@ -566,15 +573,18 @@ def decide(cat, given, alone=False):
             text = "We identified the symbol" + (", but " + " and ".join(other) + ". Ask a rabbi before relying on it." if other else ".")
             if approved and passover_only:
                 text += rest_of_year(them)
+            elif all(cat.agencies[r["id"]]["status"] == "import-only" for r in them):
+                text += "".join(" " + on_record(cat, k, cat.agencies[k]["name"]) for k in dict.fromkeys(r["id"] for r in them))
             return answer("⚠️ Check needed — " + names(them), text + (" " + seals.MILK if seals.MILK in clash else ""),
                           key=them[0]["id"], those=them)
         past = seals.product_note(cat.load("product-answers"), product, label)
-        if past and (green or not approved):
+        if past:
             why = " · ".join(x for x in (past["product"] + (" (%s)" % past["date"] if past.get("date") else ""),
                                          past.get("agency")) if x) + (" — " + past["note"] if past.get("note") else "")
+            only_import = all(cat.agencies[r["id"]]["status"] == "import-only" for r in them)
             return answer("⚠️ Check needed — product note on record",
-                          "The symbol on this package (" + names(them) + ") is recommended generally, but a product note on "
-                          "record for this product says not recommended. Confirm the exact brand and version, or ask a rabbi "
+                          "The symbol on this package (" + names(them) + ") is " + ("only approved for import by the Chief Rabbinate of Israel, and" if only_import
+                          else "recommended generally, but") + " a product note on record for this product says not recommended. Confirm the exact brand and version, or ask a rabbi "
                           "before relying on it.", "Product note: " + why, them[0]["id"], them)
     if green:
         r, tail = green[0], ""
@@ -586,9 +596,7 @@ def decide(cat, given, alone=False):
         text = w["plain"] + also(r["id"], " The answer above is from the recommended symbol.")
         if need == "usually-not" and given.get("needs_symbol") == need:
             text += " Also, this type of product generally needs no hechsher if the usual conditions hold."
-        if eats not in ("", "none") and not passover and not alone:
-            text += " On Passover it is only for those who eat %s, as the label says. %s" % (eats, NOT_ALL_EAT) + over(either)
-        out = answer(w["head"] + tail, text, w.get("source", ""), r["id"], [r])
+        out = answer(w["head"] + tail, text + only_some_eat, w.get("source", ""), r["id"], [r])
         out["answer"]["why"] = w["why"]
         return out
     if maybe or narrow:
@@ -628,7 +636,7 @@ def decide(cat, given, alone=False):
             if r["id"] == "triangle-k" and re.search(r"\bprunes?\b|dried (apricots?|pears?|nectarines?|peaches?)\b", text) \
                     and not re.search("flavored|flavoured|with added|seasoned|sweetened|chocolate|yogurt", text):
                 return answer("⚠️ Check needed — Triangle K (exception may apply)", say["exception-prunes"], key=r["id"], those=[r])
-            out = answer(w["head"], w["plain"] + also(r["id"], " That does not change the answer above."), w.get("source", ""), r["id"], [r])
+            out = answer(w["head"], w["plain"] + also(r["id"], " That does not change the answer above.") + only_some_eat * (state == "import-only"), w.get("source", ""), r["id"], [r])
             out["answer"].update({"why": w["why"]} if "why" in w else {})
             return out
     for r in results:

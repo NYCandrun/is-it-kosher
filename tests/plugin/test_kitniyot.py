@@ -265,6 +265,23 @@ class Answers(unittest.TestCase):
         self.assertTrue(out["passover"].endswith("nothing shows that Orthodox Union stands behind it for Passover too: ask a rabbi."))
         self.assertEqual(answer(OU, TRIANGLE, label="Kosher for Passover for those who eat kitniyot")["headline"], "✅ Recommended — Orthodox Union" + YES)
 
+    def test_passover_wording_that_is_not_on_the_ou(self):
+        """The label says Kosher for Passover, and something else on the package shows whose words those are."""
+        eda, yes = dict(hebrew="בד״ץ העדה החרדית ירושלים", shape="circle"), " — kosher for Passover (kitniyot not known)"
+        for beside in ("Passover", "Pesach", "For Passover", "P", "לפסח", "כל״פ"):
+            out = answer(OU, dict(TRIANGLE, beside=beside), label="Kosher for Passover")
+            self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union", beside)
+            self.assertTrue(out["passover"].endswith("Another symbol on the package has Passover wording of its own, and nothing shows that Orthodox Union stands behind it for Passover too: ask a rabbi."), beside)
+            if beside != "P":
+                self.assertEqual(answer(OU, dict(eda, beside=beside), label="Kosher for Passover")["headline"], "✅ Recommended — Beth Din Zedek of Eda HaCharedith of Jerusalem" + yes)
+        for words in ("Kosher for Passover certified by Badatz Eda Charedis", "כשר לפסח בהשגחת הרב כהן"):
+            out = answer(OU, label="Kosher for Passover", in_words=[words])
+            self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
+            self.assertTrue(out["passover"].endswith("The package names in words who supervises it for Passover, and nothing shows that Orthodox Union stands behind it for Passover too: ask a rabbi."))
+        for others, words in (((dict(TRIANGLE, beside="Pareve"),), []), ((eda,), []), ((), ["Kosher for Passover certified by the Orthodox Union"]), ((), ["Kosher for Passover under rabbinical supervision"])):
+            self.assertEqual(answer(OU, *others, label="Kosher for Passover", in_words=words)["headline"], "✅ Recommended — Orthodox Union" + yes)
+        self.assertEqual(answer(dict(OU, beside="P"), TRIANGLE, label="Kosher for Passover")["headline"], "✅ Recommended — Orthodox Union" + yes)
+
     def test_a_hechsher_named_without_the_word_supervision(self):
         for label in ("כשר לפסח ללא קטניות, רבנות אשדוד", "Star-K Kosher for Passover", "KLBD Kosher for Passover, no kitniyot"):
             with self.subTest(label):
@@ -275,9 +292,9 @@ class Answers(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(answer(OU, label=label)["headline"].endswith(" — kosher for Passover (kitniyot not known)"))
 
-        for label in ("Kosher for Passover, no kitniyot. Under the supervision of Rabbi A. Cohen, Kosher for Passover", "Rabbi A. Cohen, Kosher for Passover, no kitniyot", "בהשגחת הרב א. כהן, כשר לפסח ללא קטניות"):
+        for label in ("Kosher for Passover, no kitniyot. Under the supervision of Rabbi A. Cohen", "Kosher for Passover, no kitniyot. Under the supervision of Rabbi A. Cohen, Kosher for Passover", "Rabbi A. Cohen, Kosher for Passover, no kitniyot", "בהשגחת הרב א. כהן, כשר לפסח ללא קטניות"):
             with self.subTest(label):
-                self.assertEqual("no kitniyot" in answer(OU, label=label)["headline"], label.startswith("Kosher"))
+                self.assertEqual("no kitniyot" in answer(OU, label=label)["headline"], label.endswith("Cohen"))
         for label in rows("""מוצר זה כשר לפסח|יין זה כשר לפסח|KFP Kosher for Passover|Kosher for Passover under strict supervision|Kosher for Passover under rabbinical supervision|Kosher for Passover, those who do not eat kitniyot should consult a rabbi"""):
             with self.subTest(label):
                 self.assertTrue(answer(OU, label=label)["headline"].endswith(" — kosher for Passover (kitniyot not known)"))

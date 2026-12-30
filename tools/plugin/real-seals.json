@@ -339,8 +339,6 @@
 {"id": "vaad-kashrut-hague-kosher-certification-europe", "letters": "", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": "פינחס אברהם מייערס אבד״ק האג חופ״ק אנטווערפען יצ״ו"},
 {"id": "vaad-kashrut-hague-kosher-certification-europe", "letters": "", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": "פינחס אברהם מייערס אב״ד בד״צ כשרות האג"},
 {"id": "rabbi-moshe-seckbach", "letters": "S", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
-{"id": "rabbi-moshe-seckbach", "letters": "S", "shape": "none", "star_points": 0, "marks": ["hebrew-ring"], "name": "", "hebrew": ""},
-{"id": "rabbi-moshe-seckbach", "letters": "SK", "shape": "none", "star_points": 0, "marks": ["hebrew-ring"], "name": "", "hebrew": ""},
 {"id": "rabbi-moshe-seckbach", "letters": "SK", "shape": "none", "star_points": 0, "marks": ["hebrew-ring"], "name": "", "hebrew": "בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים"},
 {"id": "rabbi-mordechai-seckbach", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת הרב מרדכי זעקבאך אב״ד דק״ק שטראסבורק"},
 {"id": "siks", "letters": "K", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": ""},

@@ -332,6 +332,8 @@ def main():
             a["name"] = shown[key]
         if key in otherwise:
             a["printed_also"] = otherwise[key]
+        if key in added["must_say"]:
+            a["must_say"] = added["must_say"][key]
         if row.get("kosharotLimits") and any(b.startswith("kosharot") for b in a["basis"]):
             a["limits"] = row["kosharotLimits"]
         if ref[0] == "a":

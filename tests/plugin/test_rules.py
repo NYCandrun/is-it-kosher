@@ -200,6 +200,21 @@ class Known(unittest.TestCase):
         pesach = settle(seal(letters="KMD", shape="oval", name="MEXICO KOSHER"), label="Kosher for Passover. Kitniyot", passover=True)["answer"]
         self.assertIn("for those who eat kitniyot", pesach["passover"])
 
+    def test_what_else_is_said_of_a_symbol_approved_for_import(self):
+        nk = dict(name="National Kashrus", shape="circle")
+        out = settle(seal(**nk), label="Pareve. Contains milk.")["answer"]
+        self.assertEqual(out["headline"], "⚠️ Check needed — NK")
+        self.assertIn("No list here recommends NK. The Chief Rabbinate of Israel does recognize NK for import", out["say"])
+        out = settle(seal(**nk), label="Kosher for Passover for those who eat kitniyot")["answer"]
+        self.assertTrue(out["headline"].startswith("ℹ️ Approved for import"))
+        self.assertIn("On Passover it is only for those who eat kitniyot, as the label says.", out["say"])
+        milan = CAT.agencies["milan-rabbinate"]["pictures"][0]
+        for found in ((seal(hebrew="רבנות מילאנו", shape="circle"),), (dict(seal(hebrew="רבנות מילאנו", shape="circle"), picked=milan),), (seal(hebrew="רבנות מילאנו", shape="circle"), seal(hebrew="רבנות ראשית רומא", shape="circle"))):
+            out = settle(*found, product="Antimo Caputo gluten-free flour from Italy")["answer"]
+            self.assertEqual(out["headline"], "⚠️ Check needed — product note on record")
+            self.assertIn("is only approved for import by the Chief Rabbinate of Israel, and a product note", out["say"])
+            self.assertNotIn("recommended generally", out["say"])
+
     def test_what_real_packages_print(self):
         cor = settle(seal(letters="COR", shape="oval", name="112", hebrew="כשר"))         # a plant number is no reason to ask
         self.assertEqual(headline(cor), "✅ Recommended — Kashruth Council of Canada COR")

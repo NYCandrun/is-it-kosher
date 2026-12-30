@@ -1,5 +1,5 @@
 {
- "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, or a usual English spelling of its name, where the app has no such name. \"shown\": the name to show, where the app's is only a title. \"printed_also\": another way in which the seal in the picture is printed.",
+ "about": "Agencies that one of the app's own source lists shows and the app had not marked. Nothing is taken off a list here and no listing is changed. Each line: the app's row, its name there, and what the list shows. \"names\": what an agency prints on its own seal or certificate, or a usual English spelling of its name, where the app has no such name. \"shown\": the name to show, where the app's is only a title. \"printed_also\": another way in which the seal in the picture is printed. \"must_say\": the name that must stand in a seal which someone else also printed; \"otherwise\": whose it is when that name is there instead.",
  "names": {
   "chief-rabbinate-of-russia": ["КОШЕР РОССИЯ", "Kosher Russia", "כשר רוסיה"],
   "eek": ["East European Kosher Certification"],
@@ -14,6 +14,7 @@
   "badatz-mehadrin": ["Badatz Rubin"],
   "chug-chasam-sofer": ["Chatam Sofer Bnei Brak", "Chasam Sofer Bnei Brak"],
   "vaad-kashrut-hague-kosher-certification-europe": ["פינחס אברהם מייערס", "פנחס אברהם מייערס", "Rabbi Pinchas Avraham Meyers"],
+  "kosher-supervision-c-i-o-p": ["מרדכי ראטטענבערג", "Rabbi Mordehai Rottenberg", "Rabbi Mordechai Rottenberg"],
   "rabbi-moshe-seckbach": ["הרב משה חיים זעקבאך", "הרב משה זעקבאך", "הרב מרדכי זעקבאך ובנו הרב משה חיים"],
   "rabbi-mordechai-seckbach": ["הרב מרדכי זעקבאך"],
   "rabbi-h-weinberger": ["הלל וויינבערגער"],
@@ -26,6 +27,7 @@
  },
  "shown": {"badatz-mehadrin": "Badatz Mehadrin (Rabbi Rubin)"},
  "printed_also": {"rabbi-moshe-seckbach": "The same S, with a כ at its top and a K at its foot, is also printed in a ring of Hebrew words, without the lace. Then the ring must name הרב משה חיים. A ring that names only הרב מרדכי is an older seal, and not this one. If the ring cannot be read, take a closer photo."},
+ "must_say": {"rabbi-moshe-seckbach": {"words": ["משה", "Moshe"], "otherwise": {"מרדכי": "rabbi-mordechai-seckbach", "Mordechai": "rabbi-mordechai-seckbach"}}},
  "marks": [
   {
    "list": "Chief Rabbinate of Israel, recognized for import, August 2026",
