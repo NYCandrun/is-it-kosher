@@ -266,10 +266,11 @@ _OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:kosher|[ck]as?c?her|koscher) (?:p
 
 
 _CERTIFIED_BY = re.compile(r"\b(?:certifi[ée]e?s?|certificad[oa]s?|certificat[oa]|zertifiziert|gecertificeerd)\s+(?:(?:kosher|kasher|koscher|ca(?:s|c|sc)her)\s+)?"
-                           r"(?:par|por|da|dal|dalla|von|durch|door)\b\s*(?:(?:l|d|de l)[’']|(?:la|le|las|los|les|el|das|der|die|den|het)\s+(?=(?-i:[A-Z]{2})\b))?\s*|"
+                           r"(?:par|por|da|dal|dalla|von|durch|door)\b\s*(?:(?:l|d|de l)[’'](?!mehadrin)|(?:la|le|las|los|les|el|das|der|die|den|het)\s+(?=(?-i:[A-Z]{2})\b))?\s*|"
                            r"(?:בהשגחת|באישור|בפיקוח|בהכשר) ?(?:ה ?[-־–]? ?)?(?=[A-Z]{2})", re.I)
 # "this product is kosher" is no name, and "l'Orthodox Union" is two words
-_THIS_IS, _OF_THE = re.compile(r"(?<![א-ת])(ה?(?:מוצר|יין|מאכל|מזון)(?:ים|ות)?) (?:זה|אלו|אלה) (?=כשר)"), re.compile(r"\b[ld][’'](?=(?:orthodox|union|O\.?[UK])\b)", re.I)
+_NO_PART_OF_IT = re.compile(r"(?<![א-ת])ה?(?:מוצר|יין|מאכל|מזון)(?:ים|ות)? (?:זה|אלו|אלה) (?=כשר)|\b(?:this|these|the) (?:products?|items?|foods?|wines?) (?:is|are) |"
+                            r"\b[ld][’'](?=(?:orthodox|union|O\.?[UK])\b)", re.I)
 # "C.I.O.P."; of two letters only "O.K. Kosher" and "O.U. Certified": others are a country (U.K.) or somebody's initials (M.K. Stern)
 _DOTTED = re.compile(r"\b(?:[A-Z]\.){2,}[A-Z]\b\.?|\bO\.[KU]\b\.?(?=\s*(?:[,;)]|$|-?(?i:kosher|certifi|laborator|supervision|symbol|kasher|casher|koscher|pareve|parve|dairy)))")
 
@@ -277,8 +278,7 @@ _DOTTED = re.compile(r"\b(?:[A-Z]\.){2,}[A-Z]\b\.?|\bO\.[KU]\b\.?(?=\s*(?:[,;)]|
 def named_by(cat, line, mehadrin=None):
     line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
     line = re.sub(r"(?<=\w )of (?=yerushala)", "", line, flags=re.I)       # "Badatz of Yerushalayim", not the poultry Of (עוף) Yerushalayim
-    line = _OF_THE.sub("", _THIS_IS.sub(r"\1 ", line))
-    line = _CERTIFIED_BY.sub("certified by ", re.sub(r"(?<![^\s,;(])[^\W\d_]{1,3}…[^\W\d_]{1,3}(?![^\s,;)])", " ", line))       # "I…UD" is no code
+    line = _CERTIFIED_BY.sub("certified by ", re.sub(r"(?<![^\s,;(])[^\W\d_]{1,3}…[^\W\d_]{1,3}(?![^\s,;)])", " ", _NO_PART_OF_IT.sub("", line)))       # "I…UD" is no code
     joined = _DOTTED.sub(lambda m: m[0].replace(".", ""), line)
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
@@ -316,7 +316,8 @@ def in_a_line(cat, line, mehadrin=None):
         out[k] = (others, doubtful)
     out = {k: ([o for o in others if o not in gone], doubtful) for k, (others, doubtful) in out.items()}
     plain = [k for k, (_, doubtful) in out.items() if not doubtful]
-    for k in [k for k in out if k not in plain and any(said & cat.words_of[k] <= cat.words_of[p] for p in plain)]:      # "Kosher Miami" names the one that is called so
+    within = lambda k, p: (theirs := cat.standing(p, line)) and all(any(set(n) <= set(t) for t in theirs) for n in cat.standing(k, line))
+    for k in [k for k in out if k not in plain and any(said & cat.words_of[k] <= cat.words_of[p] and within(k, p) for p in plain)]:     # "Kosher Miami" names the one that is called so
         del out[k]
     printed = cat.printed_in(line)              # what stands on a real seal: a name that is part of it names nobody else
     if printed and not set(printed) & set(out):
