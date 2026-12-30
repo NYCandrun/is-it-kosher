@@ -17,7 +17,11 @@ CAT = Catalog()
 
 
 def ask(*found, **given):
-    """The answer once a picture that is offered for a symbol has been held against it, and matched."""
+    return ask_all(*found, **given)["answer"]
+
+
+def ask_all(*found, **given):
+    """The answers once a picture that is offered for a symbol has been held against it, and matched."""
     given = dict({"photo": {"quality": "good"}, "product": "Crackers", "searched": True}, **given)
     given["seals"] = [{"first": s, "second": dict(s)} for s in found]
     out = answers.package(CAT, given)
@@ -25,7 +29,7 @@ def ask(*found, **given):
         for q in out["seals"]:
             given["seals"][q["seal"] - 1].update({"same": q["pictures"][:1], "different": q["pictures"][1:]} if out["next"] == "compare" else {"picked": q["pictures"][0]})
         out = answers.package(CAT, given)
-    return out["answer"]
+    return out
 
 
 OK = {"letters": "OK", "shape": "circle"}
@@ -47,6 +51,31 @@ def looking_for(key, **seal):
 
 
 class Passover(unittest.TestCase):
+    def test_the_words_beside_another_symbol(self):
+        ou, triangle = {"letters": "U", "shape": "circle"}, {"letters": "K", "shape": "triangle"}
+        yes = "✅ Recommended — Orthodox Union — kosher for Passover (kitniyot not known)"
+        for words, known in (("Passover", True), ("Passover only", True), ("For Passover only", True), ("Only for Passover", True), ("Passover use only", True), ("Passover 2027 only", True), ("Passover certified", True),
+                             ("לפסח בלבד", True), ("רק לפסח", True), ("לחג הפסח", True), ("L'Pesach", True), ("See our Passover guide", False)):
+            with self.subTest(words):
+                for x in ({"beside": words}, {"status_words": words}):
+                    out = ask(ou, dict(triangle, **x), label="Kosher for Passover", passover=True)
+                    self.assertEqual(out["headline"], "✅ Recommended — Orthodox Union")
+                    self.assertIn("Another symbol on the package has Passover wording of its own", out["passover"])
+                    self.assertEqual(ask(dict(ou, **x), passover=True)["headline"] == yes, known)
+        self.assertEqual(ask(ou, triangle, label="Kosher for Passover", passover=True)["headline"], yes)
+
+    def test_what_is_said_of_one_flavor(self):
+        ou, head = {"letters": "U", "shape": "circle"}, "✅ Recommended — Orthodox Union"
+        said = lambda label: ask(ou, product="Chocolate cookies", label=label, passover=True)["headline"][len(head):]
+        for label in ("Kosher for Passover. The following applies ONLY to vanilla. No kitniyot.", "Kosher for Passover. No kitniyot. This claim applies to the vanilla version only.",
+                      "Kosher for Passover. No kitniyot. Applies only to the plain flavor.", "כשר לפסח. ללא קטניות. תקף רק לטעם וניל", "כשר לפסח. ללא קטניות. בטעם וניל בלבד"):
+            self.assertEqual(said(label), " — kosher for Passover (kitniyot not known)", label)
+        for label in ("Kosher for Passover. This applies to the vanilla version only.", "Vanilla flavor only. Kosher for Passover"):
+            self.assertEqual(said(label), "", label)
+        for more in ("Valid only for Passover 2027", "Coupon valid only on vanilla flavor", "Recycling info applies only to the tray", "Certification applies only to this package", "For cooking use only", "Vanilla flavored",
+                     "Certification valid only when package is sealed", "טעם וניל", "לשימוש ביתי בלבד"):
+            self.assertEqual(said("Kosher for Passover. No kitniyot. " + more), " — kosher for Passover, no kitniyot", more)
+
     def test_not_for_passover_leaves_the_rest_of_the_year(self):
         out = ask(OK, label="Not for Passover", passover=True)
         self.assertEqual(out["passover"], "label says NOT Kosher for Passover.")
@@ -587,6 +616,23 @@ class NoSymbol(unittest.TestCase):
             with self.subTest(product):
                 self.assertNotIn("which is not kosher", ask(product=product)["say"])
 
+    def test_a_symbol_does_not_make_it_kosher(self):
+        ou = {"letters": "U", "shape": "circle", "beside": "P"}
+        for more, food in (({"product": "Smoked pork sausage"}, "pork"), ({"product": "Beans with pork"}, "pork"), ({"product": "Tempura", "product_type": "breaded shrimp"}, "shrimp"),
+                           ({"product": "Refried beans", "label": "Ingredients: beans, lard, salt"}, "lard"), ({"product": "Vegan soup", "label": "Contains: crab"}, "crab"), ({"product": "נקניק חזיר"}, "חזיר")):
+            with self.subTest(**more):
+                out = ask(ou, passover=True, **more)
+                self.assertEqual((out["headline"], out["passover"][:28]), ("⚠️ Check needed — Orthodox Union", "not confirmed for Pesach. Lo"))
+                self.assertIn(answers.NAMES_FOOD % food, out["say"])
+                two = ask_all(ou, {"letters": "K", "shape": "star", "star_points": 5}, **more)
+                self.assertFalse([x for x in (two["answer"], *two.get("other_seals", [])) if x["headline"].startswith("✅")])
+        self.assertEqual(ask({"letters": "K", "shape": "triangle"}, product="Pork chops")["note"], answers.NAMES_FOOD % "pork")
+        for product, kind, label in (("Imitation crab", "", ""), ("The Crab Chip", "potato chips", ""), ("Crawfish, Shrimp & Crab Boil in Bag", "", ""), ("Pork Rub", "seasoning", ""), ("Crab cake mix", "", ""),
+                                     ("Crab Cakes", "plant-based crab cakes", ""), ("Shrimp ramen flavor noodles", "", ""), ("Cocktail sauce, great with shrimp", "", ""), ("Soup", "", "Contains: fish, imitation crab meat"),
+                                     ("Crackers", "", "May contain shrimp"), ("Porkless rinds", "", ""), ("Gummy lobsters", "candy", ""), ("שרימפס טבעוני", "", "")):
+            with self.subTest(product):
+                self.assertEqual(ask(ou, product=product, product_type=kind, label=label)["headline"], "✅ Recommended — Orthodox Union")
+
     def test_the_word_kosher_is_no_certification(self):
         for label in ("100% Kosher", "Produits cachers", "Koscher"):
             self.assertTrue(ask(label=label)["say"].endswith(answers.JUST_A_WORD))
@@ -601,6 +647,21 @@ class NoSymbol(unittest.TestCase):
 
 
 class Spirits(unittest.TestCase):
+    def test_a_note_does_not_hide_what_a_list_says(self):
+        for age in ("12 Year Old", "12-year-old", "Twelve Year Old", "12YO", "12 YO", "12 Y.O."):
+            with self.subTest(age):
+                self.assertEqual(ask(product="Glenfiddich %s Single Malt Scotch Whisky" % age, product_type="Scotch whisky")["headline"], "❌ Glenfiddich 12 Year Old: Not recommended")
+        note = "A product note on record for this product says not recommended"
+        self.assertIn(note, ask(product="Ouzo 12", product_type="ouzo")["say"])
+        self.assertNotIn(note, ask(product="Ouzo 7", product_type="ouzo")["say"])
+
+    def test_a_number_is_part_of_the_name(self):
+        notes = CAT.load("product-answers")
+        for product, yes in (("Glenfiddich 12 single malt Scotch whisky", True), ("Glenfiddich 12YO single malt Scotch whisky", True), ("Glenfiddich 15YO single malt Scotch whisky", False), ("Glenfiddich 18 single malt Scotch whisky", False),
+                             ("Tuscan 2% reduced fat milk", True), ("Tuscan 1% reduced fat milk", False), ("Tuscan 2% reduced fat milk 64 fl oz", True), ("Tuscan reduced fat milk", True)):
+            with self.subTest(product):
+                self.assertEqual(bool(seals.product_note(notes, product, "")), yes)
+
     def test_the_drink_and_not_a_food_named_after_it(self):
         for product, kind in (("Tito's Handmade Vodka", ""), ("Jameson", "irish whiskey"), ("Jim Beam", "Kentucky straight bourbon 4 years"), ("", "12 year old single malt scotch")):
             with self.subTest(product or kind):

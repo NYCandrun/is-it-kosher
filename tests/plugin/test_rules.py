@@ -546,7 +546,18 @@ class Known(unittest.TestCase):
                 ("Bourbon", "Notes of vanilla and honey", True), ("Scotch whisky", "Aged 12 years. Colour: caramel", True),
                 ("Scotch whisky", "Pedro Ximénez casks", False), ("Scotch whisky", "Marsala finish", False),
                 ("Scotch whisky", "Matured in wine casks", False), ("Absolut Mandrin vodka", "", False), ("Stoli Razberi vodka", "", False),
-                ("Balvenie DoubleWood Scotch whisky", "", False)):
+                ("Balvenie DoubleWood Scotch whisky", "", False), ("וודקה בטעם לימון vodka", "", False),
+                *(("Vodka", x, False) for x in (
+                    "No added sugar, made from grapes", "No additives and made from grapes", "No additives (made from grapes)", "No additives, natural flavors", "Notes of honey, made from grapes",
+                    "Never rushed, flavored with real lemon", "Gluten free, made from grapes", "May contain nuts, made with milk", "No color added / infused with vanilla", "מכיל חלב", "עשוי מענבים",
+                    "בטעם לימון", "ללא תוספת סוכר, עשוי מענבים", "רכיבים: מים, כוהל, חומרי טעם וריח", "Contient du lait", "sans sucre, aromatisée au citron", "со вкусом лимона", "Hergestellt aus Trauben")),
+                *(("Scotch whisky", x, False) for x in (
+                    "No added color, finished in sherry casks", "Non-chill filtered, sherry cask matured", "Notes of honey, finished in Madeira casks", "ללא צבע מאכל, מיושן בחביות שרי", "מיושן בחביות יין")),
+                *(("Vodka", x, True) for x in (
+                    "No artificial flavors, colors or sweeteners", "Gluten free, dairy free", "Contains no milk, eggs, or nuts", "Not made from grapes or milk", "No added sugar, no artificial flavors",
+                    "לא מכיל חלב", "ללא גלוטן, לקטוז וסוכר", "עלול להכיל חלב", "בטעם חלק", "sans gluten, sans lait")),
+                *(("Scotch whisky", x, True) for x in (
+                    "Notes of vanilla, honey and sherry", "Never finished in wine casks", "Non-chill filtered. Natural colour", "מיושן בחביות עץ אלון", "Aromas of vanilla and orange, with hints of honey and pear"))):
             for need in ("yes", "usually-not"):
                 got = headline(ask(product=product, label=label, needs_symbol=need, searched=True))
                 self.assertEqual(got == "ℹ️ Usually no hechsher needed", none_needed, (product, label, got))
@@ -599,14 +610,14 @@ class Known(unittest.TestCase):
         for a, b in (("Contains kitniyot", ""), ("", "Contains kitniyot")):
             self.assertEqual(headline(line(dict(status_words=a), dict(status_words=b), passover=True, label="Kosher for Passover")),
                              "✅ Recommended — Orthodox Union — kosher for Passover for those who eat kitniyot")
-        for a, b in (("Pareve", "D"), ("D", "Pareve"), ("D", "Meat"), ("Dairy", "Pareve")):
+        for a, b in (("Pareve", "D"), ("D", "Pareve"), ("D", "Meat"), ("Dairy", "Pareve"), ("DE", "D"), ("D", "DE"), ("Dairy Equipment", "D"), ("P", "D"), ("D", "P"), ("P", "Pareve"), ("M", "D")):
             out = line(dict(beside=a), dict(beside=b))
             self.assertEqual((out["next"], out.get("seals")), ("read-again", [1]), (a, b))
             self.assertIn("do not agree", out["do"])
-        for a, b in (("D", "Dairy"), ("Pareve", "Parve"), ("D", ""), ("", "D"), ("DE", "D")):
+        for a, b, shown in (("D", "Dairy", "D"), ("Pareve", "Parve", "Pareve"), ("D", "", "D"), ("", "D", "D"), ("DE", "Dairy Equipment", "DE"), ("", "DE", "DE"),
+                            ("D", "D-P", "D-P"), ("D-P", "D", "D-P"), ("D / DE", "D / DE", "D / DE")):
             out = line(dict(beside=a), dict(beside=b))
-            self.assertEqual(headline(out), "✅ Recommended — Orthodox Union", (a, b))
-            self.assertIn("D" if "D" in a + b else "Pareve", out["answer"]["on_the_label"])      # also when the first reading missed it
+            self.assertEqual((headline(out), out["answer"]["on_the_label"]), ("✅ Recommended — Orthodox Union", shown), (a, b))      # also when the first reading missed it
 
     def test_only_an_offered_picture_can_be_picked(self):
         """A code from another seal's question, or from nowhere, decides nothing."""
@@ -626,7 +637,9 @@ class Known(unittest.TestCase):
         self.assertEqual(headline(settle(dict(seal(**OU), picked="none"))), "⚠️ Check needed")
         unknown = seal(name="Rabbi Zebra of Atlantis", shape="circle")
         self.assertEqual(headline(settle(dict(unknown, picked=ou))), "⚠️ Check needed")
-        self.assertEqual(headline(settle(dict(seal(letters="", shape="other"), picked=ou))), "✅ Recommended — Orthodox Union")     # unreadable
+        unreadable = dict(seal(letters="", shape="other"), picked=ou)
+        self.assertEqual(headline(settle(unreadable)), "✅ Recommended — Orthodox Union")
+        self.assertEqual(headline(settle(dict(unreadable, different=[ou]))), "⚠️ Check needed")
 
     def test_a_name_with_no_picture_must_be_the_whole_name(self):
         riga = lambda name: headline(settle(seal(name=name, shape="circle")))

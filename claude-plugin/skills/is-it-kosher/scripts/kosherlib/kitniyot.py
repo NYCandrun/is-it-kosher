@@ -197,7 +197,7 @@ def _kinds(part):
 
 # "This applies to the vanilla version only": what the sentence beside it says may be untrue of this product.
 _FOR_ONE = (r"\bappl(?:y|ies) (?:only|solely|exclusively) to\b|\b(?:only|solely|exclusively) appl(?:y|ies) to\b|\bappl(?:y|ies) to\b.*\bonly$|"
-            r"\b(?:valid|true|refers?|relates?|pertains?|meant|intended|certified|approved)\b.*\b(?:only|solely|exclusively)\b.*\b" + _ONE_OF_THEM + r"\b|"
+            r"\b(?:valid|true|refers?|relates?|pertains?|meant|intended|certified|approved)\b.*\b(?:only|solely|exclusively) (?:for|on|in|to)\b.*\b" + _ONE_OF_THEM + r"\b|"
             r"^(?:(?:for|the|in|on) )*(?:\w+ ){0,2}" + _ONE_OF_THEM + r" only$|^only (?:(?:for|the|in|on) )*(?:\w+ ){0,2}" + _ONE_OF_THEM + "$|"
             + _BEFORE + r"(?:חלה?|תקפה?|תקף|מתייחסת?|נכונה?|הכוונה|אמורה?) (?:רק|אך ורק) (?:ל|ב|על)|" + _BEFORE + r"(?:רק|אך ורק) (?:ל|ב)(?:טעם|גרסת|גרסה|מוצר ב)|^ב?(?:טעם|גרסת) (?:[א-ת]+ ){1,2}בלבד$")
 _FOR_THIS = (r"\bonly (?:to|for|on|in|when|with|if)? ?(?:the |this |use |on |during )*(?:passover|pesach|\d{4}|this|unopened|sealed|intact|original pack\w*|products? (?:in|with|bearing))\b|"

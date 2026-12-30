@@ -37,7 +37,7 @@ _NOT_KOSHER_FOOD = re.compile(r"\b(pork|lard|shrimps?|prawns?|lobsters?(?! ?mush
 _NOT_THE_FOOD = re.compile(r"\b(?:no|not|non|without|free of|free from|never|imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|for|like|sans|sin|без|ללא|לא|בלי|בטעם|תחליף|דמוי)[ -]+(?:\w+[ -]+){0,2}?"
                            r"(?=(?:pork|lard|shrimp|prawn|lobster|crab|clam|oyster|mussel|scallop|squid|calamari|octopus|porc|cerdo|puerco|свинин|crevette|camaron|gamba|креветк|חזיר|שרימפס|חסילונ|סרטנ))\w+")
 # A name that tells what the food tastes like, looks like or is eaten with: imitation crab, crab chips, crab boil.
-_ONLY_NAMED_SO = re.compile(r"\b(?:imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|surimi|konjac|gumm(?:y|ies|i)|cand(?:y|ies)|potato chips?|crab chips?|crab ?fries)\b|"
+_ONLY_NAMED_SO = re.compile(r"\b(?:imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|surimi|konjac|gumm(?:y|ies|i)|cand(?:y|ies)|potato chips?|crab chips?|crab ?fries|טבעוני(?:ת|ים|ות)?|צמחי(?:ת|ים|ות)?|דמוי)\b|"
                             r"(?<!with )(?<!and )(?<!in )\b(?:seasonings?|boil|rub|marinade|breading|breader|batter|coating|(?:cakes?|dip|fry) mix)(?: (?:mix|in bags?))?$")
 _SEAL_WORDING = re.compile(
     r"cholov\s*yisroel|chalav\s*yisrael|chalev\s*yisroel|חלב ישראל|pas\s*yisroel|פת ישראל|bishul\s*yisroel|בישול ישראל|"
@@ -734,7 +734,8 @@ def decide(cat, given, alone=False):
         return answer(*ONLY_WORDS)
     if given.get("view") == "close-up":
         return answer("⚠️ Check needed — symbol could not be read", say["check-closeup-zero"])
+    on_note = " A product note on record for this product says not recommended: %s." % re.sub(" — not recommended$", "", why.rstrip("."), flags=re.I) if past else ""
     if food:
-        return answer("❌ No hechsher found on this photo", NAMED_NOT_KOSHER % food)
+        return answer("❌ No hechsher found on this photo", NAMED_NOT_KOSHER % food + on_note)
     claim = re.search(r"\b(?:kosher|kasher|kascher|koscher|(?:casc?h|cach)ers?)\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
-    return answer("❌ No hechsher found on this photo", say["no-symbol-found"] + (JUST_A_WORD if claim and seals.NOT_KOSHER not in clash else ""))
+    return answer("❌ No hechsher found on this photo", say["no-symbol-found"] + (JUST_A_WORD if claim and seals.NOT_KOSHER not in clash else "") + on_note)

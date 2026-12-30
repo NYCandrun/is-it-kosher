@@ -359,7 +359,7 @@ def as_said(text):
     """The wording without what it denies, may contain or only tastes of. A denial ends where the sentence says something else:
     "no added sugar, made from grapes" says grapes."""
     out = []
-    for sentence in re.split(r"[.;·\n!]", _HARMLESS.sub(" ", text)):
+    for sentence in re.split(r"[.;·\n!]", _HARMLESS.sub(" ", re.sub(r"[^\S\n]+", " ", text))):
         m = _DENIES.search(sentence)
         while m:
             out.append(sentence[:m.start()])
