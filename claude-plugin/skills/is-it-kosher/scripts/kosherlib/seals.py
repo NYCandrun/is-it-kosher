@@ -377,6 +377,25 @@ def marked(read):
     return {k for k, v in (("dairy", dairy or beside in ("D", "DE", "D-P", "DP")), ("meat", meat or beside in ("MEAT", "GLATT", "M")), ("pareve", pareve)) if v}
 
 
+_OWN = r"(?:O\.?U\.?|OK|U|K|KOF[ -]?K|STAR[ -]?K|COR)"
+_EQUIPMENT = r"\b(?:dairy|milk) (?:equipment|lines?)\b|\b(?:ציוד|קו(?: ייצור)?) חלבי(?:ת)?\b"
+
+
+def exactly(read):
+    """What one reading saw beside the seal, letter by letter: a D (dairy) is not a DE (made on dairy equipment), and a P is a mark too."""
+    printed = read["beside"] + " · " + read["status"]
+    dairy, meat, pareve, _ = dairy_and_meat(printed)
+    letters = {re.sub("[ -]", "", m[1]) for x in re.split("[·,;/|()]", printed.upper())
+               for m in [re.fullmatch("(?:(?:" + _OWN + "|KOSHER)[ -]*)?(D[ -]?E|D[ -]?P|D|P|M)", " ".join(x.split()))] if m}
+    return {k for k, v in (("dairy", dairy or letters & {"D", "DP"}), ("equipment", "DE" in letters or re.search(_EQUIPMENT, plain_text(printed))),
+                           ("meat", meat or "M" in letters), ("pareve", pareve), ("passover", letters & {"P", "DP"})) if v}
+
+
+def disagree(a, b):
+    """Whether two readings of one seal contradict each other on what is printed beside it. That one saw less is no contradiction."""
+    return bool(marked(a) and marked(b) and marked(a) != marked(b) or exactly(a) - exactly(b) and exactly(b) - exactly(a))
+
+
 _NONE_IN_IT = r"\b(?:no|non|without|contains no|free of)[ -](?:cha?o?metz|hametz|kitni\w+|gebr\w+|gluten|soya?|corn|dairy|milk|nuts?|eggs?|msg|preservatives)\b"
 
 
@@ -552,27 +571,35 @@ def passover_letter(key, seal):
         wording = " · ".join([r["beside"], r["status"], r["name"], r["hebrew"]])
         if re.search(r"\b(?:pareve|parve|parev)\b|פרווה|פאר(?:ע)?ווע", wording, re.I) or passover_words(wording)["not"]:
             return False
-        own = r"(?:O\.?U\.?|OK|U|K|KOF[ -]?K|STAR[ -]?K|COR)"
-        if any(re.fullmatch("(?:" + own + "[ -]*)?(?:passover|pesach|(?:ל|של )?פסח)", " ".join(x.split()), re.I) for x in re.split("[·,;/|()]", r["beside"] + "·" + r["status"])):
+        if any(re.fullmatch("(?:" + _OWN + "[ -]*)?(?:passover|pesach|(?:ל|של )?פסח)", " ".join(x.split()), re.I) for x in re.split("[·,;/|()]", r["beside"] + "·" + r["status"])):
             return True
         beside = re.sub(r"\b(?:kosher|dairy|meat|for|passover|pesach)\b", " ", r["beside"] + " · " + r["status"], flags=re.I)
-        return bool(re.fullmatch(own + "D?P", r["letters"]) or re.fullmatch(own + "[ -]*(?:D[ -]*)?P", r["name"].strip(), re.I) or any(
-            re.fullmatch(own + "?[ -]*(?:D[ -]*)?P", " ".join(x.split()), re.I) for x in re.split("[·,;/|()]", beside)))
+        return bool(re.fullmatch(_OWN + "D?P", r["letters"]) or re.fullmatch(_OWN + "[ -]*(?:D[ -]*)?P", r["name"].strip(), re.I) or any(
+            re.fullmatch(_OWN + "?[ -]*(?:D[ -]*)?P", " ".join(x.split()), re.I) for x in re.split("[·,;/|()]", beside)))
     return key in PASSOVER_P and all(isinstance(seal.get(k), dict) and shows(seal[k]) for k in ("first", "second"))
 
 
 _WITH_IT = r"\b(?:kosher|dairy|meat|pareve|parve|parev|mehadrin|20\d\d|57\d\d)\b|(?<![א-ת])(?:כשר|פרווה|חלבי|בשרי|ל?מהדרין|ה?תש[א-ת\"״׳']{1,4})(?![א-ת])"
 
 
+_JUST_PASSOVER = (r"(?:(?:certified|approved) )?(?:only )?(?:for )?(?:use (?:on|during|for) )?(?:the )?(?:passover|pesach)(?:[ -](?:use|season|holiday|certified|approved))?(?: only)?|"
+                  r"(?:(?:רק|אך ורק) )?(?:ל|של )?(?:(?:חג|ימי) )?ה?פסח(?: בלבד)?|כל[\"״]פ")
+
+
 def bare_passover(seal, letter=False):
-    """Which of the two readings have just "Passover" or לפסח beside the seal (with "letter", also a P that is not for pareve)."""
+    """Which of the two readings have just "Passover", "Passover only" or לפסח beside the seal (with "letter", also a P that is not for pareve)."""
     out = []
     for r in (clean(seal.get(k)) for k in ("first", "second")):
         printed = r["beside"] + "·" + r["status"]
         pareve = re.search(r"\b(?:pareve|parve|parev)\b|פרווה|פאר(?:ע)?ווע", printed, re.I)
-        said = {" ".join(re.sub(_WITH_IT, " ", x, flags=re.I).split()) for x in re.split(r"[·,;/|().]|\s[-–—]\s", printed)}
-        out.append(any(re.fullmatch(r"(?:for )?(?:passover|pesach)|(?:ל|של )?פסח|כל[\"״]פ" + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I) for x in said))
+        said = {" ".join(re.sub(_WITH_IT, " ", plain_text(x), flags=re.I).split()) for x in re.split(r"[·,;/|().]|\s[-–—]\s", printed)}
+        out.append(any(re.fullmatch(_JUST_PASSOVER + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I) for x in said))
     return out
+
+
+def speaks_of_passover(words):
+    """Whether the words beside a seal name Passover at all and do not leave it out."""
+    return bool(re.search("passover|pesach|פסח", plain_text(words))) and not passover_words(words)["not"]
 
 
 _NOTE_SKIP = set("""the and with without kosher certified organic natural flavor flavors flavoured flavored product food frozen
@@ -589,9 +616,15 @@ _SIZE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:x ?\d+ ?)?(?:g|gr|grams?|kg|mg|ml|cl|
                    r"\b(?:(?:family|value|party|king|fun|travel|snack|share|sharing|club|bulk|large|small|mini|jumbo) (?:size|pack)|net w(?:eigh)?t|\d+ ?-?pack)\b", re.I)
 
 
+def _numbers(text):
+    return {int(n) for n in re.findall(r"\d+", text)}
+
+
 def product_note(notes, product, label):
-    """A past "not recommended" answer about exactly this product."""
+    """A past "not recommended" answer about exactly this product. "Glenfiddich 18" is not "Glenfiddich 12"."""
     product = _SIZE.sub(" ", product)
+    ours = _numbers(product)
+    notes = [n for n in notes if not ours or not _numbers(n["product"]) or ours & _numbers(n["product"])]
     same = next((n for n in notes if n["verdict"] == "not-recommended" and norm(_SIZE.sub(" ", n["product"])) == norm(product) != ""), None)
     if same:
         return same

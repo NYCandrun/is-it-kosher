@@ -195,11 +195,31 @@ def _kinds(part):
     return out
 
 
+# "This applies to the vanilla version only": what the sentence beside it says may be untrue of this product.
+_FOR_ONE = (r"\bappl(?:y|ies) (?:only|solely|exclusively) to\b|\b(?:only|solely|exclusively) appl(?:y|ies) to\b|\bappl(?:y|ies) to\b.*\bonly$|"
+            r"\b(?:valid|true|refers?|relates?|pertains?|meant|intended|certified|approved)\b.*\b(?:only|solely|exclusively)\b.*\b" + _ONE_OF_THEM + r"\b|"
+            r"^(?:(?:for|the|in|on) )*(?:\w+ ){0,2}" + _ONE_OF_THEM + r" only$|^only (?:(?:for|the|in|on) )*(?:\w+ ){0,2}" + _ONE_OF_THEM + "$|"
+            + _BEFORE + r"(?:חלה?|תקפה?|תקף|מתייחסת?|נכונה?|הכוונה|אמורה?) (?:רק|אך ורק) (?:ל|ב|על)|" + _BEFORE + r"(?:רק|אך ורק) (?:ל|ב)(?:טעם|גרסת|גרסה|מוצר ב)|^ב?(?:טעם|גרסת) (?:[א-ת]+ ){1,2}בלבד$")
+_FOR_THIS = (r"\bonly (?:to|for|on|in|when|with|if)? ?(?:the |this |use |on |during )*(?:passover|pesach|\d{4}|this|unopened|sealed|intact|original pack\w*|products? (?:in|with|bearing))\b|"
+             r"\b(?:offers?|coupons?|promotions?|recycl\w+|warranty|prices?|discounts?|nutrition\w*|servings?|calories|percent|allergens?|refund|deposit)\b|ל?פסח")
+
+
+def _for_one(parts):
+    """The numbers of the sentences that stand beside one which limits them to one flavor or version."""
+    out = set()
+    for i, p in enumerate(parts):
+        x = " ".join(re.sub("[,:()¦]", " ", p).split())
+        if re.search(_FOR_ONE, x) and not re.search(_FOR_THIS, x):
+            out |= {i, i + 1} if re.search(r"\b(?:following|below)\b|הבא", x) else {i - 1, i} if re.search(r"\b(?:this|above)\b", x) else {i - 1, i, i + 1}
+    return out
+
+
 def who_eats(text):
     """What a person must eat on Passover to use this: "kitniyot" or "canola"; "none" when the label says that it has no kitniyot;
     empty when it does not say, or not plainly."""
     parts = _parts(text)
-    kinds = set().union(*map(_kinds, parts))
+    limited = _for_one(parts)
+    kinds = set().union(*({"elsewhere" if k == "none" and i in limited else k for k in _kinds(p)} for i, p in enumerate(parts)))
     if "none" in kinds and any(re.match(r"[* ]*" + _EXCEPT, p) or re.search(_HOLDS, p) and not re.search(_FACTORY + "|" + _MAYBE, p) for p in parts):
         kinds.add("mention")
     return "" if "denied" in kinds else next((k for k in ("kitniyot", "canola") if k in kinds), "" if {"mention", "elsewhere"} & kinds else "none" if "none" in kinds else "")
@@ -243,4 +263,5 @@ def passover_said(text):
     plainly = lambda p: re.sub("[ (),:¦–—-]+", " ", p).strip()
     allowed = lambda p: re.search(_ALLOWED, plainly(p)) and re.search("passover|pesach|פסח", p) and not re.search(clear, p)
     yes = said["yes"] and passover_words(without(text))["yes"] or any(map(allowed, parts)) or any(re.search(_ALSO_YES, x.strip()) for x in lines)
-    return {"not": said["not"], "yes": bool(yes) and not said["not"] and not any(re.search(_CONDITION, x.strip()) for x in lines)}
+    claims, limited = {i for i, p in enumerate(parts) if passover_words(p)["yes"] or allowed(p)}, _for_one(parts)
+    return {"not": said["not"], "yes": bool(yes) and not said["not"] and not any(re.search(_CONDITION, x.strip()) for x in lines) and not (claims and claims <= limited)}

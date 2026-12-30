@@ -325,6 +325,57 @@ def is_a_spirit(product, kind):
     return all(w in _SPIRITS or w in _SAID_OF_SPIRITS or w[:1].isdigit() for w in (words if kind else words[at[-1]:]))
 
 
+# What the label of a drink says in other languages, in the words that the rules know.
+_IN_ENGLISH = [(re.compile(a, re.I), b) for a, b in (
+    (r"(?<![א-ת])(?:עלול|עשוי)(?:ה|ים)? להכיל(?![א-ת])|\bpeut contenir\b", " may contain "),
+    (r"(?<![א-ת])ו?(?:ללא|בלי|לא|אינו|אינה|אין)(?![א-ת])|\b(?:sans|sin|senza|ohne|без)\b", " no "),
+    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:ענבי(?:ם)?|צימוקים)(?![א-ת])|\b(?:uvas?|trauben\w*|виноград\w*)\b", " grapes "),
+    (r"חבי(?:ת|ות) (?:של )?יין(?![א-ת])|\b(?:futs?|barriques?|barricas?|botti) (?:de|di) vino?s?\b|\b\w*weinf(?:a|ae)ss\w*", " wine casks "),
+    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:יין|יינות)(?![א-ת])|\b(?:vins?|vinos?|weins?|вин[ао])\b", " wine "),
+    (r"(?<![א-ת])[ומבהלשכ]{0,3}שרי(?![א-ת])|\b(?:xeres|jerez|херес\w*)\b", " sherry "),
+    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:פורט|מדיירה|מרסלה|קוניאק|ברנדי)(?![א-ת])|\b(?:porto|портве\w*)\b", " port "),
+    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:חלב|חלבי|חלבית|לקטוז|מי גבינה)(?![א-ת])|\b(?:lait|leche|milch|lactoserum|молок\w*|молочн\w*|сыворотк\w*)\b", " milk "),
+    (r"(?<![א-ת])ו?בטעם(?! (?:חלק|עשיר|עדין|נקי|מעודן|ייחודי|מיוחד|קלאסי|רך|מאוזן)(?![א-ת]))(?![א-ת])|(?<![א-ת])[ומבהלשכ]{0,3}(?:(?:חומרי|תמצית|תמציות) (?:ה?טעם|[א-ת]+)|מתובלת?|ממותקת?)(?![א-ת])|"
+     r"\b(?:aromatis\w*|aromatizad\w*|saborizad\w*|sabor a|con sabor|aromes? (?:naturels?|artificiels?)|arome de|\w+(?:geschmack|aroma)|mit geschmack|со вкусом|ароматизатор\w*)\b", " flavored "))]
+
+
+def in_english(text):
+    text = re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", text))
+    for rx, word in _IN_ENGLISH:
+        text = rx.sub(word, text)
+    return text
+
+
+_HARMLESS = re.compile(r"\b\w+[ -]free\b(?! (?:of|from)\b)|\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\bcaramel colou?r(?:ing)?\b", re.I)
+_DENIES = re.compile(r"\b(?:no|not|non|never|without|free (?:of|from)|may contain|((?:notes?|hints?|aromas?) of))\b", re.I)
+_NEXT = re.compile(r"([,:()–—|/&]|\s-\s|\b(?:and|but|yet|or|nor|while)\b)", re.I)
+_MADE = re.compile(r"\b(?:made|finished|matured|aged|rested|distilled|infused|casks?|barrels?|flavou?red (?:with|by))\b", re.I)
+_ALSO_DENIED = re.compile(r"\s*(?:(?:any|added|artificial|synthetic|other|no|or|the|extra|refined|animal) )*(?:flavou?r\w*|colou?r\w*|dyes?|sweeteners?|sugars?|additives?|preservatives?|"
+                          r"chemicals?|impurities|gmos?|gluten|wheat|corn|soya?|eggs?|(?:tree )?nuts?|peanuts?|milk|dairy|lactose|casein|whey|cheese|butter|cream|fish|sesame|salt|oils?|msg|fats?|"
+                          r"cholesterol|carb\w*|calories|sulfites|sulphites|grapes?|wine|alcohol|caramel|glycerin|fillers?|gelatine?|spices?|meat|artificial)(?: (?:added|used|products?|ingredients?|whatsoever|ו[א-ת]+))*\s*", re.I)
+
+
+def as_said(text):
+    """The wording without what it denies, may contain or only tastes of. A denial ends where the sentence says something else:
+    "no added sugar, made from grapes" says grapes."""
+    out = []
+    for sentence in re.split(r"[.;·\n!]", _HARMLESS.sub(" ", text)):
+        m = _DENIES.search(sentence)
+        while m:
+            out.append(sentence[:m.start()])
+            first, *rest = _NEXT.split(sentence[m.end():])
+            made = re.search(r"\w{2}\W+(?:" + _MADE.pattern + ")", re.sub(r"^\W*(?:(?:been|be|ever|a|an|the|\w+ly) )*\w+", lambda x: "_" * len(x[0]), first), re.I)
+            sentence = first[made.start() + 2:] if made else ""
+            for i in range(0, len(rest), 2):
+                word, part = rest[i].strip().lower(), rest[i + 1]
+                if part.strip() and not word in ("or", "nor") and (_MADE.search(part) if m[1] or "contain" in m[0].lower() else word == "but" or not _ALSO_DENIED.fullmatch(part)):
+                    sentence += " , " + "".join(rest[i + 1:])
+                    break
+            m = _DENIES.search(sentence)
+        out.append(sentence)
+    return " . ".join(out)
+
+
 def requirement(q):
     """Does this kind of drink need a symbol at all? None when the text names no kind of drink."""
     text = norm(q.get("text") or " ".join(x for x in (q.get("brand"), q.get("version"), q.get("flavor"),
