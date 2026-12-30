@@ -94,7 +94,7 @@ class Catalog:
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
-            "בדצ", "ובהשגחת", "ירושלם", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
+            "בדצ", "ובהשגחת", "ירושלם", "קהלת", "וקהלת", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
         self.titles = {fold(w) for w in self.generic} - NAMING | {fold(w) for w in (
             "bdz badatz tzedek tzedeck zedek zedeck tsedek hatzedek rav dayan rabbinic harabonim harabanim harabbonim horabonim horabbonim rabbonim mehadrine lemehadrin hamehadrin min "
             "בד ביד בידצ בדצ הבדצ הצדק הבית המהדרין מן השגחה ההשגחה של הועד וועד הרבנים כשרה").split()}

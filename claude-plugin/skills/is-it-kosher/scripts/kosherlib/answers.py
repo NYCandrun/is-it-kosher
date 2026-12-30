@@ -316,8 +316,8 @@ def in_a_line(cat, line, mehadrin=None):
         out[k] = (others, doubtful)
     out = {k: ([o for o in others if o not in gone], doubtful) for k, (others, doubtful) in out.items()}
     plain = [k for k, (_, doubtful) in out.items() if not doubtful]
-    within = lambda k, p: (theirs := cat.standing(p, line)) and all(any(set(n) <= set(t) for t in theirs) for n in cat.standing(k, line))
-    for k in [k for k in out if k not in plain and any(said & cat.words_of[k] <= cat.words_of[p] and within(k, p) for p in plain)]:     # "Kosher Miami" names the one that is called so
+    contained = lambda k, p: (theirs := cat.standing(p, line)) and all(any(set(n) <= set(t) for t in theirs) for n in cat.standing(k, line))
+    for k in [k for k in out if k not in plain and any(said & cat.words_of[k] <= cat.words_of[p] and contained(k, p) for p in plain)]:     # "Kosher Miami" names the one that is called so
         del out[k]
     printed = cat.printed_in(line)              # what stands on a real seal: a name that is part of it names nobody else
     if printed and not set(printed) & set(out):
