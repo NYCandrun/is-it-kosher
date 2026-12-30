@@ -45,7 +45,7 @@ _PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)
 _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
                         r"gelatine?|wine)\b")
 CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
-TOO_SMALL = "The words on the symbol cannot be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
+TOO_SMALL = "The name on the symbol cannot be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
 RULED_OUT = "We compared this symbol with the pictures we have of symbols like it, and none of them matches. Ask a rabbi before relying on it."
 NOT_CLEAR = "This photo does not show the symbol clearly enough to match it with a picture. Take a closer photo of the symbol, or ask a rabbi."
 A_COURT, A_LEVEL = "“Badatz” or “beis din” means a rabbinical court.", "“Mehadrin” is a level of kashrus."
@@ -412,6 +412,12 @@ def decide(cat, given, alone=False):
         return [x for x in statements if _TIER.search(x) and _SUPERVISED.search(x) and not own & about_whom(x) and (
             about_whom(x) or cat.telling(norm(x)) or COURT.search(norm(x)) and not court)]
 
+    def offered(r, s):
+        """The pictures that the person is asked about, for a seal that the comparing left open."""
+        reads, different = [seals.clean(s.get(k)) for k in ("first", "second")], seals.known_codes(cat, s.get("different"))
+        fits = seals.holding(cat, r["ids"], *reads) if _CUT.search(" ".join(seals.wording(s))) else r["ids"]
+        return seals.options(cat, fits, r["same"], different)
+
     results = []
     for s in found:
         r, pick = seals.judge(cat, s, photo, about, of_others, statements), str(s.get("picked") or "")
@@ -419,7 +425,7 @@ def decide(cat, given, alone=False):
         if pick.lower() == "none":                          # the person has the package, and says that no picture matches
             r = {"state": "unknown", "read": "", "none": True}
         elif pick and (nothing or r["state"] == "choose"):  # only an answer to the question about this seal, or for one that cannot be read
-            if pick in cat.by_picture and seals.not_his(cat, cat.by_picture[pick], s, statements) is None and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
+            if pick in cat.by_picture and seals.not_his(cat, cat.by_picture[pick], s, statements) is None and (nothing or pick in offered(r, s)):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s), of_others(key)):
@@ -508,7 +514,7 @@ def decide(cat, given, alone=False):
                 parts.append("%s (%s)" % (cat.agencies[r["id"]]["name"], ALSO[status]))
         rest = [r for r in results if "id" not in r]
         if rest:
-            parts.append(READ_SEAL if all(r.get("read") and not r.get("titles") and not cut_off(r) for r in rest) else UNKNOWN_SEAL)
+            parts.append(READ_SEAL if all(r.get("read") and not r.get("titles") and not r.get("ruled_out") and not cut_off(r) for r in rest) else UNKNOWN_SEAL)
         return " Also on this package: %s.%s" % ("; ".join(parts), tail) if parts else ""
 
     def of(those):
@@ -636,7 +642,7 @@ def decide(cat, given, alone=False):
         and (named or not _SEAL_WORDING.search(re.sub(r"\bkosher\s+(salt|style|dill)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I)))
         and not seals.product_note(cat.load("product-answers"), product, label))
     if no_symbol:
-        bottle = drinks.this_bottle(cat, product, given.get("today") or dates.today()) if drink else None
+        bottle = drinks.this_bottle(cat, product, kind, given.get("today") or dates.today()) if drink else None
         source = "Source: " + bottle["source"] if bottle else ""
         if bottle and bottle["leads"]:                      # what a list says of this very bottle comes before what holds for its kind
             return answer(("❌ " if bottle["kind"] == "not-recommended" else "⚠️ ") + bottle["headline"], ("" if found else "No certification was detected. ") + bottle["say"]
@@ -649,8 +655,7 @@ def decide(cat, given, alone=False):
         return answer(head, lead + text + (" " + bottle["say"] if bottle else "") + also(None, " The guidance above is about the type of product, not that symbol."), source)
     asks = []
     for i in choose:
-        fits = seals.holding(cat, results[i]["ids"], first[i], second[i]) if cut_off(results[i]) else results[i]["ids"]
-        codes = seals.options(cat, fits, results[i]["same"], seals.known_codes(cat, found[i].get("different")))
+        codes = offered(results[i], found[i])
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
@@ -677,8 +682,10 @@ def decide(cat, given, alone=False):
             return answer("⚠️ Check needed — " + cat.agencies[r["id"]]["name"],
                           NO_PICTURE + " Ask a rabbi before relying on it.", key=r["id"], those=[r])
     for i, r in enumerate(results):
-        ids = seals.by_letters(cat, found[i]) if r["state"] in ("choose", "unknown") and not r.get("titles") else []
-        if any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids) or ids and not any(cat.agencies[k]["pictures"] for k in ids) \
+        spelled = [named_by(cat, x["name"] + " " + x["hebrew"]) for x in (first[i], second[i])] if r.get("ruled_out") else []       # its name, beside another picture
+        spelled = spelled[0] if spelled and len(spelled[0]) == 1 and spelled[0] == spelled[1] else []
+        ids = spelled or (seals.by_letters(cat, found[i], bool(r.get("ruled_out"))) if r["state"] in ("choose", "unknown") and not r.get("titles") else [])
+        if r.get("ruled_out") and len(ids) == 1 or any(cat.agencies[k]["status"] in ("not-recommended", "conflicting", "one-product") for k in ids) or ids and not any(cat.agencies[k]["pictures"] for k in ids) \
                 and (len(first[i]["letters"]) < 2 or any(cat.is_called(k, first[i]["letters"]) for k in ids)):
             them = {k: in_full(cat, k) for k in ids}
             known = [n for n in them.values() if n]
@@ -686,25 +693,27 @@ def decide(cat, given, alone=False):
             why = NOT_CERTAIN if len(ids) > 1 or theirs and not theirs & seals.held_against(cat, found[i]) else OTHER_PICTURE if theirs else NO_PICTURE_OF_IT
             ruled = [on_record(cat, k, n or "that symbol") or (n or "that symbol") + " has no ruling on record." for k, n in them.items()]
             return answer("⚠️ Check needed" + (" — it may be " + known[0] if len(ids) == len(known) == 1 else ""), " ".join(
-                [(LETTERS_OF if first[i]["letters"] else NAME_OF) % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
+                [(LETTERS_OF if first[i]["letters"] and not spelled else NAME_OF) % " or ".join(filter(None, (", ".join(known[:-1]), *known[-1:])))] * bool(known) + [LETTERS_KNOWN % first[i]["letters"]] * (len(known) < len(ids))
                 + [x[0].upper() + x[1:] for x in ruled] + [why]), those=[r])
     read = [r for r in results if r.get("read")]
-    if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
-        return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
     # Wording beside a seal that was itself read in full may be cut off, unless it is the wording that names someone.
-    names = lambda s: " ".join([s["name"], s["hebrew"]] + [x for x in (s["status"], s["beside"]) if re.search("supervis|rabbi|השגחת|הרב", x, re.I)])
+    names = lambda s: " ".join([s["name"], s["hebrew"]] + [x for x in (s["status"], s["beside"]) if _SUPERVISED.search(x)])
     read_whole = lambda s: (s["name"] + s["hebrew"] + s["letters"]).strip() and not _CUT.search(names(s))
     cut = [r for i, r in enumerate(results) if cut_off(r) and (r.get("closer") or not read_whole(first[i]) or not read_whole(second[i]))]
-    if cut and len(cut) == len(read or results):
+    sort = lambda r: "cut" if any(r is x for x in cut) else next((k for k in ("only_kosher", "titles", "ruled_out") if r.get(k)), "")
+    kinds = {k: [r for r in read if sort(r) == k] for k in ("", "cut", "only_kosher", "titles", "ruled_out")}      # each gets the sentence that is true of it
+    if not kinds[""] and (kinds["cut"] or not read and len(cut) == len(results) > 0):
         a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", said)) or re.search(r"[^\W\d_]{4}(?:…|\.\.)|(?:…|\.\.)[^\W\d_]{4}", said)
-                     for said in (names(first[i]) for i, r in enumerate(results) if r in cut))
+                     for said in (names(s[i]) for s in (first, second) for i, r in enumerate(results) if r in cut))
         return answer("⚠️ Check needed", CUT_OFF if a_word else TOO_SMALL, those=cut)
-    if read and all(r.get("titles") for r in read):
-        return answer("⚠️ Check needed", titles(" ".join(r["read"] for r in read)) + ONLY_TITLES, those=read)
-    if read and all(r.get("ruled_out") for r in read):
-        return answer("⚠️ Check needed", RULED_OUT if str((given.get("photo") or {}).get("quality")) == "good" else NOT_CLEAR, those=read)
-    if read:
-        return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
+    if kinds[""]:
+        return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=kinds[""]), read=[r["read"] for r in kinds[""]])
+    if kinds["only_kosher"]:
+        return answer("⚠️ Check needed", ONLY_KOSHER, those=kinds["only_kosher"])
+    if kinds["titles"]:
+        return answer("⚠️ Check needed", titles(" ".join(r["read"] for r in kinds["titles"])) + ONLY_TITLES, those=kinds["titles"])
+    if kinds["ruled_out"]:
+        return answer("⚠️ Check needed", RULED_OUT if photo.get("quality") == "good" else NOT_CLEAR, those=kinds["ruled_out"])
     open_still = [i for i, r in enumerate(results) if r["state"] == "choose" or r.get("none")]
     if open_still and all(len(HEBREW.findall(x["hebrew"])) >= 4 or len(x["name"]) >= 4 for i in open_still for x in (first[i], second[i])):
         return answer("⚠️ Check needed", NOT_SETTLED, those=[results[i] for i in open_still])

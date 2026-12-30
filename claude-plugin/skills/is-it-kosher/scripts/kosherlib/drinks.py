@@ -310,7 +310,7 @@ _SPIRITS = {"vodka", "whisky", "whiskey", "bourbon", "scotch", "rye"}
 _SAID_OF_SPIRITS = set("american blended bottle cl distilled from grain grains plain unflavored unflavoured irish kentucky tennessee straight single "
                        "double malt malts malted corn wheat wheated barley potato potatoes a the of and in years year yr yrs old aged small batch "
                        "barrel cask strength proof abv alc vol liquor spirit spirits alcohol alcoholic beverage drink premium classic original pure "
-                       "neutral highland speyside islay lowland peated smoky bottled bond sour mash ml l liter litre style product".split())
+                       "neutral highland speyside islay lowland campbeltown island islands imported triple pot still craft organic peated unpeated smoky bottled bond sour mash ml l liter litre style product".split())
 
 
 _DISH = set("sauce pasta penne rigatoni bread crackers cake cream chicken cheese cookies glaze soup jam mustard sausage chips chocolate fudge".split())
@@ -769,11 +769,12 @@ def in_full(m, others):
 _WHISKY = set("whisky whiskey whiskies bourbon scotch irish canadian tennessee kentucky malt blend blended".split())
 _MADE_AS = {"bourbon", "scotch", "irish", "canadian", "american", "rye"}
 _KIND_OF_BOTTLE = _WHISKY | set("""vodka single straight grain highland speyside islay lowland campbeltown isle island islands spirit spirits
-    american scotland ireland imported product aged for old original classic plain unflavored premium""".split())
+    american scotland ireland imported product aged for old plain unflavored premium pot still""".split())
+_PLAIN_ONE = {"original", "classic"}
 _AGES = [(re.compile(a), b) for a, b in (
-    *((r"\b%s\b" % word, n) for word, n in (("ten", "10"), ("twelve", "12"), ("fifteen", "15"), ("sixteen", "16"), ("eighteen", "18"))),
+    *((r"\b%s\b(?! high\b)" % word, n) for word, n in (("ten", "10"), ("twelve", "12"), ("fifteen", "15"), ("sixteen", "16"), ("eighteen", "18"))),
     (r"\b(\d+) ?(?:years?|yrs?|y ?o)\b(?: old\b| of age\b)?", r"\1"), (r"\bd e w\b", "dew"), (r"\bspeyside glenlivet\b", "speyside"),
-    (r"\b(double|triple|port|spring)wood\b", r"\1 wood"))]
+    (r"\b(double|triple|port|spring)wood\b", r"\1 wood"), (r"\b([a-z]{4,}[^\Ws])s\b", r"\1"))]        # "Van Winkle's" is Van Winkle
 _SAID_BESIDE = re.compile(r"\b(?:triple distilled|(?:single )?pot still|[1-9]\d(?: \d)? proof|alc \d+(?: \d+)?(?: by)? vol(?:ume)?"
                           r"|\d+(?: \d+)? (?:alc|abv|vol)(?: (?:alc|abv|by|vol|volume))*|\d+(?: \d+)? ?(?:ml|cl|l|liters?|litres?|oz))\b")
 
@@ -802,22 +803,25 @@ def _same_kind(row, label):
     return not (other(row, label) or other(label, row) or row & _MADE_AS and label & _MADE_AS and not row & label & _MADE_AS)
 
 
-def _rows_of(rows, name):
+def _rows_of(rows, name, kind=""):
     """(the rows for the bottle with this name on its label, rows with only a part of its name). "Highland Park 12 Year" is part of
-    "Highland Park Viking Honour 12 Year Old"; where a list has the bottle itself, only a row for the whole brand is kept beside it."""
+    "Highland Park Viking Honour 12 Year Old"; where a list has the bottle itself, only a row for the whole brand is kept beside it.
+    Of the kind of drink, only what kind of spirit it is counts."""
     said = _bottle_words(name)
-    order, label, beside = sig(said), set(sig(said)), set(sig(_SAID_BESIDE.sub(" ", said))) - _KIND_OF_BOTTLE
+    order, beside = sig(said), set(sig(_SAID_BESIDE.sub(" ", said))) - _KIND_OF_BOTTLE - _PLAIN_ONE
+    label = {*order, *(set(sig(_bottle_words(kind))) & (_KIND_OF_BOTTLE | _MADE_AS))}
     named = [w for w in order if w not in _KIND_OF_BOTTLE]
     exact, part = {}, {}
-    for e in _candidates(rows, {"brand": said}):
+    for e in _candidates(rows, {"brand": said + " " + norm(name)}):
         brand, words = _row_words(str(e.get("brand") or ""), _version(e))
-        if not set(brand) <= label or not _same_kind(words, label):
+        if not set(brand) - {"spirit"} <= label or not _same_kind(words, label):         # the label of FEW Spirits says FEW
             continue
-        own = [w for w in brand if w not in _KIND_OF_BOTTLE]
+        own = [w for w in brand if w not in _KIND_OF_BOTTLE and w in order]
         first = own in (named[:len(own)], [w for w in named if not w.isdigit()][:len(own)]) if own else order[:len(brand)] == brand
         every = bool(WILDCARD.match(norm(_version(e))))
-        whole = every and first or not every and beside <= words
-        if whole and every or words - _KIND_OF_BOTTLE <= label and (whole or first):
+        unsaid = words - _KIND_OF_BOTTLE - label         # a label need not say that it is the "Original"
+        whole = every and first or not every and beside <= words and not (unsaid and "single" in label - words)
+        if whole and every or not unsaid and first or unsaid <= _PLAIN_ONE and beside <= words:
             alike = (set(brand) if every else words) & label
             (exact if whole else part).setdefault(e["sourceOrg"], []).append(((len(alike - _KIND_OF_BOTTLE), len(alike)), words <= set(brand), e))
     closest = lambda got: [x for x in got if x[0] == max(y[0] for y in got)]
@@ -825,11 +829,11 @@ def _rows_of(rows, name):
     return [x[-1] for got in exact.values() for x in closest(got)], [e for _, brand_only, e in part if brand_only or not exact]
 
 
-def this_bottle(cat, name, now):
+def this_bottle(cat, name, kind, now):
     """What the lists say of the bottle with this name on its label. "leads": that is not what holds for its kind (no hechsher needed).
-    None when no list has this very bottle, unless a list turns down one with a part of its name."""
+    None when no list has this very bottle, unless one with a part of its name is turned down or needs a symbol."""
     find(cat, LIQUOR, name)
-    exact, part = _rows_of(_rows[LIQUOR], name)
+    exact, part = _rows_of(_rows[LIQUOR], name, kind)
     asked = {"brand": name, "today": now}
     ended = lambda v: dates.expired(v["entry"].get("accurateUntil"), now)
     said = lambda v: verdict_for(dict(v["entry"], accurateUntil=None), asked) if ended(v) else v       # a list that ran out still tells what it said
@@ -837,7 +841,7 @@ def this_bottle(cat, name, now):
     usual = lambda v: v["kind"] in ("acceptable", "recommended") or v["note"].startswith("STAR-K: Approved; Not acceptable when labeled with the words")
     turned_down = lambda v: str(v["entry"].get("recommendation")).startswith("Not Recommended")
     rows, near = ([verdict_for(e, asked) for e in es] for es in (exact, part))
-    if not rows and not any(turned_down(v) for v in near):
+    if not rows and all(usual(said(v)) for v in near):
         return None
     every = rows + sorted(near, key=turned_down, reverse=True)
     alike = len({said(v)["kind"] for v in every}) == 1

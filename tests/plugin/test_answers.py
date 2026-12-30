@@ -144,8 +144,9 @@ class Passover(unittest.TestCase):
 class NoPicture(unittest.TestCase):
     """A symbol whose letters are on record, when no picture of it is there or matches."""
 
-    def none(self, **first):
-        given = {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(first), "different": list(CAT.by_picture)}]}
+    def none(self, second=None, same=(), **first):
+        """Every picture was compared, and none but those in "same" is like it."""
+        given = {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": first, "second": dict(second or first), "same": list(same), "different": [c for c in CAT.by_picture if c not in same]}]}
         out = answers.package(CAT, given)
         if out["next"] == "ask":
             given["seals"][0]["picked"] = "none"
@@ -247,6 +248,9 @@ class NoPicture(unittest.TestCase):
         for mark in (lace(), lace(hebrew="כשר לפסח מהדרין בהשגחת הרב מ.ח. זעקבאך מיסודו של הרב מרדכי זעקבאך זצ״ל"), lace(hebrew="… זעקבאך …"), lace(shape="none", marks=["wax-edge"]),
                      lace(hebrew="… הרב מרדכי זעקבאך …"), ring("כשר לפסח מהדרין בהשגחת הרב מ.ח. זעקבאך"), ring("בהשגחת הרב מ״ח זעקבאך"), ring("בהשגחת … מיסודו של הרב מרדכי זעקבאך")):
             self.assertEqual(says(mark)["headline"], "✅ Recommended — Rabbi Moshe Seckbach", mark)
+        for other in (ring(father, marks=["hebrew-ring", "wax-edge"]), ring(father, shape="rosette")):       # one reading saw the son's border around the father's name
+            self.assertNotIn("Recommended", says(ring(father), other)["headline"])
+            self.assertEqual(self.none(**ring(father), second=other)["headline"], "⚠️ Check needed — it may be Rabbi Mordechai Seckbach")
         for first, second in ((ring("בהשגחת הרב מרדכי …"),) * 2, (ring(father), ring("בהשגחת הרב מרדכי …")), (ring(son), ring(father))):
             out = says(first, second)
             self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.CUT_OFF), first)
@@ -336,6 +340,66 @@ class NoPicture(unittest.TestCase):
         self.assertIn('The cRc list has "Highland Park 12 Year", without the rest of this name: Not recommended', said("Highland Park Viking Honour 12 Year Old Single Malt Scotch Whisky")["say"])
         self.assertIn('The STAR-K list has "Aberlour", without the rest of this name: Not recommended', said("Aberlour A'bunadh Alba Speyside Single Malt Scotch Whisky")["say"])
 
+    def test_the_brand_and_the_kind_of_whisky_apart(self):
+        """The label names the brand, and the kind stands beside it."""
+        said = lambda name, kind: answers.package(CAT, {"photo": {"quality": "good"}, "product": name, "product_type": kind, "searched": True, "seals": [], "needs_symbol": "usually-not", "today": "2026-12-30"})["answer"]
+        no, check, usual = "❌ %s: Not recommended", "⚠️ %s: Check needed", "ℹ️ Usually no hechsher needed"
+        for name, kind, head in (
+                ("Noble Oak", "bourbon whiskey", no % "Noble Oak Bourbon"), ("Noble Oak", "rye whiskey", usual), ("Trader Joe's", "vodka", usual), ("Kirkland Signature", "vodka", usual),
+                ("Sazerac", "straight rye whiskey", no % "Sazerac Rye All Varieties"), ("Sazerac 6 Year", "rye whiskey", check % "Sazerac Rye All Varieties"), ("Sazerac", "bourbon", usual),
+                ("Ten High", "bourbon whiskey", no % "Ten High All Varieties"), ("1792 Small Batch", "Kentucky straight bourbon whiskey", check % "1792 Bourbon All Varieties"),
+                ("Pappy Van Winkle's Family Reserve", "bourbon whiskey", check % "Pappy Van Winkle All Varieties"), ("FEW Straight Bourbon Whiskey", "bourbon whiskey", no % "FEW Spirits Bourbon Whiskey"),
+                ("Green Spot Irish Whiskey", "Irish whiskey", no % "Green Spot Single Pot Still Irish Whiskey"), ("Bushmills Irish Whiskey", "Irish whiskey", no % "Bushmills Original"),
+                ("Bushmills 14 Year Old Single Malt Irish Whiskey", "Irish whiskey", usual), ("Monkey Shoulder Blended Malt Scotch Whisky", "Scotch whisky", usual),
+                ("Jim Beam Black Extra-Aged Kentucky Straight Bourbon Whiskey", "bourbon whiskey", check % "Jim Beam Black"), ("Absolut Country of Sweden Vodka", "vodka", check % "Absolut Vodka")):
+            with self.subTest("%s, %s" % (name, kind)):
+                self.assertEqual(said(name, kind)["headline"], head)
+
+    def test_an_offered_picture_can_be_picked(self):
+        """After the comparing, whatever is still asked about is taken as the answer."""
+        r, seen, offered = {"letters": "K", "shape": "circle"}, [], None
+        seal = lambda **more: {"photo": {"quality": "good"}, "product": "Pretzels", "seals": [dict({"first": r, "second": dict(r), "different": seen}, **more)]}
+        for _ in range(9):
+            out = answers.package(CAT, seal())
+            if out["next"] == "ask":
+                offered = out["seals"][0]["pictures"]
+                break
+            seen += out["seals"][0]["pictures"][:10]
+        self.assertTrue(offered and not set(offered) & set(seen))
+        for code in offered:
+            self.assertEqual(answers.package(CAT, seal(picked=code))["next"], "answer", code)
+
+    def test_a_picture_from_the_second_sheet(self):
+        r = {"letters": "K", "shape": "double-circle"}
+        self.assertIn("(TOP-K)", self.none(**r, same=[CAT.looks("top-k")[0]])["headline"])
+
+    def test_two_seals_each_told_what_is_true_of_it(self):
+        r, seen, out = {"letters": "U", "shape": "circle"}, [], {"next": "compare"}
+        while out["next"] == "compare":
+            whose = {"hebrew": "בהשגחת הרב פלוני אלמוני", "shape": "circle"}
+            out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": r, "second": dict(r), "different": list(seen)}, {"first": whose, "second": dict(whose)}]})
+            seen += [c for x in out.get("seals", []) for c in x["pictures"]]
+        self.assertEqual((out["read"], [x["say"] for x in out["other_seals"]]), (["בהשגחת הרב פלוני אלמוני"], [answers.RULED_OUT]))
+
+    def test_named_beside_another_picture(self):
+        """The whole name is printed, or the letters of only one agency, and its picture does not match."""
+        for r, whose, how in (({"letters": "KF", "shape": "octagon"}, "KF Kosher & Kehillas Mehadrin; Beis Din of Kehillas Federation", "The letters on this symbol"),
+                              ({"name": "Machon L'Kashrus", "hebrew": "מכון לכשרות בהשגחת הרב מרדכי אונגאר דומ״ץ במאנסי", "shape": "circle"}, "Machon L'Kashrus Rabbi Unger", "The name on this symbol"),
+                              ({"hebrew": "ע״י בד״צ העדה החרדית ירושלים", "shape": "circle"}, "Beth Din Zedek of Eda HaCharedith of Jerusalem", "The name on this symbol")):
+            seen, out = [], {"next": "compare"}
+            while out["next"] == "compare":
+                out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": r, "second": dict(r), "different": list(seen)}]})
+                seen += [c for x in out.get("seals", []) for c in x["pictures"]]
+            with self.subTest(whose):
+                self.assertTrue(seen)
+                self.assertEqual(out["answer"]["headline"], "⚠️ Check needed — it may be " + whose)
+                self.assertTrue(out["answer"]["say"].startswith(how) and answers.OTHER_PICTURE in out["answer"]["say"], out["answer"]["say"])
+
+    def test_a_rabbi_who_stands_behind_two(self):
+        both, one = ["badatz-amsterdam", "top-k"], ["badatz-amsterdam"]
+        for line, ids in (("Rabbi Eliezer Wolff", both), ("Rav Eliezer WOLFF, Dayan d'Amsterdam", both), ("Under the supervision of Badatz Amsterdam, Dayan Eliezer Wolff", one), ("בהשגחת בד״ץ אמסטרדם הרב אליעזר וולף", one)):
+            self.assertEqual(sorted(answers.supervisors(CAT, line)[0][1]), ids, line)
+
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
         self.assertEqual(out["headline"], "⚠️ Check needed — it may be EEK (East European Kosher Certification)")
@@ -370,8 +434,8 @@ class NoPicture(unittest.TestCase):
         self.assertNotIn("SHK", str(self.none(letters="SK", shape="circle")))          # the seals with SK are others'
 
     def test_a_name_that_was_read_in_full(self):
-        for r in (dict(letters="K", shape="hexagon", name="UKRAINIAN KOSHER"), dict(letters="EFK", shape="oval", hebrew="ועד הכשרות שע״י רבני מזרח אירופה")):
-            self.assertEqual(self.none(**r)["say"], answers.RULED_OUT)
+        self.assertEqual(self.none(letters="K", shape="hexagon", name="UKRAINIAN KOSHER")["say"], answers.RULED_OUT)
+        self.assertIn("The name on this symbol is that of EEK", self.none(letters="EFK", shape="oval", hebrew="ועד הכשרות שע״י רבני מזרח אירופה")["say"])
 
     def test_letters_alone_never_recommend(self):
         for a in CAT.agencies.values():

@@ -631,8 +631,9 @@ def held_against(cat, seal):
     return {*known_codes(cat, seal.get("different")), *asked}
 
 
-def by_letters(cat, seal):
-    """The agencies this name or these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one."""
+def by_letters(cat, seal, sole=False):
+    """The agencies this name or these letters can stand for, when no picture shows whose symbol it is: those whose picture nobody has seen, or the only one.
+    Sole: also the only one on record with two letters."""
     first, second = readings = [clean(seal.get(k)) for k in ("first", "second")]
     both = set.intersection(*(set(cat.named_in(norm(r["name"] + " " + r["hebrew"]))) for r in readings))
     if len(both) == 1 and not any(cat.agencies[k]["pictures"] or k in cat.rabbinates.ids for k in both) and not first["registered"]:
@@ -645,7 +646,7 @@ def by_letters(cat, seal):
     words = {t for r in readings for t in cat.telling(norm(r["name"] + " " + r["hebrew"])) if not t.isdigit()} - {fold(code.lower())}
     every = [k for k in cat.owners(code) if words <= cat.words_of[k] and k not in ("plain-k", "united-states-k")]
     refused = held_against(cat, seal)
-    return [k for k in every if not set(cat.agencies[k]["pictures"]) & refused] or (every if len(every) == 1 and (len(code) > 2 or cat.family(code) in ([], every)) else [])
+    return [k for k in every if not set(cat.agencies[k]["pictures"]) & refused] or (every if len(every) == 1 and (sole or len(code) > 2 or cat.family(code) in ([], every)) else [])
 
 
 def options(cat, ids, same=(), different=()):
@@ -684,7 +685,7 @@ def by_the_pictures(cat, found, same, different):
     every = [c for k in ids for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])]
     shown, more = every[:14], every[14:34]
     seen = lambda codes: all(c in same + different for c in codes)
-    if not seen(shown) and not (more and seen(more)):       # the second sheet only comes after the first one
+    if not seen(shown) and not (more and (seen(more) or set(same) & set(more))):        # the second sheet only comes after the first one
         return None, shown
     if not same and not seen(more):         # none of the likeliest ones: the others, before anybody is asked
         return None, [c for c in more if c not in different]
@@ -751,11 +752,12 @@ def not_his(cat, key, seal, lines=()):
     plain = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
     has = lambda text, wanted: any(plain(w) in text for w in wanted)
     reads = [clean(seal.get(k)) for k in ("first", "second")]
-    if any(r["shape"] == rule["shape"] or "wax-edge" in r["marks"] and rule["shape"] == "rosette" for r in reads):
-        return None
     inside = [plain(r["name"] + " " + r["hebrew"]) for r in reads]
     around = [w + plain(r["beside"] + " " + r["status"]) for w, r in zip(inside, reads)]
     lines = [(x, plain(x)) for x in lines]
+    if any(r["shape"] == rule["shape"] or "wax-edge" in r["marks"] and rule["shape"] == "rosette" for r in reads):
+        theirs = all(has(x, rule["otherwise"]) and not has(x, rule["words"]) for x in around) and not any(map(cut_off, reads))
+        return "" if theirs else None           # his outline with the whole name of the other one: it takes a closer look
     worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for x in inside for w in x.split())
     if not worded and not any(has(x, (*rule["words"], *rule["otherwise"])) for x in around):
         if any(has(x, rule["words"]) for _, x in lines):
