@@ -260,6 +260,22 @@ class NoPicture(unittest.TestCase):
         for given in ({"first": plain, "in_words": [son]}, {"first": dict(plain, status_words="כשר לפסח למהדרין")}, {"first": plain, "in_words": ["בהשגחת הרב כהן"]}, {"first": dict(plain, name="Rabbi Moshe Seckbach")}):
             self.assertTrue(says(**given)["headline"].startswith("✅ Recommended — Rabbi Moshe Seckbach"), given)
 
+    def test_a_photo_that_does_not_let_one_compare(self):
+        for quality, says in (("good", answers.RULED_OUT), ("fair", answers.NOT_CLEAR), ("poor", answers.NOT_CLEAR)):
+            seen, out = [], {"next": "compare"}
+            while out["next"] == "compare":
+                r = {"letters": "U", "shape": "circle"}
+                out = answers.package(CAT, {"photo": {"quality": quality}, "product": "Crackers", "seals": [{"first": r, "second": dict(r), "different": list(seen)}]})
+                seen += [c for x in out.get("seals", []) for c in x["pictures"]]
+            self.assertEqual(out["answer"]["say"], says, quality)
+
+    def test_what_is_cut_off(self):
+        for r, says in ((dict(name="MIAM…"), answers.CUT_OFF), (dict(hebrew="הרבנות…"), answers.CUT_OFF), (dict(name="…"), answers.TOO_SMALL), (dict(hebrew="ק…"), answers.TOO_SMALL),
+                        (dict(status_words="Kosher for Pass…"), answers.TOO_SMALL), (dict(letters="ZQ", status_words="under the supervision of Rabbi Ze…"), answers.CUT_OFF)):
+            self.assertEqual(self.none(**dict(r, shape="circle"))["say"], says, r)
+        for r in (dict(letters="ZQ", status_words="KOSHER DAI…"), dict(name="Vaad of Springville", status_words="Kosher for Pass…")):      # the seal itself was read in full
+            self.assertNotIn(self.none(**dict(r, shape="circle"))["say"], (answers.CUT_OFF, answers.TOO_SMALL), r)
+
     def test_a_picture_that_is_ruled_out_is_not_asked_about(self):
         given = lambda **more: {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [dict({"first": r, "second": dict(r)}, **more)]}
         for r, says in ((dict(letters="K", shape="star", star_points=6), answers.RULED_OUT), (dict(shape="circle", hebrew="חתם סופר"), answers.RULED_OUT),
@@ -282,6 +298,8 @@ class NoPicture(unittest.TestCase):
         line = lambda **seal: ask(dict(OK, **seal), passover=True)["passover"]
         self.assertTrue(line(beside="P").startswith("The P beside the symbol means Kosher for Passover"))
         self.assertTrue(line(beside="P", status_words="Kosher for Passover").startswith("Kosher for Passover wording read on the label"))
+        for word in ("Passover", "לפסח", "P · Passover"):
+            self.assertTrue(line(beside=word).startswith("Kosher for Passover wording read on the label"), word)
         self.assertTrue(line().startswith("not confirmed for Pesach"))
 
     def test_a_bottle_that_a_list_names(self):
@@ -294,7 +312,29 @@ class NoPicture(unittest.TestCase):
                 with self.subTest(name, day=day):
                     self.assertEqual(said(name, day)["headline"], head)
         self.assertIn("STAR-K", said("Lagavulin 16 Year Old Single Malt Scotch Whisky", "2026-12-30")["say"])
-        self.assertIn("It said: Not Recommended.", said("Glenfiddich 12 Year Old Single Malt Scotch Whisky", "2027-01-03")["say"])
+        self.assertIn("It said: Not recommended on the cRc list.", said("Glenfiddich 12 Year Old Single Malt Scotch Whisky", "2027-01-03")["say"])
+        self.assertIn("It said: Certified by KLBD only when bearing its symbol", said("Laphroaig 10 Year Old Islay Single Malt Scotch Whisky", "2027-01-03")["say"])
+
+    def test_the_name_as_the_label_has_it(self):
+        """The words for the kind of whisky, and how the age is written, change nothing."""
+        said = lambda name: answers.package(CAT, {"photo": {"quality": "good"}, "product": name, "searched": True, "seals": [], "needs_symbol": "usually-not", "today": "2026-12-30"})["answer"]
+        no, check, disagree, usual = "❌ %s: Not recommended", "⚠️ %s: Check needed", "⚠️ %s: Lists disagree — check which applies", "ℹ️ Usually no hechsher needed"
+        for name, head in {
+                "Highland Park 12 Year Old Single Malt Scotch Whisky": no % "Highland Park 12 Year", "Johnnie Walker Blue Label Blended Scotch Whisky": no % "Johnnie Walker Blue Label",
+                "Dewar's 15 Year Old Blended Scotch Whisky": no % "Dewars 15 Year Old", "Chivas Regal XV Blended Scotch Whisky": no % "Chivas Regal XV",
+                "The Dalmore Highland Single Malt Scotch Whisky Aged 12 Years": no % "Dalmore 12 Year Old", "The Glenlivet 18 Years of Age Single Malt Scotch Whisky": no % "Glenlivet 18 Year Old",
+                "Arran 12 Year Old Single Malt Scotch Whisky": no % "Arran 12", "Isle of Arran 16 Year Old Single Malt Scotch Whisky": no % "Arran 16", "Johnnie Walker Swing Blended Scotch Whisky": no % "Johnnie Walker Swing",
+                "Tullamore D.E.W. Original Triple Distilled Irish Whiskey 40% alc/vol 750 ml": no % "Tullamore D.E.W. Original",
+                "Colonel E.H. Taylor Small Batch Kentucky Straight Bourbon Whiskey": no % "Colonel E.H. Taylor All Varieties", "Kentucky Owl Kentucky Straight Bourbon Whiskey": check % "Kentucky Owl All Varieties",
+                "Highland Park Viking Honour 12 Year Old Single Malt Scotch Whisky": check % "Highland Park 12 Year", "Glenfiddich Special Reserve 12 Year Old Single Malt Scotch Whisky": check % "Glenfiddich 12 Year Old",
+                "Redbreast 12 Year Old Single Pot Still Irish Whiskey": check % "Redbreast", "Laphroaig Islay Single Malt Scotch Whisky Aged 10 Years": disagree % "Laphroaig Islay Single Malt Scotch Whisky 10 Year Old",
+                "Wild Turkey Kentucky Straight Bourbon Whiskey": disagree % "Wild Turkey Bourbon Unflavored", "Speyburn 10 Highland Single Malt Scotch Whisky": "⚠️ Speyburn 10 Year Old: Check needed — conflicting rows on the cRc list",
+                "Johnnie Walker Black Label Blended Scotch Whisky Aged 12 Years": usual, "The Glenlivet 12 Year Old Single Malt Scotch Whisky": usual, "Dewar's White Label Blended Scotch Whisky": usual,
+                "FEW Spirits American Whiskey": usual, "Barton Vodka": usual, "Kirkland Signature Irish Whiskey": usual}.items():
+            with self.subTest(name):
+                self.assertEqual(said(name)["headline"], head)
+        self.assertIn('The cRc list has "Highland Park 12 Year", without the rest of this name: Not recommended', said("Highland Park Viking Honour 12 Year Old Single Malt Scotch Whisky")["say"])
+        self.assertIn('The STAR-K list has "Aberlour", without the rest of this name: Not recommended', said("Aberlour A'bunadh Alba Speyside Single Malt Scotch Whisky")["say"])
 
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")

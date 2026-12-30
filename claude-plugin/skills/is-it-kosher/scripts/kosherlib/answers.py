@@ -47,6 +47,7 @@ _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?
 CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
 TOO_SMALL = "The words on the symbol cannot be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
 RULED_OUT = "We compared this symbol with the pictures we have of symbols like it, and none of them matches. Ask a rabbi before relying on it."
+NOT_CLEAR = "This photo does not show the symbol clearly enough to match it with a picture. Take a closer photo of the symbol, or ask a rabbi."
 A_COURT, A_LEVEL = "“Badatz” or “beis din” means a rabbinical court.", "“Mehadrin” is a level of kashrus."
 ONLY_TITLES = "The words on this symbol do not show whose it is. Look for the name of a rabbi, a community or a city printed with them, or ask a rabbi."
 NOT_SETTLED = "We could read the wording on this symbol, but not settle whose symbol it is. Ask a rabbi before relying on it."
@@ -478,7 +479,8 @@ def decide(cat, given, alone=False):
         seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and (seals.says_ou_p(label) or kitniyot.is_ou_kitniyot(label)
                                                                                or all(kitniyot.is_ou_kitniyot(w, True) for w in seals.wording(s))))]
     letter = bool(marked)
-    only_letter = letter and not for_passover["yes"] and all(seals.passover_letter(r["id"], s) for r, s in zip(results, found) if r in marked)
+    only_letter = letter and not for_passover["yes"] and all(
+        seals.passover_letter(r["id"], s) and not re.search("passover|pesach|פסח", " ".join(seals.wording(s)), re.I) for r, s in zip(results, found) if r in marked)
     if left_out in ({"one"}, {"split"}):
         clash, notes = ([seals.ONE_LEAVES_OUT if c == seals.NOT_FOR_PASSOVER else c for c in x] for x in (clash, notes))
     if letter and left_out == {"one"}:          # an OU-P beside a hechsher that leaves Passover out
@@ -689,14 +691,18 @@ def decide(cat, given, alone=False):
     read = [r for r in results if r.get("read")]
     if read and all(r.get("only_kosher") and not cut_off(r) for r in read):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
-    cut = [r for r in results if cut_off(r)]
+    # Wording beside a seal that was itself read in full may be cut off, unless it is the wording that names someone.
+    names = lambda s: " ".join([s["name"], s["hebrew"]] + [x for x in (s["status"], s["beside"]) if re.search("supervis|rabbi|השגחת|הרב", x, re.I)])
+    read_whole = lambda s: (s["name"] + s["hebrew"] + s["letters"]).strip() and not _CUT.search(names(s))
+    cut = [r for i, r in enumerate(results) if cut_off(r) and (r.get("closer") or not read_whole(first[i]) or not read_whole(second[i]))]
     if cut and len(cut) == len(read or results):
-        a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", first[i]["name"] + " " + first[i]["hebrew"])) for i, r in enumerate(results) if r in cut)
+        a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", said)) or re.search(r"[^\W\d_]{4}(?:…|\.\.)|(?:…|\.\.)[^\W\d_]{4}", said)
+                     for said in (names(first[i]) for i, r in enumerate(results) if r in cut))
         return answer("⚠️ Check needed", CUT_OFF if a_word else TOO_SMALL, those=cut)
     if read and all(r.get("titles") for r in read):
         return answer("⚠️ Check needed", titles(" ".join(r["read"] for r in read)) + ONLY_TITLES, those=read)
     if read and all(r.get("ruled_out") for r in read):
-        return answer("⚠️ Check needed", RULED_OUT, those=read)
+        return answer("⚠️ Check needed", RULED_OUT if str((given.get("photo") or {}).get("quality")) == "good" else NOT_CLEAR, those=read)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
     open_still = [i for i, r in enumerate(results) if r["state"] == "choose" or r.get("none")]
