@@ -45,6 +45,8 @@ _PUT_IN = re.compile(r"\b(?:natural|artificial) (?:\w+ ){0,2}flavou?r(?:s|ings?)
 _LISTED_IN = re.compile(r"\b(?:eggs?|milk|whey|casein(?:ate)?|cheese|butter(?! ?(?:beans?|lettuce))|cream(?! of)|oils?|flavou?rs?|flavou?rings?|salt|spices?|"
                         r"gelatine?|wine)\b")
 CUT_OFF = "Only part of the name on the symbol can be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
+TOO_SMALL = "The words on the symbol cannot be read in this photo. Take a closer photo that shows the whole symbol, or ask a rabbi."
+RULED_OUT = "We compared this symbol with the pictures we have of symbols like it, and none of them matches. Ask a rabbi before relying on it."
 A_COURT, A_LEVEL = "“Badatz” or “beis din” means a rabbinical court.", "“Mehadrin” is a level of kashrus."
 ONLY_TITLES = "The words on this symbol do not show whose it is. Look for the name of a rabbi, a community or a city printed with them, or ask a rabbi."
 NOT_SETTLED = "We could read the wording on this symbol, but not settle whose symbol it is. Ask a rabbi before relying on it."
@@ -183,8 +185,8 @@ def past_passover(text, now=None):
     return " The label names a Passover that is over, %s: ask a rabbi whether that still counts." % over if over else ""
 
 
-def passover_line(says, seal_known, letter, text, over="", eats="", whose=""):
-    """"eats": what those whom it is for eat, or "none" for no kitniyot in it. "whose": the hechsher that the wording is of, where it is another one. "over": what past_passover says."""
+def passover_line(says, seal_known, letter, text, over="", eats="", whose="", only_letter=False):
+    """"only_letter": it stands on a P beside the symbol, and on no wording. "eats": what those whom it is for eat, or "none" for no kitniyot in it. "whose": the hechsher that the wording is of, where it is another one. "over": what past_passover says."""
     about = " — the label says it has no kitniyot." if eats == "none" else " — for those who eat %s. %s" % (eats, NOT_ALL_EAT) if eats else " (kitniyot not known) — " + (
         "the label mentions kitniyot, but not plainly; ask your rabbi." if kitniyot.mentioned(text)
         else "the label does not say whether it has any; ask your rabbi if that matters.")
@@ -198,7 +200,7 @@ def passover_line(says, seal_known, letter, text, over="", eats="", whose=""):
     if says["not"]:
         return "label says NOT Kosher for Passover."
     if says["yes"] or letter:
-        return "Kosher for Passover wording read on the label" + about + (
+        return ("The P beside the symbol means Kosher for Passover" if only_letter else "Kosher for Passover wording read on the label") + about + (
             "" if seal_known else " No symbol was confirmed that stands behind it, so it is not confirmed for Pesach.")
     return ("not confirmed for Pesach%s. Look for כשר לפסח on the package or ask a rabbi."
             % (" — the verdict above is year-round only" if seal_known else ""))
@@ -475,6 +477,7 @@ def decide(cat, given, alone=False):
         seals.passover_letter(r["id"], s) or r["id"] == "orthodox-union" and (seals.says_ou_p(label) or kitniyot.is_ou_kitniyot(label)
                                                                                or all(kitniyot.is_ou_kitniyot(w, True) for w in seals.wording(s))))]
     letter = bool(marked)
+    only_letter = letter and not for_passover["yes"] and all(seals.passover_letter(r["id"], s) for r, s in zip(results, found) if r in marked)
     if left_out in ({"one"}, {"split"}):
         clash, notes = ([seals.ONE_LEAVES_OUT if c == seals.NOT_FOR_PASSOVER else c for c in x] for x in (clash, notes))
     if letter and left_out == {"one"}:          # an OU-P beside a hechsher that leaves Passover out
@@ -535,7 +538,7 @@ def decide(cat, given, alone=False):
         if source and not (head.startswith("❌") and "import" in source):     # a list the symbol is on is not why it is not recommended
             out["source"] = source
         if passover:
-            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, over(either), said_of_kitniyot, whose_passover(key))
+            out["passover"] = passover_line(for_passover, bool(named or maybe), letter, either, over(either), said_of_kitniyot, whose_passover(key), only_letter)
         by = cat.recommended_by(key) if key and head.startswith(("✅", IMPORT_ONLY)) else {}
         if "recommended_by" in by:
             out["recommended_by"] = by["recommended_by"]
@@ -630,16 +633,21 @@ def decide(cat, given, alone=False):
         and (named or not _SEAL_WORDING.search(re.sub(r"\bkosher\s+(salt|style|dill)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I)))
         and not seals.product_note(cat.load("product-answers"), product, label))
     if no_symbol:
+        bottle = drinks.this_bottle(cat, product, given.get("today") or dates.today()) if drink else None
+        source = "Source: " + bottle["source"] if bottle else ""
+        if bottle and bottle["leads"]:                      # what a list says of this very bottle comes before what holds for its kind
+            return answer(("❌ " if bottle["kind"] == "not-recommended" else "⚠️ ") + bottle["headline"], ("" if found else "No certification was detected. ") + bottle["say"]
+                          + also(None, " The answer above is about this drink, not that symbol."), source)
         lead = "" if found else "No certification was detected, and this type of product does not require one. "
         weak = any(r["status"] in ("not-recommended", "conflicting") for r in named)
         text = say["not-food" if need == "not-food" else "no-symbol-needed-alcohol" if drink else
                    "no-symbol-needed-weak" if weak else "no-symbol-needed"]
         head = "ℹ️ Not a food — hechsher generally not required" if need == "not-food" else "ℹ️ Usually no hechsher needed"
-        return answer(head, lead + text + also(None, " The guidance above is about the type of product, not that symbol."))
+        return answer(head, lead + text + (" " + bottle["say"] if bottle else "") + also(None, " The guidance above is about the type of product, not that symbol."), source)
     asks = []
     for i in choose:
         fits = seals.holding(cat, results[i]["ids"], first[i], second[i]) if cut_off(results[i]) else results[i]["ids"]
-        codes = seals.options(cat, fits, results[i]["same"])
+        codes = seals.options(cat, fits, results[i]["same"], seals.known_codes(cat, found[i].get("different")))
         if codes:
             asks.append({"seal": i + 1, "pictures": codes, "ask": IS_THIS if len(codes) == 1 else WHICH, **beside([i + 1])})
     if asks:
@@ -682,9 +690,12 @@ def decide(cat, given, alone=False):
         return answer("⚠️ Check needed", ONLY_KOSHER, those=read)
     cut = [r for r in results if cut_off(r)]
     if cut and len(cut) == len(read or results):
-        return answer("⚠️ Check needed", CUT_OFF, those=cut)
+        a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", first[i]["name"] + " " + first[i]["hebrew"])) for i, r in enumerate(results) if r in cut)
+        return answer("⚠️ Check needed", CUT_OFF if a_word else TOO_SMALL, those=cut)
     if read and all(r.get("titles") for r in read):
         return answer("⚠️ Check needed", titles(" ".join(r["read"] for r in read)) + ONLY_TITLES, those=read)
+    if read and all(r.get("ruled_out") for r in read):
+        return answer("⚠️ Check needed", RULED_OUT, those=read)
     if read:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=read), read=[r["read"] for r in read])
     open_still = [i for i, r in enumerate(results) if r["state"] == "choose" or r.get("none")]

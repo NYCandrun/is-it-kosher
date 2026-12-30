@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 from . import dates
+from .spelling import norm as name_words
 
 _SPELLINGS = [(re.compile(a, re.A), b) for a, b in (
     (r"\b7 (?:11|eleven)\b", "7eleven"), (r"\b711\b", "7eleven"), (r"\bfruit works\b", "fruitworks"),
@@ -577,8 +578,11 @@ def match(entries, q):
     return which([e for _, e in order], q)
 
 
+WHICH = "Which one matches yours?"
+
+
 def which(rows, q):
-    return {"kind": "picker", "headline": "Which one matches yours?", "matches": [verdict_for(e, q) for e in rows[:8]],
+    return {"kind": "picker", "headline": WHICH, "matches": [verdict_for(e, q) for e in rows[:8]],
             "detail": "Close matches on the lists checked — tap the exact brand/version. If none matches yours (for "
                       "example the plain/original), do not pick a flavored variant — type the brand and type above, or ask "
                       "a rabbi."}
@@ -663,7 +667,7 @@ def look_up(entries, q):
         flavored = [e for e in entries if re.search(r"\bflavou?r(ed|s)\b", _version(e), re.I) and id(e) not in have
                     and tuple(sorted(_parts(e)[0])) in brand and not (set(sig(_version(e))) & _FLAVORS) - {"flavored", "flavoured"}]
         if flavored and not found["matches"]:
-            found = dict(found, kind="picker", headline="Which one matches yours?", detail="This kind has no row of its own on the lists "
+            found = dict(found, kind="picker", headline=WHICH, detail="This kind has no row of its own on the lists "
                          "checked. What they say about this brand's flavored kinds is below.")
         found = dict(found, matches=([verdict_for(e, q) for e in flavored] + found["matches"])[:8])
     return found, others
@@ -717,3 +721,73 @@ def source_line(entry, now):
     if entry.get("dairy") or re.search(r"-(d|de|dp)$", (entry.get("hashgacha") or "").strip(), re.I):
         bits.append("dairy")
     return " · ".join(bits)
+
+
+LIQUOR = ("alcohol", "alcohol-stark")
+_rows, _known = {}, {}
+
+
+def find(cat, files, words, brand="", version="", kind="", symbol="", passover=False, today=None, sign=False):
+    """(the answer for a drink on these lists, rows of other lists beside it). "asked" in the answer: how the name was understood."""
+    if files not in _rows:
+        _rows[files] = with_names(e for f in files for e in expand(cat.load(f)))
+    entries, whole = _rows[files], "" if version else brand or words        # a name in one piece
+    if whole:
+        brand, version = split_name(entries, whole)
+        if brand and not version:                               # "Heineken 0.0" is a brand of its own, and not a Heineken
+            entries = of_brand(entries, brand) + same_name(entries, whole)
+        elif not brand and files is LIQUOR:                     # it starts with no brand on the lists
+            entries = same_name(entries, whole)
+    q = {"brand": brand or whole, "version": version, "type": kind, "symbolSeen": symbol, "passover": passover, "today": today, "genericSign": sign}
+    if symbol:
+        if symbol not in _known:
+            name = name_words(bare_symbol(symbol))
+            whose = [x for x in cat.agencies.values() if name in map(name_words, (x["name"], *x["names"]))] if name not in ("k", "plain k") else []
+            _known[symbol] = known_symbol(q) or bool(whose) and all(x["status"] == "recommended" for x in whose)
+        q["symbolKnown"] = _known[symbol]
+    m, others = look_up(entries, q)
+    if whole and version and not m.get("matches") and not others:
+        if files is not LIQUOR:                                 # the "brand" was part of a flavor's name
+            q.update(brand=whole, version="")
+            m, others = look_up(entries, q)
+        elif set(sig(version)) <= TYPE_TOKENS - OTHER_DRINK:    # "Heineken 0.0 beer"
+            entries, version = of_brand(entries, brand), ""
+            q.update(version="")
+            m, others = look_up(entries, q)
+    if whole and brand and not version and not m.get("matches") and not others and entries:     # the brand is listed, only not by itself
+        m = which(entries, q)
+    return dict(m, asked=q), others
+
+
+def in_full(m, others):
+    """What the answer says, and what every other list says that has another answer."""
+    kinds, name = {v["kind"] for v in m.get("matches", [])}, lambda e: " ".join(dict.fromkeys(filter(None, (e.get("brand"), e.get("version")))))
+    return m["detail"] + "".join(' The %s list has "%s": %s' % (v["listedBy"], name(v["entry"]), v["detail"]) for v in others if v["kind"] not in kinds)
+
+
+# What a label says of a whisky beside its name.
+_KIND_OF_WHISKY = set("single malt highland speyside islay lowland campbeltown island irish aged old kentucky tennessee straight".split())
+
+
+def this_bottle(cat, name, now):
+    """What the lists say of the bottle with this name on its label. "leads": it is not what holds for its kind (no hechsher needed), and the
+    list has not run out. None when no list has this very bottle."""
+    words = norm(name).replace("speyside glenlivet", "speyside").split()
+    find(cat, LIQUOR, name)
+    brand = split_name(_rows[LIQUOR], " ".join(words))[0]
+    told = {t for e in of_brand(_rows[LIQUOR], brand) if set(_parts(e)[2]) <= set(words) for t in _parts(e)[2]}      # "Old Forester", "10 Year Old"
+    m, others = find(cat, LIQUOR, " ".join(w for w in words if w not in _KIND_OF_WHISKY or w in told), today=now)
+    rows = m.get("matches", [])
+    if not rows or m["headline"] == WHICH:
+        return None
+    rows, first = rows + others, rows[0]["entry"]
+    alike = len({v["kind"] for v in rows}) == 1
+    # The condition "not acceptable when labeled Sherry, Port ..." is met: such a bottle is no plain whisky.
+    usual = all(v["kind"] in ("acceptable", "recommended") or v["note"].startswith("STAR-K: Approved; Not acceptable when labeled with the words") for v in rows)
+    return {"headline": "%s: %s" % (" ".join(dict.fromkeys(filter(None, (first.get("brand"), first.get("version"))))), m["headline"]), "kind": m["kind"],
+            "say": " ".join(dict.fromkeys(("" if alike or v["listedBy"] in v["detail"] else v["listedBy"] + ": ") + v["detail"] for v in rows)), "source": "; ".join(sources(rows, now)),
+            "leads": not usual and not all(dates.expired(v["entry"].get("accurateUntil"), now) for v in rows)}
+
+
+def sources(found, now):
+    return list(dict.fromkeys(source_line(v["entry"], now) for v in found))

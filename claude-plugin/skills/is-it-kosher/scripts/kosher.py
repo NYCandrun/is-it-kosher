@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kosherlib import answers, crop, dates, drinks, foods  # noqa: E402
 from kosherlib.catalog import Catalog, norm  # noqa: E402
 
-LIQUOR, SLURPEE = ("alcohol", "alcohol-stark"), ("slurpee", "slurpee-stark", "slurpee-cor")
+LIQUOR, SLURPEE = drinks.LIQUOR, ("slurpee", "slurpee-stark", "slurpee-cor")
 E_STATUS = {"not-kosher": "Not kosher", "needs-certification": "Needs certification", "problematic": "Problematic",
             "questionable": "Questionable", "permitted-note": "Permitted per source — see conflict note"}
 NOT_LISTED = "Not on this list. That does not mean it is not kosher."
@@ -222,50 +222,15 @@ def lists(cat, a):
     return out
 
 
-_rows, _known = {}, {}
-
-
 def drink(cat, a, files=LIQUOR):
-    if files not in _rows:
-        _rows[files] = drinks.with_names(e for f in files for e in drinks.expand(cat.load(f)))
-    entries = _rows[files]
-    brand, version = a.brand or "", a.version or ""
-    symbol, whole = getattr(a, "symbol", "") or "", "" if version else brand or a.words      # a name in one piece
-    if whole:
-        brand, version = drinks.split_name(entries, whole)
-        if brand and not version:                               # "Heineken 0.0" is a brand of its own, and not a Heineken
-            entries = drinks.of_brand(entries, brand) + drinks.same_name(entries, whole)
-        elif not brand and files is LIQUOR:                     # it starts with no brand on the lists
-            entries = drinks.same_name(entries, whole)
-    q = {"brand": brand or whole, "version": version, "type": getattr(a, "type", "") or "",
-         "symbolSeen": symbol, "passover": getattr(a, "passover", False), "today": a.today, "genericSign": getattr(a, "sign", False)}
-    if symbol:
-        if symbol not in _known:
-            name = norm(drinks.bare_symbol(symbol))
-            whose = [x for x in cat.agencies.values() if name in map(norm, (x["name"], *x["names"]))] if name not in ("k", "plain k") else []
-            _known[symbol] = drinks.known_symbol(q) or bool(whose) and all(x["status"] == "recommended" for x in whose)
-        q["symbolKnown"] = _known[symbol]
-    m, others = drinks.look_up(entries, q)
-    if whole and version and not m.get("matches") and not others:
-        if files is not LIQUOR:                                 # the "brand" was part of a flavor's name
-            q.update(brand=whole, version="")
-            m, others = drinks.look_up(entries, q)
-        elif set(drinks.sig(version)) <= drinks.TYPE_TOKENS - drinks.OTHER_DRINK:       # "Heineken 0.0 beer"
-            entries, version = drinks.of_brand(entries, brand), ""
-            q.update(version="")
-            m, others = drinks.look_up(entries, q)
-    if whole and brand and not version and not m.get("matches") and not others and entries:     # the brand is listed, only not by itself
-        m = drinks.which(entries, q)
+    m, others = drinks.find(cat, files, a.words, a.brand or "", a.version or "", kind=getattr(a, "type", "") or "", symbol=getattr(a, "symbol", "") or "",
+                            passover=getattr(a, "passover", False), today=a.today, sign=getattr(a, "sign", False))
     found = m.get("matches", []) + others
-    sources = list(dict.fromkeys(drinks.source_line(v["entry"], a.today) for v in found))
     rows = [{"brand": v["entry"].get("brand"), "version": v["entry"].get("version"), "headline": v["headline"], "say": v["detail"],
              "listed_by": v["listedBy"], **({"certified_by": v["certifiedBy"]} if v["certifiedBy"] else {}),
              **({"dairy": True} if v["dairy"] else {}), **({"note": v["note"]} if v["note"] else {})} for v in found]
-    kinds, name = {v["kind"] for v in m.get("matches", [])}, lambda e: " ".join(dict.fromkeys(filter(None, (e.get("brand"), e.get("version")))))
-    say = m["detail"] + "".join(' The %s list has "%s": %s' % (v["listedBy"], name(v["entry"]), v["detail"])
-                                for v in others if v["kind"] not in kinds)
-    out = {"headline": m["headline"], "say": say, "rows": rows, "sources": sources}
-    need = drinks.requirement(dict(q, text=a.words)) if files is LIQUOR else None
+    out = {"headline": m["headline"], "say": drinks.in_full(m, others), "rows": rows, "sources": drinks.sources(found, a.today)}
+    need = drinks.requirement(dict(m["asked"], text=a.words)) if files is LIQUOR else None
     if need:
         out["this_kind_of_drink"] = {k: need[k] for k in ("headline", "detail")}
     return out

@@ -648,13 +648,15 @@ def by_letters(cat, seal):
     return [k for k in every if not set(cat.agencies[k]["pictures"]) & refused] or (every if len(every) == 1 and (len(code) > 2 or cat.family(code) in ([], every)) else [])
 
 
-def options(cat, ids, same=()):
-    """Pictures for the person to choose from, at most ten, the ones that looked the same first."""
+def options(cat, ids, same=(), different=()):
+    """Pictures for the person to choose from, at most ten, the ones that looked the same first. None that was already ruled out."""
+    gone = set(different) - set(same)
     out = list(cat.looks(ids[0])) if len(ids) == 1 else []
     for key in ids if len(ids) > 1 else ():
         codes = cat.agencies[key]["pictures"]
         if codes:
             out.append(next((c for c in codes if c in same), codes[0]))
+    out = [c for c in out if c not in gone]
     out.sort(key=lambda c: c not in same)
     return out[:10]
 
@@ -679,9 +681,12 @@ def by_the_pictures(cat, found, same, different):
     if not found["fits"]:
         return None, []
     ids = [k for k in found["fits"] if k in found["ids"]] + [k for k in found["ids"] if k not in found["fits"]]
-    shown = [c for k in ids[:10] for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])][:14]
+    every = [c for k in ids for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])]
+    shown = every[:14]
     if not all(c in same + different for c in shown):
         return None, shown
+    if not same and (rest := [c for c in every[14:] if c not in different]):       # none of the likeliest ones: the others, before anybody is asked
+        return None, rest[:20]
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
     one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
     return (hits[0] if one else None), []
@@ -713,10 +718,12 @@ def judge(cat, seal, photo, product_text, of_others=lambda key: (), lines=()):
     if others:
         out["ids"] = [k for k in ids if k not in others]
     said = lambda r: r["name"] + " " + r["hebrew"]
+    same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
+    if out["state"] == "choose" and options(cat, out["ids"], same) and not options(cat, out["ids"], same, different):
+        out = {"state": "unknown", "read": said(first).strip() or first["letters"], "ruled_out": True}
     if out["state"] in ("read-again", "look", "narrow") or out.get("only_kosher") or not all(
             r["letters"] in ("", "BDZ") and cat.only_titles(said(r) if said(r).strip() else r["letters"]) for r in (first, second)):
         return out
-    same, different = (known_codes(cat, seal.get(k)) for k in ("same", "different"))
     pictures = cat.looks(out["id"]) if "id" in out else []
     if out["state"] == "found" and set(same) & set(pictures):
         return out
