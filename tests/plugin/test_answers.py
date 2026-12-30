@@ -553,6 +553,9 @@ class Names(unittest.TestCase):
 
     def test_the_wording_around_a_french_name(self):
         self.assertTrue(ask({"name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "shape": "circle"})["headline"].endswith("Beth Din de Paris (KBDP)"))
+        cork = {"name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "hebrew": "כשר", "shape": "circle", "marks": ["other"], "status_words": "KACHER LE PESSAH"}
+        out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Red wine", "product_type": "wine", "passover": True, "seals": [{"first": cork, "second": dict(cork)}]})
+        self.assertIn("Kosher for Passover wording read on the label", out["answer"]["passover"])
 
     def test_the_wording_of_a_real_seal_in_words(self):
         for line, key in (("בהשגחת הבד״צ של אגודת ישראל", "badatz-agudat-israel"), ("בהשגחת הבד״צ בא״י מחזיקי הדת", "badatz-belz-israel"), ("mehadrin kashrus Texas", "mehadrin-kashrus-of-texas-mkt"),
