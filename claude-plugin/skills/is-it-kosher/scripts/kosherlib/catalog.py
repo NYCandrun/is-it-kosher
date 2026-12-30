@@ -277,13 +277,19 @@ class Catalog:
         words = [fold(w) for w in norm(text).split()]
         return bool(words) and all(w in self.titles for w in words)
 
+    def standing(self, key, line):
+        """Those of this agency's names that stand in the line, each as its words."""
+        printed = " %s " % " ".join(fold(w) for w in norm(line).split())
+        names = [[fold(w) for w in norm(n).split()] for n in [*self.agencies[key]["names"], *self.agencies[key].get("loose", {})]]
+        return [n for n in names if " %s " % " ".join(n) in printed]
+
     def by_title(self, key, line):
         """Does only such a title of this agency stand in the line? "with name": the title, and beside it the name that tells whose it is."""
-        words = [fold(w) for w in norm(line).split()]
-        names = [[fold(w) for w in norm(n).split()] for n in [*self.agencies[key]["names"], *self.agencies[key].get("loose", {})]]
-        if not (standing := [n for n in names if " %s " % " ".join(n) in " %s " % " ".join(words)]) or not all(set(n) <= self.titles for n in standing):
+        standing, words = self.standing(key, line), {fold(w) for w in norm(line).split()}
+        if not standing or not all(set(n) <= self.titles for n in standing):
             return ""
-        return "with name" if any(0 < len(set(n) - self.titles) and set(n) - self.titles <= set(words) for n in names) else "alone"
+        names = [[fold(w) for w in norm(n).split()] for n in [*self.agencies[key]["names"], *self.agencies[key].get("loose", {})]]
+        return "with name" if any(0 < len(set(n) - self.titles) and set(n) - self.titles <= words for n in names) else "alone"
 
     def named(self, wording, mehadrin=None):
         """{agency id: (other agencies the wording may mean, is this name doubtful by itself)}. Exact names only.

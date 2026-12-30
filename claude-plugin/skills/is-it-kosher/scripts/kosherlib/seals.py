@@ -561,13 +561,16 @@ def passover_letter(key, seal):
     return key in PASSOVER_P and all(isinstance(seal.get(k), dict) and shows(seal[k]) for k in ("first", "second"))
 
 
+_WITH_IT = r"\b(?:kosher|dairy|meat|pareve|parve|parev|mehadrin|20\d\d|57\d\d)\b|(?<![א-ת])(?:כשר|פרווה|חלבי|בשרי|ל?מהדרין|ה?תש[א-ת\"״׳']{1,4})(?![א-ת])"
+
+
 def bare_passover(seal, letter=False):
     """Which of the two readings have just "Passover" or לפסח beside the seal (with "letter", also a P that is not for pareve)."""
     out = []
     for r in (clean(seal.get(k)) for k in ("first", "second")):
         printed = r["beside"] + "·" + r["status"]
         pareve = re.search(r"\b(?:pareve|parve|parev)\b|פרווה|פאר(?:ע)?ווע", printed, re.I)
-        said = {" ".join(x.split()) for x in re.split("[·,;/|()]", printed)}
+        said = {" ".join(re.sub(_WITH_IT, " ", x, flags=re.I).split()) for x in re.split(r"[·,;/|().]|\s[-–—]\s", printed)}
         out.append(any(re.fullmatch(r"(?:for )?(?:passover|pesach)|(?:ל|של )?פסח|כל[\"״]פ" + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I) for x in said))
     return out
 
@@ -698,11 +701,11 @@ def wording(seal):
 _JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "koscher", "certified", "100", "כשר", "כשרה", "כשרות"}
 
 
-def judge(cat, seal, photo, product_text, of_others=lambda key: ()):
+def judge(cat, seal, photo, product_text, of_others=lambda key: (), lines=()):
     """One seal: what it is and what may be said about it. "of_others": the lines of the text that name another hechsher than this one."""
     out, first, second = judged(cat, seal, photo, product_text, of_others), clean(seal.get("first")), clean(seal.get("second"))
     ids = {"found": [out.get("id")], "choose": out.get("ids")}.get(out["state"], [])
-    others = {k: whose for k in ids if (whose := not_his(cat, k, seal)) is not None}
+    others = {k: whose for k in ids if (whose := not_his(cat, k, seal, lines)) is not None}
     if whose := next(filter(None, others.values()), ""):
         return {"state": "found", "id": whose, "status": cat.agencies[whose]["status"]}
     if others and (len(others) == len(ids) or cut_off(first) or cut_off(second) or not (first["name"] + first["hebrew"]).strip()):
@@ -726,21 +729,32 @@ APPROVED = ("recommended", "import-only")       # only for a seal that matches t
 
 
 def cut_off(read):
-    return "…" in read["name"] + read["hebrew"] or ".." in read["name"] + read["hebrew"]
+    said = " ".join((read["name"], read["hebrew"], read["beside"], read["status"]))
+    return "…" in said or ".." in said
 
 
-def not_his(cat, key, seal):
+def not_his(cat, key, seal, lines=()):
     """For a seal that someone else also printed, with only the name in it to tell them apart: None when it can be this one's,
-    otherwise whose it is, or "" when the name cannot be read. A seal without wording is told by its picture."""
+    otherwise whose it is, or "" when the name cannot be read. A seal without wording is told by its picture, unless one of the
+    lines that the package says in words names the other one."""
     rule = cat.agencies[key].get("must_say")
-    reads = [clean(seal.get(k)) for k in ("first", "second")]
-    words = [{fold(w) for w in norm(r["name"] + " " + r["hebrew"]).split()} for r in reads]
-    worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for w in words[0] | words[1])
-    his = [bool(said & {fold(w) for w in rule["words"]}) for said in words] if rule and worded else [True]
-    if all(his):
+    if not rule:
         return None
-    unclear = any(his) or any(map(cut_off, reads))
-    return next((k for w, k in rule["otherwise"].items() if not unclear and all(fold(w) in said for said in words)), "")
+    split = lambda text: {fold(w) for w in norm(text).split()}
+    his, others = split(" ".join(rule["words"])), {w: k for name, k in rule["otherwise"].items() for w in split(name)}
+    reads = [clean(seal.get(k)) for k in ("first", "second")]
+    inside = [split(r["name"] + " " + r["hebrew"]) for r in reads]
+    around = [w | split(r["beside"] + " " + r["status"]) for w, r in zip(inside, reads)]
+    worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for w in inside[0] | inside[1])
+    if not worded and not any(w & {*his, *others} for w in around):
+        if any(split(x) & his for x in lines):
+            return None
+        return next((k if k in cat.named(x) else "" for x in lines for w, k in others.items() if w in split(x) and (k in cat.named(x) or "…" in x)), None)
+    found = [bool(w & his) for w in around]
+    if all(found):
+        return None
+    unclear = any(found) or any(map(cut_off, reads))
+    return next((k for w, k in others.items() if not unclear and all(w in said for said in around)), "")
 
 
 def judged(cat, seal, photo, product_text, of_others):

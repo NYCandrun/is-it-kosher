@@ -260,13 +260,16 @@ _TIER = re.compile("mehadrin|מהדרין", re.I)
 
 
 # What a line says of Passover and kitniyot is no part of the name in it.
-_OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:רק )?(?:לאוכלי|המ?כילה?|מכילה?) (?:קי?טניו?ת|לי?פתית|קנולה)|(?:לא|אינו|אינה) כוללת? (?:את )?(?:ימי |חג )?ה?פסח|"
+_OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:kosher|[ck]as?c?her|koscher) (?:pour|para|per|für|voor|le) (?:p[eé]ss?ac?h|pesaj)|(?:רק )?(?:לאוכלי|המ?כילה?|מכילה?) (?:קי?טניו?ת|לי?פתית|קנולה)|(?:לא|אינו|אינה) כוללת? (?:את )?(?:ימי |חג )?ה?פסח|"
                           r"(?:חוץ מ|למעט |פרט ל)פסח|[בל](?:כל )?ימות השנה(?: בלבד)?|for (?:those who |people who )?(?:eat |consume )?kitni\w+(?: eaters)?|contains kitni\w+|"
                           r"(?:does not (?:include|cover)|not (?:including|covering)|except|excluding) (?:passover|pesach)|for year[- ]round use only)\)?(?![\wא-ת])", re.I)
 
 
 _CERTIFIED_BY = re.compile(r"\b(?:certifi[ée]e?s?|certificad[oa]s?|certificat[oa]|zertifiziert|gecertificeerd)\s+(?:(?:kosher|kasher|koscher|ca(?:s|c|sc)her)\s+)?"
-                           r"(?:par|por|da|dal|dalla|von|durch|door)\b\s*(?:(?:l|d|de l)[’']|(?:la|le|las|los|les|el|das|der|die|den|het)\s+)?\s*", re.I)
+                           r"(?:par|por|da|dal|dalla|von|durch|door)\b\s*(?:(?:l|d|de l)[’']|(?:la|le|las|los|les|el|das|der|die|den|het)\s+(?=(?-i:[A-Z]{2})\b))?\s*|"
+                           r"(?:בהשגחת|באישור|בפיקוח|בהכשר) ?(?:ה ?[-־–]? ?)?(?=[A-Z]{2})", re.I)
+# "this product is kosher" is no name, and "l'Orthodox Union" is two words
+_THIS_IS, _OF_THE = re.compile(r"(?<![א-ת])(ה?(?:מוצר|יין|מאכל|מזון)(?:ים|ות)?) (?:זה|אלו|אלה) (?=כשר)"), re.compile(r"\b[ld][’'](?=(?:orthodox|union|O\.?[UK])\b)", re.I)
 # "C.I.O.P."; of two letters only "O.K. Kosher" and "O.U. Certified": others are a country (U.K.) or somebody's initials (M.K. Stern)
 _DOTTED = re.compile(r"\b(?:[A-Z]\.){2,}[A-Z]\b\.?|\bO\.[KU]\b\.?(?=\s*(?:[,;)]|$|-?(?i:kosher|certifi|laborator|supervision|symbol|kasher|casher|koscher|pareve|parve|dairy)))")
 
@@ -274,19 +277,25 @@ _DOTTED = re.compile(r"\b(?:[A-Z]\.){2,}[A-Z]\b\.?|\bO\.[KU]\b\.?(?=\s*(?:[,;)]|
 def named_by(cat, line, mehadrin=None):
     line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
     line = re.sub(r"(?<=\w )of (?=yerushala)", "", line, flags=re.I)       # "Badatz of Yerushalayim", not the poultry Of (עוף) Yerushalayim
+    line = _OF_THE.sub("", _THIS_IS.sub(r"\1 ", line))
     line = _CERTIFIED_BY.sub("certified by ", re.sub(r"(?<![^\s,;(])[^\W\d_]{1,3}…[^\W\d_]{1,3}(?![^\s,;)])", " ", line))       # "I…UD" is no code
     joined = _DOTTED.sub(lambda m: m[0].replace(".", ""), line)
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
            if k in named or mehadrin or _TIER.search(line) or not _TIER.search(cat.agencies[k]["name"])]
-    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER )|(?<=\bof )|(?<=\bOF )|(?<=בהשגחת ))[A-Z]{2}\b|"
+    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER )|(?<=\bof )|(?<=\bOF ))[A-Z]{2}\b|"
                            r"\b[A-Z]{2}(?=[ -](?:[Kk]osher|KOSHER|[Cc]ertif|CERTIF))|^O[KU](?=,|$)", joined):     # "Certified by KLBD", "OU Kosher"
         word = word.upper()
         if word not in ("BDZ", "KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
-            ids += [k for k in cat.carriers(word) if k not in ids]
+            held, code = cat.carriers(word), fold(word.lower())
+            if not any(code in n and len(n) > 1 for k in held if k in named for n in cat.standing(k, joined)):       # "MK Montreal" is one of those with an MK
+                ids += [k for k in held if k not in ids]
     if "orthodox-union" in ids and not re.search("kitni|קי?טני", line, re.I):
         ids = [k for k in ids if k != "ou-kitniyot"]
     return [k for k in ids if k != "chief-rabbinate-of-israel"] or ids       # beside a certifier it approves the import
+
+
+_RANKS = {fold("grand"), fold("chief")}
 
 
 def in_a_line(cat, line, mehadrin=None):
@@ -295,12 +304,13 @@ def in_a_line(cat, line, mehadrin=None):
     folded = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
     for k, (others, doubtful) in cat.named(line, mehadrin).items():
         title, own = cat.by_title(k, line), cat.own_words(k)
-        name_itself = said & cat.words_of[k] - cat.titles - cat.town(k)
-        if title == "alone" or doubtful and not title and cat.foreign(k, line, 2 if name_itself else 1, own | cat.titles):
+        standing, more = cat.standing(k, line), said - cat.titles - cat.town(k) - _RANKS
+        only_town = bool(standing) and all(set(n) <= cat.town(k) for n in standing)
+        if title == "alone" or doubtful and not title and cat.foreign(k, line, 1 if only_town else 2, own | cat.titles):
             gone.add(k)                         # "Rabbi Cohen, Manchester" is not the agency of that town
             continue
         name = min((n for n in map(folded, cat.agencies[k]["names"]) if n in folded(line) and n.count(" ") > 2), key=len, default="")
-        others = [o for o in others if not name_itself or (said - cat.titles - cat.town(k)) & cat.words_of[o]]
+        others = [o for o in others if only_town or not more or more & cat.words_of[o]]
         others = [o for o in others if (said - own) & cat.words_of[o] or doubtful and k != "chief-rabbinate-of-israel"
                   and any(name in folded(n) for n in cat.agencies[o]["names"])]
         out[k] = (others, doubtful)
@@ -320,6 +330,15 @@ def read_about(cat, key):
     """A page about an Israeli certifier that is on no list: its own website where it has one."""
     a = cat.agencies[key]
     return {"say": "The website of %s:" % a["name"] if "website" in a["israel"] else "More about %s:" % a["name"], "link": a["link"]}
+
+
+_OFFICES = COURT, re.compile("רבנות|rabb?[ai]n[au]te?", re.I), re.compile("vaad|(?<![א-ת])ה?ועד", re.I), re.compile(r"(?<![א-ת])ה?רב(?![א-ת])|\b(?:rabbi|rav)\b", re.I)
+
+
+def can_be_its_own(cat, key, line, whose):
+    """Whether a line that names nobody can be about this agency: "under the supervision of the Badatz" beside the seal of a badatz."""
+    names = " · ".join(map(norm, cat.agencies[key]["names"]))
+    return not whose and not _CUT.search(line) and not cat.foreign(key, line, 1, cat.titles) and all(rx.search(names) for rx in _OFFICES if rx.search(norm(line)))
 
 
 def lines_of(given):
@@ -390,12 +409,12 @@ def decide(cat, given, alone=False):
 
     results = []
     for s in found:
-        r, pick = seals.judge(cat, s, photo, about, of_others), str(s.get("picked") or "")
+        r, pick = seals.judge(cat, s, photo, about, of_others, statements), str(s.get("picked") or "")
         nothing = r["state"] == "unknown" and not r["read"]
         if pick.lower() == "none":                          # the person has the package, and says that no picture matches
             r = {"state": "unknown", "read": "", "none": True}
         elif pick and (nothing or r["state"] == "choose"):  # only an answer to the question about this seal, or for one that cannot be read
-            if pick in cat.by_picture and seals.not_his(cat, cat.by_picture[pick], s) is None and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
+            if pick in cat.by_picture and seals.not_his(cat, cat.by_picture[pick], s, statements) is None and (nothing or pick in seals.options(cat, r["ids"], r["same"])):
                 key = cat.by_picture[pick]
                 status = cat.agencies[key]["status"]
                 if status in ("recommended", "limited") and not seals.covers(cat.agencies[key], about, seals.wording(s), of_others(key)):
@@ -464,6 +483,8 @@ def decide(cat, given, alone=False):
     wording = lambda s, letter=False: [kitniyot.passover_said(w)["yes"] or bare for w, bare in zip(seals.wording(s), seals.bare_passover(s, letter))]
     covering = [] if left_open else [r for r, s in zip(results, found) if r in marked or all(wording(s))]
     bearing = [r for r, s in zip(results, found) if r in covering or not left_open and any(wording(s, True))]      # by one reading, or with a P that may mean it
+    if covering and not for_passover["not"] and not re.search("passover|pesach|פסח", label, re.I):
+        for_passover["yes"] = True              # just "Passover" beside the seal
     current = [r for r, s in zip(results, found) if r in covering and not any(over(w) for w in seals.wording(s))]
     eats = said_of_kitniyot = kitniyot.who_eats(either)
     if eats != "none" and (clash or for_passover["not"] or not for_passover["yes"] and not letter):
@@ -531,10 +552,10 @@ def decide(cat, given, alone=False):
     def whose_passover(key):
         """When the Passover wording is another hechsher's: a sentence that says so."""
         mine = {key, *cat.twins(key)} if key else set()
-        if not key or left_open or for_passover["not"] and not for_passover["split"] or any(r.get("id") in mine for r in bearing):
+        if not key or left_open or mine & {*who} or for_passover["not"] and not for_passover["split"] or any(r.get("id") in mine for r in bearing):
             return ""
         said = [x for x in statements if kitniyot.passover_said(x)["yes"]]
-        spoken = [x for x in said for names in [_NAMES_NOBODY.sub(" ", x)] if _SUPERVISED.search(names) or named_by(cat, names)]
+        spoken = [x for x in said for names in [_NAMES_NOBODY.sub(" ", x)] if (_SUPERVISED.search(names) or named_by(cat, names)) and not can_be_its_own(cat, key, x, about_whom(x))]
         if any(mine & about_whom(x) for x in spoken):
             return ""
         theirs = " · ".join(norm(w) for r, s in zip(results, found) if r in covering for w in seals.wording(s))
