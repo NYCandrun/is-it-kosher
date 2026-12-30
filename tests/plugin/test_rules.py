@@ -69,7 +69,7 @@ SEALS = {
     "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "⚠️ Check needed"),        # Gesher K, or nobody we know
     "K in a star, points not counted": (dict(letters="K", shape="star", star_points=-1), "ask"),
     "MK": (dict(letters="MK", shape="circle"), "⚠️ Check needed"),
-    "KMD": (dict(letters="KMD", shape="none"), "⚠️ Check needed"),
+    "KMD": (dict(letters="KMD", shape="none"), "⚠️ Check needed — it may be Magen David Mexico (KMD)"),
     "KMD, Mexico Kosher": (dict(letters="KMD", shape="oval", name="MEXICO KOSHER"),       # Miami's says KM or KDM
                            "ℹ️ Approved for import by the Chief Rabbinate of Israel, not on a list that recommends it — KMD"),
     "bare Badatz": (dict(hebrew="בד״ץ"), "⚠️ Check needed"),
@@ -121,7 +121,7 @@ class Known(unittest.TestCase):
         out = ask(s)
         self.assertEqual(out["next"], "compare")
         s["different"] = out["seals"][0]["pictures"]
-        self.assertEqual(headline(ask(s)), "⚠️ Check needed")
+        self.assertEqual(headline(ask(s)), "⚠️ Check needed — it may be Orthodox Union")
 
     def test_agencies_without_a_picture(self):
         full = dict(shape="circle", name="Riga Rabbinate")

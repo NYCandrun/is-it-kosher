@@ -275,7 +275,9 @@ class NoPicture(unittest.TestCase):
 
     def test_what_is_cut_off(self):
         for r, says in ((dict(name="MIAM…"), answers.CUT_OFF), (dict(hebrew="הרבנות…"), answers.CUT_OFF), (dict(name="…"), answers.TOO_SMALL), (dict(hebrew="ק…"), answers.TOO_SMALL),
-                        (dict(status_words="Kosher for Pass…"), answers.TOO_SMALL), (dict(letters="ZQ", status_words="under the supervision of Rabbi Ze…"), answers.CUT_OFF)):
+                        (dict(status_words="Kosher for Pass…"), answers.TOO_SMALL), (dict(letters="ZQ", status_words="under the supervision of Rabbi Zelm…"), answers.CUT_OFF),
+                        (dict(hebrew="…", status_words="בהשגחת"), answers.TOO_SMALL), (dict(hebrew="בהשגחת הב…"), answers.TOO_SMALL), (dict(name="Certified by …"), answers.TOO_SMALL),
+                        (dict(name="Certified by Rabbi …"), answers.TOO_SMALL), (dict(name="Certified by Rabbi Moshe …"), answers.CUT_OFF), (dict(hebrew="בהשגחת הרב משה …"), answers.CUT_OFF)):
             self.assertEqual(self.none(**dict(r, shape="circle"))["say"], says, r)
         for r in (dict(letters="ZQ", status_words="KOSHER DAI…"), dict(name="Vaad of Springville", status_words="Kosher for Pass…")):      # the seal itself was read in full
             self.assertNotIn(self.none(**dict(r, shape="circle"))["say"], (answers.CUT_OFF, answers.TOO_SMALL), r)

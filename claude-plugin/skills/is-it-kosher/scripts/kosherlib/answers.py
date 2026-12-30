@@ -143,6 +143,7 @@ OF_ANOTHER = " %s, and nothing shows that %s stands behind it for Passover too: 
 # Words that name nobody and hold what is also the name of a hechsher ("this is kosher"), or a rabbi who only is to be asked.
 _NAMES_NOBODY = re.compile(r"ל?מהדרין מן המהדרין|mehadrin min ha-?mehadrin|(?<![א-ת])זה (?=כשר)|\bkfp\b|\bunder (?:the )?(?:(?:strict|constant|close|full|rabbinic|rabbinical|orthodox) )*supervision\b(?! (?:of|by)\b)|"
                            r"\b(?:consult|ask|contact)(?: with)? (?:\w+ ){0,3}(?:rabbi|rav|rabbinate)\b", re.I)
+_BEFORE_A_NAME = re.compile(r"(?<![א-ת])(?:ב?השגחת|ב?פיקוח|ב?אישור|ה?רב|ע[\W_]?י)(?![א-ת])|\b(?:certified|certification|under|the|strict|supervis\w+|surveillance|sous|la|du|de|of|by|rabbi|rav|rabbin)\b(?!…|\.\.)", re.I)
 _SUPERVISED = re.compile(r"בהשגחת|בפיקוח|באישור|הרב |(?<![א-ת])[הב]?רבנות|בד[\W_]{0,2}[ץצ]|\b(?:supervis\w+|certified by|hashgacha|under the|rabbi|rabbinate|beth din|beis din|surveillance|contr[oô]le|vaad)\b", re.I)
 
 
@@ -703,8 +704,8 @@ def decide(cat, given, alone=False):
     sort = lambda r: "cut" if any(r is x for x in cut) else next((k for k in ("only_kosher", "titles", "ruled_out") if r.get(k)), "")
     kinds = {k: [r for r in read if sort(r) == k] for k in ("", "cut", "only_kosher", "titles", "ruled_out")}      # each gets the sentence that is true of it
     if not kinds[""] and (kinds["cut"] or not read and len(cut) == len(results) > 0):
-        a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", said)) or re.search(r"[^\W\d_]{4}(?:…|\.\.)|(?:…|\.\.)[^\W\d_]{4}", said)
-                     for said in (names(s[i]) for s in (first, second) for i, r in enumerate(results) if r in cut))
+        a_word = any(re.search(r"[^\W\d_]{2}", re.sub(r"\S*(?:…|\.\.)\S*", " ", said)) or re.search(r"(?:[^\W\d_]{4}|[א-ת]{3})(?:…|\.\.)|(?:…|\.\.)(?:[^\W\d_]{4}|[א-ת]{3})", said)
+                     for said in (_BEFORE_A_NAME.sub(" ", names(s[i])) for s in (first, second) for i, r in enumerate(results) if r in cut))
         return answer("⚠️ Check needed", CUT_OFF if a_word else TOO_SMALL, those=cut)
     if kinds[""]:
         return dict(answer("⚠️ Check needed", say["check-read-no-confirm"], those=kinds[""]), read=[r["read"] for r in kinds[""]])
