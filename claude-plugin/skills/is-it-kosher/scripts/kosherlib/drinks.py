@@ -770,23 +770,31 @@ _KIND_OF_WHISKY = set("single malt highland speyside islay lowland campbeltown i
 
 
 def this_bottle(cat, name, now):
-    """What the lists say of the bottle with this name on its label. "leads": it is not what holds for its kind (no hechsher needed), and the
-    list has not run out. None when no list has this very bottle."""
+    """What the lists say of the bottle with this name on its label. "leads": that is not what holds for its kind (no hechsher needed).
+    None when no list has this very bottle."""
     words = norm(name).replace("speyside glenlivet", "speyside").split()
     find(cat, LIQUOR, name)
     brand = split_name(_rows[LIQUOR], " ".join(words))[0]
     told = {t for e in of_brand(_rows[LIQUOR], brand) if set(_parts(e)[2]) <= set(words) for t in _parts(e)[2]}      # "Old Forester", "10 Year Old"
-    m, others = find(cat, LIQUOR, " ".join(w for w in words if w not in _KIND_OF_WHISKY or w in told), today=now)
-    rows = m.get("matches", [])
-    if not rows or m["headline"] == WHICH:
+    plain = " ".join(w for w in words if w not in _KIND_OF_WHISKY or w in told)
+    rows, answers = [], []
+    for text in dict.fromkeys((plain, re.sub(r"\b(\d+) years?(?: old)?\b", r"\1", plain))):     # one list has "12 Year Old", another "12"
+        m, others = find(cat, LIQUOR, text, today=now)
+        if m.get("matches") and m["headline"] != WHICH:
+            more = [v for v in m["matches"] + others if all(v["entry"] is not r["entry"] for r in rows)]
+            answers += [m] if more else []
+            rows += more
+    if not rows:
         return None
-    rows, first = rows + others, rows[0]["entry"]
-    alike = len({v["kind"] for v in rows}) == 1
+    ended = lambda v: dates.expired(v["entry"].get("accurateUntil"), now)
+    said = lambda v: verdict_for(dict(v["entry"], accurateUntil=None), answers[0]["asked"]) if ended(v) else v       # a list that ran out still tells what it said
     # The condition "not acceptable when labeled Sherry, Port ..." is met: such a bottle is no plain whisky.
-    usual = all(v["kind"] in ("acceptable", "recommended") or v["note"].startswith("STAR-K: Approved; Not acceptable when labeled with the words") for v in rows)
-    return {"headline": "%s: %s" % (" ".join(dict.fromkeys(filter(None, (first.get("brand"), first.get("version"))))), m["headline"]), "kind": m["kind"],
-            "say": " ".join(dict.fromkeys(("" if alike or v["listedBy"] in v["detail"] else v["listedBy"] + ": ") + v["detail"] for v in rows)), "source": "; ".join(sources(rows, now)),
-            "leads": not usual and not all(dates.expired(v["entry"].get("accurateUntil"), now) for v in rows)}
+    usual = lambda v: v["kind"] in ("acceptable", "recommended") or v["note"].startswith("STAR-K: Approved; Not acceptable when labeled with the words")
+    alike, first = len({said(v)["kind"] for v in rows}) == 1, rows[0]["entry"]
+    head = next((v for v in rows if not ended(v)), rows[0]) if alike else answers[0] if len(answers) == 1 else _disagree(rows, answers[0]["asked"])
+    detail = lambda v: ("" if alike or v["listedBy"] in v["detail"] else v["listedBy"] + ": ") + v["detail"] + (" It said: %s." % v["entry"]["recommendation"] if ended(v) else "")
+    return {"headline": "%s: %s" % (" ".join(dict.fromkeys(filter(None, (first.get("brand"), first.get("version"))))), head["headline"]), "kind": head["kind"],
+            "say": " ".join(dict.fromkeys(map(detail, rows))), "source": "; ".join(sources(rows, now)), "leads": not all(usual(said(v)) for v in rows)}
 
 
 def sources(found, now):

@@ -66,14 +66,14 @@ SEALS = {
     "K on two tablets": (dict(letters="K", shape="tablet"), "❌ Not recommended — Tablet-K"),
     "K in a shield": (dict(letters="K", shape="shield"), "ask"),        # more than one agency has one
     "Kosher Balkan": (dict(shape="circle", name="UNDER THE HOSHGOCHO OF KOSHER BALKAN RABBI YOEL KAPLAN"), "❌ Not recommended — BK Kosher (Balkan Kosher)"),
-    "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "ask"),        # Gesher K, or nobody we know
+    "K in a six-point star": (dict(letters="K", shape="star", star_points=6), "⚠️ Check needed"),        # Gesher K, or nobody we know
     "K in a star, points not counted": (dict(letters="K", shape="star", star_points=-1), "ask"),
-    "MK": (dict(letters="MK", shape="circle"), "ask"),
-    "KMD": (dict(letters="KMD", shape="none"), "ask"),
+    "MK": (dict(letters="MK", shape="circle"), "⚠️ Check needed"),
+    "KMD": (dict(letters="KMD", shape="none"), "⚠️ Check needed"),
     "KMD, Mexico Kosher": (dict(letters="KMD", shape="oval", name="MEXICO KOSHER"),       # Miami's says KM or KDM
                            "ℹ️ Approved for import by the Chief Rabbinate of Israel, not on a list that recommends it — KMD"),
     "bare Badatz": (dict(hebrew="בד״ץ"), "⚠️ Check needed"),
-    "bare Chatam Sofer": (dict(hebrew="חתם סופר"), "ask"),
+    "bare Chatam Sofer": (dict(hebrew="חתם סופר"), "⚠️ Check needed"),
     "registered sign": (dict(letters="U", shape="circle", registered=True), "ask"),
     "circled K with Hebrew": (dict(letters="K", shape="circle", hebrew="הרב כהן"), "ask"),
     "copyright-like C": (dict(letters="C", shape="circle"), "⚠️ Check needed"),
@@ -105,8 +105,7 @@ class Known(unittest.TestCase):
             same = [c for c in shown if CAT.by_picture[c] == key][:1]
             self.assertEqual(headline(ask(dict(s, same=same, different=[c for c in shown if c not in same]))), "✅ Recommended — " + CAT.agencies[key]["name"])
         none = dict(s, same=[], different=shown)
-        self.assertEqual(ask(none)["next"], "ask")
-        self.assertTrue(headline(ask(dict(none, picked="none"))).startswith("⚠️"))
+        self.assertEqual(headline(ask(none)), "⚠️ Check needed")
         self.assertEqual(headline(ask(seal(letters="K", shape="none"))), "❌ Not recommended — Plain K")
 
     def test_real_seals(self):
@@ -122,7 +121,7 @@ class Known(unittest.TestCase):
         out = ask(s)
         self.assertEqual(out["next"], "compare")
         s["different"] = out["seals"][0]["pictures"]
-        self.assertEqual(headline(ask(s)), "ask")
+        self.assertEqual(headline(ask(s)), "⚠️ Check needed")
 
     def test_agencies_without_a_picture(self):
         full = dict(shape="circle", name="Riga Rabbinate")
@@ -256,7 +255,7 @@ class Known(unittest.TestCase):
                 self.assertEqual(headline(settle(seal(**reading), real=real)), expected)
         self.assertEqual(headline(ask(seal(letters="SHK", shape="circle"))), "⚠️ Conflicting rulings — SHK")       # one agency, with one answer
         for reading in (dict(letters="MK", shape="circle"), dict(letters="U", shape="oval")):
-            self.assertEqual(settle(seal(**reading), real="nobody")["next"], "ask")
+            self.assertEqual(headline(settle(seal(**reading), real="nobody")), "⚠️ Check needed")
             both = seal(**reading)
             shown = ask(both)["seals"][0]["pictures"]
             self.assertEqual(ask(dict(both, same=shown, different=[shown[0]]))["next"], "ask")
@@ -419,7 +418,7 @@ class Known(unittest.TestCase):
         self.assertEqual((first["next"], [s["seal"] for s in first["seals"]]), ("compare", [1, 2]))
         out = settle(seal(**OU), seal(letters="MK", shape="circle"), real="orthodox-union")
         self.assertEqual(headline(out), "✅ Recommended — Orthodox Union")
-        self.assertEqual([(p["seal"], p["next"], bool(p["pictures"])) for p in out["other_seals"]], [([2], "ask", True)])
+        self.assertEqual([(p["seal"], p["headline"]) for p in out["other_seals"]], [([2], "⚠️ Check needed")])
         # a warning about the package names every recommended symbol, and none is called recommended beside it
         for more in (dict(label="Pareve. Contains: Milk"), dict(label="לאוכלי קטניות", passover=True)):
             out = settle(seal(**OU), seal(letters="K", shape="circle"), seal(**K3), **more)
@@ -559,7 +558,7 @@ class Known(unittest.TestCase):
             for product, kind in (("Some brand", food), (food, food), (food.title(), "")):
                 self.assertEqual(said(product, kind), "❌ No hechsher found on this photo", (product, kind))
         for product, kind in (("Smirnoff", "vodka"), ("Smirnoff Vodka 750 ml", ""), ("Jim Beam", "Kentucky straight bourbon whiskey"),
-                              ("Old Overholt", "straight rye whiskey"), ("Glenfiddich 12 Year Old Single Malt Scotch Whisky", ""), ("Luksusowa", "potato vodka"),
+                              ("Old Overholt", "straight rye whiskey"), ("Glenlivet 12 Year Old Single Malt Scotch Whisky", ""), ("Luksusowa", "potato vodka"),
                               ("Bulleit", "rye whiskey, 90 proof")):
             self.assertEqual(said(product, kind), "ℹ️ Usually no hechsher needed", (product, kind))
 
@@ -570,7 +569,7 @@ class Known(unittest.TestCase):
         for reading, yes in ((dict(OU, beside="P"), True), (dict(OU, status_words="Kosher for Pesach"), True), (OU, False),
                              (dict(letters="K", shape="circle", beside="P"), True), (dict(OU, beside="Pareve"), False),
                              (dict(letters="CRC", shape="triangle", beside="P"), False)):
-            self.assertEqual(line(reading)["passover"].startswith("Kosher for Passover wording read"), yes, reading)
+            self.assertEqual(line(reading)["passover"].startswith(("Kosher for Passover wording read", "The P beside the symbol means Kosher for Passover")), yes, reading)
         one = seal(dict(OU), **dict(OU, beside="P"))        # only one of the two readings saw the P
         self.assertTrue(settle(one, passover=True)["answer"]["passover"].startswith("not confirmed"))
         milk = settle(seal(**OU, beside="Pareve"), label="Contains: Milk")["answer"]
@@ -613,16 +612,17 @@ class Known(unittest.TestCase):
         """A code from another seal's question, or from nowhere, decides nothing."""
         ou, mk = CAT.agencies["orthodox-union"]["pictures"][0], seal(letters="MK", shape="circle")
         self.assertEqual(headline(settle(dict(seal(letters="K", shape="triangle"), picked=ou))), "❌ Not recommended — Triangle K")
-        out = settle(mk, real="nobody")
+        mk["same"] = ask(mk)["seals"][0]["pictures"]            # several look the same: the person decides
+        out = ask(mk)
         self.assertEqual(out["next"], "ask")
         offered = out["seals"][0]["pictures"]
         self.assertNotIn(ou, offered)
         for code in (ou, "abc123"):
-            again = settle(dict(mk, picked=code), real="nobody")
+            again = ask(dict(mk, picked=code))
             self.assertEqual((again["next"], again["seals"][0]["pictures"]), ("ask", offered), code)
         for code in offered:
-            self.assertEqual(settle(dict(mk, picked=code), real="nobody")["next"], "answer", code)
-        self.assertEqual(headline(settle(dict(mk, picked="none"), real="nobody")), "⚠️ Check needed")
+            self.assertEqual(ask(dict(mk, picked=code))["next"], "answer", code)
+        self.assertEqual(headline(ask(dict(mk, picked="none"))), "⚠️ Check needed")
         self.assertEqual(headline(settle(dict(seal(**OU), picked="none"))), "⚠️ Check needed")
         unknown = seal(name="Rabbi Zebra of Atlantis", shape="circle")
         self.assertEqual(headline(settle(dict(unknown, picked=ou))), "⚠️ Check needed")

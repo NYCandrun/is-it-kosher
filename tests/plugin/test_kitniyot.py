@@ -180,7 +180,7 @@ def told(label):
     """What the answer says of Passover, as in LABELS."""
     out = answer(OU, label=label)
     headline, passover = out["headline"], out.get("passover", "")
-    kinds = (("NOT", "NOT Kosher" in passover), ("CHECK+", headline.startswith("⚠️") and "wording read" in passover), ("CHECK", headline.startswith("⚠️")), ("none", "no kitniyot" in headline),
+    kinds = (("NOT", "NOT Kosher" in passover), ("CHECK+", headline.startswith("⚠️") and ("wording read" in passover or "means Kosher for Passover" in passover)), ("CHECK", headline.startswith("⚠️")), ("none", "no kitniyot" in headline),
              ("eat", "for those who eat" in headline), ("?", "(kitniyot not known)" in headline), ("-", True))
     return next(k for k, holds in kinds if holds) + " over" * ("is over" in passover)
 

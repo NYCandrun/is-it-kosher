@@ -159,23 +159,28 @@ class NoPicture(unittest.TestCase):
                                    "Under the supervision of the Orthodox Union, Rabbi Genack", "מוצר זה כשר בהשגחת OU", "כשר לפסח בהשגחת ה-OU", "Cacher pour Pessah sous le contrôle de l'Orthodox Union",
                                    "Kosher for Passover under the supervision of the Union of Orthodox Jewish Congregations"),
                 "crc-chicago-rabbinical-council": ("This product is certified Kosher by the Chicago Rabbinical Council",), "dallas-kosher-vaad-hakashrus-of-dallas": ("This product is certified kosher by the Vaad Hakashrus of Dallas",),
-                "badatz-belz-israel": ("מוצר זה כשר בהשגחת בית דין צדק קהל מחזיקי הדת",), "vaad-hair-of-montreal": ("Certifié casher par MK Montréal",), "la-casa-judia-chabad-cali": ("Certificado por La Casa Judía (Chabad Cali)",),
-                "ok-kosher-certification": ("Certifié par OK", "Certificado por O.K.", "Certified kosher by O.K. Kosher, New York"),
+                "badatz-belz-israel": ("מוצר זה כשר בהשגחת בית דין צדק קהל מחזיקי הדת",), "vaad-hair-of-montreal": ("Certifié casher par MK Montréal",), "kashruth-council-of-canada-cor": ("Certified by the Kashruth Council of Toronto",),
+                "machon-l-kashrus-rabbi-unger": ("Under the supervision of Rabbi Mordechai Unger", "Rabbi M. Unger, New Square, NY"), "rav-avraham-dov-auerbach-tiberias": ("Under the supervision of Rabbi Avraham D. Oyerbach, Tiberias",),
+                "vaad-kashrut-hague-kosher-certification-europe": ("Under the supervision of Rabbi P.A. Meyers",), "rabbi-shlomo-zvi-stern-debrecener-rav": ("בהשגחת הרה״ג ר׳ שלמה צבי שטערן שליט״א אב״ד דעברעצין",), "la-casa-judia-chabad-cali": ("Certificado por La Casa Judía (Chabad Cali)",),
+                "ok-kosher-certification": ("Certifié par OK", "Certificado por O.K.", "Certified kosher by O.K. Kosher, New York", "Under the supervision of Rabbi D. Y. Levy", "Rabbi Don Yoel Levy, OK Kosher", "כשר לפסח בהשגחת ועד הכשרות אוקיי"),
                 "kof-k-kosher-supervision": ("Kof-K, New York",), "manchester-beis-din": ("Manchester Beth Din...", "Made in the U.K. under the supervision of the Manchester Beth Din"),
                 "kosher-miami-dade-vaad": ("Certified by Kosher Miami, Miami Beach, Florida", "Certified by Kosher Miami, Florida", "Certifié par Kosher Miami"),
                 "bir-badatz-iggud-rabbonim": ("Rabbi O.Y. Westheim - Manchester", "Rav O.Y. WESTHEIM, Dayan à Manchester"), "rabbi-menachem-meir-weissmandel": ("Rabbi Weissmandel, Monsey, NY",),
                 "gateshead-kashrus-authority": ("Gateshead Kashrus Authority",), "kosher-supervision-c-i-o-p": ("C.I.O.P. Paris", "בהשגחת הרב הגאון מוהר״ר מרדכי ראטטענבערג שליט״א אב״ד דאגודת הקהילות וקהלת החרדים פאריס",
-                                               "GRAND RABBI MORDEHAI ROTTENBERG RESPONSIBLE OF AGOUDAS HAKEHILOS AND KEHILAS HAHAREDIM PARIS", "Rabbi Mordehay Rottenberg, Chief Rabbi of the Orthodox Jewish Community of Paris"),
-                "badatz-beit-yosef": ("פסח כשל״פ רבנות ובדץ בית יוסף לאוכלי קטניות בלבד",)}.items():
+                                               "GRAND RABBI MORDEHAI ROTTENBERG RESPONSIBLE OF AGOUDAS HAKEHILOS AND KEHILAS HAHAREDIM PARIS", "Rabbi Mordehay Rottenberg, Chief Rabbi of the Orthodox Jewish Community of Paris", "Rabbi Mordechai Rottenberg", "SOUS LA SURVEILLANCE DU RAV MORDECHAI ROTTENBERG"),
+                "badatz-beit-yosef": ("פסח כשל״פ רבנות ובדץ בית יוסף לאוכלי קטניות בלבד", "Badatz Beth Yossef", "Badaz Beit Yossef")}.items():
             for line in lines:
                 with self.subTest(line):
                     self.assertEqual(named(line), [key])
         for line in ("Under the supervision of Dayan Schneebalg, Manchester", "Under the supervision of Rav Rosen, Monsey, New York", "Under the supervision of the New Square Vaad, Monsey, New York", "Rabbi Cohen, Gateshead",
                      "Kosher certified by the Beth Din, Sunderland. Made in the U.K.", "Under the supervision of R.K. Cohen, Brooklyn", "Under the supervision of B.D. Povarsky", "Supervised by A.K. Rosen, Vienna",
-                     "Under the supervision of O.K. Rosen, Brooklyn", "Supervised by the R.C. of Greater Washington", "Rabbi Meir Cohen, Monsey", "Rabbi Sholom Cohen, Manchester", "Rabbi Mordechai Rottenberg",
+                     "Under the supervision of O.K. Rosen, Brooklyn", "Supervised by the R.C. of Greater Washington", "Rabbi Meir Cohen, Monsey", "Rabbi Sholom Cohen, Manchester", "Halak Beth Yossef", "Rabbi Mordechai Bistritzky, Tzfat", "Rabbi M. Seckbach",
                      "Kehal Yereim Paris, Rabbi Benitah"):
             with self.subTest(line):
                 self.assertEqual(named(line), [])
+        for line, both in {"Supervision: Rav Eliezer Wolff, Dayan d'Amsterdam": ["badatz-amsterdam", "top-k"], "Rabbinat de Genève": ["cig", "machsikei-hadass-geneva"]}.items():
+            with self.subTest(line):
+                self.assertEqual(sorted(named(line)), sorted(both))
 
     def test_what_is_on_record_is_told(self):
         for letters, name, says in (("KCJ", "", "The letters KCJ are on record for a symbol whose agency is not known. That symbol is not recommended."), ("AK", "", "That symbol is not recommended."), ("IKU", "IKU Italy", "There are conflicting rulings on IKU Italy."),
@@ -201,6 +206,12 @@ class NoPicture(unittest.TestCase):
                 ("vaad-kashrut-hague-kosher-certification-europe", dict(shape="oval", hebrew="פינחס אברהם מייערס כשר למהדרין אבד״ק האג חופ״ק אנטווערפען"), "ℹ️ Approved for import"),
                 ("vaad-kashrut-hague-kosher-certification-europe", dict(shape="oval", hebrew="פינחס אברהם מייערס כשר למהדרין אב״ד בד״צ כשרות האג"), "ℹ️ Approved for import"),
                 ("rabbi-moshe-seckbach", dict(letters="S", hebrew="כשר לפסח למהדרין בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים", marks=["hebrew-ring"]), "✅ Recommended — Rabbi Moshe Seckbach"),
+                ("rabbi-shlomo-zvi-stern-debrecener-rav", dict(letters="D", hebrew="בהשגחת הרה״ג ר׳ שלמה צבי שטערן שליט״א אב״ד דעברעצין יצ״ו", marks=["hebrew-ring"]), "✅ Recommended"),
+                ("beth-din-de-paris-kbdp", dict(letters="K", name="BDP", marks=["star"]), "⚠️ Check needed — Beth Din de Paris (KBDP)"),
+                ("beth-din-de-paris-kbdp", dict(letters="K", marks=["star"]), "⚠️ Check needed — Beth Din de Paris (KBDP)"),
+                ("beth-din-de-paris-kbdp", dict(letters="K", shape="circle", marks=["dots"]), "⚠️ Check needed — Beth Din de Paris (KBDP)"),
+                ("beth-din-de-paris-kbdp", dict(letters="K", shape="oval", marks=["dots"]), "⚠️ Check needed — Beth Din de Paris (KBDP)"),
+                ("beth-din-de-paris-kbdp", dict(shape="double-circle", name="SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", hebrew="כשר"), "⚠️ Check needed — Beth Din de Paris (KBDP)"),
                 ("rabbi-h-weinberger", dict(shape="oval", hebrew="הלל וויינבערגער אבד״ק סערדאהעלי דיין ומו״צ דק״ק ניטרא"), "⚠️ Check needed — Rabbi H. Weinberger"),
                 ("klbd-london-beis-din", dict(letters="KLBD", shape="circle", hebrew="בהשגחת הבד״ץ דקהילה קדושה לונדון והמדינה"), "✅ Recommended"),
                 ("new-square-beth-din-of-kashrus", dict(letters="NSKC", shape="diamond", hebrew="בהשגחת בד״ץ לעניני כשרות דשיכון סקווירא"), "✅ Recommended"),
@@ -230,7 +241,13 @@ class NoPicture(unittest.TestCase):
         for words in (father, father + " אב״ד דק״ק שטראסבורק", "כשר למהדרין בהשגחת הרה״ג מרדכי זעקבאך", "בהשגחת הגאון ר׳ מרדכי זעקבאך"):
             for shape in ({}, {"shape": "circle", "marks": []}):
                 self.assertEqual(says(ring(words, **shape))["headline"], "⚠️ Check needed — Rabbi Mordechai Seckbach", words)
-        for first, second in ((ring("בהשגחת הרב מרדכי …"),) * 2, (ring(""),) * 2, (ring(father), ring("בהשגחת הרב מרדכי …")), (ring(son), ring(father)), (ring("", shape="circle"), {"letters": "S", "shape": "circle"})):
+        for first, second in ((ring(""),) * 2, (ring("", shape="circle"), {"letters": "S", "shape": "circle"})):
+            self.assertEqual(says(first, second)["say"], answers.TOO_SMALL)
+        lace = lambda **more: dict({"letters": "S", "shape": "rosette", "hebrew": ""}, **more)       # the border of the son's seal alone
+        for mark in (lace(), lace(hebrew="כשר לפסח מהדרין בהשגחת הרב מ.ח. זעקבאך מיסודו של הרב מרדכי זעקבאך זצ״ל"), lace(hebrew="… זעקבאך …"), lace(shape="none", marks=["wax-edge"]),
+                     lace(hebrew="… הרב מרדכי זעקבאך …"), ring("כשר לפסח מהדרין בהשגחת הרב מ.ח. זעקבאך"), ring("בהשגחת הרב מ״ח זעקבאך"), ring("בהשגחת … מיסודו של הרב מרדכי זעקבאך")):
+            self.assertEqual(says(mark)["headline"], "✅ Recommended — Rabbi Moshe Seckbach", mark)
+        for first, second in ((ring("בהשגחת הרב מרדכי …"),) * 2, (ring(father), ring("בהשגחת הרב מרדכי …")), (ring(son), ring(father))):
             out = says(first, second)
             self.assertEqual((out["headline"], out["say"]), ("⚠️ Check needed", answers.CUT_OFF), first)
         for mark in (ring(son), ring("בהשגחת הרב מרדכי … ובנו הרב משה חיים …", letters="SK"), {"letters": "S", "shape": "circle"}, {"letters": "S", "shape": "circle", "hebrew": "כ"}):
@@ -238,10 +255,46 @@ class NoPicture(unittest.TestCase):
         plain = {"letters": "S", "shape": "circle"}         # what stands beside a seal without wording, or elsewhere on the package
         for given in ({"first": dict(plain, status_words="כשר לפסח " + father)}, {"first": plain, "in_words": [father]}, {"first": plain, "label": "Under the supervision of Rabbi Mordechai Seckbach"}):
             self.assertEqual(says(**given)["headline"], "⚠️ Check needed — Rabbi Mordechai Seckbach", given)
-        self.assertEqual(says(plain, in_words=["בהשגחת הרב מרדכי …"])["say"], answers.CUT_OFF)
+        self.assertEqual(says(plain, in_words=["בהשגחת הרב מרדכי …"])["say"], answers.TOO_SMALL)
         self.assertNotIn("Recommended", says(dict(plain, name="Rabbi Mordechai Seckbach"))["headline"])
         for given in ({"first": plain, "in_words": [son]}, {"first": dict(plain, status_words="כשר לפסח למהדרין")}, {"first": plain, "in_words": ["בהשגחת הרב כהן"]}, {"first": dict(plain, name="Rabbi Moshe Seckbach")}):
             self.assertTrue(says(**given)["headline"].startswith("✅ Recommended — Rabbi Moshe Seckbach"), given)
+
+    def test_a_picture_that_is_ruled_out_is_not_asked_about(self):
+        given = lambda **more: {"photo": {"quality": "good"}, "product": "Crackers", "searched": True, "seals": [dict({"first": r, "second": dict(r)}, **more)]}
+        for r, says in ((dict(letters="K", shape="star", star_points=6), answers.RULED_OUT), (dict(shape="circle", hebrew="חתם סופר"), answers.RULED_OUT),
+                        (dict(letters="MK", shape="circle"), "The letters on this symbol are those of ")):
+            with self.subTest(r):
+                seen, out = [], answers.package(CAT, given())
+                while out["next"] == "compare":
+                    self.assertFalse(set(seen) & set(out["seals"][0]["pictures"]))
+                    seen += out["seals"][0]["pictures"]
+                    out = answers.package(CAT, given(different=list(seen)))
+                self.assertTrue(seen)
+                self.assertEqual((out["next"], out["answer"]["headline"], out["answer"]["say"].startswith(says)), ("answer", "⚠️ Check needed", True), out)
+        r = dict(letters="K", shape="circle", marks=["star"])         # more pictures than one sheet: a reader who writes down only the last sheet is not sent round
+        first = answers.package(CAT, given())["seals"][0]["pictures"]
+        second = answers.package(CAT, given(different=first))
+        self.assertEqual(second["next"], "compare")
+        self.assertNotEqual(answers.package(CAT, given(different=second["seals"][0]["pictures"]))["next"], "compare")
+
+    def test_a_p_is_not_called_wording(self):
+        line = lambda **seal: ask(dict(OK, **seal), passover=True)["passover"]
+        self.assertTrue(line(beside="P").startswith("The P beside the symbol means Kosher for Passover"))
+        self.assertTrue(line(beside="P", status_words="Kosher for Passover").startswith("Kosher for Passover wording read on the label"))
+        self.assertTrue(line().startswith("not confirmed for Pesach"))
+
+    def test_a_bottle_that_a_list_names(self):
+        """What a list says of the very bottle comes before "no hechsher needed", also from a list that has run out."""
+        said = lambda name, day: answers.package(CAT, {"photo": {"quality": "good"}, "product": name, "searched": True, "seals": [], "needs_symbol": "usually-not", "today": day})["answer"]
+        for day in ("2026-12-30", "2027-01-03"):
+            for name, head in {"Glenmorangie Signet Highland Single Malt Scotch Whisky": "❌ Glenmorangie Signet: Not recommended", "Glenfiddich 12 Year Old Single Malt Scotch Whisky": "❌ Glenfiddich 12 Year Old: Not recommended",
+                               "Auchentoshan Springwood Single Malt Scotch Whisky": "⚠️ Auchentoshan Spring Wood: Check needed", "Lagavulin 16 Year Old Single Malt Scotch Whisky": "ℹ️ Usually no hechsher needed",
+                               "Glenlivet Founder's Reserve Single Malt Scotch Whisky": "ℹ️ Usually no hechsher needed", "Zebra Scotch whisky": "ℹ️ Usually no hechsher needed"}.items():
+                with self.subTest(name, day=day):
+                    self.assertEqual(said(name, day)["headline"], head)
+        self.assertIn("STAR-K", said("Lagavulin 16 Year Old Single Malt Scotch Whisky", "2026-12-30")["say"])
+        self.assertIn("It said: Not Recommended.", said("Glenfiddich 12 Year Old Single Malt Scotch Whisky", "2027-01-03")["say"])
 
     def test_the_only_one_with_these_letters(self):
         out = self.none(letters="EEK", shape="oval", name="KOSHER")
@@ -278,7 +331,7 @@ class NoPicture(unittest.TestCase):
 
     def test_a_name_that_was_read_in_full(self):
         for r in (dict(letters="K", shape="hexagon", name="UKRAINIAN KOSHER"), dict(letters="EFK", shape="oval", hebrew="ועד הכשרות שע״י רבני מזרח אירופה")):
-            self.assertEqual(self.none(**r)["say"], answers.NOT_SETTLED)
+            self.assertEqual(self.none(**r)["say"], answers.RULED_OUT)
 
     def test_letters_alone_never_recommend(self):
         for a in CAT.agencies.values():
@@ -290,9 +343,13 @@ class NoPicture(unittest.TestCase):
 
 class CutOff(unittest.TestCase):
     def test_only_pictures_that_hold_every_word_that_was_read(self):
-        for name in ("CONTROLE DU GRAND RABBINAT DE…", "Rabbinat de Par…", "Kosher Aust…"):
+        for name in ("Rabbinat de Par…", "Kosher Aust…"):
             with self.subTest(name):
                 self.assertEqual(ask({"name": name, "shape": "circle"})["say"], answers.CUT_OFF)
+        out, shown = looking_for("nobody", name="CONTROLE DU GRAND RABBINAT DE…", shape="circle")
+        self.assertEqual((out["say"], shown), (answers.CUT_OFF, {"beth-din-de-paris-kbdp"}))
+        for city in ("LYON", "STRASBOURG", "MARSEILLE"):
+            self.assertNotIn("Paris", looking_for("nobody", name="SOUS LE CONTROLE DU GRAND RABBINAT DE " + city, hebrew="כשר", shape="double-circle")[0]["headline"])
         seal = {"hebrew": "בהשגחת הבד״ץ ירושלם עדה החר…", "shape": "box"}
         out = answers.package(CAT, {"photo": {"quality": "good"}, "product": "Crackers", "seals": [{"first": seal, "second": dict(seal)}]})
         self.assertEqual({CAT.by_picture[c] for c in out["seals"][0]["pictures"]}, {"beth-din-zedek-of-eda-hacharedith-of-jerusalem"})
