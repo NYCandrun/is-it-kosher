@@ -7,7 +7,7 @@ OFFICE = ("רבנות", "מועצה דתית", "מחלקת כשרות", "אגף 
 BETWEEN = ("ראשית", "מקומית", "אזורית", "מחוזית", "עירונית", "של", "עיר", "קודש", "קדש", "עיהק", "מועצה", "דתית", "כשרות", "מחלקת", "מהדרין", "למהדרין",
            "מ א", "מואז", "of", "the", "local", "regional", "chief", "city", "mehadrin", "de", "du", "d", "la")
 AROUND = BETWEEN + ("כשר", "כשרה", "בהשגחת", "השגחת", "פרווה", "חלבי", "בשרי", "לפסח", "kosher", "under", "supervision", "certified", "by", "sous", "grand",
-                    "surveillance", "cacher", "casher", "rabbi", "rav")
+                    "surveillance", "cacher", "kacher", "casher", "rabbi", "rav")
 # Beside a named place these are the same rabbinate once more, or the approval that a local rabbinate acts under.
 SAME = ("chief-rabbinate-of-israel", "chief-rabbinate-import-approval-marking", "rabbanut-local-rabbinate-israel", "rabbanut-mehadrin-israel",
         "rabbinate-of-safed-dairy", "rabbanut-hagalil", "rabbanut-tzafon-hagalil", "rabbi-moshe-cohen-rabbanut-har-hevron")

@@ -292,6 +292,10 @@ class Answers(unittest.TestCase):
 
     def test_who_has_the_passover_wording(self):
         head, yes = "✅ Recommended — Orthodox Union", " — kosher for Passover (kitniyot not known)"
+        for words in ("KACHER LE PESSAH", "Kacher lepessah et toute l'année", "kacher pour Pessah", "Casher le Pessah", "casher para pesaj"):
+            self.assertEqual([answer(OU, label=words)["headline"], answer(dict(OU, status_words=words))["headline"]], [head + yes] * 2, words)
+        for words in ("Pas kacher pour Pessah", "Kacher toute l'année sauf Pessah", "Non kacher le Pessah"):
+            self.assertEqual([answer(OU, label=words)["passover"], answer(dict(OU, status_words=words))["passover"]], ["label says NOT Kosher for Passover."] * 2, words)
         crc = dict(letters="CRC", shape="triangle")
         for words in ("Для Песаха", "Kosher pour la Pâque", "כ.ל.פ"):                         # the other hechsher has it, in any of its forms
             with self.subTest(words):

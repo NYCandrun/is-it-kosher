@@ -100,6 +100,7 @@ _CONDITION = (r"(?:^[ (*]*(?:valable |valid )?|" + _CLAIMED + r".*?)" + _ONLY + 
               + _BEFORE + r"(?:קיימ?ת?|קיים|ב?ג(?:י)?רס[הת]|ב?טעם|(?<!טניות )בלבד)(?: [א-ת]+){0,2} כשרה? לפסח")
 # How it is said in other words or languages, in words that seals.passover_words knows.
 _SAID_OTHERWISE = (
+    (r"\bkach[eè]re?s?\b", "cacher"),
     # What is said of "the product that is kosher for Passover" is about another one than this.
     (r"(?<![א-ת])(?<!מדובר )(?:ב(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה?|ה(?:מוצר|ג(?:י)?רסה)(?:ים|ות)? ה)כשר(?:ה|ים|ות)? ל?פסח|(?<![א-ת])בכשרות ל?פסח(?= ?[:–—-])|"
      r"(?<!\bis )\b(?:the|our) kosher for (?:passover|pesach) (?:products?|versions?|editions?|items?|variet(?:y|ies))\b", " other version "),
@@ -197,17 +198,16 @@ def _kinds(part):
 
 
 # "This applies to the vanilla version only": what the sentence beside it says may be untrue of this product.
-_ONE = (r"(?:(?<!natural )(?<!artificial )flavou?rs?|variet(?:y|ies)|versions?|(?:family|small|large|\d+ ?(?:oz|g|ml)) sizes?|(?<!natural )(?<!real )(?<!pure )vanilla|original(?! (?:\w+ )?(?:pack|bottle|box|jar|container|can\b|carton))|plain|chocolate|strawberry|unflavou?red)")
+_ONE = (r"(?:flavou?rs?|variet(?:y|ies)|versions?|(?:family|small|large|\d+ ?(?:oz|g|ml)) sizes?|vanilla|original|plain|chocolate|strawberry|unflavou?red)")
 _ONE_HE = r"(?:טעם|טעמי|ג(?:י)?רס[הת]|סוגי?|גודל) (?!טבעי)"
-_THIS_CLAIM = r"^(?:\w+ ){0,3}(?:this|above|following|below|certification|supervision|symbol|hechsher|kosher|claim|statement)\b"
-_FOR_ONE = (_THIS_CLAIM + r".*\b(?:appl(?:y|ies)|refers?|relates?|pertains?) (?:only|solely|exclusively) to\b|" + _THIS_CLAIM + r".*\b(?:only|solely|exclusively) appl(?:y|ies) to\b|" + _THIS_CLAIM + r".*\bappl(?:y|ies) to\b.*\bonly$|"
-            r"\bappl(?:y|ies) (?:only|solely|exclusively) to\b.*\b" + _ONE + r"\b|\b(?:valid|true|refers?|relates?|pertains?|meant|intended|kosher|certified|approved|appl(?:y|ies))\b.*(?:\b(?:only|solely|exclusively) (?:for|on|in|to)\b.*\b" + _ONE + r"\b|\b" + _ONE + r" only$)|"
-            r"^(?:(?:for|the|in|on) )*(?:\w+ ){0,5}" + _ONE + r" only$|^only (?:(?:for|the|in|on) )*(?:\w+ ){0,2}" + _ONE + r"$|^except (?:\w+ ){0,4}" + _ONE + "$|"
-            + _BEFORE + r"ה?(?:כשרות|השגחה|הכשר|אישור|אמור|נ[\"״]ל) (?:חלה?|תקפה?|תקף|מתייחסת?|נכונה?|אמורה?) (?:רק|אך ורק) (?:ל|ב|על)|" + _BEFORE + r"(?:רק|אך ורק) (?:ל|ב)" + _ONE_HE + r"|^[בל]?" + _ONE_HE + r"(?:[א-ת]+ ){1,3}בלבד$|"
-            r"^(?:למעט|חוץ מ|מלבד) ?ה?" + _ONE_HE + r"|^ב?אריזת \d+ [א-ת]+ בלבד$")
+_LIMITED = (r"(?:\b(?:valid|kosher|passover|pesach|certified|certification|supervision|hechsher|approved)\b.*(?:\b(?:only|solely|exclusively) (?:for|on|in|to)\b.*\b" + _ONE + r"\b|\b" + _ONE + r" only$)|"
+            r"\b(?:appl(?:y|ies)|refers?|relates?|pertains?)\b.*\b" + _ONE + r"\b|" + _BEFORE + r"(?:רק|אך ורק) (?:ל|ב)" + _ONE_HE + r")")
+_FOOTNOTE = (r"(?:^(?:for (?:the )?)?(?:\w+ ){0,3}" + _ONE + r" only$|^only (?:for |in )?(?:the )?(?:\w+ )?(?:flavou?rs?|variet(?:y|ies)|versions?|sizes?)$|^only (?:for|in) (?:the )?" + _ONE + r"$|^except (?:\w+ ){0,4}" + _ONE + r"$|"
+             r"^[בל]?" + _ONE_HE + r"(?:[א-ת]+ ){1,3}בלבד$|^(?:למעט|חוץ מ|מלבד) ?ה?" + _ONE_HE + r"|^ב?אריזת \d+ [א-ת]+ בלבד$)")
 _FOR_THIS = (r"\bonly (?:to|for|on|in|when|with|if)? ?(?:the |this |use |on |during |its )*(?:passover|pesach|\d{4}|this|unopened|sealed|intact|closed|products? (?:in|with|bearing))\b|"
-             r"\b(?:original|unopened|sealed|closed)(?: \w+)? (?:pack\w*|bottles?|box|jar|container|can|carton)\b|"
-             r"\b(?:offers?|coupons?|promotions?|recycl\w+|warranty|prices?|discounts?|nutrition\w*|servings?|calories|percent|allergens?|refund|deposit|organic|gluten|vegan|cooking|dates?)\b|"
+             r"\b(?:original|unopened|sealed|closed)(?: \w+)? (?:pack\w*|bottles?|box|jar|container|can|carton|machines?|brewers?)\b|\bnespresso\b|\b(?:natural|artificial|real|pure)(?: \w+)? (?:flavou?rs?|vanilla)\b|"
+             r"\b(?:offers?|coupons?|promotions?|recycl\w+|warranty|prices?|discounts?|nutrition\w*|servings?|calories|percent|allergens?|refund|deposit|organic|gluten|gmo|vegan|fair ?trade|alliance|cook\w*|serve|rebates?|save|dispensers?|dates?|"
+             r"made|contains?|with|compatible|designed|works?|fits|available|sold|comes)\b|"
              r"^@no\b|ל?פסח|מקורי|סגור|אלרגנ|מבצע|תאריך|פי?קדון|אחריות")
 
 
@@ -216,14 +216,14 @@ def _for_one(parts):
     out = set()
     for i, p in enumerate(parts):
         x = " ".join(re.sub("[,:()¦*†‡]", " ", p).split())
-        if re.search(_FOR_ONE, x) and not re.search(_FOR_THIS, x):
+        if re.search(_LIMITED + "|" + _FOOTNOTE, x) and not re.search(_FOR_THIS, x):
             out |= {i, i + 1} if re.search(r"\b(?:following|below)\b|הבא", x) else {i - 1, i} if re.search(r"\b(?:this|above)\b", x) else {i - 1, i, i + 1}
     return out
 
 
 def of_one(text):
-    """Whether a sentence of it limits what the package says to one flavor or version."""
-    return bool(_for_one(_parts(text)))
+    """Whether a sentence of it limits the certification to one flavor or version, wherever on the package that stands."""
+    return any(re.search(_LIMITED, p) and not re.search(_FOR_THIS, p) for p in _parts(text))
 
 
 def who_eats(text):

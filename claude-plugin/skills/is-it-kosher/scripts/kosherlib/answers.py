@@ -30,23 +30,27 @@ JUST_A_WORD = " The word “kosher” on the label does not say who certified it
 NAMES_FOOD = "the label names %s, which is not kosher"
 PORK_OR_THE_LIKE = "pork, shellfish or the like"
 NAMED_NOT_KOSHER = "We did not find a kosher symbol in this photo, and the label names %s, which is not kosher."
-_MUSHROOM = r"(?=.*\b(?:mushrooms?|shiitake|porcini|cremini|portobell[ao]|baby bella|chanterelles?|enoki|maitake|morels?)\b)"
+_MUSHROOM = re.compile(r"\b(?:mushrooms?|shiitake|porcini|cremini|portobell[ao]|baby bella|chanterelles?|enoki|maitake|morels?|champignons?)\b")
 _NOT_KOSHER_FOOD = re.compile(r"\b(pork|lard|shrimps?|prawns?|lobsters?|crabmeat|crabs?(?! ?apples?)|clams?|(?:cray|craw)fish|langoustines?|shellfish|crustaceans?|catfish|eels?|snails?|escargots?|abalone|conch|"
                               r"(?<!vegetarian )oyster(?: flavou?red)? sauce|(?<!chicken )(?<!turkey )(?<!poultry )(?<!beef )(?<!lamb )(?<!duck )(?<!veal )(?<!thigh )(?<!vegetarian )"
-                              r"oysters?(?! ?(?:crackers?|thighs?|cuts?|steaks?|blades?|bay(?! of)|shell calcium|plants?|kni(?:fe|ves)))|mussels?|scallops?|squid|calamari|octopus|"
+                              r"oysters?(?! ?(?:crackers?|thighs?|cuts?|steaks?|blades?|bay(?! of)|shells?|plants?|kni(?:fe|ves)))|mussels?|scallops?|squid|calamari|octopus|"
                               r"porc|cerdo|puerco|suino|schwein\w*|свинин\w*|crevettes?|homard|camarones|gambas|calamares|mejillones|pulpo|garnelen|креветк\w*|кальмар\w*|мидии|בשר סרטן|[בהו]?(?:חזיר|שרימפס|חסילונים|סרטנים|קלמרי|לובסטר|תמנון))\b"
                               r"(?! ?(?:-|flavou?r|style|seasoning|boil|free|substitute|alternative)| (?:(?!(?:with|and|in|rinds|skins|cracklings)\b)\w+ ){1,2}(?:flavou?r|seasoning))")
 # Ham and bacon are pork unless something says what else they are made of. Elsewhere on a package they are a flavor, a brand or a recipe.
 _HAM = re.compile(r"\b(ham|bacon|prosciutto|pancetta)(?: (?:steaks?|slices?|hocks?|strips?|rashers?|joints?))?$")
-_OTHER_MEAT = re.compile(r"\b(?:turkey|beef|chicken|lamb|veal|duck|goose|mutton|poultry|salmon|tuna|fish|soya?|tofu|tempeh|seitan|coconut|pastrami)\b")
+# A kind of food that leaves open what it is made of. Any other kind ("pasta", "sweet rolls") says that the name is only a name: Calamari Pasta, Raisin Snails.
+_ANY_MEAT = re.compile(r"\b(?:meats?|deli|cold cuts?|charcuterie|sausages?|steaks?|chops?|fillets?|sea ?food|fish(?! (?:fry|sauce|seasoning|breading|batter)))\b|פירות ים|בשר|נקניק")
+_SURELY = re.compile(r"\b(?:with|in) (?:(?:real|smoked|ground|diced|pulled) )?(?:pork|bacon|ham|shrimps?|prawns?|crab|lobster|clams?|lard)$|^(?:(?:pure|leaf|pork) )?lard$|\bsquid ink\b|\bpork (?:rinds?|skins?|cracklings?|sausages?|chops?|ribs?|belly|loin|shoulder|tenderloin)\b")
+_OTHER_MEAT = re.compile(r"\b(?:turkey|beef|chicken|lamb|veal|duck|goose|mutton|poultry|salmon|tuna|fish|soya?|tofu|tempeh|seitan|coconut|seaweed|mushrooms?|carrots?|pastrami)\b")
 # It is only denied, or it is what the food tastes like, looks like or goes with: shrimp flavor, sauce for shrimp.
-_NOT_THE_FOOD = re.compile(r"\b(?:no|not|non|without|imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|for|like|style|contains no|para|pour|для|saveur|arome|gout|sabor(?: a)?|вкусом|ללא|לא|בלי|בטעם|וריח|בצורת|בסגנון|תחליף|דמוי)[ -]+"
+_NOT_THE_FOOD = re.compile(r"\b(?:no|not|non|without|sans|sin|senza|ohne|без|imitation|mock|vegan|vegetarian|veggie|plant[ -]based|meatless|faux|fake|for|like|style|contains no|para|pour|для|saveur|arome|gout|sabor(?: a)?|вкусом|ללא|לא|בלי|בטעם|וריח|בצורת|בסגנון|תחליף|דמוי)[ -]+"
                            r"(?:(?:any|real|added|artificial|actual|de|a|au|aux|the)[ -]+)*(?:\w+ (?:or|and|&) )?" + _NOT_KOSHER_FOOD.pattern)
 _IMITATION = re.compile(r"\b(?:imitation|mock|vegan\w*|vegetarian|veggie|plant[ -]based|meatless|(?:pig|pork)less|faux|fake|surimi|konjac|vegetale?s?|веган\w*|имитаци\w*|крабовые палочки|טבעוני(?:ת|ים|ות)?|צמחי(?:ת|ים|ות)?|מ(?:ה|ן ה)צומח|סורימי|קונג'?א?ק|דמוי|תחליף)\b")
 # What is named after a taste, a shape or the dish that it is for: crab chips, a lobster tail pastry, shrimp cocktail sauce.
 _ONLY_NAMED_SO = re.compile(r"\b(?:sauces?|seasonings?|spices?|(?<!seafood )mix|blend|rub|marinade|breading|breader|batter|coating|boil|(?<!stir )fr[iy]|dip|chips?|crisps?|fries|popcorn|pretzels?|crackers?|cookies|biscuits?|"
                             r"cand(?:y|ies)|sweets?|gumm(?:y|ies|i)|marshmallows?|chocolates?|pastr(?:y|ies)|peanuts?|vitamins?|supplements?|glucosamine|novelt(?:y|ies))$")
 _WHAT_IS_IN_IT = seals.LISTED.replace("contains?", "contains?|ingredientes|contiene|zutaten|enthalt|ingredienti|состав|содержит", 1)
+_SAME_FACTORY = re.compile(r"[^.;·]*\b(?:factory|facility|equipment|also (?:processes|handles))\b[^.;·]*")
 _SEAL_WORDING = re.compile(
     r"cholov\s*yisroel|chalav\s*yisrael|chalev\s*yisroel|חלב ישראל|pas\s*yisroel|פת ישראל|bishul\s*yisroel|בישול ישראל|"
     r"בהשגחת|כשר למהדרין|מהדרין|כשרות|certified\s+kosher|kosher\s+certified|kosher\s+certification|glatt\s+kosher|"
@@ -138,29 +142,32 @@ def connected(cat, key):
 def not_kosher_food(product, kind, label, symbol):
     """Pork or shellfish that the package names as the food itself or among its ingredients. Empty when it names none.
     "symbol": a kosher symbol is on it. Then its oyster sauce or shrimp chips are an imitation."""
-    vegan = _IMITATION.search(" · ".join(map(seals.plain_text, (product, kind)))) or re.search(r"(?<!not )(?<!non-)\bvegan\b", seals.plain_text(label))
+    vegan = _IMITATION.search(" · ".join(map(seals.plain_text, (product, kind)))) or re.search(r"(?<!not )(?<!non-)\bvegan\b|(?<!not )\bsuitable for vegetarians\b", seals.plain_text(label))
+
+    product, kind = (re.sub(r",? (?:complete|in bags?)$", "", " ".join(seals.plain_text(x).split())) for x in (product, kind))
+    mushrooms = _MUSHROOM.search(product + " " + kind)
 
     def named(text):
         for rx in seals.NO_EVIDENCE:
             text = re.sub(rx, " , ", text)
-        text = _NOT_THE_FOOD.sub(" ", re.sub(_MUSHROOM + r"(.*)", lambda m: re.sub(r"\b(?:oysters?|lobsters?)\b(?! ?(?:sauce|extract|flavou?red|meat|juice|broth))", " ", m[1]), text))
-        m = _NOT_KOSHER_FOOD.search(text)
+        if mushrooms or _MUSHROOM.search(text):
+            text = re.sub(r"\b(?:oysters?|lobsters?)\b(?! ?(?:sauce|extract|flavou?red|meat|juice|broth))", " ", text)
+        m = _NOT_KOSHER_FOOD.search(_NOT_THE_FOOD.sub(" ", text))
         return m[1] if m else ""
 
-    product, kind = (re.sub(r",? (?:complete|in bags?)$", "", " ".join(seals.plain_text(x).split())) for x in (product, kind))
-    only_named = lambda text: _ONLY_NAMED_SO.search(text) and not re.search(r"\b(?:with|in)\b", text) and (symbol or not re.search(r"\b(?:oyster sauce|(?:shrimp|prawn) (?:chips|crackers))$", text))
-    for text in () if vegan else (kind, product):
-        if named(text) and not only_named(text) and not only_named(kind):
-            return named(text)
-        ham = _HAM.search(text)
-        if ham and "kosher" not in product + kind and not _OTHER_MEAT.search(" · ".join((product, kind, seals.plain_text(label)))):
-            return ham[1]
-    listed = (m[1] for m in re.finditer(_WHAT_IS_IN_IT, seals.plain_text(drinks.as_said(drinks.in_english(label)))))
+    only_named = lambda text: any(map(_ONLY_NAMED_SO.search, text.split(","))) and not re.search(r"\b(?:with|in)\b", text) and (symbol or not re.search(r"\b(?:oyster sauce|(?:shrimp|prawn) (?:chips|crackers))$", text))
+    for text in () if vegan else (kind, product) if not kind or _ANY_MEAT.search(kind) or _SURELY.search(product) else (kind,):
+        ham = None if "kosher" in product + kind or _OTHER_MEAT.search(" · ".join((product, kind, seals.plain_text(label)))) else _HAM.search(text)
+        if not only_named(text) and (named(text) or ham):
+            return named(text) or ham[1]
+    listed = (m[1] for m in re.finditer(_WHAT_IS_IN_IT, _SAME_FACTORY.sub(" ", seals.plain_text(drinks.as_said(drinks.in_english(label))))))
     return next(filter(None, map(named, listed)), "")
 
 
 _WINE = re.compile(r"(?<![א-ת])(?:ה?יין|יינות|מיץ ענבים)(?![א-ת])|\b(?:vin|vino|vinho|wein|вино)\b", re.I)
 NOT_ALL_EAT = "Ashkenazim generally do not eat kitniyot on Pesach — ask your rabbi."
+UNCLEAR = "The package has wording about Passover, but it was not read as a plain yes for this product. Read that line, or ask a rabbi."
+EGG_MATZAH = " Egg matzah: by Ashkenazic practice only the elderly, the sick, and young children who cannot digest regular matzah eat it on Passover. Ask your rabbi."
 NOT_ITS_PASSOVER = " That wording stands with %s, not with %s."
 OF_ANOTHER = " %s, and nothing shows that %s stands behind it for Passover too: ask a rabbi."
 # Words that name nobody and hold what is also the name of a hechsher ("this is kosher"), or a rabbi who only is to be asked.
@@ -230,8 +237,7 @@ def passover_line(says, seal_known, letter, text, over="", eats="", whose="", on
     if says["yes"] or letter:
         return ("The P beside the symbol means Kosher for Passover" if only_letter else "Kosher for Passover wording read on the label") + about + (
             "" if seal_known else " No symbol was confirmed that stands behind it, so it is not confirmed for Pesach.")
-    return ("not confirmed for Pesach%s. Look for כשר לפסח on the package or ask a rabbi."
-            % (" — the verdict above is year-round only" if seal_known else ""))
+    return "not confirmed for Pesach%s. %s" % (" — the verdict above is year-round only" if seal_known else "", UNCLEAR if seals.speaks_of_passover(text) else "Look for כשר לפסח on the package or ask a rabbi.")
 
 
 def in_words(cat, given, spoken_for=()):
@@ -580,6 +586,8 @@ def decide(cat, given, alone=False):
             out["source"] = source
         if passover:
             out["passover"] = passover_line(for_passover, bool(named or maybe) and not food, letter, either, over(either), said_of_kitniyot, whose_passover(key), only_letter)
+            if (for_passover["yes"] or letter) and re.search(r"\b(?:egg matz\w+|matz\w+ ashir\w+)\b|מצ(?:ה|ות) עשיר(?:ה|ות)", " ".join((product, kind, label)), re.I):
+                out["passover"] += EGG_MATZAH
         by = cat.recommended_by(key) if key and head.startswith(("✅", IMPORT_ONLY)) else {}
         if "recommended_by" in by:
             out["recommended_by"] = by["recommended_by"]
@@ -759,8 +767,8 @@ def decide(cat, given, alone=False):
         return answer(ONLY_WORDS[0], ONLY_WORDS[1] + (" Also, " + NAMES_FOOD % food + "." if food else ""))
     if given.get("view") == "close-up":
         return answer("⚠️ Check needed — symbol could not be read", say["check-closeup-zero"])
-    on_note = " A product note on record for this product says not recommended: %s." % re.sub(" — not recommended$", "", why.rstrip("."), flags=re.I) if past else ""
+    on_note = " A product note on record for " + ("this product" if past and norm(past["product"]) == norm(product) else "a product of this or a similar name") + " says not recommended: %s." % re.sub(" — not recommended$", "", why.rstrip("."), flags=re.I) if past else ""
     if food:
         return answer("❌ No hechsher found on this photo", NAMED_NOT_KOSHER % food + on_note)
-    claim = re.search(r"\b(?:kosher|kasher|kascher|koscher|(?:casc?h|cach)ers?)\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
+    claim = re.search(r"\b(?:kosher|kasher|kascher|koscher|(?:casc?h|[ck]ach)ers?)\b|\bכשר", re.sub(r"\bkosher (?:salt|style|dills?|pickles?)\b|\bnon?t?[- ]kosher\b", " ", label, flags=re.I), re.I)
     return answer("❌ No hechsher found on this photo", say["no-symbol-found"] + (JUST_A_WORD if claim and seals.NOT_KOSHER not in clash else "") + on_note)

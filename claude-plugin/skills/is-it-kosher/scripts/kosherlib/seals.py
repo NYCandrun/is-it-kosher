@@ -628,6 +628,10 @@ _SIZE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:%|percent|°)? ?(?:vol|alc\w*|abv)\b|
                    r"\b(?:(?:family|value|party|king|fun|travel|snack|share|sharing|club|bulk|large|small|mini|jumbo) (?:size|pack)|net w(?:eigh)?t|\d+ ?-?pack)\b", re.I)
 
 
+_DRINK_KINDS = ({"whisky", "whiskey", "scotch", "bourbon", "rye", "liqueur", "vodka", "gin", "rum", "tequila", "brandy", "cognac", "cider"}, {"scotch", "irish", "canadian", "bourbon", "rye", "japanese"},
+                {"silver", "blanco", "reposado", "anejo"})
+
+
 def _numbers(text):
     return {int(n) for n in re.findall(r"(?<![A-Za-z\d])\d+", text)}
 
@@ -651,8 +655,7 @@ def product_note(notes, product, label):
         both, seen = len(want & have), len(have & hay) / len(have)
         if not _note_words(first[0]) <= hay:                    # another brand: "Miami Olive Oil" is not every olive oil
             continue
-        ours_only, its_only = ({w for w in x if not w.isdigit() and w not in ("year", "old", "aged")} for x in (want - have, have - hay))
-        if ours_only and its_only:                              # "Tennessee Whiskey" is not "Tennessee Apple liqueur"
+        if any(want & kinds and have & kinds and not want & have & kinds for kinds in _DRINK_KINDS):      # "Tennessee Whiskey" is not "Tennessee Apple liqueur"
             continue
         if ((both >= 3 and both / len(want) >= .75 and seen >= .5) or (both >= 2 and both == len(want) and seen >= .75)) \
                 and both > most:
@@ -753,7 +756,7 @@ def wording(seal):
     return [" · ".join(x for x in (r["name"], r["hebrew"], r["status"], r["beside"]) if x) for r in map(clean, (seal.get("first"), seal.get("second")))]
 
 
-_JUST_KOSHER = {"kosher", "koser", "kasher", "cacher", "casher", "kascher", "koscher", "certified", "100", "כשר", "כשרה", "כשרות"}
+_JUST_KOSHER = {"kosher", "koser", "kasher", "kacher", "cacher", "casher", "kascher", "koscher", "certified", "100", "כשר", "כשרה", "כשרות"}
 
 
 def judge(cat, seal, photo, product_text, of_others=lambda key: (), lines=()):

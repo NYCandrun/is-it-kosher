@@ -702,7 +702,9 @@ class Known(unittest.TestCase):
                                      ("Raw almonds", "raw almonds", "Ingredients: almonds, salt, oil"), ("Raw almonds", "raw almonds", "Salted and roasted"),
                                      ("Fresh salmon", "fresh salmon", "Smoked and cured"), ("Honey", "honey", "Ingredients: honey, natural lemon flavor")):
             self.assertNotEqual(said(product, kind, label), usual, (product, label))
-        for product, kind, label in (("Strawberries", "fresh fruit", "Grown in Canada"), ("Penne", "pasta", "Ingredients: durum wheat semolina, water"),
+        for product, kind, label in (("Strawberries", "fresh fruit", "Grown in Canada"), ("Jacobs Krönung", "ground coffee", "Aromatischer Röstkaffee, gemahlen. Mit dem Verwöhnaroma"), ("Honig", "honey", "Akazienhonig. Mild-aromatisch"),
+                                     ("Кофе", "instant coffee", "Состав: экстракт кофе"),
+                                     ("Penne", "pasta", "Ingredients: durum wheat semolina, water"),
                                      ("Penne", "pasta", "Contains: wheat. May contain egg and milk"), ("Penne", "pasta", "Cooks in 10 minutes. Add salt to the water"),
                                      ("Raw almonds", "raw almonds", "Unsalted. No oil added. Contains: almonds"), ("White rice", "white rice", "Great with chicken or fish"),
                                      ("Spring water", "spring water", "Sodium free. No flavors added"), ("Table salt", "table salt", "Ingredients: salt, calcium silicate"),

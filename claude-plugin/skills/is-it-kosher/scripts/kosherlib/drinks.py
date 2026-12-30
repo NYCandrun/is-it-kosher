@@ -334,19 +334,17 @@ _IN_ENGLISH = [(re.compile(a, re.I), b) for a, b in (
     (r"(?<![א-ת])או(?![א-ת])|\b(?:oder|или|ni|(?-i:ou))\b", " or "),
     (_IN + r"(?:ענבי(?:ם)?|צימוקים)(?![א-ת])|\b(?:raisins?|uvas?|uve|\w*trauben\w*|виноград\w*)\b", " grapes "),
     (r"חבי(?:ת|ות) (?:של )?רום(?![א-ת])", " rum casks "),
-    (r"חבי(?:ת|ות) (?:של )?יינ?(?:ן|ות)?(?![א-ת])|\b(?:futs?|barriques?|barricas?|botti) (?:de|di) vino?s?\b|\b\w*weinf(?:a|ae)ss\w*", " wine casks "),
+    (r"חבי(?:ת|ות) (?:של )?יינ?(?:ן|ות)?(?![א-ת])|\b(?:futs?|barriques?|barricas?|botti) (?:de|di) vino?s?\b|\b\w*(?:wein|cognac|madeira|marsala|brandy)f(?:a|ae)ss\w*", " wine casks "),
     (_IN + r"(?:שרי|אולורוסו)(?![א-ת])|\b(?:xeres|jerez|sherryf\w+|херес\w*)\b", " sherry "),
     (r"(?<![א-ת])ו?ב?ה?(?:פורט|מדיירה|מרסלה|קוניאק|ברנדי)(?![א-ת])|\b(?:porto|портве\w*)\b", " port "),
     (_IN + r"יין(?![א-ת])|\b(?:vins?|vinos?|weins?|вин[ао]|armagnac|calvados|chianti|banyuls)\b", " wine "),
     (_IN + r"(?:חלב|חלבי|חלבית|לקטוז|מי גבינה)(?![א-ת])|\b(?:lait|leche|milch|lactoserum|молок\w*|молочн\w*|сыворотк\w*)\b", " milk "),
     (r"(?<![א-ת])ו?בטעם(?! (?:חלק|עשיר|עדין|נקי|מעודן|ייחודי|מיוחד|קלאסי|רך|מאוזן)(?![א-ת]))(?![א-ת])|" + _IN + r"(?:(?:חומרי|תמצית|תמציות) (?:ה?טעם|[א-ת]+)|ארומה|מתובלת?|ממותקת?)(?![א-ת])|"
-     r"\b(?:aromatis\w*|aromatizad\w*|saborizad\w*|sabor a|con sabor|aromes? (?:naturels?|artificiels?)|arome de|(?!nach|bei)\w+(?:geschmack|aroma)|mit geschmack|со вкусом|ароматизатор\w*|(?:настой|экстракт|морс)\w*|ekstrakt\w*)\b", " flavored "))]
+     r"\b(?:aromatis(?!ch)\w*|aromatizad\w*|saborizad\w*|sabor a|con sabor|aromes? (?:naturels?|artificiels?)|arome de|(?!nach|bei|kaffee|rost|verwohn|voll|eigen)\w+(?:geschmack|aroma)|mit geschmack|со вкусом|ароматизатор\w*|(?:настой|экстракт(?! (?:кофе|чая))|морс)\w*|ekstrakt\w*)\b", " flavored "))]
 # A firm's name tells nothing of what is in the package.
 _FIRMS = re.compile(r"(?:\b(?:imported|distributed|marketed|bottled|sold)(?: (?:and|&) \w+)? by\b|\b(?:importer|distributor|importateur|importador|importeur|distribuidor|embouteille par|импортер)\b|(?<![א-ת])ה?(?:יבואן|משווק|מפיץ)(?![א-ת]))"
                     r"[^;·\n]*?(?=\b(?:from|made|distilled|matured|aged|finished|contains?)\b|\.\s|\.?$|[;·\n])|"
                     r"(?:\b\w+ ){0,3}\b(?:wines?|wein(?:e|en)?|vins?|vinos?) ?(?:&|\+|and|und|et|y) ?(?:\w+ )?(?:spirits?|spirituosen|spiritueux|licores|liquors?|bebidas)\b|\bwine (?:merchants?|company|importers?|imports)\b", re.I)
-
-
 # Plain whiskeys whose own name is the name of a flavor.
 _BRANDS = re.compile(r"\b(?:basil hayden(?:'?s)?|james e\.? pepper)\b", re.I)
 
