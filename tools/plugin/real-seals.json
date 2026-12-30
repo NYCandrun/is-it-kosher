@@ -340,6 +340,9 @@
 {"id": "vaad-kashrut-hague-kosher-certification-europe", "letters": "", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": "פינחס אברהם מייערס אב״ד בד״צ כשרות האג"},
 {"id": "rabbi-moshe-seckbach", "letters": "S", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
 {"id": "rabbi-moshe-seckbach", "letters": "SK", "shape": "none", "star_points": 0, "marks": ["hebrew-ring"], "name": "", "hebrew": "בהשגחת הרב מרדכי זעקבאך ובנו הרב משה חיים"},
+{"id": "rabbi-moshe-seckbach", "letters": "SK", "shape": "rosette", "star_points": 0, "marks": ["hebrew-ring"], "name": "", "hebrew": "בהשגחת הרב מ.ח. זעקבאך מיסודו של הרב מרדכי זעקבאך זצ״ל"},
+{"id": "rabbi-moshe-seckbach", "letters": "S", "shape": "rosette", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
+{"id": "rabbi-moshe-seckbach", "letters": "SK", "shape": "rosette", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
 {"id": "rabbi-mordechai-seckbach", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת הרב מרדכי זעקבאך אב״ד דק״ק שטראסבורק"},
 {"id": "siks", "letters": "K", "shape": "oval", "star_points": 0, "marks": [], "name": "", "hebrew": ""},
 {"id": "siks", "letters": "K", "shape": "oval", "star_points": 0, "marks": ["dots"], "name": "", "hebrew": ""},
@@ -349,5 +352,15 @@
 {"id": "new-square-beth-din-of-kashrus", "letters": "NSKC", "shape": "diamond", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת בד״ץ לעניני כשרות דשיכון סקווירא יע״א"},
 {"id": "kosher-miami-dade-vaad", "letters": "KM", "shape": "double-circle", "star_points": 0, "marks": [], "name": "", "hebrew": "בהשגחת ועד הכשרות ד׳מיאמי"},
 {"id": "kehilla-kosher-heart-k-igud-hakashrus-of-los-angeles", "letters": "", "shape": "circle", "star_points": 0, "marks": [], "name": "", "hebrew": "איגוד הכשרות לאס אנדזשעלעס השגחת קהילה כשר", "sure": true},
-{"id": "rav-avraham-dov-auerbach-tiberias", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "הרב א.ד. אוירבך אב״ד טבריה עוף טוב"}
+{"id": "rav-avraham-dov-auerbach-tiberias", "letters": "", "shape": "other", "star_points": 0, "marks": [], "name": "", "hebrew": "הרב א.ד. אוירבך אב״ד טבריה עוף טוב"},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "none", "star_points": 0, "marks": ["star"], "name": "BDP", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "circle", "star_points": 0, "marks": ["star"], "name": "BDP", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "none", "star_points": 0, "marks": ["star"], "name": "", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "circle", "star_points": 0, "marks": ["star"], "name": "", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "none", "star_points": 0, "marks": ["dots"], "name": "BDP", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "circle", "star_points": 0, "marks": ["dots"], "name": "BDP", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "none", "star_points": 0, "marks": ["dots"], "name": "", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "circle", "star_points": 0, "marks": ["dots"], "name": "", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "K", "shape": "oval", "star_points": 0, "marks": ["dots"], "name": "", "hebrew": ""},
+{"id": "beth-din-de-paris-kbdp", "letters": "", "shape": "double-circle", "star_points": 0, "marks": [], "name": "SOUS LE CONTROLE DU GRAND RABBINAT DE PARIS", "hebrew": "כשר", "sure": true}
 ]

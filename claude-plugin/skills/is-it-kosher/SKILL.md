@@ -31,7 +31,7 @@ It needs only Python, and no network. Keep the photo pieces and notes you make i
 5. **Run `seal readings.json --out DIR`** and do what `next` says:
    - `search`: look for seals again.
    - `read-again`: a second reading is missing, or the two readings do not agree about dairy, meat or pareve beside the seal. `do` says what to look at again.
-   - `compare`: open the sheet it made and hold the seal in the photo against each picture. Then put every code in that seal's `same` or `different`, and run it again. Similar is not the same, and if the photo does not let you tell, it is `different`. Two pictures can show one seal; then both are `same`. If a picture has a `note`, it tells how else that seal is printed. Color, tilt, thicker or thinner lines, a bend in the package, and an added plant number or dairy or pareve wording are not differences.
+   - `compare`: open the sheet it made and hold the seal in the photo against each picture. Then add every code to that seal's `same` or `different`, keep the codes that are already there, and run it again. A second sheet can follow. Similar is not the same, and if the photo does not let you tell, it is `different`. Two pictures can show one seal; then both are `same`. If a picture has a `note`, it tells how else that seal is printed and what to write down. Color, tilt, thicker or thinner lines, a bend in the package, and an added plant number or dairy or pareve wording are not differences.
    - `ask`: first give every answer that is already there, in `other_seals` and `in_words`. Then show the person the sheet and ask them the question it gives, with the `note` of a picture that has one. Put the code of their choice in `picked` (`none` if none matches exactly) and run it again. Do not choose for them, and do not say which agencies the pictures belong to. If none matches, or the seal in the photo is small or blurred, ask for a closer photo of just the seal.
    - `answer`: finished. With more than one hechsher, `other_seals` holds the answers for the other symbols, and `in_words` those for supervision that is stated in words only.
 
@@ -70,7 +70,7 @@ Read `references/food-lists.md` for these.
 | a logo that is not a kosher symbol (halal, vegan, gluten-free) | `mark WORDS` |
 | how old the lists are | `about` |
 
-The symbol on the package comes before any of these lists. When a bottle has no symbol, or none that could be settled, look the drink up as well.
+The symbol on the package comes before any of these lists. When a bottle has no symbol, or none that could be settled, look the drink up as well. Write the whole name on the label in `product`, with the age and the edition: when a list names that very bottle, `seal` gives what the list says.
 
 ## Always
 

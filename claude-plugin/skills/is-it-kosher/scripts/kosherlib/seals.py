@@ -682,11 +682,12 @@ def by_the_pictures(cat, found, same, different):
         return None, []
     ids = [k for k in found["fits"] if k in found["ids"]] + [k for k in found["ids"] if k not in found["fits"]]
     every = [c for k in ids for c in (cat.looks(k) if k in found["fits"] else cat.agencies[k]["pictures"][:1])]
-    shown = every[:14]
-    if not all(c in same + different for c in shown):
+    shown, more = every[:14], every[14:34]
+    seen = lambda codes: all(c in same + different for c in codes)
+    if not seen(shown) and not (more and seen(more)):       # the second sheet only comes after the first one
         return None, shown
-    if not same and (rest := [c for c in every[14:] if c not in different]):       # none of the likeliest ones: the others, before anybody is asked
-        return None, rest[:20]
+    if not same and not seen(more):         # none of the likeliest ones: the others, before anybody is asked
+        return None, [c for c in more if c not in different]
     hits = list(dict.fromkeys(cat.by_picture[c] for c in same))
     one = hits and hits[0] in found["fits"] and all(k in cat.twins(hits[0]) for k in hits[1:]) and not set(same) & set(different)
     return (hits[0] if one else None), []
@@ -741,27 +742,31 @@ def cut_off(read):
 
 
 def not_his(cat, key, seal, lines=()):
-    """For a seal that someone else also printed, with only the name in it to tell them apart: None when it can be this one's,
-    otherwise whose it is, or "" when the name cannot be read. A seal without wording is told by its picture, unless one of the
-    lines that the package says in words names the other one."""
+    """For a seal that someone else also printed, told apart by the name in it or by an outline that only this one has: None when it can
+    be this one's, otherwise whose it is, or "" when the name cannot be read. A seal without wording is told by its picture, unless one
+    of the lines that the package says in words names the other one."""
     rule = cat.agencies[key].get("must_say")
     if not rule:
         return None
-    split = lambda text: {fold(w) for w in norm(text).split()}
-    his, others = split(" ".join(rule["words"])), {w: k for name, k in rule["otherwise"].items() for w in split(name)}
+    plain = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
+    has = lambda text, wanted: any(plain(w) in text for w in wanted)
     reads = [clean(seal.get(k)) for k in ("first", "second")]
-    inside = [split(r["name"] + " " + r["hebrew"]) for r in reads]
-    around = [w | split(r["beside"] + " " + r["status"]) for w, r in zip(inside, reads)]
-    worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for w in inside[0] | inside[1])
-    if not worded and not any(w & {*his, *others} for w in around):
-        if any(split(x) & his for x in lines):
+    if any(r["shape"] == rule["shape"] or "wax-edge" in r["marks"] and rule["shape"] == "rosette" for r in reads):
+        return None
+    inside = [plain(r["name"] + " " + r["hebrew"]) for r in reads]
+    around = [w + plain(r["beside"] + " " + r["status"]) for w, r in zip(inside, reads)]
+    lines = [(x, plain(x)) for x in lines]
+    worded = any("hebrew-ring" in r["marks"] for r in reads) or any(len(w) > 2 and (HEBREW.search(w) or cat.telling(w)) for x in inside for w in x.split())
+    if not worded and not any(has(x, (*rule["words"], *rule["otherwise"])) for x in around):
+        if any(has(x, rule["words"]) for _, x in lines):
             return None
-        return next((k if k in cat.named(x) else "" for x in lines for w, k in others.items() if w in split(x) and (k in cat.named(x) or "…" in x)), None)
-    found = [bool(w & his) for w in around]
+        return next((k if k in cat.named(x) else "" for x, said in lines for w, k in rule["otherwise"].items()
+                     if has(said, [w]) and (k in cat.named(x) or "…" in x)), None)
+    found = [has(x, rule["words"]) for x in around]
     if all(found):
         return None
     unclear = any(found) or any(map(cut_off, reads))
-    return next((k for w, k in others.items() if not unclear and all(w in said for said in around)), "")
+    return next((k for w, k in rule["otherwise"].items() if not unclear and all(has(x, [w]) for x in around)), "")
 
 
 def judged(cat, seal, photo, product_text, of_others):

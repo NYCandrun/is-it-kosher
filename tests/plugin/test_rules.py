@@ -42,8 +42,8 @@ def settle(*found, real=None, **more):
             s = found[step["seal"] - 1]
             one = seals.judge(CAT, s, PHOTO, "")["state"] == "look"
             key = real or (CAT.by_picture[step["pictures"][0]] if one else None)
-            s["same"] = [c for c in step["pictures"] if CAT.by_picture[c] == key]
-            s["different"] = [c for c in step["pictures"] if CAT.by_picture[c] != key]
+            s["same"] = s.get("same", []) + [c for c in step["pictures"] if CAT.by_picture[c] == key]
+            s["different"] = s.get("different", []) + [c for c in step["pictures"] if CAT.by_picture[c] != key]
         out = ask(*found, **more)
     return out
 

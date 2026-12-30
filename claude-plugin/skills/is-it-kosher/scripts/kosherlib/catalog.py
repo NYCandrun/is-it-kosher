@@ -42,7 +42,7 @@ IDLE = re.compile("de|del|du|des|since|est|(?:19|20)[0-9][0-9]|usa?|תחת|יש�
 PLACES = {"uk", "ny", "nj"}
 # "Under the strict supervision of the ..." in French, Spanish, Portuguese, Italian, German and Dutch.
 UNDER = set("sous le les du des del stricte strict surveillance controle control bajo estricta estricto sob supervisao sotto stretta sorveglianza "
-            "controllo della unter aufsicht streng strenger der dem onder streng toezicht".split())
+            "controllo della unter aufsicht streng strenger der dem onder streng toezicht elabore elabores elaboree elaborado elaborada".split())
 # The same as words["generic"], in Russian: kosher, mehadrin, pareve, dairy, meat, Passover, product, for.
 RUSSIAN = re.compile("(?:ка?ошер|кашер|мехадрин|пар[еэ]?в|молочн|мясн|песах|продукт|на$|для$)")
 
@@ -94,7 +94,7 @@ class Catalog:
         self.info, self.sentences, self.caveats = info, words["sentences"], words["caveats"]
         self.agencies = {a["id"]: a for a in info["agencies"]}
         self.generic = set(words["generic"]) | set(words["genericHebrew"]) | UNDER | {
-            "בדצ", "ובהשגחת", "ירושלם", "קהלת", "וקהלת", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות"}      # other spellings, and what is said of any rabbi
+            "בדצ", "ובהשגחת", "ירושלם", "קהלת", "וקהלת", "שליטא", "זצל", "זצוקל", "זל", "הגאון", "הרהג", "בראשות", "מיסודו", "יצו", "יעא", "מוהרר", "מהורר", "מוהר", "מהור"}      # other spellings, and what is said of any rabbi
         self.titles = {fold(w) for w in self.generic} - NAMING | {fold(w) for w in (
             "bdz badatz tzedek tzedeck zedek zedeck tsedek hatzedek rav dayan rabbinic harabonim harabanim harabbonim horabonim horabbonim rabbonim mehadrine lemehadrin hamehadrin min "
             "בד ביד בידצ בדצ הבדצ הצדק הבית המהדרין מן השגחה ההשגחה של הועד וועד הרבנים כשרה").split()}

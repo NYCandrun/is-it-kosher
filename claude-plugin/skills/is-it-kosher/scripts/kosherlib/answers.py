@@ -281,6 +281,7 @@ def named_by(cat, line, mehadrin=None):
     line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
     line = re.sub(r"(?<=\w )of (?=yerushala)", "", line, flags=re.I)       # "Badatz of Yerushalayim", not the poultry Of (עוף) Yerushalayim
     line = _CERTIFIED_BY.sub("certified by ", re.sub(r"(?<![^\s,;(])[^\W\d_]{1,3}…[^\W\d_]{1,3}(?![^\s,;)])", " ", _NO_PART_OF_IT.sub("", line)))       # "I…UD" is no code
+    line = re.sub(r"\b[dl][’'](?=([^\W\d_]{4,}))", lambda m: "" if fold(norm(m[1])) in cat.holders and fold(norm(m[0] + m[1])) not in cat.holders else m[0], line, flags=re.I)     # "Dayan d'Amsterdam"
     joined = _DOTTED.sub(lambda m: m[0].replace(".", ""), line)
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
@@ -574,7 +575,7 @@ def decide(cat, given, alone=False):
                "do": "Open the sheet (or every picture listed) for each seal and hold each picture against the seal in the photo: same "
                      "letters, same outline, same wording and layout. Similar is not the same, and if you cannot tell, it is \"different\". "
                      "Color, tilt, line thickness, a bend in the package and an added plant number or dairy or pareve wording are not "
-                     "differences. Put every code you looked at in \"same\" or \"different\" for that seal and run this again."}
+                     "differences. Add every code you looked at to \"same\" or \"different\" for that seal, keep the codes that are already there, and run this again."}
     if len(found) > 1 and (maybe or narrow):    # every seal gets an answer, so each one is held against its pictures first
         return compare
     names = lambda rs: " · ".join(dict.fromkeys(cat.agencies[r["id"]]["name"] for r in rs))
