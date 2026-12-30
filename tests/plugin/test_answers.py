@@ -162,7 +162,7 @@ class NoPicture(unittest.TestCase):
                 "badatz-belz-israel": ("מוצר זה כשר בהשגחת בית דין צדק קהל מחזיקי הדת",), "vaad-hair-of-montreal": ("Certifié casher par MK Montréal",), "kashruth-council-of-canada-cor": ("Certified by the Kashruth Council of Toronto",),
                 "machon-l-kashrus-rabbi-unger": ("Under the supervision of Rabbi Mordechai Unger", "Rabbi M. Unger, New Square, NY"), "rav-avraham-dov-auerbach-tiberias": ("Under the supervision of Rabbi Avraham D. Oyerbach, Tiberias",),
                 "vaad-kashrut-hague-kosher-certification-europe": ("Under the supervision of Rabbi P.A. Meyers",), "rabbi-shlomo-zvi-stern-debrecener-rav": ("בהשגחת הרה״ג ר׳ שלמה צבי שטערן שליט״א אב״ד דעברעצין",), "la-casa-judia-chabad-cali": ("Certificado por La Casa Judía (Chabad Cali)",),
-                "ok-kosher-certification": ("Certifié par OK", "Certificado por O.K.", "Certified kosher by O.K. Kosher, New York", "Under the supervision of Rabbi D. Y. Levy", "Rabbi Don Yoel Levy, OK Kosher", "כשר לפסח בהשגחת ועד הכשרות אוקיי"),
+                "ok-kosher-certification": ("Certifié par OK", "Certificado por O.K.", "Certified kosher by O.K. Kosher, New York", "Rabbi Don Yoel Levy, OK Kosher", "כשר לפסח בהשגחת ועד הכשרות אוקיי"),
                 "kof-k-kosher-supervision": ("Kof-K, New York",), "manchester-beis-din": ("Manchester Beth Din...", "Made in the U.K. under the supervision of the Manchester Beth Din"),
                 "kosher-miami-dade-vaad": ("Certified by Kosher Miami, Miami Beach, Florida", "Certified by Kosher Miami, Florida", "Certifié par Kosher Miami"),
                 "bir-badatz-iggud-rabbonim": ("Rabbi O.Y. Westheim - Manchester", "Rav O.Y. WESTHEIM, Dayan à Manchester"), "rabbi-menachem-meir-weissmandel": ("Rabbi Weissmandel, Monsey, NY",),
@@ -174,7 +174,7 @@ class NoPicture(unittest.TestCase):
                     self.assertEqual(named(line), [key])
         for line in ("Under the supervision of Dayan Schneebalg, Manchester", "Under the supervision of Rav Rosen, Monsey, New York", "Under the supervision of the New Square Vaad, Monsey, New York", "Rabbi Cohen, Gateshead",
                      "Kosher certified by the Beth Din, Sunderland. Made in the U.K.", "Under the supervision of R.K. Cohen, Brooklyn", "Under the supervision of B.D. Povarsky", "Supervised by A.K. Rosen, Vienna",
-                     "Under the supervision of O.K. Rosen, Brooklyn", "Supervised by the R.C. of Greater Washington", "Rabbi Meir Cohen, Monsey", "Rabbi Sholom Cohen, Manchester", "Halak Beth Yossef", "Rabbi Mordechai Bistritzky, Tzfat", "Rabbi M. Seckbach",
+                     "Under the supervision of O.K. Rosen, Brooklyn", "Supervised by the R.C. of Greater Washington", "Rabbi Meir Cohen, Monsey", "Rabbi Sholom Cohen, Manchester", "Halak Beth Yossef", "Rabbi Mordechai Bistritzky, Tzfat", "Rabbi M. Seckbach", "Under the supervision of Rabbi C.M. Levy", "Hamburg Kosher",
                      "Kehal Yereim Paris, Rabbi Benitah"):
             with self.subTest(line):
                 self.assertEqual(named(line), [])
@@ -220,7 +220,7 @@ class NoPicture(unittest.TestCase):
                 self.assertTrue(looking_for(key, **seal)[0]["headline"].startswith(head), looking_for(key, **seal)[0]["headline"])
         self.assertIn("rav-avraham-dov-auerbach-tiberias", CAT.named("הרב א.ד. אוירבך אב״ד טבריה"))
         noted = {CAT.by_picture[c] for a in CAT.agencies.values() if a.get("printed_also") for c in a["pictures"]}
-        self.assertEqual(noted, {"rabbi-moshe-seckbach"})
+        self.assertEqual(noted, {"rabbi-moshe-seckbach", "beth-din-de-paris-kbdp"})
 
     def test_two_rabbis_with_the_same_seal(self):
         """Only the name in it tells the seal of Rabbi Moshe Seckbach from that of his father, whatever is called the same or picked."""

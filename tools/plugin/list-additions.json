@@ -22,7 +22,7 @@
   "rabbi-h-weinberger": ["הלל וויינבערגער", "הילל וויינבערגער"],
   "kehilla-kosher-heart-k-igud-hakashrus-of-los-angeles": ["איגוד הכשרות לאס אנדזשעלעס", "אברהם שלמה הלוי טייכמאן"],
   "rav-avraham-dov-auerbach-tiberias": ["הרב א.ד. אוירבך", "אברהם ד. אוירבך", "Rabbi Avraham D. Oyerbach"],
-  "ok-kosher-certification": ["או.קיי", "ועד הכשרות אוקיי", "Vaad Hakashrut OK", "Rabbi Don Yoel Levy", "Rabbi D.Y. Levy"],
+  "ok-kosher-certification": ["או.קיי", "ועד הכשרות אוקיי", "Vaad Hakashrut OK", "Rabbi Don Yoel Levy"],
   "machon-l-kashrus-rabbi-unger": ["Rabbi Mordechai Unger", "Rabbi M. Unger"],
   "kashruth-council-of-canada-cor": ["Kashruth Council of Toronto"],
   "cig": ["Rabbinat de la Communauté Israélite de Genève"],
@@ -32,7 +32,8 @@
   "badatz-chug-chatam-sofer-petach-tikva": ["Badatz Chatam Sofer Petach Tikva", "Badatz Chasam Sofer Petach Tikva"]
  },
  "shown": {"badatz-mehadrin": "Badatz Mehadrin (Rabbi Rubin)"},
- "printed_also": {"rabbi-moshe-seckbach": "An older seal has the same S, with a כ at its top and a K at its foot, in a plain ring of words that names only הרב מרדכי. That one is not this one. The lace tells them apart: if you see lace around the seal on the package, put \"wax-edge\" in \"marks\" of both readings, even when the words are too small to read. Without lace, the ring must name הרב מ.ח. or הרב משה חיים."},
+ "printed_also": {"beth-din-de-paris-kbdp": "Its seal with a K has a slanted K inside a ring of twelve separate stars, with BDP in the gap at the top. In a small print BDP may be too small to read; that alone is not a difference.",
+  "rabbi-moshe-seckbach": "An older seal has the same S, with a כ at its top and a K at its foot, in a plain ring of words that names only הרב מרדכי. That one is not this one. The lace tells them apart: if you see lace around the seal on the package, put \"wax-edge\" in \"marks\" of both readings, even when the words are too small to read. Without lace, the ring must name הרב מ.ח. or הרב משה חיים."},
  "must_say": {"rabbi-moshe-seckbach": {"words": ["משה", "מ.ח.", "מ״ח", "ובנו הרב", "בן הרב מרדכי", "מיסודו של", "Moshe", "M.C."], "shape": "rosette", "otherwise": {"מרדכי": "rabbi-mordechai-seckbach", "Mordechai": "rabbi-mordechai-seckbach"}}},
  "marks": [
   {

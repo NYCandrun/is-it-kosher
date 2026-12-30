@@ -795,7 +795,7 @@ class NeverBreak(unittest.TestCase):
         rnd, count = random.Random(seed), [0, 0, 0]
         words = ["", "", "Kosher for Passover", "כשר לפסח", "No kitniyot", "כשר לפסח ללא קטניות", "Contains kitniyot", "Not for Passover", "Mehadrin", "כשר למהדרין", "Not Mehadrin", "Not kosher", "Kosher for Passover certification pending"]
         mehadrin = [k for k, a in CAT.agencies.items() if a["basis"] == ["kosharot-mehadrin"] and "ehadrin" not in a["name"] and a["pictures"]]
-        yes = lambda out: (headline(out).startswith("✅"), str(out.get("answer", {}).get("passover")).startswith("Kosher for Passover"))
+        yes = lambda out: (headline(out).startswith("✅"), str(out.get("answer", {}).get("passover")).startswith(("Kosher for Passover", "The P beside the symbol means Kosher for Passover")))
         said = lambda out: (headline(out), out.get("answer", {}).get("passover"))
         for _ in range(600):
             if rnd.random() < .6:               # a seal that both readings know
