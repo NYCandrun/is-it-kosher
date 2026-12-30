@@ -28,7 +28,7 @@ Copy what is printed. Do not name an agency, complete a word from memory or gues
 **About the photo**
 
 - `quality`: `good`; `fair` when small parts of the seal are hard to read; `poor` when it is blurred, dark or under glare.
-- `product`: what the package calls it. `product_type`: the food itself in a few plain words, without the brand: `iodized salt`, `cheddar cheese`, `vodka`.
+- `product`: what the package calls it. `product_type`: the food itself in a few plain words, without the brand: `iodized salt`, `cheddar cheese`, `vodka`. For whisky, the kind that the label names: `rye whiskey`, `Irish whiskey`, `Scotch whisky`.
 - `view`: `package`, or `close-up` when the photo shows little more than one symbol.
 - `searched`: `true` once you have looked at every enlarged piece.
 - `label`: other wording that matters, as printed, in English and Hebrew: dairy, meat, pareve, Passover (with the year, if there is one, and every word about kitniyot: "כשר לפסח לאוכלי קטניות"), mevushal, cholov Yisroel, pas Yisroel, where it was made. Always the whole "Contains" line, and any milk ingredient in the ingredient list (write `Ingredients: … whey …`). For a drink, also what it is made from, flavors, and the casks it was aged in. Also a line about what must still be done with the food, such as checking or sifting it. Copy a "not" together with what it belongs to, and keep separate statements apart with a period. Where words are cut off or cannot be read, put `…` in their place: the missing word can be a "not". Leave out the marketing, except a badge that lists "kosher" among its claims, and a brand that is only a name: "Mehadrin" is also a brand of Israeli fruit.

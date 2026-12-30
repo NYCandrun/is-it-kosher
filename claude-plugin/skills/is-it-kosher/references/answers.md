@@ -50,6 +50,8 @@ One symbol's ruling never counts for another. A symbol that is not recommended d
 | ⚠️ Check needed | Not settled: no ruling, two sources that disagree, a limited approval, wording that conflicts, or a symbol that could not be read. |
 | ❌ No hechsher found | No symbol was seen on this photo. It may be on another side; if the photo already shows the back, say which sides are missing. If there is a logo of another kind, such as halal or vegan, say what it is, from the command `mark`. |
 | ℹ️ Usually no hechsher needed | The kind of food, not a symbol, is the reason. The conditions in the sentence count. |
+| ❌ or ⚠️ with the name of a drink | No symbol settled it, and a list names this very bottle, or one with a part of its name. `say` tells which list and what it says; where it adds "without the rest of this name", say that the list may mean another bottling. |
+| ⚠️ Check needed — it may be … | The name or the letters are those of that agency, but the picture did not match, or there is none. It is not a yes. |
 
 ## If someone pushes back
 
