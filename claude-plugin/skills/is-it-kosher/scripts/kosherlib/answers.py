@@ -265,20 +265,21 @@ _OF_PASSOVER = re.compile(r"[ ,(–—-]*(?:(?:רק )?(?:לאוכלי|המ?כי�
 
 
 _CERTIFIED_BY = re.compile(r"\b(?:certifi[ée]e?s?|certificad[oa]s?|certificat[oa]|zertifiziert|gecertificeerd)\s+(?:(?:kosher|kasher|koscher|ca(?:s|c|sc)her)\s+)?"
-                           r"(?:par|por|da|dal|dalla|von|durch|door)\b(?:\s+(?:l|d|de l)[’'])?", re.I)
-_PART_OF_A_WORD = re.compile(r"[^\s,;()·]*(?:…|\.\.)[^\s,;()·]*")
+                           r"(?:par|por|da|dal|dalla|von|durch|door)\b\s*(?:(?:l|d|de l)[’']|(?:la|le|las|los|les|el|das|der|die|den|het)\s+)?\s*", re.I)
+# "C.I.O.P."; of two letters only "O.K. Kosher" and "O.U. Certified": others are a country (U.K.) or somebody's initials (M.K. Stern)
+_DOTTED = re.compile(r"\b(?:[A-Z]\.){2,}[A-Z]\b\.?|\bO\.[KU]\b\.?(?=\s*(?:[,;)]|$|-?(?i:kosher|certifi|laborator|supervision|symbol|kasher|casher|koscher|pareve|parve|dairy)))")
 
 
 def named_by(cat, line, mehadrin=None):
     line = _OF_PASSOVER.sub(" ", line).strip(" ,") or line
     line = re.sub(r"(?<=\w )of (?=yerushala)", "", line, flags=re.I)       # "Badatz of Yerushalayim", not the poultry Of (עוף) Yerushalayim
-    line = _PART_OF_A_WORD.sub(" ", _CERTIFIED_BY.sub("certified by ", line))
-    joined = re.sub(r"\b(?:[A-Z]\.)+[A-Z]\b\.?", lambda m: m[0].replace(".", ""), line)       # "C.I.O.P.", "O.K. Kosher", "O.U Certified"
+    line = _CERTIFIED_BY.sub("certified by ", re.sub(r"(?<![^\s,;(])[^\W\d_]{1,3}…[^\W\d_]{1,3}(?![^\s,;)])", " ", line))       # "I…UD" is no code
+    joined = _DOTTED.sub(lambda m: m[0].replace(".", ""), line)
     named = in_a_line(cat, joined, mehadrin) or in_a_line(cat, line, mehadrin)
     ids = [k for k in dict.fromkeys([*named, *(k for others, _ in named.values() for k in others)])
            if k in named or mehadrin or _TIER.search(line) or not _TIER.search(cat.agencies[k]["name"])]
-    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER )|(?<=\bof )|(?<=\bOF ))[A-Z]{2}\b|"
-                           r"\b[A-Z]{2}(?=[ -](?:[Kk]osher|KOSHER|[Cc]ertif|CERTIF))|^[A-Z]{2}(?=,|$)", joined):     # "Certified by KLBD", "OU Kosher"
+    for word in re.findall(r"\b[A-Z]{3,6}\b|\bcRc\b|(?:(?<=\bby )|(?<=\bBY )|(?<=\bthe )|(?<=\bTHE )|(?<=\b[Uu]nder )|(?<=\bUNDER )|(?<=\bof )|(?<=\bOF )|(?<=בהשגחת ))[A-Z]{2}\b|"
+                           r"\b[A-Z]{2}(?=[ -](?:[Kk]osher|KOSHER|[Cc]ertif|CERTIF))|^O[KU](?=,|$)", joined):     # "Certified by KLBD", "OU Kosher"
         word = word.upper()
         if word not in ("BDZ", "KOSHER", "PAREVE", "DAIRY", "MEAT", "UNDER", "THE", "AND", "FOR", "USA"):
             ids += [k for k in cat.carriers(word) if k not in ids]
@@ -289,16 +290,21 @@ def named_by(cat, line, mehadrin=None):
 
 def in_a_line(cat, line, mehadrin=None):
     """The agencies that a line of words names, without those it only resembles: there is no picture to rule them out."""
-    out, said = {}, set(cat.telling(norm(line)))
+    out, gone, said = {}, set(), set(cat.telling(norm(line)))
     folded = lambda text: " %s " % " ".join(map(fold, norm(text).split()))
     for k, (others, doubtful) in cat.named(line, mehadrin).items():
         title, own = cat.by_title(k, line), cat.own_words(k)
-        if title == "alone" or doubtful and not title and cat.foreign(k, line, own | cat.titles):
+        if title == "alone" or doubtful and not title and cat.foreign(k, line, 1 if said & cat.words_of[k] <= cat.town(k) else 2, own | cat.titles):
+            gone.add(k)                         # "Rabbi Cohen, Manchester" is not the agency of that town
             continue
         name = min((n for n in map(folded, cat.agencies[k]["names"]) if n in folded(line) and n.count(" ") > 2), key=len, default="")
         others = [o for o in others if (said - own) & cat.words_of[o] or doubtful and k != "chief-rabbinate-of-israel"
                   and any(name in folded(n) for n in cat.agencies[o]["names"])]
         out[k] = (others, doubtful)
+    out = {k: ([o for o in others if o not in gone], doubtful) for k, (others, doubtful) in out.items()}
+    plain = [k for k, (_, doubtful) in out.items() if not doubtful]
+    for k in [k for k in out if k not in plain and any(said & cat.words_of[k] <= cat.words_of[p] for p in plain)]:      # "Kosher Miami" names the one that is called so
+        del out[k]
     printed = cat.printed_in(line)              # what stands on a real seal: a name that is part of it names nobody else
     if printed and not set(printed) & set(out):
         words = set().union(*printed.values())

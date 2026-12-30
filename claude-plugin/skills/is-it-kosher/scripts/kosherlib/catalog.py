@@ -354,13 +354,16 @@ class Catalog:
         stray = set(self.telling(norm(wording))) - self.words_of[key]
         return [k for k, theirs in self.words_of.items() if k != key and len(stray & theirs) >= 2] if len(stray) > 1 else []
 
+    def town(self, key):
+        return set(self.telling(norm(str(self.agencies[key].get("place") or ""))))
+
     def own_words(self, key):
         """The telling words of its names, and those of its place."""
-        return self.words_of[key] | set(self.telling(norm(str(self.agencies[key].get("place") or ""))))
+        return self.words_of[key] | self.town(key)
 
-    def foreign(self, key, wording, own=None):
+    def foreign(self, key, wording, least=2, own=()):
         """Whether at least two telling words are printed that are not in this agency's names: maybe someone else's seal."""
-        return len({w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit()} - (own or self.words_of[key])) >= 2
+        return len({w for w in self.telling(norm(wording)) if len(w) >= 3 and not w.isdigit() and not IDLE.fullmatch(w)} - self.words_of[key] - set(own)) >= least
 
     def outlined(self, shape, star_points, marks):
         """Agencies that a telling outline (triangle, star, map, scroll) can stand for; None for other outlines."""
