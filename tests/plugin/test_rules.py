@@ -610,11 +610,17 @@ class Known(unittest.TestCase):
         for a, b in (("Contains kitniyot", ""), ("", "Contains kitniyot")):
             self.assertEqual(headline(line(dict(status_words=a), dict(status_words=b), passover=True, label="Kosher for Passover")),
                              "✅ Recommended — Orthodox Union — kosher for Passover for those who eat kitniyot")
-        for a, b in (("Pareve", "D"), ("D", "Pareve"), ("D", "Meat"), ("Dairy", "Pareve"), ("DE", "D"), ("D", "DE"), ("Dairy Equipment", "D"), ("P", "D"), ("D", "P"), ("P", "Pareve"), ("M", "D")):
+        for a, b in (("Pareve", "D"), ("D", "Pareve"), ("D", "Meat"), ("Dairy", "Pareve"), ("DE", "D"), ("D", "DE"), ("Dairy Equipment", "D"), ("P", "D"), ("D", "P"), ("P", "Pareve"), ("M", "D"),
+                     ("LAITIER", "PARVE"), ("Milchig", "Parve"), ("Молочное", "Парве"), ("D", "Passover"), ("חלבי", "לפסח")):
             out = line(dict(beside=a), dict(beside=b))
             self.assertEqual((out["next"], out.get("seals")), ("read-again", [1]), (a, b))
             self.assertIn("do not agree", out["do"])
-        for a, b, shown in (("D", "Dairy", "D"), ("Pareve", "Parve", "Pareve"), ("D", "", "D"), ("", "D", "D"), ("DE", "Dairy Equipment", "DE"), ("", "DE", "DE"),
+        for a, b in ((dict(beside="P"), dict(status_words="Kosher for Passover")), (dict(beside="P"), dict(status_words="כשר לפסח")), (dict(beside="D-P"), dict(status_words="Kosher for Passover Dairy"))):
+            self.assertEqual(headline(line(a, b, passover=True)), "✅ Recommended — Orthodox Union — kosher for Passover (kitniyot not known)", (a, b))
+        for b in (dict(beside="P"), dict(status_words="Passover")):                      # seen in one reading only: the wording of the other symbol stays with that one
+            other = seal(letters="K", shape="triangle", status_words="Kosher for Passover")
+            self.assertEqual(headline(settle(seal(dict(OU), **dict(OU, **b)), other, passover=True)), "✅ Recommended — Orthodox Union", b)
+        for a, b, shown in (("D", "Dairy", "Dairy"), ("Dairy", "D", "Dairy"), ("Pareve", "Parve", "Pareve"), ("M", "Glatt", "Glatt"), ("Glatt", "M", "Glatt"), ("לפסח", "כשר לפסח", "כשר לפסח"), ("D", "", "D"), ("", "D", "D"), ("DE", "Dairy Equipment", "Dairy Equipment"), ("", "DE", "DE"),
                             ("D", "D-P", "D-P"), ("D-P", "D", "D-P"), ("D / DE", "D / DE", "D / DE")):
             out = line(dict(beside=a), dict(beside=b))
             self.assertEqual((headline(out), out["answer"]["on_the_label"]), ("✅ Recommended — Orthodox Union", shown), (a, b))      # also when the first reading missed it

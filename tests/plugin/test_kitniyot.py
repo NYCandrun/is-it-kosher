@@ -290,6 +290,20 @@ class Answers(unittest.TestCase):
         for beside in ("לפסח", "Passover"):                     # alone, with no other wording on the label
             self.assertEqual(answer(dict(eda, beside=beside))["headline"], "✅ Recommended — Beth Din Zedek of Eda HaCharedith of Jerusalem" + yes)
 
+    def test_who_has_the_passover_wording(self):
+        head, yes = "✅ Recommended — Orthodox Union", " — kosher for Passover (kitniyot not known)"
+        crc = dict(letters="CRC", shape="triangle")
+        for words in ("Для Песаха", "Kosher pour la Pâque", "כ.ל.פ"):                         # the other hechsher has it, in any of its forms
+            with self.subTest(words):
+                self.assertNotIn(head + yes, answer(OU, dict(crc, status_words=words), label="Kosher for Passover")["headline"])
+        for words in ("Koscher für Pessach unter Aufsicht des Rabbinats Frankfurt", "Кошер на Песах под наблюдением раввината Москвы", "Kasher per Pesach sotto la sorveglianza del Rabbino Garelik, Milano",
+                      "For Passover under the supervision of Rabbi A. Cohen, Leeds"):
+            with self.subTest(words):
+                self.assertEqual(answer(OU, in_words=[words], label="Kosher for Passover")["headline"], head)
+        for a, b in (("Passover supervision", "Under Passover supervision"), ("Matzah for Passover", "Matzah for Passover"), ("לפסח ולכל השנה", "בהשגחה מיוחדת לפסח")):       # both have it
+            with self.subTest(a):
+                self.assertEqual(answer(dict(OU, status_words=a), dict(crc, status_words=b), label="Kosher for Passover")["headline"], head + yes)
+
     def test_a_hechsher_named_without_the_word_supervision(self):
         for label in ("כשר לפסח ללא קטניות, רבנות אשדוד", "Star-K Kosher for Passover", "KLBD Kosher for Passover, no kitniyot"):
             with self.subTest(label):

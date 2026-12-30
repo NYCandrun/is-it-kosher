@@ -325,66 +325,89 @@ def is_a_spirit(product, kind):
     return all(w in _SPIRITS or w in _SAID_OF_SPIRITS or w[:1].isdigit() for w in (words if kind else words[at[-1]:]))
 
 
-# What the label of a drink says in other languages, in the words that the rules know.
+_IN = r"(?<![א-ת])[ומבהלשכ]{0,3}"
+# What a label says in other languages, in the words that the rules know. The reader's "label_says" covers any language; this is a second check.
 _IN_ENGLISH = [(re.compile(a, re.I), b) for a, b in (
     (r"(?<![א-ת])(?:עלול|עשוי)(?:ה|ים)? להכיל(?![א-ת])|\bpeut contenir\b", " may contain "),
-    (r"(?<![א-ת])ו?(?:ללא|בלי|לא|אינו|אינה|אין)(?![א-ת])|\b(?:sans|sin|senza|ohne|без)\b", " no "),
-    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:ענבי(?:ם)?|צימוקים)(?![א-ת])|\b(?:uvas?|trauben\w*|виноград\w*)\b", " grapes "),
-    (r"חבי(?:ת|ות) (?:של )?יין(?![א-ת])|\b(?:futs?|barriques?|barricas?|botti) (?:de|di) vino?s?\b|\b\w*weinf(?:a|ae)ss\w*", " wine casks "),
-    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:יין|יינות)(?![א-ת])|\b(?:vins?|vinos?|weins?|вин[ао])\b", " wine "),
-    (r"(?<![א-ת])[ומבהלשכ]{0,3}שרי(?![א-ת])|\b(?:xeres|jerez|херес\w*)\b", " sherry "),
-    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:פורט|מדיירה|מרסלה|קוניאק|ברנדי)(?![א-ת])|\b(?:porto|портве\w*)\b", " port "),
-    (r"(?<![א-ת])[ומבהלשכ]{0,3}(?:חלב|חלבי|חלבית|לקטוז|מי גבינה)(?![א-ת])|\b(?:lait|leche|milch|lactoserum|молок\w*|молочн\w*|сыворотк\w*)\b", " milk "),
-    (r"(?<![א-ת])ו?בטעם(?! (?:חלק|עשיר|עדין|נקי|מעודן|ייחודי|מיוחד|קלאסי|רך|מאוזן)(?![א-ת]))(?![א-ת])|(?<![א-ת])[ומבהלשכ]{0,3}(?:(?:חומרי|תמצית|תמציות) (?:ה?טעם|[א-ת]+)|מתובלת?|ממותקת?)(?![א-ת])|"
-     r"\b(?:aromatis\w*|aromatizad\w*|saborizad\w*|sabor a|con sabor|aromes? (?:naturels?|artificiels?)|arome de|\w+(?:geschmack|aroma)|mit geschmack|со вкусом|ароматизатор\w*)\b", " flavored "))]
+    (r"(?<![א-ת])ו?(?:לא|אינו|אינה) מכיל(?:ה|ים)?(?![א-ת])|\bне содержит\b|\bne contient (?:pas|ni|aucune?)\b|\bn[o]n? contiene\b|\benthalt kein\w*", " contains no "),
+    (r"(?<![א-ת])ו?(?:ללא|בלי|לא|אינו|אינה|אין)(?![א-ת])|\b(?:sans|sin|senza|ohne|kein\w*|nicht|без|не|pas de|pas d'|aucune?)(?!\w)", " no "),
+    (r"(?<![א-ת])או(?![א-ת])|\b(?:oder|или|ni|(?-i:ou))\b", " or "),
+    (_IN + r"(?:ענבי(?:ם)?|צימוקים)(?![א-ת])|\b(?:raisins?|uvas?|uve|\w*trauben\w*|виноград\w*)\b", " grapes "),
+    (r"חבי(?:ת|ות) (?:של )?רום(?![א-ת])", " rum casks "),
+    (r"חבי(?:ת|ות) (?:של )?יינ?(?:ן|ות)?(?![א-ת])|\b(?:futs?|barriques?|barricas?|botti) (?:de|di) vino?s?\b|\b\w*weinf(?:a|ae)ss\w*", " wine casks "),
+    (_IN + r"(?:שרי|אולורוסו)(?![א-ת])|\b(?:xeres|jerez|sherryf\w+|херес\w*)\b", " sherry "),
+    (r"(?<![א-ת])ו?ב?ה?(?:פורט|מדיירה|מרסלה|קוניאק|ברנדי)(?![א-ת])|\b(?:porto|портве\w*)\b", " port "),
+    (_IN + r"יין(?![א-ת])|\b(?:vins?|vinos?|weins?|вин[ао]|armagnac|calvados|chianti|banyuls)\b", " wine "),
+    (_IN + r"(?:חלב|חלבי|חלבית|לקטוז|מי גבינה)(?![א-ת])|\b(?:lait|leche|milch|lactoserum|молок\w*|молочн\w*|сыворотк\w*)\b", " milk "),
+    (r"(?<![א-ת])ו?בטעם(?! (?:חלק|עשיר|עדין|נקי|מעודן|ייחודי|מיוחד|קלאסי|רך|מאוזן)(?![א-ת]))(?![א-ת])|" + _IN + r"(?:(?:חומרי|תמצית|תמציות) (?:ה?טעם|[א-ת]+)|ארומה|מתובלת?|ממותקת?)(?![א-ת])|"
+     r"\b(?:aromatis\w*|aromatizad\w*|saborizad\w*|sabor a|con sabor|aromes? (?:naturels?|artificiels?)|arome de|(?!nach|bei)\w+(?:geschmack|aroma)|mit geschmack|со вкусом|ароматизатор\w*|(?:настой|экстракт|морс)\w*|ekstrakt\w*)\b", " flavored "))]
+# A firm's name tells nothing of what is in the package.
+_FIRMS = re.compile(r"(?:\b(?:imported|distributed|marketed|bottled|sold)(?: (?:and|&) \w+)? by\b|\b(?:importer|distributor|importateur|importador|importeur|distribuidor|embouteille par|импортер)\b|(?<![א-ת])ה?(?:יבואן|משווק|מפיץ)(?![א-ת]))"
+                    r"[^;·\n]*?(?=\b(?:from|made|distilled|matured|aged|finished|contains?)\b|\.\s|\.?$|[;·\n])|"
+                    r"(?:\b\w+ ){0,3}\b(?:wines?|wein(?:e|en)?|vins?|vinos?) ?(?:&|\+|and|und|et|y) ?(?:\w+ )?(?:spirits?|spirituosen|spiritueux|licores|liquors?|bebidas)\b|\bwine (?:merchants?|company|importers?|imports)\b", re.I)
+
+
+# Plain whiskeys whose own name is the name of a flavor.
+_BRANDS = re.compile(r"\b(?:basil hayden(?:'?s)?|james e\.? pepper)\b", re.I)
 
 
 def in_english(text):
-    text = re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", text))
+    text = _FIRMS.sub(" ", re.sub("[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]", "", unicodedata.normalize("NFD", text)).replace("’", "'"))
+    text = _BRANDS.sub(" ", text)
     for rx, word in _IN_ENGLISH:
         text = rx.sub(word, text)
     return text
 
 
-_HARMLESS = re.compile(r"\b\w+[ -]free\b(?! (?:of|from)\b)|\bcolou?r(?:ed|ing)?:? (?:with )?(?:plain )?caramel\b|\bcaramel colou?r(?:ing)?\b", re.I)
-_DENIES = re.compile(r"\b(?:no|not|non|never|without|free (?:of|from)|may contain|((?:notes?|hints?|aromas?) of))\b", re.I)
+_HARMLESS = re.compile(r"\b\w+[ -]free\b(?! (?:of|from)\b)|\b(?:un|(?:non|not|never|no)[ -]?)chill[ -]?filt\w+|\bnon[ -]\w+|\bcolou?r(?:ed|ing|ant)?\W{0,3}(?:with )?(?:plain )?caramel(?: e ?150\w?)?\b|"
+                       r"\bcaramel colou?r(?:ing)?\b|\bmaple charcoal\b", re.I)
+_DENIES = re.compile(r"\b(?:((?:contains? no|(?:(?:does|do|did) not|(?:does|do|did)n't|not) contain(?:ing)?|free (?:of|from)|may contain)\b)|(?:no(?!\.? ?\d)|not|never|without)\b|((?:(?:notes?|hints?|aromas?) of|tasting notes?)\b))", re.I)
 _NEXT = re.compile(r"([,:()–—|/&]|\s-\s|\b(?:and|but|yet|or|nor|while)\b)", re.I)
-_MADE = re.compile(r"\b(?:made|finished|matured|aged|rested|distilled|infused|casks?|barrels?|flavou?red (?:with|by))\b", re.I)
+_MADE = r"\b(?:made|finished|matured|aged|rested|distilled|infused|casks?|barrels?|flavou?red (?:with|by))\b"
+_STARTS = re.compile(_MADE + r"|^\s*(?:with|from|natural|contains?|just|pure)\b", re.I)
+_WOOD = re.compile(r"\b(?:casks?|barrels?|barriques?|butts?|pipes?|hogsheads?|puncheons?|finish(?:ed)?|natural flavou?r\w*|added|infused)\b", re.I)
 _ALSO_DENIED = re.compile(r"\s*(?:(?:any|added|artificial|synthetic|other|no|or|the|extra|refined|animal) )*(?:flavou?r\w*|colou?r\w*|dyes?|sweeteners?|sugars?|additives?|preservatives?|"
                           r"chemicals?|impurities|gmos?|gluten|wheat|corn|soya?|eggs?|(?:tree )?nuts?|peanuts?|milk|dairy|lactose|casein|whey|cheese|butter|cream|fish|sesame|salt|oils?|msg|fats?|"
-                          r"cholesterol|carb\w*|calories|sulfites|sulphites|grapes?|wine|alcohol|caramel|glycerin|fillers?|gelatine?|spices?|meat|artificial)(?: (?:added|used|products?|ingredients?|whatsoever|ו[א-ת]+))*\s*", re.I)
+                          r"cholesterol|carb\w*|calories|sulfites|sulphites|grapes?|wine|alcohol|caramel|glycerin|fillers?|gelatine?|spices?|meat|artificial)(?: (?:added|used|products?|ingredients?|whatsoever|[א-ת]+))*\s*", re.I)
 
 
 def as_said(text):
     """The wording without what it denies, may contain or only tastes of. A denial ends where the sentence says something else:
-    "no added sugar, made from grapes" says grapes."""
+    "no added sugar, made from grapes" says grapes, and "notes of fruit from sherry casks" says sherry casks."""
     out = []
-    for sentence in re.split(r"[.;·\n!]", _HARMLESS.sub(" ", re.sub(r"[^\S\n]+", " ", text))):
+    for sentence in re.split(r"\.(?!\d)|[;·\n!]", _HARMLESS.sub(" ", re.sub(r"[^\S\n]+", " ", text))):
         m = _DENIES.search(sentence)
         while m:
             out.append(sentence[:m.start()])
             first, *rest = _NEXT.split(sentence[m.end():])
-            made = re.search(r"\w{2}\W+(?:" + _MADE.pattern + ")", re.sub(r"^\W*(?:(?:been|be|ever|a|an|the|\w+ly) )*\w+", lambda x: "_" * len(x[0]), first), re.I)
-            sentence = first[made.start() + 2:] if made else ""
-            for i in range(0, len(rest), 2):
-                word, part = rest[i].strip().lower(), rest[i + 1]
-                if part.strip() and not word in ("or", "nor") and (_MADE.search(part) if m[1] or "contain" in m[0].lower() else word == "but" or not _ALSO_DENIED.fullmatch(part)):
-                    sentence += " , " + "".join(rest[i + 1:])
-                    break
+            words, parts = [w.strip().lower() for w in rest[::2]], rest[1::2]
+            if m[2]:                                    # of a taste only what it comes from is said: "from", "in", or a cask
+                tails = (re.search(r"\b(?:from|in|by|thanks to)\b.*", p, re.I) or _WOOD.search(p) and [p] for p in [first, *parts])
+                sentence = " , ".join(t[0] for t in tails if t)
+            else:
+                # "not made with grapes" denies the grapes; "no sodium with lemon" says lemon
+                said = re.search(r"\w{2}\W+(" + _MADE + r"|with\b|from\b)", re.sub(r"^\W*(?:(?:been|be|ever|a|an|the|\w+ly) )*(?:(?:made|\w+ed)(?: (?:with|from|in|by|for|to))?|\w+)", lambda x: "_" * len(x[0]), first), re.I) if not m[1] else None
+                last_or = max((i for i, w in enumerate(words) if w in ("or", "nor")), default=-1)
+                stops = lambda i: _STARTS.search(parts[i]) and words[i] not in ("or", "nor") or words[i] in ("but", "yet", "while")
+                last_or = -1 if any(map(stops, range(last_or))) else last_or
+                end = next((i for i in range(len(parts)) if parts[i].strip() and (stops(i) or i > last_or and not m[1] and not _ALSO_DENIED.fullmatch(parts[i]))), len(parts))
+                sentence = first[said.start(1):] if said else ""
+                sentence += " , " + " , ".join(parts[end:]) if parts[end:] else ""
             m = _DENIES.search(sentence)
         out.append(sentence)
     return " . ".join(out)
 
 
 def requirement(q):
-    """Does this kind of drink need a symbol at all? None when the text names no kind of drink."""
-    text = norm(q.get("text") or " ".join(x for x in (q.get("brand"), q.get("version"), q.get("flavor"),
-                                                     q.get("type")) if x))
+    """Does this kind of drink need a symbol at all? None when the text names no kind of drink. "label": what its label says, as printed."""
+    text, label = norm(q.get("text") or " ".join(x for x in (q.get("brand"), q.get("version"), q.get("flavor"),
+                                                            q.get("type")) if x)), norm(q.get("label"))
     if not text or _has("root beer|vodka sauce|alla vodka|a la vodka|vodka pasta|wine vinegar|beer batter|beer bread|whisky cake|whiskey cake|"
                         "wine gums?|cooking spray", text):
         return None
     flavored = (any(t in _FLAVORS or (len(t) >= 5 and any(len(w) >= 5 and one_edit(t, w) for w in FLAVOR_WORDS))
-                    for t in text.split(" ")) or bool(re.search("natural flavors?", text)))
+                    for t in text.split(" ")) or bool(_FLAVORS & set(label.split()) or re.search("natural flavors?", text + " " + label)))
+    text = (text + " " + label).strip()
     wine_cask = _has("sherry|port|madeira|oloroso|sauterne|sauternes|shiraz|cognac|brandy|mezcal|wine cask|wine barrel|"
                      "dual cask|double matured|double aged|double oaked|rum cask|rum barrel|tequila cask|tequila barrel|"
                      "brandy cask|brandy barrel|beer barrel|cider cask|cider barrel|stout barrel|ipa barrel|cask finish|"
@@ -429,7 +452,7 @@ def requirement(q):
             r = rule("whisky-canadian", "required", "Check needed — Canadian whisky needs approval",
                      "Canadian whisky is not covered by the general unflavored-whisky rule (it may contain "
                      "wine/flavoring) — it needs exact list approval or a reliable hechsher.")
-        elif flavored or wine_cask:
+        elif flavored or wine_cask or re.search(r"\bwine\b", label):
             r = rule("whisky-flavored-cask", "required", "Check needed — flavored/wine-cask whisky needs a hechsher",
                      "Flavored whisky and whisky aged/finished in sherry, port or other wine (or rum) casks is not "
                      "covered by the general rule — it needs exact list approval or a reliable hechsher.")

@@ -378,17 +378,21 @@ def marked(read):
 
 
 _OWN = r"(?:O\.?U\.?|OK|U|K|KOF[ -]?K|STAR[ -]?K|COR)"
-_EQUIPMENT = r"\b(?:dairy|milk) (?:equipment|lines?)\b|\b(?:ציוד|קו(?: ייצור)?) חלבי(?:ת)?\b"
+_EQUIPMENT = r"\b(?:dairy|milk) (?:eq(?:uip(?:ment)?)?|lines?)\b|\b(?:ציוד|קו(?: ייצור)?) חלבי(?:ת)?\b"
+# "Dairy" and "meat" beside a seal in other languages.
+_IN_ENGLISH = ((r"\b(?:lait(?:ier|iere)?|lacteo|milchi(?:g|k)|halavi|chalavi|молочн\w*)\b", "dairy"), (r"\b(?:viande|fleischig|besari|basari|мясн\w*)\b", "meat"), (r"\bпарве\b", "pareve"), (r"\bd ?/ ?e\b", "de"))
 
 
 def exactly(read):
     """What one reading saw beside the seal, letter by letter: a D (dairy) is not a DE (made on dairy equipment), and a P is a mark too."""
-    printed = read["beside"] + " · " + read["status"]
+    printed = plain_text(read["beside"] + " · " + read["status"])
+    for rx, word in _IN_ENGLISH:
+        printed = re.sub(rx, word, printed)
     dairy, meat, pareve, _ = dairy_and_meat(printed)
     letters = {re.sub("[ -]", "", m[1]) for x in re.split("[·,;/|()]", printed.upper())
-               for m in [re.fullmatch("(?:(?:" + _OWN + "|KOSHER)[ -]*)?(D[ -]?E|D[ -]?P|D|P|M)", " ".join(x.split()))] if m}
-    return {k for k, v in (("dairy", dairy or letters & {"D", "DP"}), ("equipment", "DE" in letters or re.search(_EQUIPMENT, plain_text(printed))),
-                           ("meat", meat or "M" in letters), ("pareve", pareve), ("passover", letters & {"P", "DP"})) if v}
+               for m in [re.fullmatch("(?:(?:" + _OWN + "|CRC|KOSHER)[ -]*)?(D[ -]?E|D[ -]?P|D|P|M)", " ".join(x.split()))] if m}
+    return {k for k, v in (("dairy", dairy or letters & {"D", "DP"}), ("equipment", "DE" in letters or re.search(_EQUIPMENT, printed)),
+                           ("meat", meat or "M" in letters), ("pareve", pareve), ("passover", letters & {"P", "DP"} or speaks_of_passover(printed))) if v}
 
 
 def disagree(a, b):
@@ -584,22 +588,29 @@ _WITH_IT = r"\b(?:kosher|dairy|meat|pareve|parve|parev|mehadrin|20\d\d|57\d\d)\b
 
 _JUST_PASSOVER = (r"(?:(?:certified|approved) )?(?:only )?(?:for )?(?:use (?:on|during|for) )?(?:the )?(?:passover|pesach)(?:[ -](?:use|season|holiday|certified|approved))?(?: only)?|"
                   r"(?:(?:רק|אך ורק) )?(?:ל|של )?(?:(?:חג|ימי) )?ה?פסח(?: בלבד)?|כל[\"״]פ")
+_IN_SHORT = ((r"(?<![א-ת])כ[.\"״׳']{0,2}ל[.\"״׳']{1,2}פ(?![א-ת])", "לפסח"), (r"\b(?:для |на )?песах\w*", "pesach"))
+# What ties the wording beside a seal to something: a cap, a mark, a flavor.
+_TIED = r"\b(?:only|when|if|unless|until|except|pending|applied|formerly|expired|versions?|flavou?rs?|variet(?:y|ies))\b|(?<![א-ת])(?:רק|בלבד|אם|כאשר|למעט|חוץ|בטעם|פקק|בכפוף|בתנאי)(?![א-ת])"
 
 
 def bare_passover(seal, letter=False):
     """Which of the two readings have just "Passover", "Passover only" or לפסח beside the seal (with "letter", also a P that is not for pareve)."""
     out = []
     for r in (clean(seal.get(k)) for k in ("first", "second")):
-        printed = r["beside"] + "·" + r["status"]
+        printed = plain_text(r["beside"] + "·" + r["status"])
+        for rx, words in _IN_SHORT:
+            printed = re.sub(rx, words, printed)
         pareve = re.search(r"\b(?:pareve|parve|parev)\b|פרווה|פאר(?:ע)?ווע", printed, re.I)
-        said = {" ".join(re.sub(_WITH_IT, " ", plain_text(x), flags=re.I).split()) for x in re.split(r"[·,;/|().]|\s[-–—]\s", printed)}
-        out.append(any(re.fullmatch(_JUST_PASSOVER + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I) for x in said))
+        said = {" ".join(re.sub(_WITH_IT, " ", x, flags=re.I).split()) for x in re.split(r"[·,;/|().]|\s[-–—]\s", printed)}
+        just = {x for x in said if re.fullmatch(_JUST_PASSOVER + ("|(?:D[ -]*)?P" if letter and not pareve else ""), x, re.I)}
+        out.append(bool(just) and not any(re.search(_TIED, x) for x in said - just))
     return out
 
 
 def speaks_of_passover(words):
     """Whether the words beside a seal name Passover at all and do not leave it out."""
-    return bool(re.search("passover|pesach|פסח", plain_text(words))) and not passover_words(words)["not"]
+    text = plain_text(words)
+    return any(re.search(rx, text) for rx in ("passover|pesach|פסח", r"\bpaques?\b", *(rx for rx, _ in _IN_SHORT))) and not passover_words(words)["not"]
 
 
 _NOTE_SKIP = set("""the and with without kosher certified organic natural flavor flavors flavoured flavored product food frozen
@@ -612,12 +623,13 @@ def _note_words(text):
 
 
 # The size of a package is no part of the product's name.
-_SIZE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:x ?\d+ ?)?(?:g|gr|grams?|kg|mg|ml|cl|l|lit(?:er|re)s?|(?:fl\.? ?)?oz|ounces?|lbs?|pounds?|packs?|pk|ct|count|pcs|pieces)\b|"
+_SIZE = re.compile(r"\b\d+(?:[.,]\d+)? ?(?:%|percent|°)? ?(?:vol|alc\w*|abv)\b|\b(?:abv|alc\w*):? ?\d+(?:[.,]\d+)? ?%?|\b\d+(?:[.,/]\d+)? ?-?(?:gal(?:lons?)?|qts?|quarts?|pints?|pt|proof)\b|"
+                   r"\b\d+(?:[.,]\d+)? ?(?:x ?\d+ ?)?(?:g|gr|grams?|kg|mg|ml|cl|l|lit(?:er|re)s?|(?:fl\.? ?)?oz|ounces?|lbs?|pounds?|packs?|pk|ct|count|pcs|pieces)\b|"
                    r"\b(?:(?:family|value|party|king|fun|travel|snack|share|sharing|club|bulk|large|small|mini|jumbo) (?:size|pack)|net w(?:eigh)?t|\d+ ?-?pack)\b", re.I)
 
 
 def _numbers(text):
-    return {int(n) for n in re.findall(r"\d+", text)}
+    return {int(n) for n in re.findall(r"(?<![A-Za-z\d])\d+", text)}
 
 
 def product_note(notes, product, label):
@@ -638,6 +650,9 @@ def product_note(notes, product, label):
         hay = want | printed & _note_words(" ".join(first[:2]))     # the label may give the brand, but an ingredient is no part of the name
         both, seen = len(want & have), len(have & hay) / len(have)
         if not _note_words(first[0]) <= hay:                    # another brand: "Miami Olive Oil" is not every olive oil
+            continue
+        ours_only, its_only = ({w for w in x if not w.isdigit() and w not in ("year", "old", "aged")} for x in (want - have, have - hay))
+        if ours_only and its_only:                              # "Tennessee Whiskey" is not "Tennessee Apple liqueur"
             continue
         if ((both >= 3 and both / len(want) >= .75 and seen >= .5) or (both >= 2 and both == len(want) and seen >= .75)) \
                 and both > most:
